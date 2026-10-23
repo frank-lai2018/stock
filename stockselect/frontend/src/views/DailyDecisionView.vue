@@ -77,12 +77,14 @@ const shown = computed(() => {
   return items
 })
 
-const themeName = (theme) => theme.code === 'tpex:L000:L630' ? 'CCL／銅箔基板' : theme.name
+// 產業鏈節點的完整路徑太長，按鈕與標籤改用常見說法
+const THEME_ALIASES = { 'tpex:L000:L630': 'CCL／銅箔基板', 'tpex:L000:L100': '玻纖布' }
+const themeName = (theme) => THEME_ALIASES[theme.code] || theme.name
 const themeGroups = computed(() => [
   { label: '市場題材', items: themeOptions.value.filter((t) => t.layer === 3) },
   { label: '產業鏈節點', items: themeOptions.value.filter((t) => t.layer === 2) },
 ])
-const QUICK_THEMES = ['memory', 'tpex:L000:L630', 'pcb', 'cpo', 'ai_server', 'cooling', 'passive']
+const QUICK_THEMES = ['memory', 'tpex:L000:L630', 'tpex:L000:L100', 'pcb', 'cpo', 'ai_server', 'cooling', 'passive']
 const quickThemes = computed(() => QUICK_THEMES.map((code) => themeOptions.value.find((t) => t.code === code)).filter(Boolean))
 const themeFilter = computed(() => result.value.theme_filter || null)
 const combinationFilter = computed(() => result.value.combination_filter || null)
