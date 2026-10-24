@@ -223,10 +223,14 @@ const marketAlert = computed(() => {
 
 let timer = null
 let seq = 0
+let requestController = null
 const loadedParams = ref({ ...form, theme_codes: '', combine: '' })   // 目前這批結果用的條件（下載 Excel 時寫進「條件與摘要」）
 async function load() {
   clearTimeout(timer)
   const id = ++seq
+  requestController?.abort()
+  const controller = new AbortController()
+  requestController = controller
   loading.value = true
   try {
     const params = { ...form, theme_codes: form.theme_codes.join(','), combine: form.combine.join(',') }
@@ -237,7 +241,7 @@ async function load() {
     for (const key of ['eps_min', 'revenue_yoy_min', 'gross_margin_chg_min']) {
       if (params[key] == null || params[key] === '') delete params[key]
     }
-    const data = await getDailyDecision(params)
+    const data = await getDailyDecision(params, { signal: controller.signal })
     // 條件連續改時，較早送出的請求可能比較晚回來；只採用最後一次的結果
     if (id === seq) {
       result.value = data
@@ -246,9 +250,11 @@ async function load() {
     }
     return false
   } catch (e) {
+    if (e?.code === 'ERR_CANCELED' || e?.name === 'CanceledError') return false
     if (id === seq) ElMessage.error('今日決策載入失敗：' + (e?.response?.data?.detail || e.message))
     return false
   } finally {
+    if (requestController === controller) requestController = null
     if (id === seq) loading.value = false
   }
 }
@@ -277,7 +283,10 @@ watch(() => [form.capital, form.available_capital], ([capital, available]) => {
     // 無痕視窗或封鎖網站資料時存不了，頁面照常可用
   }
 })
-onBeforeUnmount(() => clearTimeout(timer))
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  requestController?.abort()
+})
 
 const money = (v) => v == null ? '—' : Math.round(Number(v)).toLocaleString('en-US')
 const num = (v, d = 1) => v == null ? '—' : Number(v).toFixed(d)

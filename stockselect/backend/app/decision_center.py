@@ -396,7 +396,8 @@ def settle_pending(as_of=None):
     ensure_tables()
     pending = db.query(
         "SELECT strategy,stock_id,observed_date,model_version,execution_spec "
-        "FROM decision_signal_log WHERE outcome_status='pending' AND model_version=ANY(%(versions)s)",
+        "FROM decision_signal_log WHERE outcome_status='pending' AND model_version=ANY(%(versions)s) "
+        "ORDER BY strategy,stock_id,observed_date,model_version",
         {"versions": list(MODES.values())})
     if not pending:
         return 0
@@ -427,12 +428,15 @@ def settle_pending(as_of=None):
                         json.dumps(result, ensure_ascii=False, default=_iso),
                         row["strategy"], row["stock_id"], row["observed_date"], row["model_version"]))
     if updates:
+        updates.sort(key=lambda row: (row[5], row[6], row[7], row[8]))
         db.execute_many(
             "UPDATE decision_signal_log AS d SET outcome_status=v.status,outcome_date=v.outcome_date,"
             "outcome_r=v.outcome_r,outcome_days=v.outcome_days,execution_result=v.result,updated_at=now() "
             "FROM (VALUES %s) AS v(status,outcome_date,outcome_r,outcome_days,result,strategy,stock_id,observed_date,model_version) "
-            "WHERE d.strategy=v.strategy AND d.stock_id=v.stock_id AND d.observed_date=v.observed_date AND d.model_version=v.model_version",
-            updates, template="(%s,%s::date,%s::numeric,%s::int,%s::jsonb,%s,%s,%s::date,%s)")
+            "WHERE d.strategy=v.strategy AND d.stock_id=v.stock_id AND d.observed_date=v.observed_date "
+            "AND d.model_version=v.model_version AND d.outcome_status='pending'",
+            updates, template="(%s,%s::date,%s::numeric,%s::int,%s::jsonb,%s,%s,%s::date,%s)",
+            advisory_lock=731_904_221, deadlock_retries=2)
     return settled
 
 
@@ -507,6 +511,7 @@ def record_candidates(scan, response=None, mode=DEFAULT_MODE, gate=DEFAULT_GATE)
                            json.dumps(spec, ensure_ascii=False, default=_iso)))
     if not values:
         return 0
+    values.sort(key=lambda row: (row[0], row[1], row[2], row[3]))
     before = db.query(
         "SELECT count(*)::int AS n FROM decision_signal_log "
         "WHERE observed_date=%(d)s AND model_version=%(v)s",
@@ -533,7 +538,8 @@ def record_candidates(scan, response=None, mode=DEFAULT_MODE, gate=DEFAULT_GATE)
         " execution_spec=COALESCE(decision_signal_log.execution_spec,EXCLUDED.execution_spec),updated_at=now()",
         values,
         template="(%s,%s,%s::date,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,"
-                 "%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb)")
+                 "%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb)",
+        advisory_lock=731_904_221, deadlock_retries=2)
     after = db.query(
         "SELECT count(*)::int AS n FROM decision_signal_log "
         "WHERE observed_date=%(d)s AND model_version=%(v)s",
