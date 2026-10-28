@@ -52,8 +52,10 @@ def build_report(D, by_date, combos, picks, capital, lot_size):
     bars = backtest.price_bars(D["px"])
     variants = []
     split = sorted(by_date)[len(by_date) // 2]
-    for mode, gate in combos:
+    from .research_jobs import report_progress
+    for number, (mode, gate) in enumerate(combos, 1):
         name = backtest.variant_name(mode, gate)
+        report_progress("portfolio", f"連續資金組合 {number}/{len(combos)}：{name}", number - 1, len(combos))
         portfolio = portfolio_sim.run(D["dates"], by_date, bars, D["market"], mode,
                                       gate or decision_center.DEFAULT_GATE, capital=capital, lot_size=lot_size)
         curve, trades = portfolio["curve"], portfolio["trades"]
@@ -80,6 +82,7 @@ def build_report(D, by_date, combos, picks, capital, lot_size):
                          "event": event, "portfolio": outcome, "curve": curve, "periods": periods})
         print(f"組合 {name}：交易 {len(trades)}、總報酬 {outcome['total_return']:.2%}、"
               f"最大回撤 {outcome['max_drawdown']:.2%}、平均曝險 {outcome['mean_exposure']:.1%}", flush=True)
+        report_progress("portfolio", f"已完成 {number}/{len(combos)} 個策略組合", number, len(combos))
     benchmark_rows = db.query(
         "SELECT trade_date,adj_open AS open,adj_close AS close FROM price_daily "
         "WHERE stock_id='0050' AND trade_date>=%(start)s ORDER BY trade_date", {"start": min(by_date)})

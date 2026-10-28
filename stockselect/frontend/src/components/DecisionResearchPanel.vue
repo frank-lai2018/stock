@@ -2,10 +2,38 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
-import { getDecisionResearch } from '../api'
+import { getDecisionResearch, getDecisionResearchStatus, runDecisionResearch } from '../api'
 
 const loading = ref(false)
 const result = ref({ status: 'unvalidated', variants: [] })
+const job = ref({ status: 'idle', message: '' })
+const starting = ref(false)
+const checking = ref(false)
+const jobError = ref('')
+const startDate = ref('2024-07-01')
+const endDate = ref(null)
+let datesEdited = false
+const isoDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  Number.isFinite(new Date(`${value}T00:00:00Z`).getTime()) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value
+function taipeiToday() {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(p => [p.type, p.value]))
+  return `${parts.year}-${parts.month}-${parts.day}`
+}
+const dateRangeError = computed(() => {
+  if (!isoDate(startDate.value)) return '請選擇有效的訊號起日。'
+  if (endDate.value && !isoDate(endDate.value)) return '請選擇有效的訊號截止日。'
+  if (startDate.value > taipeiToday() || (endDate.value && endDate.value > taipeiToday())) return '研究日期不可晚於今天（台灣時間）。'
+  if (endDate.value && endDate.value < startDate.value) return '訊號截止日不可早於訊號起日。'
+  return ''
+})
+const disableFutureDate = value => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}` > taipeiToday()
+const dateEdited = () => { datesEdited = true }
+const busy = computed(() => starting.value || job.value.status === 'running')
+const stageLabels = { loading: '載入行情與財報', scan: '掃描歷史訊號', evaluate: '模擬訊號成交', portfolio: '計算連續資金組合', saving: '儲存報告', completed: '完成' }
+const phasePercent = computed(() => job.value.total > 0 ? Math.round(job.value.completed / job.value.total * 100) : null)
+const jobAlertType = computed(() => ['failed', 'interrupted'].includes(job.value.status) ? 'error' : job.value.status === 'completed' ? 'success' : 'info')
+const timeText = value => value ? new Date(value).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }) : '—'
+let poll, alive = true, reportSequence = 0
 const chartEl = ref(null)
 let chart, observer
 const percent = (v) => v == null ? '—' : `${(Number(v) * 100).toFixed(2)}%`
@@ -30,14 +58,70 @@ const metricDefinitions = computed(() => {
   ]
 })
 async function load() {
+  const sequence = ++reportSequence
   loading.value = true
   try {
-    result.value = await getDecisionResearch()
+    const data = await getDecisionResearch()
+    if (!alive || sequence !== reportSequence) return
+    result.value = data
     await nextTick()
-    draw()
+    if (alive && sequence === reportSequence) draw()
   } catch (e) {
-    ElMessage.error('研究結果載入失敗：' + (e?.response?.data?.detail || e.message))
-  } finally { loading.value = false }
+    if (alive && sequence === reportSequence) ElMessage.error('研究結果載入失敗：' + (e?.response?.data?.detail || e.message))
+  } finally { if (alive && sequence === reportSequence) loading.value = false }
+}
+
+function schedule() {
+  clearTimeout(poll)
+  if (alive) poll = setTimeout(() => refreshStatus(true), 2000)
+}
+
+async function refreshStatus(refreshReport = false) {
+  if (checking.value) return
+  checking.value = true
+  try {
+    const previous = job.value
+    const data = await getDecisionResearchStatus()
+    if (!alive) return
+    job.value = data
+    jobError.value = ''
+    if (refreshReport && ((data.status === 'completed' && (previous.status === 'running' || previous.job_id !== data.job_id)) ||
+      (previous.external_running && !data.external_running))) await load()
+    if (data.status === 'running' || data.external_running) schedule()
+  } catch (e) {
+    if (!alive) return
+    jobError.value = e?.response?.data?.detail || '研究狀態暫時無法讀取；連線恢復後可重新讀取。'
+    if (job.value.status === 'running' || job.value.external_running) schedule()
+  } finally { if (alive) checking.value = false }
+}
+
+async function rerun() {
+  if (busy.value || checking.value || job.value.external_running || dateRangeError.value) return
+  starting.value = true
+  const previousId = job.value.job_id
+  jobError.value = ''
+  try {
+    const data = await runDecisionResearch({ start_date: startDate.value, end_date: endDate.value || null })
+    if (!alive) return
+    job.value = data
+    schedule()
+  } catch (e) {
+    if (!alive) return
+    const message = e?.response?.data?.detail || '啟動回應中斷；請查看研究狀態。'
+    // POST 逾時可能已啟動，只查狀態，不能自動再送出重跑。
+    await refreshStatus(true)
+    if (alive && !(job.value.status === 'running' || (job.value.status === 'completed' && job.value.job_id !== previousId))) jobError.value = message
+  } finally { if (alive) starting.value = false }
+}
+
+async function reload() {
+  await Promise.allSettled([load(), refreshStatus()])
+  if (!alive || datesEdited) return
+  const parameters = job.value.status === 'running' ? job.value.parameters : result.value.research_request || job.value.parameters
+  if (parameters?.start_date) {
+    startDate.value = parameters.start_date
+    endDate.value = parameters.end_date || null
+  }
 }
 function draw() {
   if (!chartEl.value) { observer?.disconnect(); chart?.dispose(); chart = null; return }
@@ -62,13 +146,46 @@ function draw() {
       data: (v.curve || []).map(p => [p.date, (p.equity / r.capital - 1) * 100]) })),
   }, true)
 }
-onMounted(load)
-onBeforeUnmount(() => { observer?.disconnect(); chart?.dispose() })
+onMounted(reload)
+onBeforeUnmount(() => { alive = false; clearTimeout(poll); observer?.disconnect(); chart?.dispose() })
 </script>
 
 <template>
   <div v-loading="loading">
-    <div class="title-row"><h2>同版本策略研究</h2><el-button :loading="loading" @click="load">重新讀取</el-button></div>
+    <div class="title-row">
+      <h2>同版本策略研究</h2>
+      <div class="actions">
+        <el-button :loading="loading" @click="reload">重新讀取</el-button>
+        <el-button type="primary" :loading="busy" :disabled="loading || checking || job.external_running || !!dateRangeError" @click="rerun">
+          {{ busy ? '研究執行中…' : '重跑同版本研究' }}
+        </el-button>
+      </div>
+    </div>
+    <el-form inline size="small" class="research-dates" aria-label="研究訊號日期設定">
+      <el-form-item label="訊號起日" for="decision-research-start">
+        <el-date-picker id="decision-research-start" v-model="startDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD"
+          placeholder="選擇起日" :clearable="false" :disabled="busy || job.external_running" :disabled-date="disableFutureDate" @change="dateEdited" />
+      </el-form-item>
+      <el-form-item label="訊號截止日" for="decision-research-end">
+        <el-date-picker id="decision-research-end" v-model="endDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD"
+          placeholder="留空：最新可結算日" :disabled="busy || job.external_running" :disabled-date="disableFutureDate" @change="dateEdited" />
+      </el-form-item>
+    </el-form>
+    <el-alert v-if="dateRangeError" :title="dateRangeError" type="warning" :closable="false" show-icon class="job-status" />
+    <p class="muted run-hint">依選定日期背景重算全市場全部策略，可能耗時數十分鐘以上；100 萬元、允許零股，不套用今日決策的畫面篩選。截止日只限制新訊號，出場仍使用後續行情結算至資料庫最新日；資料尾端 60 個交易日不開新倉，截止日留空時採最新可完整結算的訊號日。</p>
+    <el-alert v-if="jobError" :title="jobError" type="error" :closable="false" show-icon class="job-status" />
+    <el-alert v-if="job.external_running" title="命令列或排程的策略研究／Walk-forward 正在執行，完成後才能重跑。" type="info" :closable="false" show-icon class="job-status" />
+    <el-alert v-else-if="job.status !== 'idle'" :title="job.message" :type="jobAlertType" :closable="false" show-icon class="job-status">
+      <div v-if="job.started_at" class="job-meta">開始：{{ timeText(job.started_at) }}<template v-if="job.finished_at">；結束：{{ timeText(job.finished_at) }}</template></div>
+      <div v-if="job.parameters">本次工作訊號期間：{{ job.parameters.start_date }}～{{ job.parameters.end_date || '最新可完整結算日' }}</div>
+      <div v-if="busy">目前階段：{{ stageLabels[job.stage] || '準備研究' }}。可切換頁面，重新開啟會接回狀態。</div>
+      <div v-if="busy && phasePercent != null" class="phase-progress">
+        <span>此階段 {{ job.completed }}/{{ job.total }}</span>
+        <el-progress :percentage="phasePercent" :stroke-width="8" />
+      </div>
+    </el-alert>
+    <p v-if="result.computed_at" class="muted run-hint">目前報告產生時間：{{ timeText(result.computed_at) }}。重跑成功且版本一致後才替換報告。</p>
+    <p v-if="result.research_request" class="muted run-hint">此報告指定訊號期間：{{ result.research_request.start_date }}～{{ result.research_request.end_date || '最新可完整結算日' }}；實際有資料的訊號期間與結算日如下。</p>
     <el-alert :type="result.status === 'in_sample' ? 'warning' : 'info'" :closable="false" show-icon>
       {{ result.message || '等待研究結果' }}
       <div v-if="result.signal_start">訊號 {{ result.signal_start }}～{{ result.signal_end }}；結算至 {{ result.data_end }}。最後 60 日保留給結算，不開新倉。</div>
@@ -110,6 +227,15 @@ onBeforeUnmount(() => { observer?.disconnect(); chart?.dispose() })
 
 <style scoped>
 .title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions .el-button + .el-button { margin-left: 0; }
+.run-hint { margin: 8px 0 12px; font-size: 13px; }
+.research-dates { margin-top: 16px; }
+.research-dates :deep(.el-form-item) { margin-bottom: 8px; }
+.job-status { margin: 10px 0; }
+.job-meta { margin-top: 4px; }
+.phase-progress { margin-top: 8px; min-width: 220px; max-width: 480px; }
+.phase-progress > span { font-size: 12px; }
 h2 { margin: 0; font-size: 22px; }
 .muted { color: #73767a; line-height: 1.7; }
 .metric-guide { margin-top: 24px; }
@@ -118,4 +244,5 @@ h2 { margin: 0; font-size: 22px; }
 .metric-definition-table :deep(.cell) { line-height: 1.7; padding-top: 5px; padding-bottom: 5px; }
 .metric-guide .metric-note { font-size: 13px; }
 .chart { width: 100%; height: 420px; margin-top: 20px; }
+@media (max-width: 700px) { .title-row { align-items: flex-start; gap: 12px; flex-direction: column; } }
 </style>

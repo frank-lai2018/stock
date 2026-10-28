@@ -2,6 +2,7 @@
 from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict
 
 from .. import decision_center, decision_combinations, decision_themes, entry_conditions, growth_quality, holder_data, lin_bojin, research_results
 from ..scan_cache import ScanCache
@@ -13,6 +14,33 @@ router = APIRouter(prefix="/api", tags=["decision"])
 @router.get("/screen/daily-decision/research")
 def decision_research():
     return research_results.load_report()
+
+
+@router.get("/screen/daily-decision/research/status")
+def decision_research_status():
+    from .. import research_jobs
+    return research_jobs.status()
+
+
+class ResearchRunRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    start_date: str = "2024-07-01"
+    end_date: str | None = None
+
+
+@router.post("/screen/daily-decision/research/run", status_code=202)
+def run_decision_research(request: ResearchRunRequest | None = None):
+    from .. import research_jobs
+    try:
+        request = request or ResearchRunRequest()
+        parameters = research_jobs.normalize_dates(request.start_date, request.end_date)
+        return research_jobs.start(**parameters)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    except research_jobs.ResearchBusy as exc:
+        raise HTTPException(409, str(exc)) from None
+    except (OSError, RuntimeError) as exc:
+        raise HTTPException(503, "研究無法啟動：" + research_jobs.redact(exc)) from None
 
 
 @router.get("/screen/daily-decision/growth-research")

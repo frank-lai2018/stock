@@ -21,6 +21,7 @@ import sys
 import time
 from bisect import bisect_right
 from datetime import date, timedelta
+from app.research_jobs import report_progress
 
 HORIZON = 20
 COST = 0.006
@@ -272,8 +273,7 @@ def scan_candidates(D, workers):
         for i, rows in enumerate(pool.imap_unordered(run_chunk, tasks), 1):
             for t, cand in rows:
                 by_date.setdefault(t, []).append(cand)
-            if i % 8 == 0 or i == len(tasks):
-                print(f"  掃描 {i}/{len(tasks)} 組（{time.time()-t0:.0f}s）", flush=True)
+            report_progress("scan", f"掃描 {i}/{len(tasks)} 組（{time.time()-t0:.0f}s）", i, len(tasks))
     return by_date
 
 
@@ -291,7 +291,7 @@ def evaluate(D, by_date, combos):
     bars = price_bars(D["px"])
     empty = {"items": [], "stock_ids": set(), "industry_counts": {}}
     picks, bench_cache = [], {}
-    for d in sorted(by_date):
+    for day_number, d in enumerate(sorted(by_date), 1):
         scan = {"as_of": d.isoformat(), "items": by_date[d], "scanned": len(by_date[d])}
         for mode, gate in combos:
             resp = decision_center.build_decision_response(scan, [], empty, mode=mode, market=D["market"].get(d),
@@ -322,6 +322,8 @@ def evaluate(D, by_date, combos):
                               "excess": fill["net_return"] - benchmark if fill["net_return"] is not None else None,
                               "top10_60d": bool(D["winner_rank"].at[d, sid] >= 0.9),
                               "up30_60d": bool(D["forward60"].at[d, sid] >= 0.3)})
+        if day_number % 25 == 0 or day_number == len(by_date):
+            report_progress("evaluate", f"訊號成交模擬 {day_number}/{len(by_date)} 個交易日", day_number, len(by_date))
     return pd.DataFrame(picks)
 
 
@@ -368,18 +370,27 @@ def main():
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 
+    from app import research_results
+    initial_fingerprint = research_results.fingerprint()
+    report_progress("loading", "正在載入歷史股價、財報與指數，計算選股特徵…")
     D = load_all(date.fromisoformat(args.start))
     if args.end:
         end = date.fromisoformat(args.end)
         D["sig_idx"] = [i for i in D["sig_idx"] if D["dates"][i] <= end]
     if not D["sig_idx"]:
         raise SystemExit("沒有完整 60 日可結算的訊號窗口")
+    report_progress("scan", "正在掃描全市場歷史訊號…")
     by_date = scan_candidates(D, max(1, args.workers))
     combos = variants()
+    report_progress("evaluate", "正在逐日模擬訊號成交與出場…")
     P = evaluate(D, by_date, combos)
     report(P, D, by_date, combos)
     from app import research_results
     result = research_results.build_report(D, by_date, combos, P, args.capital, args.lot_size)
+    if research_results.fingerprint() != initial_fingerprint:
+        raise SystemExit("執行期間策略程式已變更，未保存報告，請重跑。")
+    result["fingerprint"] = initial_fingerprint
+    report_progress("saving", "策略組合計算完成，正在儲存研究報告…")
     research_results.save_report(result, args.report_json)
     if args.out:
         P.to_csv(args.out, index=False, encoding="utf-8-sig")
@@ -387,4 +398,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from app.research_jobs import research_lock, ResearchBusy
+    try:
+        with research_lock():
+            main()
+    except ResearchBusy as exc:
+        raise SystemExit(str(exc)) from None

@@ -54,6 +54,10 @@ export const getDailyDecisionHistory = (params = {}) =>
   api.get('/screen/daily-decision/history', { params }).then((r) => r.data)
 export const getDecisionResearch = () =>
   api.get('/screen/daily-decision/research').then((r) => r.data)
+export const getDecisionResearchStatus = () =>
+  api.get('/screen/daily-decision/research/status', { timeout: 15000 }).then((r) => r.data)
+export const runDecisionResearch = (params = {}) =>
+  api.post('/screen/daily-decision/research/run', params, { timeout: 15000 }).then((r) => r.data)
 export const getGrowthResearch = () =>
   api.get('/screen/daily-decision/growth-research').then((r) => r.data)
 // 週線突破（實驗）：週線趨勢＋週收盤突破，日線找進場點

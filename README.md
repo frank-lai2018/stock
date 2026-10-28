@@ -1,5 +1,9 @@
 # 台股選股系統 — 起手骨架（Python + PostgreSQL/pgvector + RAG）
 
+## 2026-10 決策與維運更新
+
+- 今日決策中心 → 策略研究 →「同版本策略研究」可自訂「訊號起日／訊號截止日」，再按「重跑同版本研究」。起日預設 2024-07-01，截止日留空採最新可完整結算的訊號日；截止日只限制新訊號，出場仍使用後續行情結算至資料庫最新日。日期不可顛倒、無效或晚於台灣今天。後端以獨立程序執行 `backtest_decision_center.py --start ... --end ...`（未指定截止日則不帶 --end），100萬元、允許零股，不使用瀏覽器的臨時篩選。日期保存於工作狀態及報告的 `research_request`，頁面分別顯示指定期間、實際訊號期間及結算日，重新開啟會帶回已保存的日期。顯示各階段進度，完成後自動重新讀取；關閉頁面或 API reload 不會主動停止工作。跨分頁、命令列及 nightly Walk-forward 共用防重鎖，失敗或版本變動時保留原報告。狀態與日誌在 `stockselect/backend/.local/decision_research/`；開頁與「重新讀取」不會重跑，這個按鈕也不會發 LINE 或執行 Walk-forward。
+
 > 對應 [skill_gap_checklist.md](../skill_gap_checklist.md) 第 1～2 項、[stock_screener.md](../stock_screener.md) 第 0～3 期。
 > 目的：**最小但正確**地把「抓資料 → 入庫 → RAG 報告」跑通。先求正確（還原價、point-in-time、發布時間），不求完整。
 
