@@ -20,6 +20,7 @@ import json
 import os
 import re
 import ssl
+import time
 import urllib.request
 from datetime import date
 
@@ -139,9 +140,14 @@ def existing_codes(out_root):
             if os.path.isdir(os.path.join(out_root, n)) and CODE_RE.match(n)}
 
 
-def run(date_iso, out=r"H:\data", include_all=False, only=None):
+class NoData(Exception):
+    """應為交易日，上市或上櫃卻沒有資料（官方尚未公布或端點異常）。"""
+
+
+def run(date_iso, out=r"H:\data", include_all=False, only=None, require=False):
     """更新指定交易日全市場股價、併入各股月檔；回傳「有更新的股號」sorted list。
        include_all=True 連新股/ETF 建檔；only=可迭代股號 → 只更新這幾檔（其餘略過）。
+       require=True：上市或上櫃任一邊沒資料就丟 NoData，不寫任何月檔（應為交易日時用，免得安靜地當成休市）。
        供 daily_update.py 直接呼叫（拿回更新清單，只對這些檔重算還原/入庫）。"""
     y, m, d = (int(x) for x in date_iso.split("-"))
     ymd = f"{y}{m:02d}{d:02d}"
@@ -155,8 +161,12 @@ def run(date_iso, out=r"H:\data", include_all=False, only=None):
     def want(code):
         return (only is None or code in only) and (keep is None or code in keep)
 
-    # 上市（TWSE）
     tw = parse_twse_daily(http_get(TWSE_URL.format(ymd=ymd)))
+    tp = parse_tpex_daily(http_get(TPEX_URL.format(y=y, m=m, d=d)))
+    if require and not (tw and tp):
+        raise NoData(f"上市 {len(tw)} 筆、上櫃 {len(tp)} 筆")
+
+    # 上市（TWSE）
     for code, cells in tw.items():
         if not want(code):
             continue
@@ -170,7 +180,6 @@ def run(date_iso, out=r"H:\data", include_all=False, only=None):
         updated.append(code)
 
     # 上櫃（TPEx）
-    tp = parse_tpex_daily(http_get(TPEX_URL.format(y=y, m=m, d=d)))
     for code, row in tp.items():
         if not want(code):
             continue
@@ -182,6 +191,18 @@ def run(date_iso, out=r"H:\data", include_all=False, only=None):
         updated.append(code)
 
     return sorted(set(updated))
+
+
+def run_required(date_iso, out=r"H:\data", include_all=False, only=None, retries=0, wait=600, sleep=time.sleep):
+    """應為交易日時用：任一市場沒資料就等 wait 秒重抓，重試用完仍沒有 → 丟 NoData。"""
+    for attempt in range(retries + 1):
+        try:
+            return run(date_iso, out, include_all, only, require=True)
+        except NoData as e:
+            if attempt == retries:
+                raise
+            print(f"  ⚠️ {e}，{wait // 60} 分鐘後重試（{attempt + 1}/{retries}）")
+            sleep(wait)
 
 
 def main():

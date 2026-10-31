@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 from app import pipeline_health
 
@@ -12,6 +13,7 @@ if str(ROOT) not in sys.path:
 spec=importlib.util.spec_from_file_location("nightly_operations_under_test",ROOT/"nightly.py")
 nightly=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(nightly)
+import update_prices
 
 
 class NightlyOperationsTest(unittest.TestCase):
@@ -30,6 +32,39 @@ class NightlyOperationsTest(unittest.TestCase):
         command=nightly.build_cmd("walkforward",date(2026,10,25),"test-dsn",{})
         self.assertIn("--walk-forward-only",command)
         self.assertEqual(command[command.index("--dsn")+1],"test-dsn")
+
+    def test_daily_requires_data_only_when_market_should_have_published(self):
+        trading,closed=lambda d:None,lambda d:"週末休市"
+        evening=datetime(2026,11,2,21,20)
+        self.assertEqual(nightly.daily_flags(date(2026,11,2),evening,trading),["--require-data","--retries","3"])
+        self.assertEqual(nightly.daily_flags(date(2026,11,2),datetime(2026,11,2,10),trading),[])  # 白天手動跑：行情未公布
+        self.assertEqual(nightly.daily_flags(date(2026,10,30),evening,trading),["--require-data"])  # 補跑過去日期不重試
+        self.assertEqual(nightly.daily_flags(date(2026,11,2),evening,closed),[])
+        command=nightly.build_cmd("daily",date(2026,11,2),"test-dsn",{"flags":["--require-data"]})
+        self.assertEqual(command[-1],"--require-data")
+
+    def test_backfill_finds_open_days_missing_from_database(self):
+        holidays={date(2026,10,23):"颱風停市",date(2026,10,26):"光復節補假"}
+        closed=lambda d:"週末休市" if d.weekday()>=5 else holidays.get(d)
+        loaded={date(2026,10,20),date(2026,10,21),date(2026,10,22),date(2026,10,28),date(2026,10,29)}
+        self.assertEqual(nightly.missing_trading_days(date(2026,10,30),loaded,closed,days=10),[date(2026,10,27)])
+        self.assertEqual(next(job[0] for job in nightly.plan_jobs(date(2026,11,2),{},None)),"backfill")
+
+    def test_one_empty_market_is_not_treated_as_a_holiday(self):
+        with patch.object(update_prices,"http_get",return_value=b""), \
+             patch.object(update_prices,"parse_twse_daily",return_value={"2330":[]}), \
+             patch.object(update_prices,"parse_tpex_daily",return_value={}), \
+             patch.object(update_prices,"merge") as merge:
+            waits=[]
+            with self.assertRaises(update_prices.NoData):
+                update_prices.run_required("2026-11-02","unused",include_all=True,retries=2,wait=600,sleep=waits.append)
+        self.assertEqual(waits,[600,600])
+        merge.assert_not_called()
+
+    def test_required_prices_return_once_data_arrives(self):
+        with patch.object(update_prices,"run",side_effect=[update_prices.NoData("上櫃 0 筆"),["2330"]]) as run:
+            self.assertEqual(update_prices.run_required("2026-11-02",retries=3,sleep=lambda s:None),["2330"])
+        self.assertEqual(run.call_count,2)
 
 
 if __name__=="__main__":

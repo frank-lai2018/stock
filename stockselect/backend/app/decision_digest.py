@@ -333,4 +333,4 @@ def failure_text(requested_date, reasons, gate="breakout"):
     return fit_text("⚠️ 台股選股通知：更新未完成\n"
                     f"排程日期：{requested_date}\n策略：{STRATEGIES[gate]}＋趨勢持有60日\n"
                     + "\n".join("• " + reason for reason in reasons)
-                    + "\n本次不提供新買點，請查看電腦排程紀錄；修復並重跑後可補送日報。")
+                    + "\n本次不提供新買點，請查看電腦 logs 資料夾當天的 nightly 日誌；修復並重跑後可補送日報。")

@@ -12,6 +12,7 @@ r"""daily_update.py — 每日一鍵：更新當日股價 → 官方除權息/�
 為什麼要照這順序：跳過 (3)，load_to_db 讀不到當天的還原價 → price_daily 就缺這一天；(2) 要在 (3) 之前，
 當天的除權息才會用官方數字還原（(2) 失敗不中斷：當天改用 FinMind 股利後備，下次自動補抓、(4) 會整段重灌）。
 非交易日 (1) 會回空 → 自動跳過後續。全部可重跑（月檔依日期去重、DB upsert）。
+--require-data（nightly 判定應開市時才帶）：上市或上櫃任一邊沒資料不當成休市，依 --retries 重試，仍沒有就失敗離開。
 
 連線（要入庫才需要）：設環境變數 DATABASE_URL，或帶 --dsn。
 用法：
@@ -80,6 +81,10 @@ def main():
     ap.add_argument("--skip-chips", action="store_true", help="略過步驟 5（法人/融資/PER）")
     ap.add_argument("--skip-index", action="store_true", help="略過步驟 6（大盤/櫃買價格指數）")
     ap.add_argument("--workers", type=int, default=0, help="步驟 3 重算還原價的平行核心數（0=自動 CPU 數）")
+    ap.add_argument("--require-data", action="store_true",
+                    help="應為交易日：上市或上櫃任一邊沒資料就重試，仍沒有則失敗（不當成休市）")
+    ap.add_argument("--retries", type=int, default=0, help="--require-data 沒資料時的重試次數（預設 0）")
+    ap.add_argument("--retry-wait", type=int, default=600, help="重試間隔秒數（預設 600＝10 分鐘）")
     args = ap.parse_args()
     args.dsn = clean_dsn(args.dsn)
 
@@ -109,7 +114,14 @@ def main():
 
     # 1) 更新當日股價（併入月檔）
     print("\n[1/6] 更新股價 …")
-    codes = up.run(args.date, args.out, args.all, args.only)
+    if args.require_data:
+        try:
+            codes = up.run_required(args.date, args.out, args.all, args.only, args.retries, args.retry_wait)
+        except up.NoData as e:
+            raise SystemExit(f"  ✗ {args.date} 應為交易日，但{e}（已重試 {args.retries} 次）；"
+                             "不當成休市，請確認官方是否臨時停市")
+    else:
+        codes = up.run(args.date, args.out, args.all, args.only)
     print(f"  當日有更新：{len(codes)} 檔")
     lap("1 股價")
     if not codes:

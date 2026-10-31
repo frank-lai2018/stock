@@ -4,8 +4,8 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   python nightly.py --dsn "postgresql://frank:pwd@localhost:5432/twstock"
 （或設環境變數 DATABASE_URL / FINMIND_TOKEN 後直接 python nightly.py）
 
-補跑（例：漏了 9/3、9/4 兩個交易日）：依日期先後跑，只有最後一天讓它 refresh
-（還原價是累積計算的，順序不可顛倒；mv_stock_snapshot 刷新一次要 ~200 秒，不必每天刷）：
+補跑：完整 nightly 會先自動補近 14 天缺漏的交易日（見下方 backfill）。更早的缺口才手動補（例：漏了 9/3、9/4
+兩個交易日）：依日期先後跑，只有最後一天讓它 refresh（mv_stock_snapshot 刷新一次要 ~200 秒，不必每天刷）：
   python nightly.py --only daily --date 2026-09-03 --skip-refresh
   python nightly.py --only daily --date 2026-09-04
 連線字串請走環境變數，別寫進這個檔（本檔有進版控）：
@@ -13,8 +13,12 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   或每條指令帶 --dsn "$env:DATABASE_URL"
 
 它管理的工作與排程規則：
+  backfill   排在 daily 前：補抓近 14 天「官方休市表判定應開市、price_daily 卻沒有資料」的交易日（電腦沒開、
+               端點晚到或當晚失敗），依日期先後各跑一次 daily_update。非必要工作，失敗只在 LINE 日報列警告。
   daily      每晚都跑 daily_update.py（股價+官方除權息/減資/分割+還原價+法人+融資+PER）；非交易日腳本自己會跳過。
                還原價以上市櫃官方表為主（fetch_corp_actions.py，每晚 9 個請求），還原因子有變的股票自動整段重灌。
+               官方休市表判定應開市、且已過 20:00 時，上市或上櫃任一邊沒資料不當成休市：每 10 分鐘重試、
+               最多 3 次，仍沒有就失敗（必要工作失敗 → LINE 改發更新告警）。
   holderdist 每晚檢查 update_holderdist.py（集保股權分散；TDCC 週資料，idempotent 自動抓最新週 + 存快照）。
   revenue    每月 11~20 號跑 update_revenue.py（月營收；cheap，順便補晚申報者）。
   quarterly  每晚跑 update_fundamentals_opendata.py（TWSE/櫃買 opendata 當期財報，全市場
@@ -65,6 +69,7 @@ import json
 import os
 import subprocess
 from collections import deque
+from stockselect.backend.app.notification_calendar import closed_reason
 from stockselect.backend.app.pipeline_monitor import recording, track
 import sys
 import tempfile
@@ -113,9 +118,10 @@ def save_state(state):
 # FINMIND_MAX_PER_HOUR=550）就得睡到視窗釋放 → 平常上班日晚上跑不完，一律排週日。
 #   capreduction / dividend 各 1 資料集 ≈ 2,300 次 ≈ 4~5hr（兩者同日跑則共用額度，會接著排隊）
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
-JOBS = ["daily", "holderdist", "revenue", "quarterly", "dividend",
+JOBS = ["backfill", "daily", "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
         "renko", "backtest", "walkforward"]   # --only / --skip 可指定的工作名
+BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
 
 HEAVY_DAY = {"capreduction": 6, "dividend": 6}   # 6=週日（季報已改走 opendata，不再是重工作）
 HEAVY_NAME = {"capreduction": "減資", "dividend": "股利"}
@@ -163,9 +169,13 @@ def plan_jobs(d, state, only, skip=()):
     skip：本次要略過的工作（--skip）；用於「今晚不想跑某支重工作，但其他照跑」。"""
     jobs = []
 
+    # backfill：先補近 BACKFILL_DAYS 天缺漏的交易日，daily 再接著抓今天（還原價與入庫依日期先後）
+    run = only in (None, "backfill")
+    jobs.append(("backfill", f"補抓近 {BACKFILL_DAYS} 天缺漏的交易日（非必要工作）", run, {}))
+
     # daily：每晚都跑
     run = only in (None, "daily")
-    jobs.append(("daily", "每晚固定（非交易日自動跳過）", run, {}))
+    jobs.append(("daily", "每晚固定（休市日自動跳過；應開市卻沒資料會重試，仍沒有則失敗）", run, {}))
 
     # holderdist：集保股權分散（TDCC 週資料；便宜且 idempotent，每晚檢查自動抓最新週）
     run = only in (None, "holderdist")
@@ -348,10 +358,49 @@ def refresh_snapshot(dsn):
         return False, str(e)[:150]
 
 
+def daily_flags(d, now=None, closed=closed_reason):
+    """官方休市表判定開市、且排程日已過 20:00（行情應已公布）→ 要求兩市場都有資料，當天重試 3 次；
+    過去日期（手動補跑）不重試。休市日、未來日期、白天手動跑當天照舊：沒資料就略過。"""
+    now = now or datetime.now()
+    if closed(d) or d > now.date() or (d == now.date() and now.hour < 20):
+        return []
+    return ["--require-data"] + (["--retries", "3"] if d == now.date() else [])
+
+
+def missing_trading_days(d, loaded, closed=closed_reason, days=BACKFILL_DAYS):
+    """d 之前 days 天內，官方休市表判定應開市、price_daily 卻沒有資料的日期（由舊到新）。"""
+    window = (d - timedelta(days=n) for n in range(days, 0, -1))
+    return [x for x in window if x not in loaded and not closed(x)]
+
+
+def backfill(d, dsn, closed=closed_reason):
+    """依日期先後補抓缺漏的交易日，每天各跑一次完整 daily_update（股價、還原、入庫、籌碼、指數）。"""
+    import psycopg2
+    conn = psycopg2.connect(dsn)
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT DISTINCT trade_date FROM price_daily WHERE trade_date >= %s AND trade_date < %s",
+                    (d - timedelta(days=BACKFILL_DAYS), d))
+        loaded = {r[0] for r in cur.fetchall()}
+    finally:
+        conn.close()
+    missing = missing_trading_days(d, loaded, closed)
+    if not missing:
+        print(f"    近 {BACKFILL_DAYS} 天沒有缺漏的交易日")
+        return 0
+    print(f"    缺 {len(missing)} 個交易日：{'、'.join(map(str, missing))}")
+    rc = 0
+    for day in missing:
+        rc = max(rc, run_cmd([sys.executable, DAILY, "--date", day.isoformat(), "--dsn", dsn, "--require-data"]))
+    if rc:
+        print("    ⚠️ 仍有日期補不到；若當天其實是臨時停市（颱風等），請加進 stockselect/backend/market_closures.json")
+    return rc
+
+
 def build_cmd(job, d, dsn, extra):
     di = d.isoformat()
     if job == "daily":
-        return [sys.executable, DAILY, "--date", di, "--dsn", dsn]
+        return [sys.executable, DAILY, "--date", di, "--dsn", dsn, *extra.get("flags", [])]
     if job == "revenue":
         return [sys.executable, REVENUE, "--dsn", dsn]
     if job == "holderdist":
@@ -508,7 +557,12 @@ def main():
             print(f"\n----- {job} -----")
             try:
                 cwd = BACKTEST_DIR if job in ("backtest", "renko", "walkforward") else HERE
-                rc = run_cmd(build_cmd(job, d, args.dsn, extra), cwd=cwd)
+                if job == "backfill":
+                    rc = backfill(d, args.dsn)
+                else:
+                    if job == "daily":
+                        extra = {**extra, "flags": daily_flags(d)}
+                    rc = run_cmd(build_cmd(job, d, args.dsn, extra), cwd=cwd)
             except Exception as e:
                 rc, msg = 1, str(e)[:120]
                 print(f"    例外：{msg}")
