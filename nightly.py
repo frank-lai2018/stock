@@ -64,6 +64,8 @@ import argparse
 import json
 import os
 import subprocess
+from collections import deque
+from stockselect.backend.app.pipeline_monitor import recording, track
 import sys
 import tempfile
 from datetime import date, datetime, timedelta
@@ -85,6 +87,7 @@ USPRICE = os.path.join(US_DIR, "fetch_us_prices.py")           # 美股日線 �
 USTHEME = os.path.join(US_DIR, "build_us_theme_daily.py")      # 美股題材熱度 → us_theme_daily＋美台對照
 BACKTEST_DIR = os.path.join(HERE, "stockselect", "backend")   # 回測腳本在後端（需 import app）
 BACKTEST = os.path.join(BACKTEST_DIR, "backtest_patterns.py")
+WALK_FORWARD = os.path.join(BACKTEST_DIR, "backtest_decision_center.py")
 RENKO = os.path.join(BACKTEST_DIR, "renko_etl.py")            # 磚形圖狀態（同樣需 import app）
 DECISION_CAPTURE = os.path.join(BACKTEST_DIR, "capture_daily_decisions.py")
 LINE_NOTIFY = os.path.join(BACKTEST_DIR, "notify_daily_decision.py")
@@ -112,7 +115,7 @@ def save_state(state):
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
 JOBS = ["daily", "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
-        "renko", "backtest"]   # --only / --skip 可指定的工作名
+        "renko", "backtest", "walkforward"]   # --only / --skip 可指定的工作名
 
 HEAVY_DAY = {"capreduction": 6, "dividend": 6}   # 6=週日（季報已改走 opendata，不再是重工作）
 HEAVY_NAME = {"capreduction": "減資", "dividend": "股利"}
@@ -296,6 +299,9 @@ def plan_jobs(d, state, only, skip=()):
         run, why = False, "本次 --only 指定其他工作"
     jobs.append(("backtest", why, run, {"label": wl}))
 
+    run = only == "walkforward" or (only is None and d.weekday() == 6 and state.get("walkforward") != wl)
+    jobs.append(("walkforward", "週日滾動驗證（重工作；成功後本週略過）", run, {"label": wl}))
+
     if skip:            # --skip 最後統一蓋掉，語意單純：不管排程怎麼判，指定的就是不跑
         jobs = [(j, "--skip 指定略過" if j in skip else why, run and j not in skip, e)
                 for j, why, run, e in jobs]
@@ -307,7 +313,22 @@ def plan_jobs(d, state, only, skip=()):
 def run_cmd(cmd, cwd=HERE):
     shown = ["[已隱藏連線字串]" if i and cmd[i - 1] == "--dsn" else value for i, value in enumerate(cmd)]
     print(f"    $ {' '.join(shown)}")
-    return subprocess.run(cmd, cwd=cwd).returncode
+    name = os.path.splitext(os.path.basename(cmd[1]))[0]
+    if "--strategy" in cmd:
+        name += "/" + cmd[cmd.index("--strategy") + 1]
+    with track(name) as step:
+        tail = deque(maxlen=12)
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = "utf-8"
+        with subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, encoding="utf-8", errors="replace") as process:
+            for line in process.stdout:
+                print(line, end="")
+                tail.append(line.strip())
+            step["returncode"] = process.wait()
+        if step["returncode"]:
+            step["error"] = " | ".join(tail)
+        return step["returncode"]
 
 
 def refresh_snapshot(dsn):
@@ -359,6 +380,10 @@ def build_cmd(job, d, dsn, extra):
         return [sys.executable, RENKO]             # 同 backtest：cwd=BACKTEST_DIR 才 import 得到 app
     if job == "backtest":
         return [sys.executable, BACKTEST]          # 讀 backend/.env 的 DATABASE_URL；cwd=BACKTEST_DIR
+    if job == "walkforward":
+        backend_python = os.path.join(BACKTEST_DIR, ".venv", "Scripts" if os.name == "nt" else "bin", "python.exe" if os.name == "nt" else "python")
+        return [backend_python if os.path.isfile(backend_python) else sys.executable,
+                WALK_FORWARD, "--walk-forward-only", "--dsn", dsn]
     raise ValueError(job)
 
 
@@ -476,35 +501,39 @@ def main():
     if not args.dsn:
         raise SystemExit("需要 --dsn 或環境變數 DATABASE_URL")
 
-    print("\n開始執行：")
-    results = []
-    for job, extra in to_run:
-        print(f"\n----- {job} -----")
-        try:
-            cwd = BACKTEST_DIR if job in ("backtest", "renko") else HERE
-            rc = run_cmd(build_cmd(job, d, args.dsn, extra), cwd=cwd)
-        except Exception as e:
-            rc, msg = 1, str(e)[:120]
-            print(f"    例外：{msg}")
-        ok = rc == 0
-        results.append((job, ok))
-        if ok and job in ("quarterly", "dividend", "capreduction", "backtest", "tpexchain", "etfbacktest"):   # 成功才記狀態，避免跨夜重跑
-            state[job] = extra["label"]
-            state.setdefault("last_run", {})[job] = f"{args.date} {datetime.now():%H:%M:%S}"
-            save_state(state)
-        print(f"    → {'成功' if ok else f'失敗 (rc={rc})'}")
+    with recording(d) as journal:
+        print("\n開始執行：")
+        results = []
+        for job, extra in to_run:
+            print(f"\n----- {job} -----")
+            try:
+                cwd = BACKTEST_DIR if job in ("backtest", "renko", "walkforward") else HERE
+                rc = run_cmd(build_cmd(job, d, args.dsn, extra), cwd=cwd)
+            except Exception as e:
+                rc, msg = 1, str(e)[:120]
+                print(f"    例外：{msg}")
+            ok = rc == 0
+            results.append((job, ok))
+            if ok and job in ("quarterly", "dividend", "capreduction", "backtest", "tpexchain", "etfbacktest", "walkforward"):   # 成功才記狀態，避免跨夜重跑
+                state[job] = extra["label"]
+                state.setdefault("last_run", {})[job] = f"{args.date} {datetime.now():%H:%M:%S}"
+                save_state(state)
+            print(f"    → {'成功' if ok else f'失敗 (rc={rc})'}")
 
-    # 刷新選股視圖（讓選股器同步今天更新的資料）
-    if not args.skip_refresh:
-        print("\n----- refresh mv_stock_snapshot -----")
-        ok, err = refresh_snapshot(args.dsn)
-        results.append(("refresh", ok))
-        print("    → " + ("已刷新 ✓" if ok else f"刷新失敗（{err}）；若尚未建視圖請先跑 stockselect/sql/mv_stock_snapshot.sql"))
-        capture_and_notify(args.dsn, d, results, notify=notify)
+        # 刷新選股視圖（讓選股器同步今天更新的資料）
+        if not args.skip_refresh:
+            print("\n----- refresh mv_stock_snapshot -----")
+            with track("refresh") as step:
+                ok, err = refresh_snapshot(args.dsn)
+                step["returncode"], step["error"] = (0 if ok else 1), err
+            results.append(("refresh", ok))
+            print("    → " + ("已刷新 ✓" if ok else f"刷新失敗（{err}）；若尚未建視圖請先跑 stockselect/sql/mv_stock_snapshot.sql"))
+            capture_and_notify(args.dsn, d, results, notify=notify)
 
-    print("\n=== nightly 完成 ===")
-    for job, ok in results:
-        print(f"  {job:10} {'✓' if ok else '✗ 失敗'}")
+        print("\n=== nightly 完成 ===")
+        for job, ok in results:
+            print(f"  {job:10} {'✓' if ok else '✗ 失敗'}")
+        journal.finish(results)
     if any(not ok for _, ok in results):
         sys.exit(1)                                      # 有失敗 → 非 0 離開，方便排程器告警
 

@@ -7,6 +7,7 @@ python notify_daily_decision.py                 # 僅當日行情可補送，休
 python notify_daily_decision.py --strategy lin_bojin --dry-run  # 強哥策略唯讀預覽
 """
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -14,6 +15,23 @@ from datetime import date, datetime
 from pathlib import Path
 
 from app import line_notify
+
+
+def append_agent_report(text, path, snapshot):
+    """只附加與本次通知快照完全一致的研究，不動原日報或推播防重 key。"""
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, default=str, allow_nan=False)
+        if (report.get("version") != "aftermarket-agent-v1" or report.get("profile") != snapshot["profile"]
+                or report.get("as_of") != snapshot["response"]["as_of"]
+                or report.get("source_hash") != hashlib.sha256(raw.encode("utf-8")).hexdigest()
+                or not isinstance(report.get("line_text"), str)):
+            raise ValueError("agent report mismatch")
+        room = 4900 - len(text.encode("utf-16-le")) // 2 - 2
+        addition = line_notify.fit_text(report["line_text"], max_units=min(room, 1200))
+        return text + "\n\n" + addition
+    except (OSError, ValueError, KeyError, TypeError):
+        return text + "\n\n⚠️ Agent 研究附件不符或不可讀；原策略日報已保留。"
 
 
 def main(argv=None):
@@ -30,6 +48,7 @@ def main(argv=None):
     actions.add_argument("--test", action="store_true")
     actions.add_argument("--dry-run", action="store_true")
     ap.add_argument("--snapshot", type=Path, help="同次 capture 產生的通知快照")
+    ap.add_argument("--agent-report", type=Path, help="同次 agent/ 產生的強哥研究附件")
     ap.add_argument("--failed-jobs", default="", help="必要資料更新失敗的工作名，逗號分隔")
     ap.add_argument("--warning-jobs", default="", help="其他更新未完成的工作名，逗號分隔")
     args = ap.parse_args(argv)
@@ -111,6 +130,8 @@ def main(argv=None):
             if not args.dry_run and response.get("scanned", 0) <= 0:
                 failures.append("沒有可用的選股母體資料")
             text = (digest.failure_text(requested, failures, gate=args.strategy) if failures else digest.render_digest(snapshot, warnings))
+            if args.agent_report and args.strategy == "lin_bojin" and not failures:
+                text = append_agent_report(text, args.agent_report, snapshot)
             key = f"{'failure' if failures else 'daily'}/{requested}/{profile}"
         if args.dry_run:
             print("[預覽：未推播、未寫入決策紀錄]\n" + text)

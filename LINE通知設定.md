@@ -61,6 +61,16 @@
 
 ## 檢查、預覽與測試
 
+### 手動盤後研究 Agent
+
+Agent 已改為手動啟動，不隨夜間流程執行，也不自動附加研究到 LINE。原本兩則策略日報與防重機制照常。
+
+在今日決策中心最上方按「執行 Agent」，即可保存並查看入選原因、財報與量價事實及前次名單比較。預設不使用 AI；要 AI 判讀時先勾選「使用 AI 判讀」。完整報告保存於 `agent/.local/reports/`。開頁面或重新整理只讀取狀態，不會執行研究。
+
+AI 使用 `OPENAI_API_KEY`，選填 `STOCK_AGENT_MODEL`（預設 `gpt-5-mini`）。AI 呼叫使用獨立 API 額度；缺少設定或 API 失敗時改為規則報告，原策略通知仍持續。行情／選股快照未完成刷新時不產生正常研究。Agent 不調整策略、不配置部位或下單；研究候選同樣要求最新單季 EPS >0。
+
+在根目錄執行 `python -m agent --dry-run` 可唯讀預覽，預設不呼叫 AI、不保存、不推播。完整設定及程式說明見 [agent/README.md](agent/README.md)。
+
 以下在 `stockselect/backend` 執行，Python 需有後端與夜間更新所需的套件；本機已驗證可用 `D:\python\3.13.13\python.exe`。
 
 ```powershell

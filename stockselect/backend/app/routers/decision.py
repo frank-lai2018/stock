@@ -4,7 +4,7 @@ from datetime import date, datetime, timezone
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
 
-from .. import decision_center, decision_combinations, decision_themes, entry_conditions, growth_quality, holder_data, lin_bojin, research_results
+from .. import db, decision_center, decision_combinations, decision_snapshots, decision_themes, entry_conditions, growth_quality, holder_data, lin_bojin, research_results, strategy_policy
 from ..scan_cache import ScanCache
 
 
@@ -48,11 +48,22 @@ def growth_research():
     from .. import growth_research
     return growth_research.load_report()
 
+
+@router.get("/screen/daily-decision/walk-forward")
+def walk_forward_research():
+    from .. import walk_forward
+    return walk_forward.load_report()
+
 _scan_cache = ScanCache(ttl=300, max_entries=20)
 
 
-def _cached_scan(**kwargs):
-    return _scan_cache.get(decision_center.scan_market, **kwargs)
+def _cached_scan(force=False, **kwargs):
+    generation = db.query("SELECT (SELECT max(as_of_date) FROM mv_stock_snapshot) AS snapshot,"
+                          "(SELECT max(trade_date) FROM price_daily) AS price")[0]
+    def compute(generation, **params):
+        saved = None if force else decision_snapshots.reuse_scan(params, generation)
+        return saved if saved is not None else decision_center.scan_market(**params)
+    return _scan_cache.get(compute, force=force, generation=(generation["snapshot"], generation["price"]), **kwargs)
 
 
 @router.get("/screen/daily-decision")
@@ -66,7 +77,8 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
                    mode: str = decision_center.DEFAULT_MODE, gate: str = decision_center.DEFAULT_GATE,
                    available_capital: float | None = None, max_total_positions: int = 10,
                    max_total_risk_pct: float = 4, theme_codes: str | None = None,
-                   combine: str | None = None, combine_logic: str = "all", ranking: str = "rs"):
+                   combine: str | None = None, combine_logic: str = "all", ranking: str = "rs",
+                   account_kind: str = "personal", force: bool = False):
     """整合多方突破與多方裸 K，回傳最多 N 檔新倉及未入選原因。
 
     capital 是帳戶淨值；available_capital 是可用現金，未傳入時假設全額可用。
@@ -83,6 +95,8 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
     mode = decision_center.normalize_mode(mode)
     gate = decision_center.normalize_gate(gate)
     try:
+        if account_kind not in ("personal", "model"):
+            raise ValueError("帳戶類別僅支援 personal／model")
         codes = decision_themes.parse_codes(theme_codes)
         conditions = decision_combinations.parse_conditions(combine, combine_logic, mode, gate)
         if ranking not in ("rs", "growth_quality") or (mode == "classic" and ranking != "rs"):
@@ -91,6 +105,7 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
         raise HTTPException(422, str(exc)) from exc
     lookback, expiry = max(1, min(int(lookback), 10)), max(1, min(int(expiry), 10))
     scan = _cached_scan(
+        force=force,
         min_amt=max(0, int(min_amt)), recent=max(1, min(int(recent), 25)),
         lookback=lookback, expiry=expiry,
         eps_min=eps_min, revenue_yoy_min=revenue_yoy_min,
@@ -105,10 +120,14 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
         scan = decision_combinations.filter_scan(scan, conditions, combine_logic, gate)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    # 先結算舊觀察，再建立完整決策畫面；保存時連同入選原因與部位一起留下。
-    settled = decision_center.settle_pending(scan.get("as_of"))
     calibrations = decision_center.calibration_rows(mode)
-    holdings = decision_center.current_holdings()
+    holdings = strategy_policy.empty_holdings() if account_kind == "model" else decision_center.current_holdings()
+    if account_kind == "model":
+        fixed = strategy_policy.model_settings()
+        capital, available_capital, lot_size = fixed["capital"], fixed["available_capital"], fixed["lot_size"]
+        risk_per_trade_pct, max_new_positions = fixed["risk_per_trade_pct"], fixed["max_new_positions"]
+        max_industry_positions, max_position_pct = fixed["max_industry_positions"], fixed["max_position_pct"]
+        max_total_positions, max_total_risk_pct = fixed["max_total_positions"], fixed["max_total_risk_pct"]
     market = decision_center.market_regime(scan.get("as_of"))
     response = decision_center.build_decision_response(
         scan, calibrations, holdings, mode=mode, market=market, gate=gate,
@@ -121,18 +140,33 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
         available_capital=max(0, float(available_capital)) if available_capital is not None else None,
         max_total_positions=max(1, min(int(max_total_positions), 50)),
         max_total_risk_pct=max(0, min(float(max_total_risk_pct), 100)),
-        limit=max(1, min(int(limit), 500)), ranking=ranking)
+        limit=max(1, min(int(limit), 500)), ranking=ranking, enforce_policy=True)
     # 等待確認的訊號附上進場條件（只做說明，不影響入選）；放在記錄前，追蹤快照也看得到
     entry_conditions.attach(response, lookback=lookback, expiry=expiry)
     decision_combinations.attach(response, scan)
     growth_quality.attach(response, scan, ranking)
     lin_bojin.attach(response, scan)
     response["theme_filter"] = scan.get("theme_filter")
-    recorded = decision_themes.record_candidates(scan, response, mode, gate, decision_center.record_candidates)
-    response["tracking"] = {"recorded": recorded, "settled": settled}
+    saved = decision_snapshots.latest(account_kind, mode, gate, scan.get("as_of"), metadata_only=True)
+    response["tracking"] = {"source": "nightly", "read_only": True,
+                            "last_capture_date": saved["observed_date"] if saved else None,
+                            "last_capture_at": saved["created_at"] if saved else None,
+                            "capture_compatible": saved["compatible"] if saved else None}
+    decision_snapshots.attach_account(response, account_kind)
+    from ..strategy_lab import restrictions
+    restrictions(response.get('items',[]),response.get('as_of'))
     # 顯示分類在記錄之後補上，避免影響策略掃描快取與歷史研究。
     decision_themes.attach_display_themes(response)
+    response["calculation"] = {"forced": force, "completed_at": datetime.now(timezone.utc).isoformat()}
     return response
+
+
+@router.get("/screen/daily-decision/snapshot")
+def decision_snapshot(account_kind: str = "model", mode: str = "momentum", gate: str = "trend_template"):
+    if account_kind not in ("model", "personal") or mode not in decision_center.MODES or gate not in decision_center.GATES:
+        raise HTTPException(422, "帳戶類別、模式或策略無效")
+    saved = decision_snapshots.latest(account_kind, mode, gate)
+    return {"status": ("ready" if saved["compatible"] else "outdated") if saved else "unavailable", "snapshot": saved}
 
 
 @router.get("/screen/daily-decision/history")

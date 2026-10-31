@@ -135,7 +135,9 @@ class NotificationEpsTest(unittest.TestCase):
                  patch.object(dc, "record_candidates", return_value=0) as record, \
                  patch.object(dg, "load_holding_checks", return_value=[]), \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
-                capture.main(["--line-snapshot", str(paths[0]), "--lin-line-snapshot", str(paths[1])])
+                with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \
+                     patch("app.db.execute"), patch("app.decision_snapshots.save"):
+                    capture.main(["--line-snapshot", str(paths[0]), "--lin-line-snapshot", str(paths[1])])
             self.assertTrue(record.called)
             self.assertTrue(all(len(call.args[0]["items"]) == 2 for call in record.call_args_list))
             for path in paths:

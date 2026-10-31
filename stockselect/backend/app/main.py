@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import CORS_ORIGINS
-from .routers import active_etf, decision, drawings, drill, market, patterns, portfolio, screen, stock, themes, watchlist, weekly
+from .routers import active_etf, agent, decision, drawings, drill, market, patterns, portfolio, screen, stock, themes, watchlist, weekly, strategy_lab
 
 app = FastAPI(title="stockselect API", description="台股選股系統後端（讀 twstock）", version="0.1.0")
 
@@ -14,6 +14,9 @@ app.add_middleware(
 )
 
 app.include_router(active_etf.router)
+# 只掛載手動入口；Agent 不會隨應用啟動或一般查詢執行。
+app.include_router(agent.router)
+app.include_router(strategy_lab.router)
 app.include_router(decision.router)
 app.include_router(drawings.router)
 app.include_router(drill.router)
@@ -30,3 +33,9 @@ app.include_router(weekly.router)
 @app.get("/api/health")
 def health():
     return {"ok": True}
+
+
+@app.get("/api/health/data")
+def data_health():
+    from . import pipeline_health
+    return pipeline_health.status()

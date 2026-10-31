@@ -17,6 +17,7 @@ r"""決策中心 v3 歷史研究：原始規則＋動能 20 日／趨勢持有 �
 """
 import argparse
 import multiprocessing as mp
+import os
 import sys
 import time
 from bisect import bisect_right
@@ -42,7 +43,7 @@ def _nn(x):
 
 
 # ───────────────────────── 主程序：載入資料、算逐日橫斷面特徵 ─────────────────────────
-def load_all(sig_start):
+def load_all(sig_start, complete_horizon=True):
     import numpy as np
     import pandas as pd
     from app import db, decision_center
@@ -96,7 +97,7 @@ def load_all(sig_start):
     inst20 = (inst.pivot(index="trade_date", columns="stock_id", values="net")
               .reindex(index=A.index, columns=A.columns).fillna(0.0).rolling(20, min_periods=1).sum())
 
-    last_ok = len(dates) - 1 - 60                                  # 各模式同一批完整 60 日觀察窗口
+    last_ok = len(dates) - 1 - (60 if complete_horizon else 0)  # WF可按測試期末估值，不需偷留未來60日
     sig_idx = [i for i, d in enumerate(dates) if d >= sig_start and i <= last_ok]
     scan = in_univ & (amt20 >= MIN_AMT)
     bench = fwd20.where(scan).mean(axis=1)
@@ -361,19 +362,33 @@ def report(P, D, by_date, combos):
 def main():
     ap = argparse.ArgumentParser(description="今日決策中心歷史回測（原始規則 vs 動能模式各篩選條件）")
     ap.add_argument("--start", default="2024-07-01", help="訊號起日（預設 2024-07-01）")
+    ap.add_argument("--dsn", default="", help="省略時使用DATABASE_URL／backend/.env")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--end", default="", help="訊號截止日；仍載入其後資料結算")
     ap.add_argument("--lot-size", type=int, choices=[1, 1000], default=1)
     ap.add_argument("--capital", type=float, default=1_000_000)
     ap.add_argument("--report-json", default="research/decision_backtest_v3.json")
     ap.add_argument("--out", default="", help="另存入選明細 CSV")
+    ap.add_argument("--walk-forward", action="store_true", help="產生獨立滾動訓練／測試報告")
+    ap.add_argument("--walk-forward-only", action="store_true", help="只跑滾動驗證，不重算整段回測")
+    ap.add_argument("--train-days", type=int, default=252)
+    ap.add_argument("--test-days", type=int, default=63)
+    ap.add_argument("--embargo-days", type=int, default=60)
+    ap.add_argument("--max-folds", type=int, default=0, help="0=全部；測試用可限折數")
     args = ap.parse_args()
+    if args.dsn:
+        os.environ["DATABASE_URL"] = args.dsn
+    if args.max_folds < 0:
+        raise SystemExit("--max-folds 不可為負數")
+    if args.walk_forward or args.walk_forward_only:
+        from app.walk_forward import folds
+        folds([], args.train_days, args.test_days, args.embargo_days)
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 
     from app import research_results
     initial_fingerprint = research_results.fingerprint()
     report_progress("loading", "正在載入歷史股價、財報與指數，計算選股特徵…")
-    D = load_all(date.fromisoformat(args.start))
+    D = load_all(date.fromisoformat(args.start), complete_horizon=not args.walk_forward_only)
     if args.end:
         end = date.fromisoformat(args.end)
         D["sig_idx"] = [i for i in D["sig_idx"] if D["dates"][i] <= end]
@@ -382,6 +397,17 @@ def main():
     report_progress("scan", "正在掃描全市場歷史訊號…")
     by_date = scan_candidates(D, max(1, args.workers))
     combos = variants()
+    if args.walk_forward or args.walk_forward_only:
+        from app import walk_forward, research_results
+        result = walk_forward.build([d for d in D["dates"] if min(by_date)<=d<=max(by_date)], by_date,
+            price_bars(D["px"]), D["market"], combos, train_days=args.train_days, test_days=args.test_days,
+            embargo_days=args.embargo_days, capital=args.capital, lot_size=args.lot_size,
+            max_folds=args.max_folds or None)
+        if research_results.fingerprint() != initial_fingerprint:
+            raise SystemExit("執行期間策略程式已變更，未保存報告，請重跑。")
+        research_results.save_report(result, walk_forward.RESULT_PATH)
+        if args.walk_forward_only:
+            return
     report_progress("evaluate", "正在逐日模擬訊號成交與出場…")
     P = evaluate(D, by_date, combos)
     report(P, D, by_date, combos)

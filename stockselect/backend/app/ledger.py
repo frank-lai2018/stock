@@ -27,7 +27,7 @@ def build(txns):
             continue
         if t["action"] == "buy":
             buy_shares += shares
-            fifo.append([shares, price, t["trade_date"], fee / shares, t.get("trade_type")])
+            fifo.append([shares, price, t["trade_date"], fee / shares, t.get("trade_type"), t["id"]])
         else:  # sell（FIFO 配對最早的買批）
             sell_shares += shares
             remain = shares
@@ -40,6 +40,7 @@ def build(txns):
                 realized += pnl
                 days = (t["trade_date"] - lot[2]).days
                 closed.append({
+                    "buy_trade_id": lot[5], "sell_trade_id": t["id"],
                     "shares": round(take, 3), "buy_date": lot[2].isoformat(), "buy_price": buy_price,
                     "sell_date": t["trade_date"].isoformat(), "sell_price": price,
                     "pnl": round(pnl), "ret_pct": (price / buy_price - 1) if buy_price else None,

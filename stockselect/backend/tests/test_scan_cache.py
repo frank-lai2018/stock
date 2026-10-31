@@ -7,6 +7,31 @@ from app.scan_cache import ScanCache
 
 
 class ScanCacheTest(TestCase):
+    def test_force_refreshes_warm_cache_and_normal_reads_use_fresh_result(self):
+        cache=ScanCache()
+        compute=Mock(side_effect=[{'value':'old'},{'value':'fresh'}])
+        self.assertEqual(cache.get(compute,recent=3)['value'],'old')
+        self.assertEqual(cache.get(compute,force=True,recent=3)['value'],'fresh')
+        self.assertEqual(cache.get(compute,recent=3)['value'],'fresh')
+        self.assertEqual(compute.call_count,2)
+
+    def test_force_does_not_join_old_scan_or_allow_its_late_result_to_overwrite(self):
+        cache,started,release=ScanCache(),Event(),Event()
+        def old(**kwargs):
+            started.set()
+            release.wait(5)
+            return {'value':'old'}
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            stale=pool.submit(cache.get,old,recent=3)
+            self.assertTrue(started.wait(5))
+            try:
+                fresh=pool.submit(cache.get,lambda **kw:{'value':'fresh'},force=True,recent=3)
+                self.assertEqual(fresh.result(timeout=2)['value'],'fresh')
+            finally:
+                release.set()
+            stale.result(timeout=5)
+        self.assertEqual(cache.get(Mock(side_effect=AssertionError('should be cached')),recent=3)['value'],'fresh')
+
     def test_concurrent_same_query_computes_once_and_returns_independent_copies(self):
         cache = ScanCache()
         started, release, together = Event(), Event(), Barrier(4)

@@ -229,6 +229,15 @@ class NightlyNotificationTest(unittest.TestCase):
         self.assertIn(("line", False), results)
         self.assertIn(("line_lin_bojin", True), results)
 
+    def test_nightly_never_starts_agent_or_attaches_research(self):
+        results = [("daily", True), ("refresh", True)]
+        with patch.object(self.nightly, "run_cmd", return_value=0) as run, contextlib.redirect_stdout(io.StringIO()):
+            self.nightly.capture_and_notify("test-dsn", date(2026, 10, 8), results)
+        self.assertEqual(run.call_count, 3)
+        for call in run.call_args_list:
+            self.assertNotIn("agent", call.args[0])
+            self.assertNotIn("--agent-report", call.args[0])
+
     def test_skip_line_preserves_normal_capture_without_notification(self):
         results = [("daily", True), ("refresh", True)]
         with patch.object(self.nightly, "run_cmd", return_value=0) as run, \

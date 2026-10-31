@@ -1,0 +1,2650 @@
+{
+  "status": "historical_walk_forward",
+  "fingerprint": "50d2ad667d0ef6fc03260602f47fc183ac923fa4c990ad98c849ed81c153f1ae",
+  "computed_at": "2026-10-31T09:47:58.023151+00:00",
+  "capital": 1000000,
+  "message": "歷史滾動驗證；已研究歷史仍非真正未見資料，模型基準自版本凍結後另累積前向紀錄",
+  "settings": {
+    "train_days": 252,
+    "test_days": 63,
+    "embargo_days": 60,
+    "lot_size": 1,
+    "min_train_trades": 10,
+    "max_folds": null
+  },
+  "folds": [
+    {
+      "train_start": "2024-07-01",
+      "train_end": "2025-07-15",
+      "embargo_start": "2025-07-16",
+      "embargo_end": "2025-10-09",
+      "test_start": "2025-10-13",
+      "test_end": "2026-01-12",
+      "training": [
+        {
+          "mode": "momentum",
+          "gate": "trend_template",
+          "eligible": false,
+          "total_return": -0.15155524785639785,
+          "max_drawdown": -0.20674546544543404,
+          "cagr": -0.15155524785639785,
+          "sharpe": -1.2874835571456325,
+          "trades": 107,
+          "open_positions": 10,
+          "skipped": 13,
+          "mean_exposure": 0.32371606607741343
+        },
+        {
+          "mode": "momentum",
+          "gate": "breakout",
+          "eligible": false,
+          "total_return": -0.044898323868141965,
+          "max_drawdown": -0.10982675998767388,
+          "cagr": -0.044898323868141965,
+          "sharpe": -0.5593258170137102,
+          "trades": 42,
+          "open_positions": 2,
+          "skipped": 0,
+          "mean_exposure": 0.181219712617427
+        },
+        {
+          "mode": "momentum",
+          "gate": "consolidation",
+          "eligible": false,
+          "total_return": -0.06884439787287011,
+          "max_drawdown": -0.08967789258201331,
+          "cagr": -0.06884439787287011,
+          "sharpe": -0.9021846190925927,
+          "trades": 40,
+          "open_positions": 2,
+          "skipped": 17,
+          "mean_exposure": 0.18680810917943752
+        },
+        {
+          "mode": "momentum",
+          "gate": "weekly",
+          "eligible": false,
+          "total_return": -0.13251461860743075,
+          "max_drawdown": -0.20296130568403725,
+          "cagr": -0.13251461860743075,
+          "sharpe": -1.426699847609149,
+          "trades": 89,
+          "open_positions": 9,
+          "skipped": 27,
+          "mean_exposure": 0.30149931547053843
+        },
+        {
+          "mode": "momentum",
+          "gate": "reclaim",
+          "eligible": false,
+          "total_return": 0.010076022829493159,
+          "max_drawdown": -0.029615048827373314,
+          "cagr": 0.010076022829493159,
+          "sharpe": 0.41903867786857585,
+          "trades": 3,
+          "open_positions": 0,
+          "skipped": 3,
+          "mean_exposure": 0.019168754625418154
+        },
+        {
+          "mode": "momentum",
+          "gate": "lin_bojin",
+          "eligible": false,
+          "total_return": -0.20546141073931268,
+          "max_drawdown": -0.25356706335845824,
+          "cagr": -0.20546141073931268,
+          "sharpe": -1.7600767447420198,
+          "trades": 110,
+          "open_positions": 7,
+          "skipped": 64,
+          "mean_exposure": 0.309949965735587
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "trend_template",
+          "eligible": false,
+          "total_return": -0.23151803712183494,
+          "max_drawdown": -0.276938196517564,
+          "cagr": -0.23151803712183494,
+          "sharpe": -2.0821012560365624,
+          "trades": 96,
+          "open_positions": 10,
+          "skipped": 8,
+          "mean_exposure": 0.33937104564018516
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "breakout",
+          "eligible": false,
+          "total_return": -0.0577749001906277,
+          "max_drawdown": -0.12381726263782045,
+          "cagr": -0.0577749001906277,
+          "sharpe": -0.6381941895745623,
+          "trades": 36,
+          "open_positions": 4,
+          "skipped": 0,
+          "mean_exposure": 0.23776021688690696
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "consolidation",
+          "eligible": false,
+          "total_return": -0.09718073008753914,
+          "max_drawdown": -0.09718073008753914,
+          "cagr": -0.09718073008753914,
+          "sharpe": -1.0239127627840123,
+          "trades": 43,
+          "open_positions": 1,
+          "skipped": 18,
+          "mean_exposure": 0.2384177538316246
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "weekly",
+          "eligible": false,
+          "total_return": -0.1803370500087822,
+          "max_drawdown": -0.2219549484540524,
+          "cagr": -0.1803370500087822,
+          "sharpe": -1.7777841543458472,
+          "trades": 75,
+          "open_positions": 10,
+          "skipped": 19,
+          "mean_exposure": 0.3354179168187199
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "reclaim",
+          "eligible": false,
+          "total_return": 0.012142713805077143,
+          "max_drawdown": -0.033305940796188094,
+          "cagr": 0.012142713805077143,
+          "sharpe": 0.4128514819958301,
+          "trades": 3,
+          "open_positions": 0,
+          "skipped": 3,
+          "mean_exposure": 0.04295834811963631
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "lin_bojin",
+          "eligible": false,
+          "total_return": -0.24799372271709286,
+          "max_drawdown": -0.2686625753217099,
+          "cagr": -0.24799372271709286,
+          "sharpe": -2.1383893409252925,
+          "trades": 89,
+          "open_positions": 9,
+          "skipped": 57,
+          "mean_exposure": 0.346815013477887
+        }
+      ],
+      "selected": null,
+      "test": {
+        "total_return": 0.0,
+        "max_drawdown": 0.0,
+        "cagr": 0.0,
+        "sharpe": null,
+        "trades": 0,
+        "open_positions": 0,
+        "mean_exposure": 0
+      },
+      "regimes": {
+        "bull": {
+          "days": 61,
+          "compounded_return": 0.0
+        },
+        "range": {
+          "days": 2,
+          "compounded_return": 0.0
+        }
+      }
+    },
+    {
+      "train_start": "2024-10-01",
+      "train_end": "2025-10-15",
+      "embargo_start": "2025-10-16",
+      "embargo_end": "2026-01-12",
+      "test_start": "2026-01-13",
+      "test_end": "2026-04-23",
+      "training": [
+        {
+          "mode": "momentum",
+          "gate": "trend_template",
+          "eligible": true,
+          "total_return": 0.03763321138931919,
+          "max_drawdown": -0.11508832216179166,
+          "cagr": 0.03763321138931919,
+          "sharpe": 0.3630151605117287,
+          "trades": 124,
+          "open_positions": 7,
+          "skipped": 18,
+          "mean_exposure": 0.3901572149015974
+        },
+        {
+          "mode": "momentum",
+          "gate": "breakout",
+          "eligible": true,
+          "total_return": 0.06821068359255578,
+          "max_drawdown": -0.06241992541547137,
+          "cagr": 0.06821068359255578,
+          "sharpe": 0.8479596622028793,
+          "trades": 52,
+          "open_positions": 2,
+          "skipped": 1,
+          "mean_exposure": 0.24172545652082653
+        },
+        {
+          "mode": "momentum",
+          "gate": "consolidation",
+          "eligible": true,
+          "total_return": 0.011355031133996718,
+          "max_drawdown": -0.06172899180993352,
+          "cagr": 0.011355031133996718,
+          "sharpe": 0.19155380523666254,
+          "trades": 43,
+          "open_positions": 2,
+          "skipped": 13,
+          "mean_exposure": 0.2321573934632128
+        },
+        {
+          "mode": "momentum",
+          "gate": "weekly",
+          "eligible": false,
+          "total_return": -0.04891357910038974,
+          "max_drawdown": -0.10781565326376885,
+          "cagr": -0.04891357910038974,
+          "sharpe": -0.41694211951656945,
+          "trades": 112,
+          "open_positions": 8,
+          "skipped": 32,
+          "mean_exposure": 0.3728180872094461
+        },
+        {
+          "mode": "momentum",
+          "gate": "reclaim",
+          "eligible": false,
+          "total_return": -0.006312430585871165,
+          "max_drawdown": -0.04352721355295752,
+          "cagr": -0.006312430585871165,
+          "sharpe": -0.21815909002841194,
+          "trades": 5,
+          "open_positions": 0,
+          "skipped": 3,
+          "mean_exposure": 0.024558066380503573
+        },
+        {
+          "mode": "momentum",
+          "gate": "lin_bojin",
+          "eligible": false,
+          "total_return": -0.07549788026206206,
+          "max_drawdown": -0.18164118333066992,
+          "cagr": -0.07549788026206206,
+          "sharpe": -0.5368225715672047,
+          "trades": 129,
+          "open_positions": 8,
+          "skipped": 64,
+          "mean_exposure": 0.3806410222697214
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "trend_template",
+          "eligible": false,
+          "total_return": -0.011780339753643676,
+          "max_drawdown": -0.18041317059084272,
+          "cagr": -0.011780339753643676,
+          "sharpe": -0.024601111400907497,
+          "trades": 86,
+          "open_positions": 9,
+          "skipped": 8,
+          "mean_exposure": 0.4260191285217343
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "breakout",
+          "eligible": true,
+          "total_return": 0.2609437872980338,
+          "max_drawdown": -0.06399748938622929,
+          "cagr": 0.2609437872980338,
+          "sharpe": 1.9895188301309772,
+          "trades": 45,
+          "open_positions": 4,
+          "skipped": 0,
+          "mean_exposure": 0.32834004066956723
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "consolidation",
+          "eligible": false,
+          "total_return": -0.0050978771436438475,
+          "max_drawdown": -0.10018703087598835,
+          "cagr": -0.0050978771436438475,
+          "sharpe": -0.005579151985622363,
+          "trades": 42,
+          "open_positions": 4,
+          "skipped": 13,
+          "mean_exposure": 0.29108877550041906
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "weekly",
+          "eligible": true,
+          "total_return": 0.02999045030311276,
+          "max_drawdown": -0.06879958266043129,
+          "cagr": 0.02999045030311276,
+          "sharpe": 0.33373328853945006,
+          "trades": 78,
+          "open_positions": 9,
+          "skipped": 24,
+          "mean_exposure": 0.41843960270675595
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "reclaim",
+          "eligible": false,
+          "total_return": -0.004280150854520159,
+          "max_drawdown": -0.04157104511801246,
+          "cagr": -0.004280150854520159,
+          "sharpe": -0.1155164472735114,
+          "trades": 5,
+          "open_positions": 0,
+          "skipped": 3,
+          "mean_exposure": 0.04834844250653229
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "lin_bojin",
+          "eligible": false,
+          "total_return": -0.10746348006386941,
+          "max_drawdown": -0.1547070259331731,
+          "cagr": -0.10746348006386941,
+          "sharpe": -0.8001774322892053,
+          "trades": 93,
+          "open_positions": 7,
+          "skipped": 46,
+          "mean_exposure": 0.420801345809761
+        }
+      ],
+      "selected": {
+        "mode": "trend_hold",
+        "gate": "breakout",
+        "eligible": true,
+        "total_return": 0.2609437872980338,
+        "max_drawdown": -0.06399748938622929,
+        "cagr": 0.2609437872980338,
+        "sharpe": 1.9895188301309772,
+        "trades": 45,
+        "open_positions": 4,
+        "skipped": 0,
+        "mean_exposure": 0.32834004066956723
+      },
+      "test": {
+        "total_return": 0.12655035452746732,
+        "max_drawdown": -0.0398537128635984,
+        "cagr": 0.6106546632505598,
+        "sharpe": 2.678763050752812,
+        "trades": 4,
+        "open_positions": 8,
+        "skipped": 0,
+        "mean_exposure": 0.2832083072774292
+      },
+      "regimes": {
+        "bull": {
+          "days": 62,
+          "compounded_return": 0.14483248248143998
+        },
+        "range": {
+          "days": 1,
+          "compounded_return": -0.01596926033610302
+        }
+      }
+    },
+    {
+      "train_start": "2025-01-03",
+      "train_end": "2026-01-15",
+      "embargo_start": "2026-01-16",
+      "embargo_end": "2026-04-23",
+      "test_start": "2026-04-24",
+      "test_end": "2026-07-24",
+      "training": [
+        {
+          "mode": "momentum",
+          "gate": "trend_template",
+          "eligible": false,
+          "total_return": -0.05208912414548916,
+          "max_drawdown": -0.1062728253598586,
+          "cagr": -0.05208912414548916,
+          "sharpe": -0.4335208444655082,
+          "trades": 124,
+          "open_positions": 8,
+          "skipped": 15,
+          "mean_exposure": 0.38629950472923363
+        },
+        {
+          "mode": "momentum",
+          "gate": "breakout",
+          "eligible": true,
+          "total_return": 0.08314275358395085,
+          "max_drawdown": -0.042128421323670784,
+          "cagr": 0.08314275358395085,
+          "sharpe": 1.1351178544065046,
+          "trades": 39,
+          "open_positions": 5,
+          "skipped": 0,
+          "mean_exposure": 0.19641852780217278
+        },
+        {
+          "mode": "momentum",
+          "gate": "consolidation",
+          "eligible": true,
+          "total_return": 0.017222350005660747,
+          "max_drawdown": -0.0736660233007701,
+          "cagr": 0.017222350005660747,
+          "sharpe": 0.31753606646577426,
+          "trades": 40,
+          "open_positions": 5,
+          "skipped": 17,
+          "mean_exposure": 0.2176842716153742
+        },
+        {
+          "mode": "momentum",
+          "gate": "weekly",
+          "eligible": true,
+          "total_return": 0.16297559702549358,
+          "max_drawdown": -0.04249831717997388,
+          "cagr": 0.16297559702549358,
+          "sharpe": 1.3574418182033285,
+          "trades": 109,
+          "open_positions": 9,
+          "skipped": 39,
+          "mean_exposure": 0.386292911345461
+        },
+        {
+          "mode": "momentum",
+          "gate": "reclaim",
+          "eligible": false,
+          "total_return": -0.0025685308016519803,
+          "max_drawdown": -0.035684380107586566,
+          "cagr": -0.0025685308016519803,
+          "sharpe": -0.08168267034691591,
+          "trades": 4,
+          "open_positions": 2,
+          "skipped": 3,
+          "mean_exposure": 0.01857013918165473
+        },
+        {
+          "mode": "momentum",
+          "gate": "lin_bojin",
+          "eligible": true,
+          "total_return": 0.09341437103262495,
+          "max_drawdown": -0.08301354440334485,
+          "cagr": 0.09341437103262495,
+          "sharpe": 0.773328103634129,
+          "trades": 133,
+          "open_positions": 7,
+          "skipped": 74,
+          "mean_exposure": 0.38106648721176717
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "trend_template",
+          "eligible": true,
+          "total_return": 0.03936703844647438,
+          "max_drawdown": -0.10322775147174823,
+          "cagr": 0.03936703844647438,
+          "sharpe": 0.381303600448266,
+          "trades": 77,
+          "open_positions": 9,
+          "skipped": 11,
+          "mean_exposure": 0.41523734388347694
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "breakout",
+          "eligible": true,
+          "total_return": 0.3753572564033836,
+          "max_drawdown": -0.042762397134235464,
+          "cagr": 0.3753572564033836,
+          "sharpe": 2.8615275303235994,
+          "trades": 34,
+          "open_positions": 5,
+          "skipped": 0,
+          "mean_exposure": 0.2593221008848716
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "consolidation",
+          "eligible": true,
+          "total_return": 0.00897002656788426,
+          "max_drawdown": -0.1026903945982387,
+          "cagr": 0.00897002656788426,
+          "sharpe": 0.14856621096525596,
+          "trades": 40,
+          "open_positions": 6,
+          "skipped": 14,
+          "mean_exposure": 0.2736936662653145
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "weekly",
+          "eligible": true,
+          "total_return": 0.04099774068434803,
+          "max_drawdown": -0.07960416258728531,
+          "cagr": 0.04099774068434803,
+          "sharpe": 0.38951115594718605,
+          "trades": 71,
+          "open_positions": 9,
+          "skipped": 28,
+          "mean_exposure": 0.4299885227775914
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "reclaim",
+          "eligible": false,
+          "total_return": -0.0025685308016519803,
+          "max_drawdown": -0.035684380107586566,
+          "cagr": -0.0025685308016519803,
+          "sharpe": -0.08168267034691591,
+          "trades": 4,
+          "open_positions": 2,
+          "skipped": 3,
+          "mean_exposure": 0.01857013918165473
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "lin_bojin",
+          "eligible": true,
+          "total_return": 0.20285043302495387,
+          "max_drawdown": -0.12113921309373732,
+          "cagr": 0.20285043302495387,
+          "sharpe": 1.178767966961175,
+          "trades": 90,
+          "open_positions": 10,
+          "skipped": 53,
+          "mean_exposure": 0.4387455887283975
+        }
+      ],
+      "selected": {
+        "mode": "trend_hold",
+        "gate": "breakout",
+        "eligible": true,
+        "total_return": 0.3753572564033836,
+        "max_drawdown": -0.042762397134235464,
+        "cagr": 0.3753572564033836,
+        "sharpe": 2.8615275303235994,
+        "trades": 34,
+        "open_positions": 5,
+        "skipped": 0,
+        "mean_exposure": 0.2593221008848716
+      },
+      "test": {
+        "total_return": 0.039351352508011805,
+        "max_drawdown": -0.09173645239135897,
+        "cagr": 0.16694272847260705,
+        "sharpe": 0.8568215323470126,
+        "trades": 11,
+        "open_positions": 5,
+        "skipped": 0,
+        "mean_exposure": 0.4571290825079444
+      },
+      "regimes": {
+        "bull": {
+          "days": 60,
+          "compounded_return": 0.056374870995234305
+        },
+        "range": {
+          "days": 3,
+          "compounded_return": -0.016115035443037273
+        }
+      }
+    },
+    {
+      "train_start": "2025-04-16",
+      "train_end": "2026-04-28",
+      "embargo_start": "2026-04-29",
+      "embargo_end": "2026-07-24",
+      "test_start": "2026-07-27",
+      "test_end": "2026-10-28",
+      "training": [
+        {
+          "mode": "momentum",
+          "gate": "trend_template",
+          "eligible": true,
+          "total_return": 0.30139722577497396,
+          "max_drawdown": -0.0905715974310598,
+          "cagr": 0.30139722577497396,
+          "sharpe": 1.7202237046423696,
+          "trades": 147,
+          "open_positions": 5,
+          "skipped": 13,
+          "mean_exposure": 0.4422868313351302
+        },
+        {
+          "mode": "momentum",
+          "gate": "breakout",
+          "eligible": true,
+          "total_return": 0.15669693326564516,
+          "max_drawdown": -0.04499833957618515,
+          "cagr": 0.15669693326564516,
+          "sharpe": 1.582763552163648,
+          "trades": 50,
+          "open_positions": 2,
+          "skipped": 0,
+          "mean_exposure": 0.23816951916436388
+        },
+        {
+          "mode": "momentum",
+          "gate": "consolidation",
+          "eligible": false,
+          "total_return": -0.02666257393357052,
+          "max_drawdown": -0.07361506595104916,
+          "cagr": -0.02666257393357052,
+          "sharpe": -0.30625018997333264,
+          "trades": 49,
+          "open_positions": 5,
+          "skipped": 20,
+          "mean_exposure": 0.24979750453555938
+        },
+        {
+          "mode": "momentum",
+          "gate": "weekly",
+          "eligible": true,
+          "total_return": 0.12442739385262547,
+          "max_drawdown": -0.08293023854760306,
+          "cagr": 0.12442739385262547,
+          "sharpe": 0.8255110124053189,
+          "trades": 134,
+          "open_positions": 7,
+          "skipped": 54,
+          "mean_exposure": 0.42824007787051327
+        },
+        {
+          "mode": "momentum",
+          "gate": "reclaim",
+          "eligible": false,
+          "total_return": 0.03563382092698575,
+          "max_drawdown": -0.035684380107586566,
+          "cagr": 0.03563382092698575,
+          "sharpe": 0.987337008736636,
+          "trades": 7,
+          "open_positions": 0,
+          "skipped": 3,
+          "mean_exposure": 0.031072681106281835
+        },
+        {
+          "mode": "momentum",
+          "gate": "lin_bojin",
+          "eligible": true,
+          "total_return": 0.15343208653909723,
+          "max_drawdown": -0.08100705767710525,
+          "cagr": 0.15343208653909723,
+          "sharpe": 1.034343667489361,
+          "trades": 150,
+          "open_positions": 8,
+          "skipped": 113,
+          "mean_exposure": 0.4371076598004181
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "trend_template",
+          "eligible": true,
+          "total_return": 0.6870207522333001,
+          "max_drawdown": -0.08369095425859863,
+          "cagr": 0.6870207522333001,
+          "sharpe": 2.451144388798012,
+          "trades": 81,
+          "open_positions": 9,
+          "skipped": 8,
+          "mean_exposure": 0.5145536801850722
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "breakout",
+          "eligible": true,
+          "total_return": 0.9896145407197265,
+          "max_drawdown": -0.05127055692394067,
+          "cagr": 0.9896145407197265,
+          "sharpe": 3.9712989456191914,
+          "trades": 40,
+          "open_positions": 6,
+          "skipped": 0,
+          "mean_exposure": 0.36454763747076074
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "consolidation",
+          "eligible": true,
+          "total_return": 0.10358950952727475,
+          "max_drawdown": -0.05892865700920347,
+          "cagr": 0.10358950952727475,
+          "sharpe": 0.9268826330072466,
+          "trades": 47,
+          "open_positions": 7,
+          "skipped": 13,
+          "mean_exposure": 0.32033274085346114
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "weekly",
+          "eligible": true,
+          "total_return": 0.22254910615503642,
+          "max_drawdown": -0.10657851513972005,
+          "cagr": 0.22254910615503642,
+          "sharpe": 1.3627966400157574,
+          "trades": 86,
+          "open_positions": 10,
+          "skipped": 47,
+          "mean_exposure": 0.47341537799657246
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "reclaim",
+          "eligible": false,
+          "total_return": 0.1299134884278954,
+          "max_drawdown": -0.05165342222949609,
+          "cagr": 0.1299134884278954,
+          "sharpe": 1.4969965997168186,
+          "trades": 6,
+          "open_positions": 1,
+          "skipped": 3,
+          "mean_exposure": 0.0724339329420228
+        },
+        {
+          "mode": "trend_hold",
+          "gate": "lin_bojin",
+          "eligible": true,
+          "total_return": 0.7972535845214568,
+          "max_drawdown": -0.07339402201841005,
+          "cagr": 0.7972535845214568,
+          "sharpe": 2.9267052542853076,
+          "trades": 87,
+          "open_positions": 10,
+          "skipped": 62,
+          "mean_exposure": 0.5265629857109501
+        }
+      ],
+      "selected": {
+        "mode": "trend_hold",
+        "gate": "breakout",
+        "eligible": true,
+        "total_return": 0.9896145407197265,
+        "max_drawdown": -0.05127055692394067,
+        "cagr": 0.9896145407197265,
+        "sharpe": 3.9712989456191914,
+        "trades": 40,
+        "open_positions": 6,
+        "skipped": 0,
+        "mean_exposure": 0.36454763747076074
+      },
+      "test": {
+        "total_return": 0.04092465682336832,
+        "max_drawdown": -0.06795735258428648,
+        "cagr": 0.17402456452602633,
+        "sharpe": 0.9157794961018898,
+        "trades": 15,
+        "open_positions": 7,
+        "skipped": 0,
+        "mean_exposure": 0.36605570193186665
+      },
+      "regimes": {
+        "range": {
+          "days": 15,
+          "compounded_return": -0.019770490897583204
+        },
+        "bear": {
+          "days": 2,
+          "compounded_return": 0.0
+        },
+        "bull": {
+          "days": 45,
+          "compounded_return": 0.0677577284384292
+        },
+        "unknown": {
+          "days": 1,
+          "compounded_return": -0.005467912006202891
+        }
+      }
+    }
+  ],
+  "curve": [
+    {
+      "date": "2025-10-13",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-14",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-15",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-16",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-17",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-20",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-21",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-22",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-23",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-27",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-28",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-29",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-30",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-10-31",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-03",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-04",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-05",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-06",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-07",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-10",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-11",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-12",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-13",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-14",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-17",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-18",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-19",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-20",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-21",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-24",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-25",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-26",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-27",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-11-28",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-01",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-02",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-03",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-04",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-05",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-08",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-09",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-10",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-11",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-12",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-15",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-16",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-17",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-18",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-19",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-22",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-23",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-24",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-26",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-29",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-30",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2025-12-31",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2026-01-02",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2026-01-05",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2026-01-06",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2026-01-07",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2026-01-08",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2026-01-09",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2026-01-12",
+      "equity": 1000000,
+      "exposure": 0
+    },
+    {
+      "date": "2026-01-13",
+      "equity": 1000000.0,
+      "cash": 1000000.0,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-01-14",
+      "equity": 1000000.0,
+      "cash": 1000000.0,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-01-15",
+      "equity": 1000000.0,
+      "cash": 1000000.0,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-01-16",
+      "equity": 1000000.0,
+      "cash": 1000000.0,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-01-19",
+      "equity": 1000000.0,
+      "cash": 1000000.0,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-01-20",
+      "equity": 1000000.0,
+      "cash": 1000000.0,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-01-21",
+      "equity": 1000000.0,
+      "cash": 1000000.0,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-01-22",
+      "equity": 1000000.0,
+      "cash": 1000000.0,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-01-23",
+      "equity": 997782.6400290595,
+      "cash": 905992.6891025,
+      "positions": 1,
+      "exposure": 0.09199393459469908,
+      "risk_pct": 0.7514753513632604
+    },
+    {
+      "date": "2026-01-26",
+      "equity": 996107.6919519255,
+      "cash": 905992.6891025,
+      "positions": 1,
+      "exposure": 0.09046712878287336,
+      "risk_pct": 0.7527389518805027
+    },
+    {
+      "date": "2026-01-27",
+      "equity": 995772.6669403011,
+      "cash": 905992.6891025,
+      "positions": 1,
+      "exposure": 0.0901611189164962,
+      "risk_pct": 0.7529922088582011
+    },
+    {
+      "date": "2026-01-28",
+      "equity": 997444.0090616982,
+      "cash": 719113.5947005,
+      "positions": 3,
+      "exposure": 0.27904364739533133,
+      "risk_pct": 2.246111171801541
+    },
+    {
+      "date": "2026-01-29",
+      "equity": 1004726.6126769503,
+      "cash": 719113.5947005,
+      "positions": 3,
+      "exposure": 0.28426938668965407,
+      "risk_pct": 2.2298305864824783
+    },
+    {
+      "date": "2026-01-30",
+      "equity": 1006601.7500022114,
+      "cash": 804974.2301611,
+      "positions": 2,
+      "exposure": 0.20030515528178694,
+      "risk_pct": 1.4807852976579112
+    },
+    {
+      "date": "2026-02-02",
+      "equity": 995176.4167709302,
+      "cash": 890392.4150131,
+      "positions": 1,
+      "exposure": 0.10529188593297355,
+      "risk_pct": 0.7482249975497511
+    },
+    {
+      "date": "2026-02-03",
+      "equity": 994232.41137621,
+      "cash": 890392.4150131,
+      "positions": 1,
+      "exposure": 0.10444237702870239,
+      "risk_pct": 0.7489354234281167
+    },
+    {
+      "date": "2026-02-04",
+      "equity": 994822.4102699894,
+      "cash": 890392.4150131,
+      "positions": 1,
+      "exposure": 0.10497350499829175,
+      "risk_pct": 0.7484912526225809
+    },
+    {
+      "date": "2026-02-05",
+      "equity": 994114.4092092299,
+      "cash": 890392.4150131,
+      "positions": 1,
+      "exposure": 0.10433607363023302,
+      "risk_pct": 0.7490243226554834
+    },
+    {
+      "date": "2026-02-06",
+      "equity": 991518.4093001521,
+      "cash": 890392.4150131,
+      "positions": 1,
+      "exposure": 0.10199104054803206,
+      "risk_pct": 0.7509854229792616
+    },
+    {
+      "date": "2026-02-09",
+      "equity": 990692.4060724123,
+      "cash": 890392.4150131,
+      "positions": 1,
+      "exposure": 0.10124231340073588,
+      "risk_pct": 0.7516115672593271
+    },
+    {
+      "date": "2026-02-10",
+      "equity": 989984.4169527746,
+      "cash": 890392.4150131,
+      "positions": 1,
+      "exposure": 0.10059956523984909,
+      "risk_pct": 0.7521490836107978
+    },
+    {
+      "date": "2026-02-11",
+      "equity": 990928.4104063727,
+      "cash": 890392.4150131,
+      "positions": 1,
+      "exposure": 0.10145636590643682,
+      "risk_pct": 0.7514325597897004
+    },
+    {
+      "date": "2026-02-23",
+      "equity": 1000958.415482865,
+      "cash": 890392.4150131,
+      "positions": 1,
+      "exposure": 0.11046013376732301,
+      "risk_pct": 0.743902903939116
+    },
+    {
+      "date": "2026-02-24",
+      "equity": 1007343.3822370204,
+      "cash": 796329.3819491001,
+      "positions": 2,
+      "exposure": 0.20947573986074033,
+      "risk_pct": 1.4839720023576504
+    },
+    {
+      "date": "2026-02-25",
+      "equity": 1008683.3734781772,
+      "cash": 796329.3819491001,
+      "positions": 2,
+      "exposure": 0.2105259163703975,
+      "risk_pct": 1.4820006111980795
+    },
+    {
+      "date": "2026-02-26",
+      "equity": 1020991.3785092083,
+      "cash": 796329.3819491001,
+      "positions": 2,
+      "exposure": 0.2200429908508596,
+      "risk_pct": 1.4641351606540691
+    },
+    {
+      "date": "2026-03-02",
+      "equity": 1010711.6989796372,
+      "cash": 701350.6981491001,
+      "positions": 3,
+      "exposure": 0.30608233895269266,
+      "risk_pct": 2.2285545702834275
+    },
+    {
+      "date": "2026-03-03",
+      "equity": 1003437.6921282167,
+      "cash": 701350.6981491001,
+      "positions": 3,
+      "exposure": 0.3010520696491006,
+      "risk_pct": 2.244709555630475
+    },
+    {
+      "date": "2026-03-04",
+      "equity": 989122.2204195622,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.20407993002300356,
+      "risk_pct": 1.518692676181931
+    },
+    {
+      "date": "2026-03-05",
+      "equity": 1003474.2233497931,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.2154634283837359,
+      "risk_pct": 1.4969718574189705
+    },
+    {
+      "date": "2026-03-06",
+      "equity": 1012637.2234795048,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.222562425478453,
+      "risk_pct": 1.483426282552018
+    },
+    {
+      "date": "2026-03-09",
+      "equity": 990347.2254681542,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.20506443937378874,
+      "risk_pct": 1.5168141368699204
+    },
+    {
+      "date": "2026-03-10",
+      "equity": 990817.2281635697,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.20544152391123519,
+      "risk_pct": 1.5160946230054972
+    },
+    {
+      "date": "2026-03-11",
+      "equity": 1008152.2217358563,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.21910381198524118,
+      "risk_pct": 1.4900256524887963
+    },
+    {
+      "date": "2026-03-12",
+      "equity": 1020777.2237351735,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.2287619584502168,
+      "risk_pct": 1.4715969724552913
+    },
+    {
+      "date": "2026-03-13",
+      "equity": 1024947.2266655385,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.23189974428894183,
+      "risk_pct": 1.4656097727948572
+    },
+    {
+      "date": "2026-03-16",
+      "equity": 1030102.2247685422,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.23574359130324854,
+      "risk_pct": 1.4582753399426236
+    },
+    {
+      "date": "2026-03-17",
+      "equity": 1027147.2273095041,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.23354490382621743,
+      "risk_pct": 1.4624706488618677
+    },
+    {
+      "date": "2026-03-18",
+      "equity": 1029432.2284091872,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.2352461821515728,
+      "risk_pct": 1.4592244448392215
+    },
+    {
+      "date": "2026-03-19",
+      "equity": 1040867.2266406623,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.24364779028254882,
+      "risk_pct": 1.443193361797136
+    },
+    {
+      "date": "2026-03-20",
+      "equity": 1041612.2294165735,
+      "cash": 787262.22689214,
+      "positions": 2,
+      "exposure": 0.2441887636696621,
+      "risk_pct": 1.4421611321147734
+    },
+    {
+      "date": "2026-03-23",
+      "equity": 1049256.8377225047,
+      "cash": 593543.1612520401,
+      "positions": 4,
+      "exposure": 0.4343204257402099,
+      "risk_pct": 2.90423634714107
+    },
+    {
+      "date": "2026-03-24",
+      "equity": 1034562.040475302,
+      "cash": 593543.1612520401,
+      "positions": 4,
+      "exposure": 0.42628557976150716,
+      "risk_pct": 2.9454877778040274
+    },
+    {
+      "date": "2026-03-25",
+      "equity": 1058551.7107841733,
+      "cash": 593543.1612520401,
+      "positions": 4,
+      "exposure": 0.4392875140579157,
+      "risk_pct": 2.8787349872048957
+    },
+    {
+      "date": "2026-03-26",
+      "equity": 1072682.4144028125,
+      "cash": 593543.1612520401,
+      "positions": 4,
+      "exposure": 0.44667391458777705,
+      "risk_pct": 2.8408127183631473
+    },
+    {
+      "date": "2026-03-27",
+      "equity": 1065979.2107545433,
+      "cash": 593543.1612520401,
+      "positions": 4,
+      "exposure": 0.44319443075075904,
+      "risk_pct": 2.85867661850835
+    },
+    {
+      "date": "2026-03-30",
+      "equity": 1046646.2031634827,
+      "cash": 593543.1612520401,
+      "positions": 4,
+      "exposure": 0.43290945932058134,
+      "risk_pct": 2.9114803420578794
+    },
+    {
+      "date": "2026-03-31",
+      "equity": 1029932.0374653713,
+      "cash": 593543.1612520401,
+      "positions": 4,
+      "exposure": 0.4237064780383663,
+      "risk_pct": 2.958729056627151
+    },
+    {
+      "date": "2026-04-01",
+      "equity": 1051564.3104150584,
+      "cash": 593543.1612520401,
+      "positions": 4,
+      "exposure": 0.4355617099464271,
+      "risk_pct": 2.89786351193035
+    },
+    {
+      "date": "2026-04-02",
+      "equity": 1054174.799982081,
+      "cash": 593543.1612520401,
+      "positions": 4,
+      "exposure": 0.4369594480325946,
+      "risk_pct": 2.890687432152425
+    },
+    {
+      "date": "2026-04-07",
+      "equity": 1075077.1794951197,
+      "cash": 492627.1049109401,
+      "positions": 5,
+      "exposure": 0.5417751261892761,
+      "risk_pct": 3.5831879130846014
+    },
+    {
+      "date": "2026-04-08",
+      "equity": 1107055.7260895888,
+      "cash": 492627.1049109401,
+      "positions": 5,
+      "exposure": 0.5550114657271786,
+      "risk_pct": 3.4796835104290462
+    },
+    {
+      "date": "2026-04-09",
+      "equity": 1091633.9898035203,
+      "cash": 492627.1049109401,
+      "positions": 5,
+      "exposure": 0.548725021836663,
+      "risk_pct": 3.5288417099336957
+    },
+    {
+      "date": "2026-04-10",
+      "equity": 1101054.3415802082,
+      "cash": 492627.1049109401,
+      "positions": 5,
+      "exposure": 0.5525860202286358,
+      "risk_pct": 3.4986498029437882
+    },
+    {
+      "date": "2026-04-13",
+      "equity": 1100543.2034313686,
+      "cash": 492627.1049109401,
+      "positions": 5,
+      "exposure": 0.5523782225223101,
+      "risk_pct": 3.5002747217821746
+    },
+    {
+      "date": "2026-04-14",
+      "equity": 1104840.943277913,
+      "cash": 492627.1049109401,
+      "positions": 5,
+      "exposure": 0.5541194341971231,
+      "risk_pct": 3.4866589427533636
+    },
+    {
+      "date": "2026-04-15",
+      "equity": 1136877.4136941708,
+      "cash": 416786.7262969401,
+      "positions": 6,
+      "exposure": 0.6333934325050643,
+      "risk_pct": 3.9204858901339694
+    },
+    {
+      "date": "2026-04-16",
+      "equity": 1144210.7662631972,
+      "cash": 416786.7262969401,
+      "positions": 6,
+      "exposure": 0.635743047884354,
+      "risk_pct": 3.895359133663971
+    },
+    {
+      "date": "2026-04-17",
+      "equity": 1134014.208265898,
+      "cash": 416786.7262969401,
+      "positions": 6,
+      "exposure": 0.6324678092576297,
+      "risk_pct": 3.93038449316758
+    },
+    {
+      "date": "2026-04-20",
+      "equity": 1145794.825728649,
+      "cash": 404790.8984529401,
+      "positions": 7,
+      "exposure": 0.6467160704836312,
+      "risk_pct": 3.973478794778747
+    },
+    {
+      "date": "2026-04-21",
+      "equity": 1168439.238319737,
+      "cash": 396667.5101799401,
+      "positions": 8,
+      "exposure": 0.6605150724393987,
+      "risk_pct": 3.9519249437739443
+    },
+    {
+      "date": "2026-04-22",
+      "equity": 1168111.4963749223,
+      "cash": 385746.7687483401,
+      "positions": 9,
+      "exposure": 0.6697688791305851,
+      "risk_pct": 4.027602504898177
+    },
+    {
+      "date": "2026-04-23",
+      "equity": 1126550.3545274674,
+      "cash": 455014.81863938004,
+      "positions": 8,
+      "exposure": 0.5970636149149732,
+      "risk_pct": 3.63054269996577
+    },
+    {
+      "date": "2026-04-24",
+      "equity": 1126550.3545274674,
+      "cash": 1126550.3545274674,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-04-27",
+      "equity": 1126550.3545274674,
+      "cash": 1126550.3545274674,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-04-28",
+      "equity": 1126550.3545274674,
+      "cash": 1126550.3545274674,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-04-29",
+      "equity": 1124516.7284560485,
+      "cash": 1020648.1180874674,
+      "positions": 1,
+      "exposure": 0.0923673323305665,
+      "risk_pct": 0.7511527562242168
+    },
+    {
+      "date": "2026-04-30",
+      "equity": 1122905.188606523,
+      "cash": 1020648.1180874674,
+      "positions": 1,
+      "exposure": 0.09106474131262346,
+      "risk_pct": 0.7522307747533131
+    },
+    {
+      "date": "2026-05-04",
+      "equity": 1123543.8975676326,
+      "cash": 915041.4601306674,
+      "positions": 2,
+      "exposure": 0.1855756930266396,
+      "risk_pct": 1.5015079770823543
+    },
+    {
+      "date": "2026-05-05",
+      "equity": 1128223.2694003773,
+      "cash": 809554.8809326674,
+      "positions": 3,
+      "exposure": 0.2824515298617039,
+      "risk_pct": 2.2410268617698073
+    },
+    {
+      "date": "2026-05-06",
+      "equity": 1135578.3785212724,
+      "cash": 809554.8809326674,
+      "positions": 3,
+      "exposure": 0.28709907105940713,
+      "risk_pct": 2.226511794009678
+    },
+    {
+      "date": "2026-05-07",
+      "equity": 1132970.2190174623,
+      "cash": 702714.9056906675,
+      "positions": 4,
+      "exposure": 0.37975871395800875,
+      "risk_pct": 2.9837871358451786
+    },
+    {
+      "date": "2026-05-08",
+      "equity": 1134921.8059175722,
+      "cash": 702714.9056906675,
+      "positions": 4,
+      "exposure": 0.38082526740903544,
+      "risk_pct": 2.978656280259649
+    },
+    {
+      "date": "2026-05-11",
+      "equity": 1134320.936321158,
+      "cash": 595850.3323751675,
+      "positions": 5,
+      "exposure": 0.4747074542169382,
+      "risk_pct": 3.7316612408902454
+    },
+    {
+      "date": "2026-05-12",
+      "equity": 1126968.2852297141,
+      "cash": 595850.3323751675,
+      "positions": 5,
+      "exposure": 0.47128030115442576,
+      "risk_pct": 3.7560076253052586
+    },
+    {
+      "date": "2026-05-13",
+      "equity": 1128275.3627393038,
+      "cash": 595850.3323751675,
+      "positions": 5,
+      "exposure": 0.47189280910245046,
+      "risk_pct": 3.7516563886701118
+    },
+    {
+      "date": "2026-05-14",
+      "equity": 1125049.817593289,
+      "cash": 595850.3323751675,
+      "positions": 5,
+      "exposure": 0.4703787129624065,
+      "risk_pct": 3.7624124786358673
+    },
+    {
+      "date": "2026-05-15",
+      "equity": 1130315.851470476,
+      "cash": 658032.7937962476,
+      "positions": 5,
+      "exposure": 0.4178328181983959,
+      "risk_pct": 3.2407439036040793
+    },
+    {
+      "date": "2026-05-18",
+      "equity": 1131415.6235468353,
+      "cash": 658032.7937962476,
+      "positions": 5,
+      "exposure": 0.4183987032692694,
+      "risk_pct": 3.237593797155449
+    },
+    {
+      "date": "2026-05-19",
+      "equity": 1116250.1511762377,
+      "cash": 755614.0146533676,
+      "positions": 4,
+      "exposure": 0.32307824204355384,
+      "risk_pct": 2.518163952621229
+    },
+    {
+      "date": "2026-05-20",
+      "equity": 1116226.6221983756,
+      "cash": 650718.2912208675,
+      "positions": 5,
+      "exposure": 0.4170374740397278,
+      "risk_pct": 3.2677564217347217
+    },
+    {
+      "date": "2026-05-21",
+      "equity": 1135379.2808981948,
+      "cash": 650718.2912208675,
+      "positions": 5,
+      "exposure": 0.426871440963687,
+      "risk_pct": 3.2126327951963582
+    },
+    {
+      "date": "2026-05-22",
+      "equity": 1160534.689348913,
+      "cash": 650718.2912208675,
+      "positions": 5,
+      "exposure": 0.4392944069720694,
+      "risk_pct": 3.1429967120124283
+    },
+    {
+      "date": "2026-05-25",
+      "equity": 1187543.8487638202,
+      "cash": 539567.6290983675,
+      "positions": 6,
+      "exposure": 0.5456440369254297,
+      "risk_pct": 3.8180504892680767
+    },
+    {
+      "date": "2026-05-26",
+      "equity": 1201191.3719978826,
+      "cash": 539567.6290983675,
+      "positions": 6,
+      "exposure": 0.550806273107897,
+      "risk_pct": 3.7746711127791808
+    },
+    {
+      "date": "2026-05-27",
+      "equity": 1210308.5232012882,
+      "cash": 539567.6290983675,
+      "positions": 6,
+      "exposure": 0.5541900112615903,
+      "risk_pct": 3.7462368362136416
+    },
+    {
+      "date": "2026-05-28",
+      "equity": 1232549.3683217969,
+      "cash": 539567.6290983675,
+      "positions": 6,
+      "exposure": 0.562234468682559,
+      "risk_pct": 3.6786375372318756
+    },
+    {
+      "date": "2026-05-29",
+      "equity": 1251510.2655034708,
+      "cash": 475944.0593886675,
+      "positions": 7,
+      "exposure": 0.6197042305544336,
+      "risk_pct": 4.028387677644676
+    },
+    {
+      "date": "2026-06-01",
+      "equity": 1263325.44186221,
+      "cash": 475944.0593886675,
+      "positions": 7,
+      "exposure": 0.6232609242103916,
+      "risk_pct": 3.990712420521235
+    },
+    {
+      "date": "2026-06-02",
+      "equity": 1244396.189411266,
+      "cash": 475944.0593886675,
+      "positions": 7,
+      "exposure": 0.6175301214849906,
+      "risk_pct": 4.05141752674862
+    },
+    {
+      "date": "2026-06-03",
+      "equity": 1244095.0297051116,
+      "cash": 475944.0593886675,
+      "positions": 7,
+      "exposure": 0.6174375365027535,
+      "risk_pct": 4.0523982586724125
+    },
+    {
+      "date": "2026-06-04",
+      "equity": 1264202.5001284524,
+      "cash": 475944.0593886675,
+      "positions": 7,
+      "exposure": 0.6235222922432853,
+      "risk_pct": 3.9879438076476967
+    },
+    {
+      "date": "2026-06-05",
+      "equity": 1252115.5128998822,
+      "cash": 475944.0593886675,
+      "positions": 7,
+      "exposure": 0.6198880578626587,
+      "risk_pct": 4.026440436253198
+    },
+    {
+      "date": "2026-06-08",
+      "equity": 1195250.894010689,
+      "cash": 532294.1126289675,
+      "positions": 6,
+      "exposure": 0.5546590968505001,
+      "risk_pct": 3.7934314841511845
+    },
+    {
+      "date": "2026-06-09",
+      "equity": 1230871.26450116,
+      "cash": 532294.1126289675,
+      "positions": 6,
+      "exposure": 0.567546884893204,
+      "risk_pct": 3.683652794216097
+    },
+    {
+      "date": "2026-06-10",
+      "equity": 1216981.8358055134,
+      "cash": 532294.1126289675,
+      "positions": 6,
+      "exposure": 0.5626112921589788,
+      "risk_pct": 3.7256943689705126
+    },
+    {
+      "date": "2026-06-11",
+      "equity": 1229607.9732455513,
+      "cash": 486603.7433043675,
+      "positions": 7,
+      "exposure": 0.6042610702824442,
+      "risk_pct": 3.9838160982888864
+    },
+    {
+      "date": "2026-06-12",
+      "equity": 1244798.9981113626,
+      "cash": 471106.9569993675,
+      "positions": 8,
+      "exposure": 0.6215397363637488,
+      "risk_pct": 4.0344951482285065
+    },
+    {
+      "date": "2026-06-15",
+      "equity": 1244364.3630996102,
+      "cash": 471106.9569993675,
+      "positions": 8,
+      "exposure": 0.6214075467205775,
+      "risk_pct": 4.035904327804975
+    },
+    {
+      "date": "2026-06-16",
+      "equity": 1250369.7140327916,
+      "cash": 471106.9569993675,
+      "positions": 8,
+      "exposure": 0.6232258733459595,
+      "risk_pct": 4.016520443543221
+    },
+    {
+      "date": "2026-06-17",
+      "equity": 1258032.7537610007,
+      "cash": 471106.9569993675,
+      "positions": 8,
+      "exposure": 0.6255209130358876,
+      "risk_pct": 3.9920546610458887
+    },
+    {
+      "date": "2026-06-18",
+      "equity": 1279238.7728739043,
+      "cash": 471106.9569993675,
+      "positions": 8,
+      "exposure": 0.631728675686564,
+      "risk_pct": 3.9258781275972425
+    },
+    {
+      "date": "2026-06-22",
+      "equity": 1289143.0441409955,
+      "cash": 471106.9569993675,
+      "positions": 8,
+      "exposure": 0.634558042925885,
+      "risk_pct": 3.8957162599022794
+    },
+    {
+      "date": "2026-06-23",
+      "equity": 1261446.5412909847,
+      "cash": 451835.16961451754,
+      "positions": 9,
+      "exposure": 0.6418118764255343,
+      "risk_pct": 4.103105846009892
+    },
+    {
+      "date": "2026-06-24",
+      "equity": 1252196.1888901668,
+      "cash": 451835.16961451754,
+      "positions": 9,
+      "exposure": 0.6391658323006212,
+      "risk_pct": 4.1334167312770695
+    },
+    {
+      "date": "2026-06-25",
+      "equity": 1247549.8905406117,
+      "cash": 451835.16961451754,
+      "positions": 9,
+      "exposure": 0.6378219636420954,
+      "risk_pct": 4.148810975212464
+    },
+    {
+      "date": "2026-06-26",
+      "equity": 1214830.0871070253,
+      "cash": 451835.16961451754,
+      "positions": 9,
+      "exposure": 0.6280671886465129,
+      "risk_pct": 4.260553581057307
+    },
+    {
+      "date": "2026-06-29",
+      "equity": 1201530.093446341,
+      "cash": 451835.16961451754,
+      "positions": 9,
+      "exposure": 0.6239501847860327,
+      "risk_pct": 4.307714560152333
+    },
+    {
+      "date": "2026-06-30",
+      "equity": 1237944.136807456,
+      "cash": 469436.8635203135,
+      "positions": 8,
+      "exposure": 0.6207931767172079,
+      "risk_pct": 4.056835336165995
+    },
+    {
+      "date": "2026-07-01",
+      "equity": 1221832.715205489,
+      "cash": 469436.8635203135,
+      "positions": 8,
+      "exposure": 0.6157928514450006,
+      "risk_pct": 4.110329880596928
+    },
+    {
+      "date": "2026-07-02",
+      "equity": 1226688.3619220988,
+      "cash": 469436.8635203135,
+      "positions": 8,
+      "exposure": 0.6173136730630161,
+      "risk_pct": 4.0940598071141805
+    },
+    {
+      "date": "2026-07-03",
+      "equity": 1235106.0770421266,
+      "cash": 469436.8635203135,
+      "positions": 8,
+      "exposure": 0.6199218251402853,
+      "risk_pct": 4.066157240864021
+    },
+    {
+      "date": "2026-07-06",
+      "equity": 1240241.6284216496,
+      "cash": 469436.8635203135,
+      "positions": 8,
+      "exposure": 0.6214956402344549,
+      "risk_pct": 4.04932023189001
+    },
+    {
+      "date": "2026-07-07",
+      "equity": 1212080.8787737677,
+      "cash": 469436.8635203135,
+      "positions": 8,
+      "exposure": 0.612701700240308,
+      "risk_pct": 4.1433996743523975
+    },
+    {
+      "date": "2026-07-08",
+      "equity": 1209717.6463102563,
+      "cash": 579049.3538978135,
+      "positions": 7,
+      "exposure": 0.5213351184353108,
+      "risk_pct": 3.4186405985015647
+    },
+    {
+      "date": "2026-07-09",
+      "equity": 1208129.4659177708,
+      "cash": 488817.09428031347,
+      "positions": 8,
+      "exposure": 0.5953934507267585,
+      "risk_pct": 4.018848124618512
+    },
+    {
+      "date": "2026-07-13",
+      "equity": 1194094.880754,
+      "cash": 488817.09428031347,
+      "positions": 8,
+      "exposure": 0.5906379784731558,
+      "risk_pct": 4.0660829525826045
+    },
+    {
+      "date": "2026-07-14",
+      "equity": 1181902.1032926356,
+      "cash": 724594.0537865927,
+      "positions": 5,
+      "exposure": 0.3869254892025644,
+      "risk_pct": 2.5453747565208715
+    },
+    {
+      "date": "2026-07-15",
+      "equity": 1188982.9024041477,
+      "cash": 876065.3514128765,
+      "positions": 4,
+      "exposure": 0.2631808669061141,
+      "risk_pct": 1.8678588473470814
+    },
+    {
+      "date": "2026-07-16",
+      "equity": 1186374.1086600497,
+      "cash": 876065.3514128765,
+      "positions": 4,
+      "exposure": 0.2615606282892093,
+      "risk_pct": 1.871966201376681
+    },
+    {
+      "date": "2026-07-17",
+      "equity": 1173464.9383879115,
+      "cash": 978035.6823073085,
+      "positions": 3,
+      "exposure": 0.1665403453375273,
+      "risk_pct": 1.1337019001416668
+    },
+    {
+      "date": "2026-07-20",
+      "equity": 1173892.6272674983,
+      "cash": 978035.6823073085,
+      "positions": 3,
+      "exposure": 0.16684400294436746,
+      "risk_pct": 1.1332888541064552
+    },
+    {
+      "date": "2026-07-21",
+      "equity": 1178231.1462670255,
+      "cash": 978035.6823073085,
+      "positions": 3,
+      "exposure": 0.16991187560606727,
+      "risk_pct": 1.1291158229987044
+    },
+    {
+      "date": "2026-07-22",
+      "equity": 1177329.2552671116,
+      "cash": 978035.6823073085,
+      "positions": 3,
+      "exposure": 0.1692759880621395,
+      "risk_pct": 1.1299807801838477
+    },
+    {
+      "date": "2026-07-23",
+      "equity": 1177539.2313121923,
+      "cash": 867484.9119773086,
+      "positions": 4,
+      "exposure": 0.2633069974147479,
+      "risk_pct": 1.8785958476601416
+    },
+    {
+      "date": "2026-07-24",
+      "equity": 1170881.6346465035,
+      "cash": 757237.8525548086,
+      "positions": 5,
+      "exposure": 0.3541917469808175,
+      "risk_pct": 2.636542245025116
+    },
+    {
+      "date": "2026-07-27",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-07-28",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-07-29",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-07-30",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-07-31",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-03",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-04",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-05",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-06",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-07",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-10",
+      "equity": 1170881.6346465035,
+      "cash": 1170881.6346465035,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-11",
+      "equity": 1161342.0741280154,
+      "cash": 1161342.0741280154,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-12",
+      "equity": 1161342.0741280154,
+      "cash": 1161342.0741280154,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-13",
+      "equity": 1161342.0741280154,
+      "cash": 1161342.0741280154,
+      "positions": 0,
+      "exposure": 0.0,
+      "risk_pct": 0.0
+    },
+    {
+      "date": "2026-08-14",
+      "equity": 1162548.3238600155,
+      "cash": 1052150.7238600154,
+      "positions": 1,
+      "exposure": 0.09496172996357367,
+      "risk_pct": 0.7491456743133788
+    },
+    {
+      "date": "2026-08-17",
+      "equity": 1163369.1238600153,
+      "cash": 1052150.7238600154,
+      "positions": 1,
+      "exposure": 0.09560026797941956,
+      "risk_pct": 0.7486171242969953
+    },
+    {
+      "date": "2026-08-18",
+      "equity": 1157007.9238600153,
+      "cash": 1052150.7238600154,
+      "positions": 1,
+      "exposure": 0.09062790136317728,
+      "risk_pct": 0.7527330021167346
+    },
+    {
+      "date": "2026-08-19",
+      "equity": 1158444.3238600155,
+      "cash": 1052150.7238600154,
+      "positions": 1,
+      "exposure": 0.09175546706105173,
+      "risk_pct": 0.751799659303471
+    },
+    {
+      "date": "2026-08-20",
+      "equity": 1168909.5238600154,
+      "cash": 1052150.7238600154,
+      "positions": 1,
+      "exposure": 0.09988694387092925,
+      "risk_pct": 0.7450688271612523
+    },
+    {
+      "date": "2026-08-21",
+      "equity": 1178964.3238600155,
+      "cash": 1052150.7238600154,
+      "positions": 1,
+      "exposure": 0.10756356018034793,
+      "risk_pct": 0.7387145059220708
+    },
+    {
+      "date": "2026-08-24",
+      "equity": 1172722.7217551973,
+      "cash": 720158.0558530154,
+      "positions": 4,
+      "exposure": 0.385909352233608,
+      "risk_pct": 3.000637179377993
+    },
+    {
+      "date": "2026-08-25",
+      "equity": 1159934.3290275366,
+      "cash": 720158.0558530154,
+      "positions": 4,
+      "exposure": 0.3791389410323082,
+      "risk_pct": 3.0337195063018605
+    },
+    {
+      "date": "2026-08-26",
+      "equity": 1160630.160234728,
+      "cash": 610926.7964657655,
+      "positions": 5,
+      "exposure": 0.4736249173964162,
+      "risk_pct": 3.7825587481822165
+    },
+    {
+      "date": "2026-08-27",
+      "equity": 1154735.2138547366,
+      "cash": 610926.7964657655,
+      "positions": 5,
+      "exposure": 0.47093776206376364,
+      "risk_pct": 3.8018687863036535
+    },
+    {
+      "date": "2026-08-28",
+      "equity": 1155936.6690641956,
+      "cash": 579928.2038407654,
+      "positions": 6,
+      "exposure": 0.4983045184384935,
+      "risk_pct": 4.011810413241988
+    },
+    {
+      "date": "2026-08-31",
+      "equity": 1154180.5082041689,
+      "cash": 579928.2038407654,
+      "positions": 6,
+      "exposure": 0.49754115606830285,
+      "risk_pct": 4.017914644231425
+    },
+    {
+      "date": "2026-09-01",
+      "equity": 1150970.3190641957,
+      "cash": 579928.2038407654,
+      "positions": 6,
+      "exposure": 0.4961397403259885,
+      "risk_pct": 4.029121072184091
+    },
+    {
+      "date": "2026-09-02",
+      "equity": 1156152.2154441867,
+      "cash": 579928.2038407654,
+      "positions": 6,
+      "exposure": 0.49839805166315365,
+      "risk_pct": 4.011062474345851
+    },
+    {
+      "date": "2026-09-03",
+      "equity": 1138322.2342629614,
+      "cash": 707969.2834872453,
+      "positions": 4,
+      "exposure": 0.378058987009386,
+      "risk_pct": 3.091597099725127
+    },
+    {
+      "date": "2026-09-04",
+      "equity": 1139363.5427082146,
+      "cash": 811393.4927082146,
+      "positions": 3,
+      "exposure": 0.28785373386656754,
+      "risk_pct": 2.3142008526379967
+    },
+    {
+      "date": "2026-09-07",
+      "equity": 1137798.3538516946,
+      "cash": 804934.7038516946,
+      "positions": 3,
+      "exposure": 0.29255065176811357,
+      "risk_pct": 2.295435852195321
+    },
+    {
+      "date": "2026-09-08",
+      "equity": 1143874.5702841945,
+      "cash": 589553.4702841946,
+      "positions": 5,
+      "exposure": 0.48459954823742557,
+      "risk_pct": 3.7850647496467222
+    },
+    {
+      "date": "2026-09-09",
+      "equity": 1149925.1448426945,
+      "cash": 554934.9448426946,
+      "positions": 6,
+      "exposure": 0.5174164619918737,
+      "risk_pct": 4.005268672188265
+    },
+    {
+      "date": "2026-09-10",
+      "equity": 1144567.8948426945,
+      "cash": 554934.9448426946,
+      "positions": 6,
+      "exposure": 0.5151576875926938,
+      "risk_pct": 4.024015682034308
+    },
+    {
+      "date": "2026-09-11",
+      "equity": 1134044.7869011946,
+      "cash": 586113.0869011945,
+      "positions": 5,
+      "exposure": 0.4831658381828436,
+      "risk_pct": 3.8178733009574013
+    },
+    {
+      "date": "2026-09-14",
+      "equity": 1136655.0002111944,
+      "cash": 563794.1002111945,
+      "positions": 6,
+      "exposure": 0.5039883692884476,
+      "risk_pct": 3.9657214837945194
+    },
+    {
+      "date": "2026-09-15",
+      "equity": 1139181.4190211943,
+      "cash": 560049.1690211945,
+      "positions": 7,
+      "exposure": 0.5083757866219422,
+      "risk_pct": 3.9831469494110294
+    },
+    {
+      "date": "2026-09-16",
+      "equity": 1160301.4738675945,
+      "cash": 559607.1738675945,
+      "positions": 7,
+      "exposure": 0.5177053666903703,
+      "risk_pct": 3.9106448592840346
+    },
+    {
+      "date": "2026-09-17",
+      "equity": 1169124.6742839944,
+      "cash": 541272.8742839944,
+      "positions": 8,
+      "exposure": 0.5370272425261357,
+      "risk_pct": 4.006213183780822
+    },
+    {
+      "date": "2026-09-18",
+      "equity": 1197406.4742839944,
+      "cash": 541272.8742839944,
+      "positions": 8,
+      "exposure": 0.5479622952534511,
+      "risk_pct": 3.9115895764641806
+    },
+    {
+      "date": "2026-09-21",
+      "equity": 1223549.9278489945,
+      "cash": 519039.22784899443,
+      "positions": 9,
+      "exposure": 0.5757923595635632,
+      "risk_pct": 3.9729476770480705
+    },
+    {
+      "date": "2026-09-22",
+      "equity": 1193312.6426948933,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.5717872889970336,
+      "risk_pct": 4.1274078488576755
+    },
+    {
+      "date": "2026-09-23",
+      "equity": 1195338.6430129579,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.5725130741908466,
+      "risk_pct": 4.1204122332942985
+    },
+    {
+      "date": "2026-09-24",
+      "equity": 1216414.4419351728,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.5799197837625419,
+      "risk_pct": 4.049021285676649
+    },
+    {
+      "date": "2026-09-29",
+      "equity": 1212492.8419351727,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.5785611064004821,
+      "risk_pct": 4.062117150101356
+    },
+    {
+      "date": "2026-09-30",
+      "equity": 1223434.8421296468,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.5823303177200629,
+      "risk_pct": 4.025786905844935
+    },
+    {
+      "date": "2026-10-01",
+      "equity": 1239672.0423950036,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.5878009470833301,
+      "risk_pct": 3.9730572273651594
+    },
+    {
+      "date": "2026-10-02",
+      "equity": 1270291.3428730094,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.5977366572877777,
+      "risk_pct": 3.8772900368355714
+    },
+    {
+      "date": "2026-10-05",
+      "equity": 1271404.6416716333,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.5980888970716307,
+      "risk_pct": 3.8738949081735816
+    },
+    {
+      "date": "2026-10-06",
+      "equity": 1248262.60222624,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.5906377064480217,
+      "risk_pct": 3.945714594682152
+    },
+    {
+      "date": "2026-10-07",
+      "equity": 1269688.5065005382,
+      "cash": 510991.6418024944,
+      "positions": 10,
+      "exposure": 0.597545666369094,
+      "risk_pct": 3.879130938323501
+    },
+    {
+      "date": "2026-10-08",
+      "equity": 1271540.7124726786,
+      "cash": 638628.9086294945,
+      "positions": 8,
+      "exposure": 0.4977518986493194,
+      "risk_pct": 3.0396988485597127
+    },
+    {
+      "date": "2026-10-12",
+      "equity": 1279476.9191303172,
+      "cash": 520035.4718676945,
+      "positions": 9,
+      "exposure": 0.5935561915246024,
+      "risk_pct": 3.7601386413989606
+    },
+    {
+      "date": "2026-10-13",
+      "equity": 1252832.758009054,
+      "cash": 490311.9630526945,
+      "positions": 10,
+      "exposure": 0.6086373381297305,
+      "risk_pct": 4.029338642471478
+    },
+    {
+      "date": "2026-10-14",
+      "equity": 1288454.9839930714,
+      "cash": 490311.9630526945,
+      "positions": 10,
+      "exposure": 0.6194574361199947,
+      "risk_pct": 3.9179385443140515
+    },
+    {
+      "date": "2026-10-15",
+      "equity": 1237550.29414212,
+      "cash": 615163.8867010945,
+      "positions": 8,
+      "exposure": 0.5029180716024707,
+      "risk_pct": 3.19449950689923
+    },
+    {
+      "date": "2026-10-16",
+      "equity": 1252668.8687494355,
+      "cash": 485429.63105009444,
+      "positions": 10,
+      "exposure": 0.6124836793184549,
+      "risk_pct": 3.981996890670511
+    },
+    {
+      "date": "2026-10-19",
+      "equity": 1235644.0865230851,
+      "cash": 485429.63105009444,
+      "positions": 10,
+      "exposure": 0.6071444549894462,
+      "risk_pct": 4.036861095200821
+    },
+    {
+      "date": "2026-10-20",
+      "equity": 1233774.5978337335,
+      "cash": 506460.25586009445,
+      "positions": 9,
+      "exposure": 0.5895034176020975,
+      "risk_pct": 3.8986908215208858
+    },
+    {
+      "date": "2026-10-21",
+      "equity": 1255975.26330112,
+      "cash": 506460.25586009445,
+      "positions": 9,
+      "exposure": 0.5967593704600926,
+      "risk_pct": 3.829777417556334
+    },
+    {
+      "date": "2026-10-22",
+      "equity": 1226865.1467653299,
+      "cash": 471782.99624309444,
+      "positions": 10,
+      "exposure": 0.6154565173793015,
+      "risk_pct": 4.146090567338419
+    },
+    {
+      "date": "2026-10-27",
+      "equity": 1200894.994356873,
+      "cash": 577302.9945110944,
+      "positions": 9,
+      "exposure": 0.5192727114161526,
+      "risk_pct": 3.520610944559893
+    },
+    {
+      "date": "2026-10-28",
+      "equity": 1218799.563725196,
+      "cash": 718321.8145251961,
+      "positions": 7,
+      "exposure": 0.4116020509517656,
+      "risk_pct": 2.6969478294740523
+    }
+  ],
+  "portfolio": {
+    "total_return": 0.21879956372519604,
+    "max_drawdown": -0.1203111306729725,
+    "cagr": 0.21879956372519604,
+    "sharpe": 1.260350417000547
+  },
+  "limitations": [
+    "目前主檔的存活者偏差與推估公告日仍存在",
+    "每折從空帳戶開始；未平倉期末估值扣出場成本，不延續跨折持股",
+    "行情分段只用當日指數與均線；不使用未來市場報酬",
+    "無合格訓練策略時該折持有現金",
+    "固定門檻，不使用測試績效修改參數；歷史資料曾參與策略設計"
+  ]
+}

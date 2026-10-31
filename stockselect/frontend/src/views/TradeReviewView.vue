@@ -40,21 +40,21 @@ const insights = computed(() => {
   const out = []
   if (x.profit_factor != null) {
     out.push(x.profit_factor >= 1.5
-      ? `獲利因子 ${x.profit_factor}：總獲利是總虧損的 ${x.profit_factor} 倍，這是一套會賺錢的系統`
-      : `獲利因子 ${x.profit_factor}：${x.profit_factor > 1 ? '勉強為正，抗噪空間不大' : '長期為負，要先止血'}`)
+      ? `本次樣本獲利因子 ${x.profit_factor}：總獲利為總虧損的 ${x.profit_factor} 倍；仍需結合筆數、期間及回撤評估，不能據此推定未來獲利`
+      : `本次樣本獲利因子 ${x.profit_factor}：${x.profit_factor > 1 ? '已實現損益比為正，仍需更多獨立樣本驗證' : '已實現損益比未超過 1，應檢查成本與交易原因'}`)
   }
   if (x.avg_days_win != null && x.avg_days_loss != null) {
     out.push(x.avg_days_loss > x.avg_days_win
-      ? `賺錢平均抱 ${x.avg_days_win} 天、賠錢卻抱 ${x.avg_days_loss} 天 — 典型的「賺的跑太快、賠的凹太久」，停損紀律是首要功課`
-      : `賺錢平均抱 ${x.avg_days_win} 天、賠錢只抱 ${x.avg_days_loss} 天 — 停損比獲利了結果斷，這是好習慣`)
+      ? `本次樣本獲利交易平均持有 ${x.avg_days_win} 天、虧損交易 ${x.avg_days_loss} 天；需對照原定出場規則，持有天數本身不能判定是否凹單`
+      : `本次樣本獲利交易平均持有 ${x.avg_days_win} 天、虧損交易 ${x.avg_days_loss} 天；僅描述持有時間差異，不推定停損策略有效`)
   }
   if (x.lose_avg_mfe != null) {
-    out.push(`賠錢的交易中途平均曾浮盈 ${x.lose_avg_mfe}%${x.turned_loser ? `，其中 ${x.turned_loser} 筆曾賺超過 10% 最後仍收黑` : ''} — 考慮設移動停利`)
+    out.push(`虧損交易中途平均曾浮盈 ${x.lose_avg_mfe}%${x.turned_loser ? `，其中 ${x.turned_loser} 筆曾浮盈超過 10%` : ''}；若研究移動停利，應另以完整交易及未參與調參期間驗證`)
   }
   const worstCut = (data.value.cuts?.per || []).filter((r) => r.n >= 10)
     .sort((a, b) => (a.avg_ret ?? 0) - (b.avg_ret ?? 0))[0]
   if (worstCut && worstCut.avg_ret < 0) {
-    out.push(`買在本益比「${worstCut.label}」的 ${worstCut.n} 筆，勝率只有 ${worstCut.win_rate}%、平均 ${pct(worstCut.avg_ret)} — 這段是你的破口`)
+    out.push(`本益比分組「${worstCut.label}」共 ${worstCut.n} 筆，樣本勝率 ${worstCut.win_rate}%、平均 ${pct(worstCut.avg_ret)}；分組比較尚需其他期間驗證，不能直接作為排除條件`)
   }
   return out
 })

@@ -160,8 +160,12 @@ FROM (
             rev AS (SELECT DISTINCT ON (stock_id) stock_id, yoy_pct AS rev_yoy, mom_pct AS rev_mom
                     FROM monthly_revenue CROSS JOIN d WHERE available_date <= d.td
                     ORDER BY stock_id, revenue_month DESC),
-            val AS (SELECT DISTINCT ON (stock_id) stock_id, per, pbr, dividend_yield
-                    FROM valuation_daily ORDER BY stock_id, trade_date DESC),
+            val AS (SELECT s.stock_id, x.per, x.pbr, x.dividend_yield
+                    FROM stock s CROSS JOIN d JOIN LATERAL (
+                        SELECT per,pbr,dividend_yield FROM valuation_daily v
+                        WHERE v.stock_id=s.stock_id AND v.trade_date<=d.td
+                        ORDER BY trade_date DESC LIMIT 1
+                    ) x ON TRUE),
             -- 本益比在近 3 年的位置（0=史上最便宜、100=史上最貴）＋分位帶（河流圖用）
             perp AS (
                 SELECT h.stock_id,
@@ -197,14 +201,21 @@ FROM (
                       WHERE mt.trade_date > d.td - 60) z
                 GROUP BY stock_id
             ),
-            sh AS (SELECT DISTINCT ON (stock_id) stock_id, foreign_ratio, shares_issued
-                   FROM shareholding ORDER BY stock_id, trade_date DESC),
+            sh AS (SELECT s.stock_id, x.foreign_ratio, x.shares_issued
+                   FROM stock s CROSS JOIN d JOIN LATERAL (
+                       SELECT foreign_ratio,shares_issued FROM shareholding h
+                       WHERE h.stock_id=s.stock_id AND h.trade_date<=d.td
+                       ORDER BY trade_date DESC LIMIT 1
+                   ) x ON TRUE),
             -- 千張大戶%（level 15）：最新值、近5期(約一月)變化、連續增加/減少週數
             bigw AS (
                 SELECT stock_id, pct,
                        row_number() OVER (PARTITION BY stock_id ORDER BY data_date DESC) AS rn,
                        pct - lag(pct) OVER (PARTITION BY stock_id ORDER BY data_date) AS chg
-                FROM shareholding_dist WHERE level = 15
+                FROM (SELECT s.stock_id,x.data_date,x.pct FROM stock s JOIN LATERAL (
+                    SELECT data_date,pct FROM shareholding_dist h
+                    WHERE h.stock_id=s.stock_id AND level=15 ORDER BY data_date DESC LIMIT 28
+                ) x ON TRUE) h
             ),
             big AS (
                 SELECT stock_id,
@@ -219,8 +230,11 @@ FROM (
             retw AS (
                 SELECT stock_id, pct,
                        row_number() OVER (PARTITION BY stock_id ORDER BY data_date DESC) AS rn
-                FROM (SELECT stock_id, data_date, sum(pct) AS pct FROM shareholding_dist
-                      WHERE level <= 3 GROUP BY stock_id, data_date) a
+                FROM (SELECT s.stock_id,x.data_date,x.pct FROM stock s JOIN LATERAL (
+                    SELECT data_date,sum(pct) AS pct FROM shareholding_dist h
+                    WHERE h.stock_id=s.stock_id AND level<=3
+                    GROUP BY data_date ORDER BY data_date DESC LIMIT 5
+                ) x ON TRUE) a
             ),
             ret AS (
                 SELECT stock_id,

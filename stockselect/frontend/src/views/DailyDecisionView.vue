@@ -1,4 +1,5 @@
 <script setup>
+import StrategyLabPanel from '../components/StrategyLabPanel.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -8,11 +9,15 @@ import DecisionHistoryPanel from '../components/DecisionHistoryPanel.vue'
 import DecisionResearchPanel from '../components/DecisionResearchPanel.vue'
 import GrowthResearchPanel from '../components/GrowthResearchPanel.vue'
 import LinBojinGuide from '../components/LinBojinGuide.vue'
+import DecisionSnapshotPanel from '../components/DecisionSnapshotPanel.vue'
+import WalkForwardPanel from '../components/WalkForwardPanel.vue'
+import AgentResearchPanel from '../components/agent/ResearchPanel.vue'
 
 const initialQuery = new URLSearchParams(window.location.search)
 const initialLin = (initialQuery.get('gate') || 'lin_bojin') === 'lin_bojin'
 const router = useRouter()
 const loading = ref(false)
+const recalculating = ref(false)
 const result = ref({ items: [], summary: {}, calibration: [], holdings: { items: [], industry_counts: {} } })
 const view = ref(initialLin && initialQuery.get('view') === 'support_recovery' ? 'support_recovery' : 'selected')
 const activeTab = ref('today')
@@ -37,6 +42,7 @@ function savedAccount() {
 }
 
 const form = reactive({
+  account_kind: 'personal',
   // momentum：篩選條件＋大盤站上 60 日線＋RS 排序、8% 停損 20 日到期；classic：原始規則（保留對照）
   mode: 'momentum',
   // 預設動能模式＋強哥；條件在首次 load 前建立，第一次請求就套用基本面下限。
@@ -65,6 +71,17 @@ const form = reactive({
   ...savedAccount(),
 })
 
+const MODEL_ACCOUNT = { capital: 1000000, available_capital: 1000000, lot_size: 1,
+  risk_per_trade_pct: 0.75, max_new_positions: 3, max_industry_positions: 2,
+  max_position_pct: 25, max_total_positions: 10, max_total_risk_pct: 4 }
+let personalSettings = null
+watch(() => form.account_kind, (kind) => {
+  if (kind === 'model') {
+    personalSettings = Object.fromEntries(Object.keys(MODEL_ACCOUNT).map(key => [key, form[key]]))
+    Object.assign(form, MODEL_ACCOUNT)
+  } else if (personalSettings) Object.assign(form, personalSettings)
+})
+
 const shown = computed(() => {
   const items = result.value.items || []
   if (view.value === 'selected') return items.filter((x) => x.selected)
@@ -72,6 +89,7 @@ const shown = computed(() => {
   if (view.value === 'momentum') return items.filter((x) => x.state === 'ready' && x.momentum_ok)
   if (view.value === 'consensus') return items.filter((x) => x.consensus_count > 1)
   if (view.value === 'waiting') return items.filter((x) => x.state === 'waiting')
+  if (view.value === 'watch') return items.filter((x) => x.state === 'watch')
   if (view.value === 'observation') return items.filter((x) => isLinObservation(x))
   if (view.value === 'support_recovery') return items.filter((x) => isSupportObservation(x))
   return items
@@ -111,6 +129,7 @@ const displayThemeText = (row) => displayThemes(row).map((t) => t.name).join('�
 const combinationText = (row) => (row.combination_checks || []).map((c) =>
   `${c.label}：${c.passed ? '通過' : '未通過'}（${c.reason}）`).join('；')
 const emptyText = computed(() => {
+  if (view.value === 'watch') return '目前篩選條件下沒有「觀察」狀態的股票；尚未達到可執行買點的候選會列在這裡'
   if (view.value === 'support_recovery') return '目前篩選條件下沒有符合量縮收復支撐的股票；需最新單季EPS>0，尚未確認買點，不配置部位'
   if (view.value === 'observation') return '目前沒有符合週線壓力或量縮收復支撐、趨勢與EPS>0的提前觀察股票；尚未確認買點，不配置部位'
   if (view.value === 'selected') return '目前沒有本次入選，可切換「全部可執行」或「全部候選」查看買點與原因'
@@ -225,15 +244,17 @@ let timer = null
 let seq = 0
 let requestController = null
 const loadedParams = ref({ ...form, theme_codes: '', combine: '' })   // 目前這批結果用的條件（下載 Excel 時寫進「條件與摘要」）
-async function load() {
+async function load({ force = false } = {}) {
   clearTimeout(timer)
   const id = ++seq
   requestController?.abort()
   const controller = new AbortController()
   requestController = controller
   loading.value = true
+  recalculating.value = force
   try {
     const params = { ...form, theme_codes: form.theme_codes.join(','), combine: form.combine.join(',') }
+    if (force) params.force = true
     // 提前觀察與 LINE 使用同樣的500檔候選上限，避免只載入前200檔漏掉觀察股。
     if (params.mode !== 'classic' && params.gate === 'lin_bojin') params.limit = 500
     if (!params.theme_codes) delete params.theme_codes
@@ -246,6 +267,7 @@ async function load() {
     if (id === seq) {
       result.value = data
       loadedParams.value = params
+      if (force) ElMessage.success(`重新掃描完成：${data.scanned || 0} 檔。結果已更新。`)
       return true
     }
     return false
@@ -255,7 +277,7 @@ async function load() {
     return false
   } finally {
     if (requestController === controller) requestController = null
-    if (id === seq) loading.value = false
+    if (id === seq) { loading.value = false; recalculating.value = false }
   }
 }
 
@@ -268,6 +290,9 @@ watch(() => ({ ...form, theme_codes: [...form.theme_codes], combine: [...form.co
     form.combine = now.combine.filter((code) => valid.has(code))
     return
   }
+  ++seq
+  requestController?.abort()
+  requestController = null
   const themesChanged = now.theme_codes.join(',') !== before.theme_codes.join(',')
   const combinationsChanged = now.combine.join(',') !== before.combine.join(',') || now.combine_logic !== before.combine_logic
   const immediate = now.mode !== before.mode || now.gate !== before.gate || now.ranking !== before.ranking || themesChanged || combinationsChanged
@@ -277,6 +302,7 @@ watch(() => ({ ...form, theme_codes: [...form.theme_codes], combine: [...form.co
   timer = setTimeout(load, immediate ? 0 : 700)
 })
 watch(() => [form.capital, form.available_capital], ([capital, available]) => {
+  if (form.account_kind === 'model') return
   try {
     localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ capital, available_capital: available }))
   } catch (e) {
@@ -319,7 +345,7 @@ function calibrationName(key) {
 
 const MODE_LABELS = { momentum: '動能模式', trend_hold: '趨勢持有', classic: '原始規則' }
 const VIEW_LABELS = { selected: '本次入選', ready: '全部可執行', momentum: '通過動能篩選', consensus: '雙策略共識',
-  waiting: '等待確認', observation: '提前觀察', support_recovery: '量縮收復支撐', all: '全部候選' }
+  waiting: '等待確認', watch: '觀察', observation: '提前觀察', support_recovery: '量縮收復支撐', all: '全部候選' }
 // 進場條件（後端 entry_conditions）：等待確認的訊號要發生什麼事才會變成可執行；隔日盤中買進的觸發價、可執行型態突破的隔日開盤
 const firstCond = (x) => (x.entry_conditions || [])[0] || {}
 const condText = (x) => (x.entry_conditions || []).map((c) => `${c.label}：${c.lines.join('；')}`).join('｜')
@@ -536,6 +562,14 @@ onMounted(() => { load(); loadThemeOptions() })
   <div class="decision-center">
     <el-tabs v-model="activeTab" class="decision-tabs">
       <el-tab-pane label="今日決策" name="today">
+    <AgentResearchPanel />
+    <el-radio-group v-model="form.account_kind" style="margin-bottom:12px" aria-label="帳戶計算方式">
+      <el-radio-button value="personal">個人配置（交易帳＋資金）</el-radio-button>
+      <el-radio-button value="model">模型基準（每日100萬元、無持股）</el-radio-button>
+    </el-radio-group>
+    <p v-if="result.account_context" class="muted">{{ result.account_context.description }}。歷史由 nightly 保存，最近資料日 {{ result.tracking?.last_capture_date || '等待新版nightly' }}。</p>
+    <el-alert v-if="result.tracking?.capture_compatible === false" title="最近保存的是舊版本快照；本次為即時計算，等待下一次nightly保存新版基準。" type="info" :closable="false" />
+    <el-alert v-if="result.strategy_policy" :title="`${result.strategy_policy.label}：${result.strategy_policy.reason}`" :type="result.strategy_policy.can_allocate ? 'warning' : 'error'" :closable="false" style="margin-bottom:12px" />
     <el-card shadow="never" class="toolbar">
       <div class="title-row">
         <div>
@@ -547,15 +581,16 @@ onMounted(() => { load(); loadThemeOptions() })
           <el-radio-group v-model="form.mode" size="large">
             <el-radio-button value="momentum">動能模式</el-radio-button>
             <el-radio-button value="trend_hold">趨勢持有（實驗）</el-radio-button>
-            <el-radio-button value="classic">原始規則</el-radio-button>
+            <el-radio-button value="classic">原始規則（已停用配置）</el-radio-button>
           </el-radio-group>
           <template v-if="isMomentum">
             <span class="gate-label">主買點</span>
             <el-radio-group v-model="form.gate" size="large">
-              <el-radio-button v-for="g in GATES" :key="g.value" :value="g.value">{{ g.label }}</el-radio-button>
+              <el-radio-button v-for="g in GATES" :key="g.value" :value="g.value">{{ g.label }}{{ g.value === 'w_bottom' ? '（已停用配置）' : '' }}</el-radio-button>
             </el-radio-group>
           </template>
-          <el-button type="primary" size="large" :loading="loading" @click="load">重新計算</el-button>
+          <el-button type="primary" size="large" :loading="loading" @click="load({ force: true })">{{ recalculating ? '重新掃描中…' : '重新計算' }}</el-button>
+          <span v-if="result.calculation?.forced" class="muted small">重新掃描完成 {{ new Date(result.calculation.completed_at).toLocaleTimeString('zh-TW', { hour12: false }) }}</span>
         </div>
       </div>
 
@@ -606,25 +641,25 @@ onMounted(() => { load(); loadThemeOptions() })
 
       <div class="filters">
         <label>帳戶淨值</label>
-        <el-input-number v-model="form.capital" :min="10000" :step="100000" controls-position="right" />
+        <el-input-number v-model="form.capital" :disabled="form.account_kind === 'model'" :min="10000" :step="100000" controls-position="right" />
         <label>可用現金</label>
-        <el-input-number v-model="form.available_capital" :min="0" :step="100000" controls-position="right" />
+        <el-input-number v-model="form.available_capital" :disabled="form.account_kind === 'model'" :min="0" :step="100000" controls-position="right" />
         <label>每檔風險</label>
-        <el-input-number v-model="form.risk_per_trade_pct" :min="0.1" :max="5" :step="0.1" :precision="2" controls-position="right" style="width: 120px" />
+        <el-input-number v-model="form.risk_per_trade_pct" :disabled="form.account_kind === 'model'" :min="0.1" :max="5" :step="0.1" :precision="2" controls-position="right" style="width: 120px" />
         <span class="unit">%</span>
         <label>最多新倉</label>
-        <el-input-number v-model="form.max_new_positions" :min="1" :max="10" controls-position="right" style="width: 100px" />
+        <el-input-number v-model="form.max_new_positions" :disabled="form.account_kind === 'model'" :min="1" :max="10" controls-position="right" style="width: 100px" />
         <label>總持股上限</label>
-        <el-input-number v-model="form.max_total_positions" :min="1" :max="50" controls-position="right" style="width: 100px" />
+        <el-input-number v-model="form.max_total_positions" :disabled="form.account_kind === 'model'" :min="1" :max="50" controls-position="right" style="width: 100px" />
         <label>總停損風險</label>
-        <el-input-number v-model="form.max_total_risk_pct" :min="0.1" :max="20" :step="0.5" controls-position="right" style="width: 105px" />
+        <el-input-number v-model="form.max_total_risk_pct" :disabled="form.account_kind === 'model'" :min="0.1" :max="20" :step="0.5" controls-position="right" style="width: 105px" />
         <span class="unit">%</span>
         <label>同產業上限</label>
-        <el-input-number v-model="form.max_industry_positions" :min="1" :max="10" controls-position="right" style="width: 100px" />
+        <el-input-number v-model="form.max_industry_positions" :disabled="form.account_kind === 'model'" :min="1" :max="10" controls-position="right" style="width: 100px" />
         <label>單檔資金上限</label>
-        <el-input-number v-model="form.max_position_pct" :min="5" :max="100" :step="5" controls-position="right" style="width: 105px" />
+        <el-input-number v-model="form.max_position_pct" :disabled="form.account_kind === 'model'" :min="5" :max="100" :step="5" controls-position="right" style="width: 105px" />
         <span class="unit">%</span>
-        <el-select v-model="form.lot_size" style="width: 105px">
+        <el-select v-model="form.lot_size" :disabled="form.account_kind === 'model'" style="width: 105px">
           <el-option label="整張優先" :value="1000" />
           <el-option label="可用零股" :value="1" />
         </el-select>
@@ -736,6 +771,7 @@ onMounted(() => { load(); loadThemeOptions() })
           <el-radio-button v-if="isMomentum" value="momentum">通過動能篩選</el-radio-button>
           <el-radio-button value="consensus">雙策略共識</el-radio-button>
           <el-radio-button value="waiting">等待確認</el-radio-button>
+          <el-radio-button value="watch">觀察</el-radio-button>
           <el-radio-button v-if="linConfig" value="observation">提前觀察（{{ observationCount }}）</el-radio-button>
           <el-radio-button v-if="linConfig" value="support_recovery">量縮收復支撐（{{ supportObservationCount }}）</el-radio-button>
           <el-radio-button value="all">全部候選</el-radio-button>
@@ -771,6 +807,7 @@ onMounted(() => { load(); loadThemeOptions() })
       <el-table-column label="股票" width="145" fixed>
         <template #default="{ row }">
           <b>{{ row.stock_id }} {{ row.name }}</b>
+          <div v-if="row.trading_restrictions?.status === 'disposal'"><el-tooltip :content="row.trading_restrictions.records.map(x=>x.period+' '+x.details).join('；')"><el-tag type="warning" size="small">處置期間・核對撮合限制</el-tag></el-tooltip></div>
           <div v-if="displayThemes(row).length" class="stock-themes">
             <el-tag v-for="t in displayThemes(row).slice(0, 2)" :key="t.code"
                     size="small" type="info" effect="plain" :title="t.full_name || t.name">{{ t.name }}</el-tag>
@@ -977,12 +1014,18 @@ onMounted(() => { load(); loadThemeOptions() })
     <div class="method">{{ result.method }}｜模型 {{ result.settings?.model_version || '—' }}</div>
       </el-tab-pane>
       <el-tab-pane label="決策追蹤／歷史紀錄" name="history" lazy>
+        <DecisionSnapshotPanel :mode="form.mode" :gate="form.gate" />
+        <el-alert title="以下為共用訊號追蹤；新版以前的個人配置與模型結果尚未分離，請勿當成固定帳戶績效。" type="info" :closable="false" />
         <el-alert v-if="combinationFilter || growthConfig" type="info" :closable="false" class="notice">以下是單一主策略的歷史，不包含目前的組合篩選或營收排序；實驗查詢不覆寫這些紀錄。</el-alert>
         <DecisionHistoryPanel :mode="form.mode" :gate="form.gate" />
       </el-tab-pane>
       <el-tab-pane label="策略研究" name="research" lazy>
+        <WalkForwardPanel />
         <el-alert v-if="combinationFilter || growthConfig || linConfig" type="info" :closable="false" class="notice">以下是另行產生的歷史研究，需確認是否包含目前的規則版本；強哥圖卡研究版與額外族群、籌碼交集尚未完成驗證。</el-alert>
         <DecisionResearchPanel />
+      </el-tab-pane>
+      <el-tab-pane label="驗證與交易履歷" name="strategy-lab" lazy>
+        <StrategyLabPanel />
       </el-tab-pane>
       <el-tab-pane label="營收品質研究" name="growth-research" lazy>
         <GrowthResearchPanel v-if="activeTab === 'growth-research'" />

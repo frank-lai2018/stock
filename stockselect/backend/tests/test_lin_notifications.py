@@ -143,7 +143,9 @@ class LinNotificationsTest(unittest.TestCase):
                  patch.object(dc, "record_candidates", return_value=0), \
                  patch.object(dg, "load_holding_checks", return_value=[]) as checks, \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
-                capture.main(["--line-snapshot", str(original), "--lin-line-snapshot", str(lin_path)])
+                with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \
+                     patch("app.db.execute"), patch("app.decision_snapshots.save"):
+                    capture.main(["--line-snapshot", str(original), "--lin-line-snapshot", str(lin_path)])
             scanner.assert_called_once()
             self.assertTrue(scanner.call_args.kwargs["include_lin_bojin"])
             checks.assert_called_once()

@@ -14,7 +14,7 @@ import math
 from copy import deepcopy
 from datetime import date, timedelta
 
-from . import consolidation, db, execution, ledger, lin_bojin, price_action, support_reclaim, swings, w_bottom, weekly_breakout
+from . import consolidation, db, execution, ledger, lin_bojin, price_action, strategy_policy, support_reclaim, swings, w_bottom, weekly_breakout
 from .breakout_rank import score_breakout
 
 
@@ -132,7 +132,8 @@ def ensure_tables():
         "ADD COLUMN IF NOT EXISTS snapshot JSONB,"
         "ADD COLUMN IF NOT EXISTS gate_selection JSONB,"
         "ADD COLUMN IF NOT EXISTS execution_spec JSONB,"
-        "ADD COLUMN IF NOT EXISTS execution_result JSONB")
+        "ADD COLUMN IF NOT EXISTS execution_result JSONB,"
+        "ADD COLUMN IF NOT EXISTS settled_as_of DATE")
     db.execute(
         "CREATE INDEX IF NOT EXISTS idx_decision_signal_observed "
         "ON decision_signal_log(observed_date DESC,stock_id)")
@@ -391,17 +392,20 @@ def _buy_stop_trigger(item, strategy):
     return _f(strategy.get("trigger_raw")) or (_f(strategy.get("trigger"), 0) / factor or None)
 
 
-def settle_pending(as_of=None):
+def settle_pending(as_of=None, force=False):
     """新版共用隔日成交模型；舊版紀錄保留原結果，不混入新版校準。"""
     ensure_tables()
+    cutoff = execution.day(as_of) if as_of else db.query("SELECT max(trade_date) AS d FROM price_daily")[0]["d"]
+    if cutoff is None:
+        return 0
     pending = db.query(
         "SELECT strategy,stock_id,observed_date,model_version,execution_spec "
         "FROM decision_signal_log WHERE outcome_status='pending' AND model_version=ANY(%(versions)s) "
+        "AND observed_date<%(cutoff)s AND (%(force)s OR settled_as_of IS NULL OR settled_as_of<%(cutoff)s) "
         "ORDER BY strategy,stock_id,observed_date,model_version",
-        {"versions": list(MODES.values())})
+        {"versions": list(MODES.values()), "cutoff": cutoff, "force": force})
     if not pending:
         return 0
-    cutoff = execution.day(as_of) if as_of else db.query("SELECT max(trade_date) AS d FROM price_daily")[0]["d"]
     since = min(r["observed_date"] for r in pending) - timedelta(days=250)
     ids = sorted({r["stock_id"] for r in pending})
     bars = db.query(
@@ -426,16 +430,17 @@ def settle_pending(as_of=None):
         settled += result["status"] != "pending"
         updates.append((result["status"], result["exit_date"], result["outcome_r"], result["days"],
                         json.dumps(result, ensure_ascii=False, default=_iso),
-                        row["strategy"], row["stock_id"], row["observed_date"], row["model_version"]))
+                        row["strategy"], row["stock_id"], row["observed_date"], row["model_version"], cutoff))
     if updates:
         updates.sort(key=lambda row: (row[5], row[6], row[7], row[8]))
         db.execute_many(
             "UPDATE decision_signal_log AS d SET outcome_status=v.status,outcome_date=v.outcome_date,"
-            "outcome_r=v.outcome_r,outcome_days=v.outcome_days,execution_result=v.result,updated_at=now() "
-            "FROM (VALUES %s) AS v(status,outcome_date,outcome_r,outcome_days,result,strategy,stock_id,observed_date,model_version) "
+            "outcome_r=v.outcome_r,outcome_days=v.outcome_days,execution_result=v.result,settled_as_of=v.cutoff,updated_at=now() "
+            "FROM (VALUES %s) AS v(status,outcome_date,outcome_r,outcome_days,result,strategy,stock_id,observed_date,model_version,cutoff) "
             "WHERE d.strategy=v.strategy AND d.stock_id=v.stock_id AND d.observed_date=v.observed_date "
-            "AND d.model_version=v.model_version AND d.outcome_status='pending'",
-            updates, template="(%s,%s::date,%s::numeric,%s::int,%s::jsonb,%s,%s,%s::date,%s)",
+            "AND d.model_version=v.model_version AND d.outcome_status='pending' "
+            "AND (d.settled_as_of IS NULL OR d.settled_as_of<=v.cutoff)",
+            updates, template="(%s,%s::date,%s::numeric,%s::int,%s::jsonb,%s,%s,%s::date,%s,%s::date)",
             advisory_lock=731_904_221, deadlock_retries=2)
     return settled
 
@@ -554,13 +559,11 @@ def decision_history(stock_id=None, strategy=None, outcome_status=None,
 
     動能模式的 gate 只決定「當時是否入選」與理由、部位從哪裡讀；訊號與結算各條件共用。
     """
-    ensure_tables()
     mode = normalize_mode(mode)
     gate = normalize_gate(gate)
     version = LEGACY_MODES.get(mode, "no-legacy") if legacy else MODES[mode]
     primary = mode == "classic" or gate == PRIMARY_GATE
     latest = db.query("SELECT max(trade_date) AS d FROM price_daily")[0]["d"]
-    settle_pending(latest)
 
     cond = ["d.model_version=%(version)s"]
     params = {"version": version, "limit": max(1, min(int(limit), 1000))}
@@ -725,7 +728,6 @@ def decision_history(stock_id=None, strategy=None, outcome_status=None,
 
 
 def calibration_rows(mode=DEFAULT_MODE):
-    ensure_tables()
     version = MODES[normalize_mode(mode)]
     rows = db.query(
         "SELECT strategy,score_bucket,count(*)::int AS n,"
@@ -881,7 +883,7 @@ def build_decision_response(scan, calibrations, holdings, capital=1_000_000,
                             max_industry_positions=2, max_position_pct=25,
                             lot_size=1000, limit=200, mode=DEFAULT_MODE, market=None, gate=DEFAULT_GATE,
                             available_capital=None, max_total_positions=10, max_total_risk_pct=4,
-                            ranking="rs"):
+                            ranking="rs", enforce_policy=False):
     """套用模式規則、持股產業上限與資金限制，挑出本次新倉。
 
     momentum：ready 且通過篩選條件（gate）者才可入選，加權指數跌破 60 日線時不開新倉，
@@ -893,6 +895,7 @@ def build_decision_response(scan, calibrations, holdings, capital=1_000_000,
     """
     mode = normalize_mode(mode)
     gate = normalize_gate(gate)
+    policy = strategy_policy.policy(mode, gate)
     momentum = mode != "classic"
     if ranking not in ("rs", "growth_quality") or (not momentum and ranking != "rs"):
         raise ValueError("排序僅支援 rs／growth_quality；原始規則不支援營收品質排序")
@@ -974,7 +977,10 @@ def build_decision_response(scan, calibrations, holdings, capital=1_000_000,
                 item["position_plan"]["max_entry"] = round(trigger * (1 + gap), 2)
         item["held"] = item["stock_id"] in held_ids
         item["selected"] = False
-        if data_blocked:
+        if enforce_policy and not policy["can_allocate"]:
+            item["selection_reason"] = policy["reason"]
+            item["position_plan"].update(valid=False, suggested_shares=0, position_value=0, risk_amount=0)
+        elif data_blocked:
             item["selection_reason"] = scan["data_health"].get("reason") or "必要資料未更新，暫停入選"
         elif item["held"]:
             item["selection_reason"] = "目前已持有，列為持股管理而非新倉"
@@ -1017,6 +1023,7 @@ def build_decision_response(scan, calibrations, holdings, capital=1_000_000,
         "as_of": scan.get("as_of"), "scanned": scan.get("scanned", 0),
         "count": len(items), "total": total, "summary": summary, "items": items,
         "mode": mode, "market": market, "market_blocked": market_blocked,
+        "strategy_policy": policy,
         "data_health": scan.get("data_health", {}),
         "gate": gate if momentum else None, "gate_label": GATES[gate] if momentum else None,
         "holdings": {"items": holdings.get("items", []),

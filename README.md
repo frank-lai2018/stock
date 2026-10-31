@@ -2,7 +2,39 @@
 
 ## 2026-10 決策與維運更新
 
+- 今日決策中心「重新計算」會送出 `force=true`，跳過五分鐘記憶體快取與 nightly 已保存掃描，以目前資料庫重新掃描並更新快取。一般開頁、條件變更仍可使用快取；重新掃描不下載行情、不刷新物化視圖，也不改寫每日歷史。畫面顯示重新掃描中、完成時間與結果提示。
+
+- 2026-10-31：今日決策中心新增「驗證與交易履歷」。可手動更新強哥／趨勢持有60日的連續模擬帳戶（只納入同版本且開盤前已保存的前向快照）、追加既有交易的策略版本／訊號／停損與出場原因，依FIFO買批歸因已實現損益，並以股票及日期診斷已保存的歷史選股條件。
+- 官方處置、一般業季財報及月營收可在工作台手動同步，原始版本追加保存於 backend/.local/strategy_lab/audit.sqlite3，重跑同一來源內容不重複；觀測日與人工核對的實際公告時間分開，不回填虛構的歷史公告。處置期間附於候選股票，缺少完整交易限制資料時保持未知。週日 Windows 排程未變更，Agent 仍僅手動啟動。
+
 - 今日決策中心 → 策略研究 →「同版本策略研究」可自訂「訊號起日／訊號截止日」，再按「重跑同版本研究」。起日預設 2024-07-01，截止日留空採最新可完整結算的訊號日；截止日只限制新訊號，出場仍使用後續行情結算至資料庫最新日。日期不可顛倒、無效或晚於台灣今天。後端以獨立程序執行 `backtest_decision_center.py --start ... --end ...`（未指定截止日則不帶 --end），100萬元、允許零股，不使用瀏覽器的臨時篩選。日期保存於工作狀態及報告的 `research_request`，頁面分別顯示指定期間、實際訊號期間及結算日，重新開啟會帶回已保存的日期。顯示各階段進度，完成後自動重新讀取；關閉頁面或 API reload 不會主動停止工作。跨分頁、命令列及 nightly Walk-forward 共用防重鎖，失敗或版本變動時保留原報告。狀態與日誌在 `stockselect/backend/.local/decision_research/`；開頁與「重新讀取」不會重跑，這個按鈕也不會發 LINE 或執行 Walk-forward。
+- 今日決策與歷史 GET 只讀資料；修改畫面條件不再寫入訊號或執行結算。nightly 負責保存與結算，`settled_as_of` 讓同交易日已結算的 pending 直接略過。掃描依行情日及程式指紋保存，同日重跑可重用。
+- 首頁「資料與夜間更新狀態」顯示資料日期、低頻資料當期涵蓋檔數、執行狀態、各步耗時與錯誤摘要。`/api/health` 為服務存活檢查，`/api/health/data` 為資料健康檢查（快取30秒、查詢只讀）。排程紀錄在 `stockselect/backend/.local/pipeline.sqlite3`，不依賴 PostgreSQL 可用性。
+- 原始規則與 W 底測右底停止配置新部位，保留候選與歷史研究。其他策略標記「研究中」，尚無任何策略宣稱通過樣本外驗證。
+- 今日決策可切換「模型基準」與「個人配置」。模型每天獨立使用100萬元淨值與現金、無持股、允許零股；不是連續投資組合。個人配置採交易帳持股及資金限制，nightly保存的個人快照使用當次預設資金設定，不等於券商真實餘額。兩者存在 `decision_capture`，相同資料日與版本不覆寫；歷史分頁並列比較。2026-10-24之前補建的紀錄標記歷史基準，不算真正前向紀錄。
+- Walk-forward 預設訓練252交易日、隔離60日、測試63日；只從訓練期已結算至少10筆且正Sharpe的策略選擇，否則持有現金。每折獨立帳戶，期末估值並扣清倉成本；多頭／盤整／空頭僅依當日指數與均線分類。報告為歷史滾動驗證，仍有存活者偏差、推估公告日及歷史修訂限制。重工作排週日，當週成功後略過，讀取頁面不啟動研究。
+
+部署或另一台機器第一次更新時，以維護帳號設定環境變數 `DATABASE_URL`，執行：
+
+```powershell
+cd stockselect/backend
+python -m pip install -r requirements-test.txt
+python prepare_decision_storage.py
+python optimize_database.py --apply --rebuild
+```
+
+`prepare_decision_storage.py` 會依 backend/.env 的 API 角色授予新表 SELECT；API 本身無需建表權限。優化工具以 CONCURRENTLY 建索引，再把新快照建在旁表；新舊逐列比對相同才切換，保留原權限及舊快照供回復，差異或鎖逾時則保留原快照。量測報告在 backend/.local/database_optimization.json。不要在 nightly 正更新同一批資料時執行重建。
+
+日常仍執行原本的 `nightly.py`。手動研究與修訂後重算尚未完成訊號：
+
+```powershell
+# 在 repo 根目錄：只執行滾動驗證，不發通知、不刷新快照
+python nightly.py --only walkforward --skip-refresh
+# 在 backend 目錄：重新掃描與重播 pending；既有決策快照保持原樣
+python capture_daily_decisions.py --force
+```
+
+服務需重新載入新版程式；首次全市場研究要等週日或手動執行完成後，策略研究頁才會顯示同版本報告。既有舊版報告會標示過期，不拿來當新版結果。臨時休市公告可補進 backend/market_closures.json（含官方來源），健康 GET 只讀本機休市表，不在請求中抓網頁。
 
 > 對應 [skill_gap_checklist.md](../skill_gap_checklist.md) 第 1～2 項、[stock_screener.md](../stock_screener.md) 第 0～3 期。
 > 目的：**最小但正確**地把「抓資料 → 入庫 → RAG 報告」跑通。先求正確（還原價、point-in-time、發布時間），不求完整。

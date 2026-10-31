@@ -6,11 +6,23 @@
 import json
 import time
 from datetime import date
+from pathlib import Path
 from urllib.request import urlopen
 
 from .line_notify import LOCAL_DIR
 
 HOLIDAY_URL = "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule"
+OVERRIDES = Path(__file__).resolve().parents[1] / "market_closures.json"
+
+
+def confirmed_closures():
+    """版本化官方臨時休市公告；一般年度休市仍由官方表更新。"""
+    try:
+        rows = json.loads(OVERRIDES.read_text(encoding="utf-8"))
+        return {key: row["reason"] for key, row in rows.items()
+                if isinstance(row, dict) and row.get("source") and row.get("reason")}
+    except (OSError, ValueError, AttributeError):
+        return {}
 
 
 def parse_holidays(rows, year):
@@ -32,6 +44,8 @@ def parse_holidays(rows, year):
 
 
 def closed_reason(requested, *, cache_path=None, opener=urlopen, now=time.time):
+    if requested.isoformat() in confirmed_closures():
+        return confirmed_closures()[requested.isoformat()]
     if requested.weekday() >= 5:
         return "週末休市"
     path = cache_path or LOCAL_DIR / "holiday_schedule.json"

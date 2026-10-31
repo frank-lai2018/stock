@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import DataHealthPanel from '../components/DataHealthPanel.vue'
 import * as echarts from 'echarts'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -113,6 +114,7 @@ function go(id) { router.push(`/stock/${id}`) }
 
 <template>
   <div>
+    <DataHealthPanel />
     <div style="display: flex; gap: 16px; flex-wrap: wrap">
       <el-card shadow="never" style="flex: 1 1 260px">
         <div style="color: #999">加權指數</div>

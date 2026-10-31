@@ -33,7 +33,7 @@ def build_response(scan, holdings, market, gate="breakout"):
     # 保留原始掃描筆數／健康狀態及完整持股限制，零候選仍是正常日報。
     eligible_scan = {**scan, "items": [item for item in scan.get("items", []) if positive_eps(item)]}
     response = dc.build_decision_response(eligible_scan, [], holdings, mode="trend_hold", gate=gate,
-                                         ranking="rs", lot_size=1, limit=500, market=market)
+                                         ranking="rs", lot_size=1, limit=500, market=market, enforce_policy=True)
     response["settings"]["latest_quarter_eps_gt"] = 0
     if gate == lin_bojin.KEY:
         entry_conditions.attach(response)

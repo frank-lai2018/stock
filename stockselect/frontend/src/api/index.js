@@ -2,6 +2,10 @@ import axios from 'axios'
 
 const api = axios.create({ baseURL: '/api' })
 
+export const getDataHealth = () => api.get('/health/data').then(r => r.data)
+export const getDecisionSnapshot = (params = {}, config = {}) => api.get('/screen/daily-decision/snapshot', { ...config, params }).then(r => r.data)
+export const getWalkForward = () => api.get('/screen/daily-decision/walk-forward').then(r => r.data)
+
 export const getStrategies = () => api.get('/strategies').then((r) => r.data)
 export const getIndustries = () => api.get('/industries').then((r) => r.data)
 export const searchStocks = (q) => api.get('/search', { params: { q } }).then((r) => r.data)
@@ -50,6 +54,9 @@ export const getBreakoutRanking = (params = {}) =>
   api.get('/screen/breakout-ranking', { params }).then((r) => r.data)
 export const getDailyDecision = (params = {}, config = {}) =>
   api.get('/screen/daily-decision', { ...config, params }).then((r) => r.data)
+export const getAgentStatus = () => api.get('/agent/status').then((r) => r.data)
+export const runAgentResearch = ({ use_ai = false } = {}) =>
+  api.post('/agent/run', { use_ai }).then((r) => r.data)
 export const getDailyDecisionHistory = (params = {}) =>
   api.get('/screen/daily-decision/history', { params }).then((r) => r.data)
 export const getDecisionResearch = () =>

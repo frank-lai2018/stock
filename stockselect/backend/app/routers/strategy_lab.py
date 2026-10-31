@@ -1,0 +1,64 @@
+from datetime import date, datetime
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+from .. import strategy_lab as lab
+
+router=APIRouter(prefix='/api/strategy-lab',tags=['strategy-lab'])
+
+@router.get('')
+def overview():
+    return lab.overview()
+
+@router.get('/evidence')
+def evidence(stock_id:str|None=None):
+    return lab.evidence(stock_id)
+
+@router.post('/sources/sync')
+def sync():
+    return lab.sync_sources()
+
+class Publication(BaseModel):
+    stock_id:str=Field(pattern=r'^[A-Za-z0-9]{4,8}$')
+    source:str=Field(pattern=r'^https://')
+    published_at:datetime
+    title:str=Field(min_length=1,max_length=500)
+
+@router.post('/publications')
+def publication(body:Publication):
+    from urllib.parse import urlparse
+    host=urlparse(body.source).hostname or ''
+    from ..strategy_lab import TAIPEI
+    if not any(host==d or host.endswith('.'+d) for d in ('twse.com.tw','tpex.org.tw')) or body.published_at.tzinfo is None:
+        raise HTTPException(422,'需為官方來源及含時區的實際公告時間')
+    if body.published_at>datetime.now(TAIPEI):
+        raise HTTPException(422,'公告時間不可在未來')
+    return {'added':lab.archive(body.source,body.stock_id,body.model_dump(mode='json'),body.published_at.isoformat())}
+
+class Journal(BaseModel):
+    trade_id:int=Field(gt=0)
+    strategy:str=Field(min_length=1,max_length=80)
+    version:str=Field(min_length=1,max_length=150)
+    signal_date:date
+    planned_stop:float|None=Field(default=None,gt=0)
+    exit_reason:str=Field(default='',max_length=300)
+    deviation:str=Field(default='',max_length=500)
+
+@router.post('/journal')
+def journal(body:Journal):
+    try:
+        return lab.save_journal(body.trade_id,body.model_dump(mode='json'))
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from None
+
+@router.get('/diagnose')
+def diagnose(stock_id:str,observed:date):
+    if not stock_id.isalnum() or not 4<=len(stock_id)<=8:
+        raise HTTPException(422,'股票代號格式不符')
+    return lab.diagnose(stock_id,observed)
+
+@router.post('/paper/update')
+def paper():
+    try:
+        return lab.paper_update()
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from None
