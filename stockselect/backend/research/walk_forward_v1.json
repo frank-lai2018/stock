@@ -1,7 +1,7 @@
 {
   "status": "historical_walk_forward",
-  "fingerprint": "50d2ad667d0ef6fc03260602f47fc183ac923fa4c990ad98c849ed81c153f1ae",
-  "computed_at": "2026-10-31T09:47:58.023151+00:00",
+  "fingerprint": "82b9b9ea2402b8fcce5811ab8d70f19c4196a71d0df0d4252b7187baaddac577",
+  "computed_at": "2026-10-31T15:37:59.908716+00:00",
   "capital": 1000000,
   "message": "歷史滾動驗證；已研究歷史仍非真正未見資料，模型基準自版本凍結後另累積前向紀錄",
   "settings": {
