@@ -111,6 +111,19 @@ class DecisionCenterTest(unittest.TestCase):
         self.assertTrue(snapshot["selected"])
         self.assertEqual(snapshot["position_plan"]["entry"], 100)
 
+    def test_breakout_score_ignores_holder_change_missing_from_backtest(self):
+        # 回測沒有歷史集保資料；千張大戶增加不能讓實盤分數高於回測。
+        breakout = {"dir": "bull", "breakout_date": "2026-10-30", "vol_ratio": 2, "neckline": 100, "target": 130}
+        bars = [{"high": 101, "low": 99, "close": 100} for _ in range(20)]
+        snapshot = {"rs_rating": 90, "trend_template": True, "eps_yoy_accel": True, "eps_accel": True,
+                    "rev_yoy": 30, "gross_margin_chg": 1, "inst_net_20d": 1, "amt20": 100_000_000}
+        detectors = {key: (lambda *args, **kwargs: dict(breakout)) for key in decision_center.swings.BULL_KEYS}
+        with patch.dict(decision_center.swings.ALL, detectors):
+            rising = decision_center._breakout_strategy({**snapshot, "big1000_chg": 1}, bars, 3, {})
+            missing = decision_center._breakout_strategy({**snapshot, "big1000_chg": None}, bars, 3, {})
+        self.assertEqual(rising["score"], missing["score"])
+        self.assertEqual(rising["parts"]["quality"], 3.0)  # 只剩法人買超
+
 
 def momentum_scan():
     """A：型態突破可執行、無趨勢模板；B：趨勢模板＋裸 K 可執行、突破只到觀察級；C：趨勢模板＋型態突破可執行。"""

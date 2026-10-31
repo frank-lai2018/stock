@@ -86,26 +86,30 @@ def load_stock(xlsx):
                      (r.get("證券類別", "").strip() or "stock")))   # 無此欄(舊 Excel)→ 預設 stock
     return rows
 
-def load_prices(folder, code, market):
-    """讀 <股號>_adj.csv；上櫃成交量張→股（×1000）對齊正規化。"""
+def load_prices(folder, code, market, since=""):
+    """讀 <股號>_adj.csv；上櫃成交量張→股（×1000）對齊正規化。回傳 (rows, (列數, 還原因子加總))。
+    since：只轉換日期>=since 的列；之前的列只累計列數與還原因子給 factor_changed，
+    每日增量不必把十幾年歷史逐列重轉（全市場原本約 19 分鐘）。"""
     path = os.path.join(folder, f"{code}_adj.csv")
     if not os.path.exists(path):
-        return []
+        return [], (0, 0.0)
     df = pd.read_csv(path, dtype=str)
+    column = lambda frame, c: frame[c].tolist() if c in frame.columns else [None] * len(frame)   # 同 r.get(c)：缺欄→None
+    dates = [iso(d) for d in df["date"].tolist()]
+    before = [num(f) or 0.0 for d, f in zip(dates, column(df, "cumfactor")) if d and d < since]
+    keep = [i for i, d in enumerate(dates) if d and d >= since]
+    new = df.iloc[keep]
     mult = 1000 if market == "上櫃" else 1
     rows = []
-    for _, r in df.iterrows():
-        d = iso(r["date"])
-        if not d:
-            continue
-        vol = bigint(r.get("volume"))
-        amt = bigint(r.get("amount"))
-        rows.append((code, d, num(r.get("open")), num(r.get("high")), num(r.get("low")), num(r.get("close")),
+    for d, op, hi, lo, cl, vol, amt, adj_op, adj_hi, adj_lo, adj_cl, factor in zip([dates[i] for i in keep], *(column(new, c) for c in (
+            "open", "high", "low", "close", "volume", "amount", "adj_open", "adj_high", "adj_low", "adj_close", "cumfactor"))):
+        vol = bigint(vol)
+        amt = bigint(amt)
+        rows.append((code, d, num(op), num(hi), num(lo), num(cl),
                      None if vol is None else vol * mult,             # 成交量：上櫃 張→股 ×1000
                      None if amt is None else amt * mult, None,       # 成交金額：上櫃 千元→元 ×1000；trades: _adj 無→NULL
-                     num(r.get("adj_open")), num(r.get("adj_high")), num(r.get("adj_low")), num(r.get("adj_close")),
-                     num(r.get("cumfactor"))))
-    return rows
+                     num(adj_op), num(adj_hi), num(adj_lo), num(adj_cl), num(factor)))
+    return rows, (len(before), sum(before))
 
 def load_index(root):
     rows = []
@@ -283,15 +287,14 @@ def price_fingerprints(cur, since, codes=None):
     return {sid: (n, float(s)) for sid, n, s in cur.fetchall()}
 
 
-def factor_changed(rows, fp, since):
-    """price_daily 增量入庫時，CSV 在 since 之前的列數／還原因子加總跟 DB 不同 → 要整段重灌。
+def factor_changed(before, fp):
+    """price_daily 增量入庫時，CSV 在 since 之前的列數／還原因子加總（load_prices 回傳的 before）跟 DB 不同 → 要整段重灌。
     後復權每遇到新的除權息／減資／分割，事件日之前「全部」的還原價都會變，只 upsert 新日期的列會讓
     DB 舊列停在舊因子、事件日斷一截（115/06 下旬起 778 次除權息就這樣沒還原）。DB 缺歷史列也會觸發。
     adj_factor 是 NUMERIC(16,10)，每列捨入誤差 < 1e-10，真的有事件時差距至少 1e-4 量級。"""
-    old = [r[13] for r in rows if r[1] < since]
-    if not old:
+    n, s = before
+    if not n:
         return False
-    n, s = len(old), sum(f or 0.0 for f in old)
     dn, ds = fp or (0, 0.0)
     return n != dn or abs(s - ds) > 1e-6 + n * 1e-10
 
@@ -396,10 +399,11 @@ def main():
             sdir = os.path.join(args.root, code)
             fdir = os.path.join(froot, code)
             if "price_daily" in want:
-                rows = load_prices(sdir, code, market.get(code))
-                full = fps is not None and factor_changed(rows, fps.get(code), args.since)
-                if full:
+                rows, before = load_prices(sdir, code, market.get(code), args.since)
+                full = fps is not None and factor_changed(before, fps.get(code))
+                if full:                                 # 因子變了才整檔重轉
                     refull.append(code)
+                    rows, _ = load_prices(sdir, code, market.get(code))
                 sink("price_daily", rows, full=full)
             if "monthly_revenue" in want:
                 sink("monthly_revenue", load_revenue(fdir, code))

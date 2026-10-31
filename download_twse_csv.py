@@ -20,15 +20,13 @@ import time
 import urllib.request
 from datetime import date
 
+import truststore
+
 BASE_URL = "https://www.twse.com.tw/exchangeReport/STOCK_DAY"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 ROC_ROW = re.compile(r'^"?\s*\d{2,3}/\d{2}/\d{2}')   # 民國日期資料列；\s* 容忍2位數年份前的空白，如 " 99/01/04"（2010 以前）
 
-# TWSE 的 SSL 憑證有瑕疵（Missing Subject Key Identifier），新版 OpenSSL 會驗證失敗。
-# 這是公開政府資料，對它關掉憑證驗證（TWSE 爬蟲的通用做法）。
-SSL_CTX = ssl.create_default_context()
-SSL_CTX.check_hostname = False
-SSL_CTX.verify_mode = ssl.CERT_NONE
+SSL_CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 
 def month_range(start_ym, end_ym):

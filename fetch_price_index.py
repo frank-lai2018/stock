@@ -20,10 +20,10 @@ import time
 import urllib.request
 from datetime import date
 
+import truststore
+
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode = ssl.CERT_NONE
+CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 TWSE_URL = "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date={y}{m:02d}01&response=csv"
 TPEX_URL = "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingIndex?date={y}/{m:02d}/01&response=json"

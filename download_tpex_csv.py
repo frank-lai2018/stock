@@ -25,14 +25,13 @@ import time
 import urllib.request
 from datetime import date
 
+import truststore
+
 BASE = "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 HEADER = ["日期", "成交股數(張)", "成交金額(千元)", "開盤", "最高", "最低", "收盤", "漲跌", "成交筆數"]
 
-# 與 TWSE 同：對政府公開站關掉 SSL 驗證，避免憑證瑕疵造成失敗
-SSL_CTX = ssl.create_default_context()
-SSL_CTX.check_hostname = False
-SSL_CTX.verify_mode = ssl.CERT_NONE
+SSL_CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 
 def fetch_month(code, y, m, retries=4):

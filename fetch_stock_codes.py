@@ -21,14 +21,12 @@ import ssl
 import urllib.request
 
 import pandas as pd
+import truststore
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 ISIN_URL = "https://isin.twse.com.tw/isin/C_public.jsp?strMode={mode}"
 
-# TWSE 憑證瑕疵 → 關掉 SSL 驗證（公開政府資料）
-SSL_CTX = ssl.create_default_context()
-SSL_CTX.check_hostname = False
-SSL_CTX.verify_mode = ssl.CERT_NONE
+SSL_CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 
 def _classify(section, cfi):

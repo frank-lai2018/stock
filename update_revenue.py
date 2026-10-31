@@ -23,12 +23,12 @@ import os
 import ssl
 import urllib.request
 
+import truststore
+
 import load_to_db as L
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode = ssl.CERT_NONE
+CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 SOURCES = [
     ("上市一般", "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"),

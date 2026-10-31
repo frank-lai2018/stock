@@ -1,23 +1,54 @@
 """帶程式版本的離線研究結果；規則變更後前端不沿用舊績效文字。"""
+import ast
 import hashlib
 import json
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 from . import db, decision_center, portfolio_sim
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULT_PATH = ROOT / "research" / "decision_backtest_v3.json"
+# 版本涵蓋進入點及其遞迴 import 的本地模組（含函式內 import），新增相依檔案時自動納入。
+ENTRY_POINTS = ("backtest_decision_center.py", "app/decision_center.py", "app/research_results.py")
+# 連線、設定與背景工作不影響規則或績效；滾動驗證另有自己的版本。
+EXCLUDED = frozenset({"app/config.py", "app/db.py", "app/research_jobs.py", "app/walk_forward.py"})
+
+
+@lru_cache(maxsize=256)
+def _imports(rel, source):
+    """單一檔案 import 的本地模組候選路徑；以內容當快取鍵，檔案改了才重新解析。"""
+    package = rel.split("/")[:-1]
+    names = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            names += [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = ((package[:len(package) - node.level + 1] if node.level else [])
+                    + (node.module.split(".") if node.module else []))
+            names += [".".join(base)] + [".".join(base + [alias.name]) for alias in node.names]
+    return tuple(name.replace(".", "/") + ".py" for name in names if name)
+
+
+def sources():
+    """{相對路徑: 內容}：進入點加上遞迴 import 到、且不在排除清單的本地 .py。"""
+    found, stack = {}, list(ENTRY_POINTS)
+    while stack:
+        rel = stack.pop()
+        if rel in found or rel in EXCLUDED:
+            continue
+        found[rel] = (ROOT / rel).read_bytes()
+        stack += [path for path in _imports(rel, found[rel]) if (ROOT / path).is_file()]
+    return dict(sorted(found.items()))
 
 
 def fingerprint():
     digest = hashlib.sha256()
-    for path in [ROOT / "app" / f for f in (
-            "decision_center.py", "execution.py", "consolidation.py", "weekly_breakout.py", "portfolio_sim.py", "research_results.py",
-            "price_action.py", "swings.py", "breakout_rank.py", "support_reclaim.py", "w_bottom.py", "lin_bojin.py", "strategy_policy.py")
-            ] + [ROOT / "backtest_decision_center.py", ROOT.parent / "sql" / "mv_stock_snapshot.sql"]:
-        digest.update(path.name.encode())
-        digest.update(path.read_bytes())
+    snapshot_sql = ROOT.parent / "sql" / "mv_stock_snapshot.sql"
+    for name, source in [*sources().items(), (snapshot_sql.name, snapshot_sql.read_bytes())]:
+        digest.update(name.encode())
+        digest.update(source)
     return digest.hexdigest()
 
 

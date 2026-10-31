@@ -22,13 +22,13 @@ import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
+import truststore
+
 import load_to_db as L
 
 URL = "https://opendata.tdcc.com.tw/getOD.ashx?id=1-5"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode = ssl.CERT_NONE
+CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 
 def fetch():

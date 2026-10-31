@@ -34,15 +34,15 @@ import time
 import urllib.request
 from datetime import date
 
+import truststore
+
 import download_tpex_csv as tpex
 import download_twse_csv as twse
 
 FMTQIK_URL = "https://www.twse.com.tw/exchangeReport/FMTQIK?response=csv&date={ym}01"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 
-SSL_CTX = ssl.create_default_context()
-SSL_CTX.check_hostname = False
-SSL_CTX.verify_mode = ssl.CERT_NONE
+SSL_CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 DATE_RE = re.compile(r'^\s*"?\s*\d{2,3}/\d{1,2}/\d{1,2}')   # 民國日期資料列
 CODE_RE = re.compile(r"^\d{4,6}[A-Z]?$")

@@ -23,13 +23,13 @@ import ssl
 import urllib.request
 from datetime import date
 
+import truststore
+
 TWSE_URL = "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=csv&date={ymd}&type=ALLBUT0999"
 TPEX_URL = "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={y}/{m:02d}/{d:02d}&type=EW&response=json"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 
-SSL_CTX = ssl.create_default_context()
-SSL_CTX.check_hostname = False
-SSL_CTX.verify_mode = ssl.CERT_NONE
+SSL_CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 DATE_RE = re.compile(r"^\s*\d{2,3}/\d{1,2}/\d{1,2}")   # 民國日期資料列
 CODE_RE = re.compile(r"^\d{4,6}[A-Z]?$")               # 股票/ETF 代號

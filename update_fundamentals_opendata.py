@@ -26,12 +26,12 @@ import ssl
 import urllib.request
 from datetime import date
 
+import truststore
+
 import load_to_db as L          # 重用 num / bigint / fin_available
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode = ssl.CERT_NONE          # 沿用專案既有做法（證交所憑證瑕疵）
+CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 # 產業別分檔：一般業(ci) 之外，金控/銀行/保險/證券 科目結構不同，各自一個資料集。
 # 有些變體當期可能空表（回 1 列空值）→ 自動略過，不算失敗。

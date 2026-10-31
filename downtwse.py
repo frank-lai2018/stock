@@ -1,12 +1,11 @@
 import pandas as pd
 import requests
-import urllib3
+import truststore
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils.dataframe import dataframe_to_rows
 
-# 關閉 SSL 憑證驗證的警告訊息
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+truststore.inject_into_ssl()   # requests 改用 Windows 系統憑證驗證，不關閉檢查
 
 def fetch_taiwan_stocks():
     # 加入 User-Agent 偽裝成一般 Google Chrome 瀏覽器，避免被政府防火牆阻擋
@@ -16,7 +15,7 @@ def fetch_taiwan_stocks():
 
     print("正在抓取上市股票資料...")
     url_twse = "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
-    res_twse = requests.get(url_twse, verify=False, headers=headers) 
+    res_twse = requests.get(url_twse, headers=headers) 
     
     # 防呆檢查：確認證交所回傳成功 (HTTP 200) 才繼續
     if res_twse.status_code != 200:
@@ -28,7 +27,7 @@ def fetch_taiwan_stocks():
 
     print("正在抓取上櫃股票資料...")
     url_tpex = "https://www.tpex.org.tw/openapi/v1/mktdata/t187ap03_O"
-    res_tpex = requests.get(url_tpex, verify=False, headers=headers) 
+    res_tpex = requests.get(url_tpex, headers=headers) 
     
     # 防呆檢查：確認櫃買中心回傳成功 (HTTP 200) 才繼續
     if res_tpex.status_code != 200:

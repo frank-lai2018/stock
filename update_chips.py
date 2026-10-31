@@ -22,12 +22,12 @@ import time
 import urllib.request
 from datetime import date, timedelta
 
+import truststore
+
 import load_to_db as L   # 重用 TABLES / upsert / num / bigint
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode = ssl.CERT_NONE          # 證交所憑證瑕疵，沿用專案既有做法
+CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 import re
 CODE_RE = re.compile(r"^\d{4,6}[A-Z]?$")

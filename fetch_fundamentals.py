@@ -40,6 +40,7 @@ import urllib.request
 from datetime import date
 
 import pandas as pd
+import truststore
 
 API = "https://api.finmindtrade.com/api/v4/data"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -135,10 +136,7 @@ def _rate_limit():
         print(f"    [限流] 近一小時已用 {len(times)}/{MAX_PER_HOUR} 次，暫停 {wait:.0f}s 等視窗釋放…", flush=True)
         time.sleep(max(wait, 1.0))
 
-# 與其他抓取器一致：對公開資料站放寬 SSL（避免憑證瑕疵造成失敗）
-SSL_CTX = ssl.create_default_context()
-SSL_CTX.check_hostname = False
-SSL_CTX.verify_mode = ssl.CERT_NONE
+SSL_CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
 
 
 def fetch(dataset, data_id, start, end, token, retries=4):

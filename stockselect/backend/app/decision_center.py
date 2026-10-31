@@ -195,8 +195,9 @@ def _breakout_strategy(snapshot, bars, recent, backtests):
             continue
         breakout["atr14"] = _atr14(bars)
         breakout["current_adj_close"] = round(float(bars[-1]["close"]), 4)
-        row = {**snapshot, "breakout": breakout, "pattern": key}
         # 先驗只作資訊；不能把整段歷史回測結果混入當時的入選門檻。
+        # 集保千張大戶 2026-07 起才有資料，回測一律為空；實盤也不計，入選分數才和回測一致。
+        row = {**snapshot, "breakout": breakout, "pattern": key, "big1000_chg": None}
         decision = score_breakout(row)
         if decision["status"] == "skip":
             return None
