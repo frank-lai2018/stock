@@ -1,10 +1,11 @@
 """今日決策中心 API。"""
 from datetime import date, datetime, timezone
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
 
-from .. import db, decision_center, decision_combinations, decision_snapshots, decision_themes, entry_conditions, growth_quality, holder_data, lin_bojin, research_results, strategy_policy
+from .. import db, decision_center, decision_combinations, decision_snapshots, decision_themes, entry_conditions, growth_quality, holder_data, lin_bojin, pipeline_health, research_results, strategy_policy
 from ..scan_cache import ScanCache
 
 
@@ -12,8 +13,10 @@ router = APIRouter(prefix="/api", tags=["decision"])
 
 
 @router.get("/screen/daily-decision/research")
-def decision_research():
-    return research_results.load_report()
+def decision_research(lot_size: int = 1):
+    if lot_size not in (1, 1000):
+        raise HTTPException(422, "交易單位僅支援零股或整張")
+    return research_results.load_report(lot_size)
 
 
 @router.get("/screen/daily-decision/research/status")
@@ -26,6 +29,7 @@ class ResearchRunRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     start_date: str = "2024-07-01"
     end_date: str | None = None
+    lot_size: Literal[1, 1000] = 1
 
 
 @router.post("/screen/daily-decision/research/run", status_code=202)
@@ -34,6 +38,8 @@ def run_decision_research(request: ResearchRunRequest | None = None):
     try:
         request = request or ResearchRunRequest()
         parameters = research_jobs.normalize_dates(request.start_date, request.end_date)
+        if request.lot_size == 1000:
+            parameters["lot_size"] = request.lot_size
         return research_jobs.start(**parameters)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None
@@ -62,7 +68,13 @@ def _cached_scan(force=False, **kwargs):
                           "(SELECT max(trade_date) FROM price_daily) AS price")[0]
     def compute(generation, **params):
         saved = None if force else decision_snapshots.reuse_scan(params, generation)
-        return saved if saved is not None else decision_center.scan_market(**params)
+        if saved is not None:
+            return saved
+        scan = decision_center.scan_market(**params)
+        if generation[0] != generation[1]:
+            scan["data_health"] = {**scan.get("data_health", {}), "healthy": False,
+                                   "reason": "選股快照尚未刷新到最新行情，暫停新倉"}
+        return scan
     return _scan_cache.get(compute, force=force, generation=(generation["snapshot"], generation["price"]), **kwargs)
 
 
@@ -104,13 +116,13 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     lookback, expiry = max(1, min(int(lookback), 10)), max(1, min(int(expiry), 10))
-    scan = _cached_scan(
-        force=force,
+    scan_params = dict(
         min_amt=max(0, int(min_amt)), recent=max(1, min(int(recent), 25)),
         lookback=lookback, expiry=expiry,
         eps_min=eps_min, revenue_yoy_min=revenue_yoy_min,
         gross_margin_chg_min=gross_margin_chg_min,
         include_lin_bojin=gate == lin_bojin.KEY or lin_bojin.KEY in conditions)
+    scan = pipeline_health.decision_health(_cached_scan(force=force, **scan_params))
     try:
         scan = decision_themes.filter_scan(scan, codes)
         if "growth_quality" in conditions or ranking == "growth_quality":
@@ -120,7 +132,7 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
         scan = decision_combinations.filter_scan(scan, conditions, combine_logic, gate)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    calibrations = decision_center.calibration_rows(mode)
+    calibrations = decision_center.calibration_rows(mode, as_of=scan.get("as_of"))
     holdings = strategy_policy.empty_holdings() if account_kind == "model" else decision_center.current_holdings()
     if account_kind == "model":
         fixed = strategy_policy.model_settings()
@@ -146,6 +158,9 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
     decision_combinations.attach(response, scan)
     growth_quality.attach(response, scan, ranking)
     lin_bojin.attach(response, scan)
+    if not (conditions or ranking == "growth_quality"):
+        response["validation"] = research_results.validation_for(response["settings"], scan_params,
+                                                                 custom_universe=bool(codes))
     response["theme_filter"] = scan.get("theme_filter")
     saved = decision_snapshots.latest(account_kind, mode, gate, scan.get("as_of"), metadata_only=True)
     response["tracking"] = {"source": "nightly", "read_only": True,

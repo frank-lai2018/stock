@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from app import research_results as research
+from app import decision_center, strategy_policy
 
 
 class ResearchTest(unittest.TestCase):
@@ -32,6 +33,21 @@ class ResearchTest(unittest.TestCase):
             self.assertIn(path, covered)
         self.assertFalse(covered & research.EXCLUDED)
 
+    def test_validation_requires_matching_lot_and_filters(self):
+        settings = {**strategy_policy.model_settings(), "lot_size": 1000, "ranking": "rs",
+                    "model_version": decision_center.MOMENTUM_VERSION, "gate": "trend_template"}
+        params = {"min_amt": 20_000_000, "recent": 3, "lookback": 5, "expiry": 5}
+        report = {"status": "in_sample", "capital": settings["capital"], "signal_start": "2026-06-01",
+                  "signal_end": "2026-07-31", "variants": [
+                      {"model_version": settings["model_version"], "gate": settings["gate"],
+                       "portfolio": {"lot_size": 1}}]}
+        with patch.object(research, "load_report", return_value=report) as load:
+            self.assertEqual(research.validation_for(settings, params)["status"], "unvalidated")
+            report["variants"][0]["portfolio"]["lot_size"] = 1000
+            self.assertEqual(research.validation_for(settings, params)["status"], "in_sample")
+            load.assert_called_with(1000)
+            self.assertEqual(research.validation_for(settings, {**params, "eps_min": 0})["status"], "different_settings")
+
     def test_nested_and_function_imports_change_fingerprint(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder) / 'backend'
@@ -47,5 +63,7 @@ class ResearchTest(unittest.TestCase):
                     patch.object(research, 'EXCLUDED', frozenset({'app/skipped.py'})):
                 self.assertEqual(list(research.sources()), ['app/a.py', 'app/b.py', 'app/c.py', 'helper.py', 'main.py'])
                 before = research.fingerprint()
+                (root / 'app' / 'c.py').write_bytes(b'x = 1\r\n')
+                self.assertEqual(research.fingerprint(), before)
                 (root / 'app' / 'c.py').write_text('x = 2\n')
                 self.assertNotEqual(research.fingerprint(), before)

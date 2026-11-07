@@ -40,12 +40,15 @@ class Journal(BaseModel):
     version:str=Field(min_length=1,max_length=150)
     signal_date:date
     planned_stop:float|None=Field(default=None,gt=0)
+    stop_date:date|None=None
     exit_reason:str=Field(default='',max_length=300)
     deviation:str=Field(default='',max_length=500)
 
 @router.post('/journal')
 def journal(body:Journal):
     try:
+        if body.stop_date and (body.planned_stop is None or body.stop_date>datetime.now(lab.TAIPEI).date()):
+            raise ValueError("停損基準日需有對應停損價，且不可晚於今天")
         return lab.save_journal(body.trade_id,body.model_dump(mode='json'))
     except ValueError as exc:
         raise HTTPException(422,str(exc)) from None

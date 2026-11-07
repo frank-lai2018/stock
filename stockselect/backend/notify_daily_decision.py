@@ -103,7 +103,7 @@ def main(argv=None):
                     raise line_notify.NotificationError("通知快照過期或版本／日期不符")
                 response = snapshot["response"]
             else:
-                from app import db, decision_center as dc
+                from app import db, decision_center as dc, pipeline_health
                 latest = db.query("SELECT max(trade_date) AS d FROM price_daily")[0]["d"]
                 if not args.dry_run and latest != requested:
                     reason = notification_calendar.closed_reason(requested)
@@ -111,6 +111,8 @@ def main(argv=None):
                         print(f"{reason}，略過正常 LINE 日報。")
                         return 0
                 scan = dc.scan_market(min_amt=20_000_000, recent=3, include_lin_bojin=args.strategy == "lin_bojin")
+                if not args.dry_run:
+                    scan = pipeline_health.decision_health(scan)
                 response = digest.build_response(scan, dc.current_holdings(), dc.market_regime(scan.get("as_of")), gate=args.strategy)
                 snapshot = digest.make_snapshot(response, requested)
             settings = response.get("settings", {})
@@ -126,7 +128,7 @@ def main(argv=None):
                     return 0
                 failures.append("行情尚未更新到排程日；本次不推播舊買點")
             if not args.dry_run and response.get("data_health", {}).get("healthy") is not True:
-                failures.append("選股資料尚未刷新到最新行情")
+                failures.append(response.get("data_health", {}).get("reason") or "選股資料尚未刷新到最新行情")
             if not args.dry_run and response.get("scanned", 0) <= 0:
                 failures.append("沒有可用的選股母體資料")
             text = (digest.failure_text(requested, failures, gate=args.strategy) if failures else digest.render_digest(snapshot, warnings))

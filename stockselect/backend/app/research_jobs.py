@@ -168,9 +168,13 @@ def status(local=None):
     return {**state, "external_running": external}
 
 
-def start(local=None, *, start_date=DEFAULT_START, end_date=None):
+def start(local=None, *, start_date=DEFAULT_START, end_date=None, lot_size=1):
     from . import config, research_results
     parameters = normalize_dates(start_date, end_date)
+    if lot_size not in (1, 1000):
+        raise ValueError("交易單位僅支援零股或整張")
+    if lot_size != 1:
+        parameters["lot_size"] = lot_size
     local = local or LOCAL
     with file_lock(local / "launch.lock"):
         current = status(local)
@@ -241,12 +245,16 @@ def run_job(job_id, local=None, worker=None, target=None):
         with research_lock(local):
             if research_results.fingerprint() != state["fingerprint"]:
                 raise RuntimeError("策略程式已變更，請按重跑取得目前版本的研究。")
-            parameters = normalize_dates(**state.get("parameters", {}))
+            saved_parameters = dict(state.get("parameters", {}))
+            lot_size = saved_parameters.pop("lot_size", 1)
+            parameters = normalize_dates(**saved_parameters)
+            if lot_size != 1:
+                parameters["lot_size"] = lot_size
             _progress_callback = progress
             if worker is None:
                 import backtest_decision_center as backtest
                 sys.argv = [str(ROOT / "backtest_decision_center.py"), "--start", parameters["start_date"], "--workers", "4",
-                            "--capital", "1000000", "--lot-size", "1", "--report-json", str(staged)]
+                            "--capital", "1000000", "--lot-size", str(lot_size), "--report-json", str(staged)]
                 if parameters["end_date"]:
                     sys.argv += ["--end", parameters["end_date"]]
                 backtest.main()
@@ -260,7 +268,7 @@ def run_job(job_id, local=None, worker=None, target=None):
                 raise RuntimeError("研究未產出完整策略報告，原報告保留。")
             result["research_request"] = parameters
             staged.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2), encoding="utf-8")
-            target = target or research_results.RESULT_PATH
+            target = target or research_results.report_path(lot_size)
             target.parent.mkdir(parents=True, exist_ok=True)
             staged.replace(target)
             state.update(status="completed", stage="completed", message="同版本策略研究已完成，報告已更新。",

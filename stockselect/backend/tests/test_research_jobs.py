@@ -72,7 +72,7 @@ class ResearchJobsTest(unittest.TestCase):
 
     def test_custom_dates_reach_backtest_and_are_saved_in_the_published_report(self):
         import backtest_decision_center as backtest
-        parameters = {'start_date':'2025-01-01','end_date':'2025-06-30'}
+        parameters = {'start_date':'2025-01-01','end_date':'2025-06-30','lot_size':1000}
         state = self.seed()
         state['parameters'] = parameters
         jobs._write(self.local,state)
@@ -80,6 +80,7 @@ class ResearchJobsTest(unittest.TestCase):
             argv = sys.argv
             self.assertEqual(argv[argv.index('--start')+1],parameters['start_date'])
             self.assertEqual(argv[argv.index('--end')+1],parameters['end_date'])
+            self.assertEqual(argv[argv.index('--lot-size')+1],'1000')
             self.result(Path(argv[argv.index('--report-json')+1]))
         with patch.object(research_results,'fingerprint',return_value='version'), \
              patch.object(backtest,'main',side_effect=execute), patch.object(sys,'argv',[]):

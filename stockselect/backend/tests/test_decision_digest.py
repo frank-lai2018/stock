@@ -212,7 +212,8 @@ class NightlyNotificationTest(unittest.TestCase):
         with patch.object(self.nightly, "run_cmd", return_value=0) as run, \
              contextlib.redirect_stdout(io.StringIO()):
             self.nightly.capture_and_notify("test-dsn", date(2026, 10, 8), results)
-        capture, notify, lin_notify = [c.args[0] for c in run.call_args_list]
+        capture, paper, notify, lin_notify = [c.args[0] for c in run.call_args_list]
+        self.assertIn("app.paper_account", paper)
         self.assertEqual(capture[capture.index("--line-snapshot") + 1], notify[notify.index("--snapshot") + 1])
         self.assertEqual(capture[capture.index("--lin-line-snapshot") + 1], lin_notify[lin_notify.index("--snapshot") + 1])
         self.assertIn("lin_bojin", lin_notify)
@@ -221,11 +222,11 @@ class NightlyNotificationTest(unittest.TestCase):
 
     def test_first_notification_failure_does_not_prevent_second_strategy(self):
         results = [("daily", True), ("refresh", True)]
-        with patch.object(self.nightly, "run_cmd", side_effect=[0, 1, 0]) as run, \
+        with patch.object(self.nightly, "run_cmd", side_effect=[0, 0, 1, 0]) as run, \
              contextlib.redirect_stdout(io.StringIO()):
             rc = self.nightly.capture_and_notify("test-dsn", date(2026, 10, 8), results)
         self.assertEqual(rc, 1)
-        self.assertEqual(run.call_count, 3)
+        self.assertEqual(run.call_count, 4)
         self.assertIn(("line", False), results)
         self.assertIn(("line_lin_bojin", True), results)
 
@@ -233,7 +234,7 @@ class NightlyNotificationTest(unittest.TestCase):
         results = [("daily", True), ("refresh", True)]
         with patch.object(self.nightly, "run_cmd", return_value=0) as run, contextlib.redirect_stdout(io.StringIO()):
             self.nightly.capture_and_notify("test-dsn", date(2026, 10, 8), results)
-        self.assertEqual(run.call_count, 3)
+        self.assertEqual(run.call_count, 4)
         for call in run.call_args_list:
             self.assertNotIn("agent", call.args[0])
             self.assertNotIn("--agent-report", call.args[0])
@@ -243,8 +244,19 @@ class NightlyNotificationTest(unittest.TestCase):
         with patch.object(self.nightly, "run_cmd", return_value=0) as run, \
              contextlib.redirect_stdout(io.StringIO()):
             self.nightly.capture_and_notify("test-dsn", date(2026, 10, 8), results, notify=False)
-        self.assertEqual(run.call_count, 1)
-        self.assertNotIn("--line-snapshot", run.call_args.args[0])
+        capture, paper = [c.args[0] for c in run.call_args_list]
+        self.assertNotIn("--line-snapshot", capture)
+        self.assertIn("app.paper_account", paper)
+
+    def test_paper_failure_keeps_the_captured_notification(self):
+        results = [("daily", True), ("refresh", True)]
+        with patch.object(self.nightly, "run_cmd", side_effect=[0, 1, 0, 0]) as run, \
+             contextlib.redirect_stdout(io.StringIO()):
+            rc = self.nightly.capture_and_notify("test-dsn", date(2026, 10, 8), results)
+        self.assertEqual(rc, 0)
+        self.assertIn(("decision", True), results)
+        self.assertIn(("paper_account", False), results)
+        self.assertIn("--snapshot", run.call_args.args[0])
 
 
 if __name__ == "__main__":

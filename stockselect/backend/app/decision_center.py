@@ -90,16 +90,6 @@ def normalize_gate(gate):
     return gate if gate in GATES else DEFAULT_GATE
 
 
-def _wilson(wins, n, z=1.96):
-    if not n:
-        return None, None
-    p = wins / n
-    den = 1 + z * z / n
-    mid = (p + z * z / (2 * n)) / den
-    half = z * math.sqrt((p * (1 - p) + z * z / (4 * n)) / n) / den
-    return round(max(0, mid - half) * 100, 1), round(min(1, mid + half) * 100, 1)
-
-
 def ensure_tables():
     global _ensured
     if _ensured:
@@ -446,7 +436,7 @@ def settle_pending(as_of=None, force=False):
     return settled
 
 
-def record_candidates(scan, response=None, mode=DEFAULT_MODE, gate=DEFAULT_GATE):
+def record_candidates(scan, response=None, mode=DEFAULT_MODE, gate=DEFAULT_GATE, *, calibration_fingerprint=None):
     """保存今天已觸發的觀察與決策快照；同日重整不覆寫第一份快照。
 
     scan 保留全市場候選，用於策略校準；response 是套用資金、持股與產業限制後
@@ -494,6 +484,8 @@ def record_candidates(scan, response=None, mode=DEFAULT_MODE, gate=DEFAULT_GATE)
                 continue
             spec = execution_spec(item, strategy, mode)
             spec["observed_date"] = observed
+            if calibration_fingerprint:
+                spec["calibration_fingerprint"] = calibration_fingerprint
             stop, target = spec["stop"], spec["target"]
             basis = spec["entry"] if spec.get("entry_type") == "buy_stop" else current   # 盤中買進記觸發價
             if not basis or not stop or not 0 < stop < basis or (target is not None and target <= basis):
@@ -541,7 +533,9 @@ def record_candidates(scan, response=None, mode=DEFAULT_MODE, gate=DEFAULT_GATE)
         " gate_selection=NULLIF(COALESCE(EXCLUDED.gate_selection,'{}'::jsonb)"
         "||COALESCE(decision_signal_log.gate_selection,'{}'::jsonb),'{}'::jsonb),"
         " snapshot=COALESCE(decision_signal_log.snapshot,EXCLUDED.snapshot),"
-        " execution_spec=COALESCE(decision_signal_log.execution_spec,EXCLUDED.execution_spec),updated_at=now()",
+        " execution_spec=COALESCE(decision_signal_log.execution_spec,EXCLUDED.execution_spec),updated_at=now() "
+        "WHERE (decision_signal_log.execution_spec->>'calibration_fingerprint') IS NOT DISTINCT FROM "
+        "(EXCLUDED.execution_spec->>'calibration_fingerprint')",
         values,
         template="(%s,%s,%s::date,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,"
                  "%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s::jsonb)",
@@ -728,36 +722,15 @@ def decision_history(stock_id=None, strategy=None, outcome_status=None,
     }
 
 
-def calibration_rows(mode=DEFAULT_MODE):
-    version = MODES[normalize_mode(mode)]
-    rows = db.query(
-        "SELECT strategy,score_bucket,count(*)::int AS n,"
-        " sum((outcome_status='win')::int)::int AS target_hits,"
-        " sum((outcome_r>0)::int)::int AS positive_n,"
-        " avg(outcome_r) AS avg_r,avg(outcome_days) AS avg_days,"
-        " min(observed_date) AS first_date,max(observed_date) AS last_date "
-        "FROM decision_signal_log WHERE model_version=%(v)s AND outcome_status IN ('win','loss','timeout','trend') "
-        "GROUP BY strategy,score_bucket ORDER BY strategy,score_bucket",
-        {"v": version})
-    out = []
-    for row in rows:
-        n, hits, positive = int(row["n"]), int(row["target_hits"]), int(row["positive_n"])
-        lo, hi = _wilson(hits, n)
-        out.append({
-            "strategy": row["strategy"], "score_bucket": row["score_bucket"], "n": n,
-            "target_hit_rate": round(hits / n * 100, 1),
-            "target_hit_ci_low": lo, "target_hit_ci_high": hi,
-            "positive_rate": round(positive / n * 100, 1),
-            "avg_r": round(float(row["avg_r"]), 2),
-            "avg_days": round(float(row["avg_days"]), 1),
-            "confidence": "high" if n >= 100 else "medium" if n >= 30 else "low",
-            "first_date": _iso(row["first_date"]), "last_date": _iso(row["last_date"]),
-            "model_version": version,
-        })
-    return out
+def calibration_rows(mode=DEFAULT_MODE, *, as_of=None):
+    from . import decision_calibration
+    mode = normalize_mode(mode)
+    return decision_calibration.rows(MODES[mode], 60 if mode == "trend_hold" else HORIZON, as_of)
 
 
 def current_holdings():
+    from . import holding_risk
+
     exists = db.query("SELECT to_regclass('public.trade_log') AS t")[0]["t"]
     if not exists:
         return {"items": [], "stock_ids": set(), "industry_counts": {}}
@@ -771,7 +744,7 @@ def current_holdings():
     if not open_positions:
         return {"items": [], "stock_ids": set(), "industry_counts": {}}
     snaps = {r["stock_id"]: r for r in db.query(
-        "SELECT stock_id,name,industry,close FROM mv_stock_snapshot WHERE stock_id=ANY(%(ids)s)",
+        "SELECT stock_id,name,industry,close,last_price_date FROM mv_stock_snapshot WHERE stock_id=ANY(%(ids)s)",
         {"ids": list(open_positions)})}
     items, counts = [], {}
     for sid, pos in open_positions.items():
@@ -782,11 +755,13 @@ def current_holdings():
         items.append({
             "stock_id": sid, "name": snap.get("name") or sid, "industry": industry,
             "shares": pos["net_shares"], "close": close,
+            "price_date": _iso(snap.get("last_price_date")),
             "market_value": close * pos["net_shares"] if close is not None else None,
         })
+    holding_risk.attach(items, open_positions, MOMENTUM_STOP_PCT)
     return {"items": items, "stock_ids": set(open_positions), "industry_counts": counts,
-            "risk_amount": sum((x["market_value"] or 0) * MOMENTUM_STOP_PCT for x in items),
-            "risk_estimated": True}
+            "risk_amount": sum(x["risk_amount"] for x in items),
+            "risk_estimated": any(x["risk_estimated"] for x in items)}
 
 
 def _position_plan(entry, stop, target, capital, risk_per_trade_pct, max_position_pct,
@@ -921,9 +896,9 @@ def build_decision_response(scan, calibrations, holdings, capital=1_000_000,
             strategy["score_calibration"] = live
             if live and (best_live is None or live["n"] > best_live["n"]):
                 best_live = live
-        # 原始規則：至少 30 筆才讓校準結果小幅影響排序。動能模式以 RS 排序，決策分只是同 RS 時的次序。
+        # 原始規則需至少 30 個訊號日才小幅調整；動能模式以 RS 排序。
         adjustment = (max(-5, min(5, best_live["avg_r"] * 4))
-                      if not momentum and best_live and best_live["n"] >= 30 else 0)
+                      if not momentum and best_live and best_live.get("signal_days", best_live["n"]) >= 30 else 0)
         item["calibration_adjustment"] = round(adjustment, 1)
         item["decision_score"] = round(min(100, item["base_score"] + item["consensus_bonus"] + adjustment), 1)
         item["calibration"] = best_live
@@ -983,6 +958,8 @@ def build_decision_response(scan, calibrations, holdings, capital=1_000_000,
             item["position_plan"].update(valid=False, suggested_shares=0, position_value=0, risk_amount=0)
         elif data_blocked:
             item["selection_reason"] = scan["data_health"].get("reason") or "必要資料未更新，暫停入選"
+            item["position_plan"].update(valid=False, suggested_shares=0, position_value=0, risk_amount=0,
+                                         reason=item["selection_reason"])
         elif item["held"]:
             item["selection_reason"] = "目前已持有，列為持股管理而非新倉"
         elif item["state"] != "ready":
@@ -1028,7 +1005,8 @@ def build_decision_response(scan, calibrations, holdings, capital=1_000_000,
         "data_health": scan.get("data_health", {}),
         "gate": gate if momentum else None, "gate_label": GATES[gate] if momentum else None,
         "holdings": {"items": holdings.get("items", []),
-                     "industry_counts": holdings.get("industry_counts", {})},
+                     "industry_counts": holdings.get("industry_counts", {}),
+                     "risk_amount": holdings.get("risk_amount", 0)},
         "calibration": calibrations,
         "settings": {
             "capital": float(capital), "risk_per_trade_pct": float(risk_per_trade_pct),

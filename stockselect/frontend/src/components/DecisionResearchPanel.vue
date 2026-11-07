@@ -4,6 +4,8 @@ import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
 import { getDecisionResearch, getDecisionResearchStatus, runDecisionResearch } from '../api'
 
+const props = defineProps({ lotSize: { type: Number, default: 1 } })
+const lotSize = ref(props.lotSize)
 const loading = ref(false)
 const result = ref({ status: 'unvalidated', variants: [] })
 const job = ref({ status: 'idle', message: '' })
@@ -61,7 +63,7 @@ async function load() {
   const sequence = ++reportSequence
   loading.value = true
   try {
-    const data = await getDecisionResearch()
+    const data = await getDecisionResearch(lotSize.value)
     if (!alive || sequence !== reportSequence) return
     result.value = data
     await nextTick()
@@ -101,7 +103,7 @@ async function rerun() {
   const previousId = job.value.job_id
   jobError.value = ''
   try {
-    const data = await runDecisionResearch({ start_date: startDate.value, end_date: endDate.value || null })
+    const data = await runDecisionResearch({ start_date: startDate.value, end_date: endDate.value || null, lot_size: lotSize.value })
     if (!alive) return
     job.value = data
     schedule()
@@ -162,6 +164,12 @@ onBeforeUnmount(() => { alive = false; clearTimeout(poll); observer?.disconnect(
       </div>
     </div>
     <el-form inline size="small" class="research-dates" aria-label="研究訊號日期設定">
+      <el-form-item label="交易單位">
+        <el-select v-model="lotSize" style="width: 110px" @change="load">
+          <el-option :value="1000" label="整張" />
+          <el-option :value="1" label="允許零股" />
+        </el-select>
+      </el-form-item>
       <el-form-item label="訊號起日" for="decision-research-start">
         <el-date-picker id="decision-research-start" v-model="startDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD"
           placeholder="選擇起日" :clearable="false" :disabled="busy || job.external_running" :disabled-date="disableFutureDate" @change="dateEdited" />
@@ -172,12 +180,12 @@ onBeforeUnmount(() => { alive = false; clearTimeout(poll); observer?.disconnect(
       </el-form-item>
     </el-form>
     <el-alert v-if="dateRangeError" :title="dateRangeError" type="warning" :closable="false" show-icon class="job-status" />
-    <p class="muted run-hint">依選定日期背景重算全市場全部策略，可能耗時數十分鐘以上；100 萬元、允許零股，不套用今日決策的畫面篩選。截止日只限制新訊號，出場仍使用後續行情結算至資料庫最新日；資料尾端 60 個交易日不開新倉，截止日留空時採最新可完整結算的訊號日。</p>
+    <p class="muted run-hint">以 100 萬元及選定交易單位重算全市場策略，可能耗時數十分鐘以上。研究採標準篩選及風險設定。截止日限制新訊號，出場使用後續行情結算。留空時採最新可完整結算的訊號日。</p>
     <el-alert v-if="jobError" :title="jobError" type="error" :closable="false" show-icon class="job-status" />
     <el-alert v-if="job.external_running" title="命令列或排程的策略研究／Walk-forward 正在執行，完成後才能重跑。" type="info" :closable="false" show-icon class="job-status" />
     <el-alert v-else-if="job.status !== 'idle'" :title="job.message" :type="jobAlertType" :closable="false" show-icon class="job-status">
       <div v-if="job.started_at" class="job-meta">開始：{{ timeText(job.started_at) }}<template v-if="job.finished_at">；結束：{{ timeText(job.finished_at) }}</template></div>
-      <div v-if="job.parameters">本次工作訊號期間：{{ job.parameters.start_date }}～{{ job.parameters.end_date || '最新可完整結算日' }}</div>
+      <div v-if="job.parameters">本次工作：{{ job.parameters.lot_size === 1000 ? '整張' : '允許零股' }}・{{ job.parameters.start_date }}～{{ job.parameters.end_date || '最新可完整結算日' }}</div>
       <div v-if="busy">目前階段：{{ stageLabels[job.stage] || '準備研究' }}。可切換頁面，重新開啟會接回狀態。</div>
       <div v-if="busy && phasePercent != null" class="phase-progress">
         <span>此階段 {{ job.completed }}/{{ job.total }}</span>
@@ -218,7 +226,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(poll); observer?.disconnect(
       </section>
       <p v-if="result.benchmark?.total_return != null">0050 同期間含成本總報酬 {{ percent(result.benchmark.total_return) }}，最大回撤 {{ percent(result.benchmark.max_drawdown) }}。基準全額持有，策略可能保留現金，請同時比較曝險與回撤。</p>
       <div ref="chartEl" class="chart" />
-      <p class="muted">飆股捕捉率以完成模擬成交的訊號計算，參考訊號日後第 60 個市場交易日收盤；前 10% 排名來自當日流動性母體。母體 60 日漲逾 30% 的比例為 {{ percent(result.opportunity?.up30_60d_rate) }}。相鄰訊號可能重複同檔股票，不能把這個比例當成獨立預測機率。分段界線 {{ result.validation?.forward_split_date }}，兩段都屬歷史研究。</p>
+      <p class="muted">訊號報酬與飆股捕捉率採允許零股的單筆事件模擬，零股價格以一般交易日線近似。組合績效採上方選定的交易單位。飆股捕捉率參考訊號日後第 60 個市場交易日收盤，前 10% 排名來自當日流動性母體。母體 60 日漲逾 30% 的比例為 {{ percent(result.opportunity?.up30_60d_rate) }}。分段界線 {{ result.validation?.forward_split_date }}，兩段都屬歷史研究。</p>
       <ul class="muted"><li v-for="text in result.validation?.limitations || []" :key="text">{{ text }}</li></ul>
     </template>
     <el-empty v-else description="沒有適用目前規則的回測；規則變更後會停用舊結果" />

@@ -8,6 +8,8 @@ import re
 import sqlite3
 from urllib.request import Request, urlopen
 
+from .paper_account import update as paper_update
+
 LOCAL = Path(__file__).resolve().parents[1] / '.local' / 'strategy_lab'
 TAIPEI = timezone(timedelta(hours=8))
 SOURCES = {
@@ -96,6 +98,8 @@ def save_journal(trade_id, payload):
     trade = db.query('SELECT id,stock_id,action,trade_date,shares,price FROM trade_log WHERE id=%(id)s', {'id':trade_id})
     if not trade:
         raise ValueError('交易編號不存在')
+    if payload.get("planned_stop") is not None and trade[0]["action"] != "buy":
+        raise ValueError("停損價請記錄在對應的買進交易")
     raw = {**payload,'trade':dict(trade[0])}
     with connect(True) as conn:
         conn.execute('INSERT INTO trade_journal(trade_id,created_at,payload) VALUES(?,?,?)',
@@ -173,52 +177,27 @@ def diagnose(sid, observed):
         'evidence':evidence(sid),'message':'僅回放保存的當日資料；未出現在快照可能因母體、流動性、資料缺漏或未觸發型態，不能推定單一原因。'}
 
 
-def paper_update(mode='trend_hold',gate='lin_bojin'):
-    from . import db, decision_snapshots, execution, portfolio_sim, research_results, strategy_policy
-    if not decision_snapshots.exists():
-        raise ValueError('尚無每日決策快照')
-    prefix=research_results.fingerprint()+'/'+strategy_policy.VERSION+'/%'
-    captures=db.query("SELECT observed_date,response,created_at FROM decision_capture WHERE account_kind='model' "
-        "AND mode=%(m)s AND gate=%(g)s AND capture_version LIKE %(v)s "
-        "AND observed_date>=%(s)s AND created_at<((observed_date+1)+time '09:00') AT TIME ZONE 'Asia/Taipei' ORDER BY observed_date,created_at",
-        {'m':mode,'g':gate,'v':prefix,'s':strategy_policy.FORWARD_FROM})
-    if not captures:
-        raise ValueError('目前版本尚無即時保存的前向快照；歷史補建資料不混入前向帳戶')
-    by_date={r['observed_date']:r['response']['items'] for r in captures}
-    start=min(by_date)
-    latest=db.query('SELECT max(trade_date) AS d FROM price_daily')[0]['d']
-    dates=[r['trade_date'] for r in db.query("SELECT trade_date FROM market_index WHERE index_id='TWSE' AND trade_date BETWEEN %(s)s AND %(e)s ORDER BY trade_date",{'s':start,'e':latest})]
-    ids=sorted({x['stock_id'] for items in by_date.values() for x in items}|{'0050'})
-    bars={sid:[] for sid in ids}
-    for r in db.query('SELECT stock_id,trade_date,adj_open AS open,adj_high AS high,adj_low AS low,adj_close AS close,'
-        'open AS raw_open,high AS raw_high,low AS raw_low,close AS raw_close,volume,amount FROM price_daily '
-        'WHERE stock_id=ANY(%(ids)s) AND trade_date BETWEEN %(s)s AND %(e)s ORDER BY stock_id,trade_date',{'ids':ids,'s':start-timedelta(days=180),'e':latest}):
-        bars[r['stock_id']].append(dict(r))
-    markets={r['observed_date']:r['response'].get('market') for r in captures}
-    result=portfolio_sim.run(dates,by_date,bars,markets,mode,gate,lot_size=1)
-    benchmark=[b for b in bars['0050'] if b['trade_date']>start]
-    baseline=float(benchmark[0]['open'])*1.001 if benchmark else None
-    result.update(mode=mode,gate=gate,start=start,as_of=latest,initial_capital=1000000,
-        fingerprint=research_results.fingerprint(),signal_days=len(by_date),
-        benchmark=[{'date':b['trade_date'],'equity':1000000/(1+.001425)*float(b['close'])/baseline} for b in benchmark] if baseline else [],
-        limitations=['依已保存訊號逐日延續現金與持股；缺少快照的日期不補造訊號。','股利採還原價再投資口徑；非券商現金帳。','0050採下一交易日開盤、0.1%滑價與0.1425%買進手續費；持續持有估值，不預扣未發生的賣出費稅。','版本更新後建立獨立帳戶，先前結果保留。'])
-    raw=encode(result)
-    with connect(True) as conn:
-        conn.execute('INSERT OR IGNORE INTO paper(created_at,digest,payload) VALUES(?,?,?)',
-            (datetime.now(TAIPEI).isoformat(),hashlib.sha256(raw.encode()).hexdigest(),raw))
-    return result
-
-
 def overview():
-    from . import research_results, research_jobs, walk_forward
+    from . import decision_center, paper_account, pipeline_health, research_results, research_jobs, walk_forward
+    identity = (research_results.fingerprint(), paper_account.VERSION, decision_center.DEFAULT_MODE, decision_center.DEFAULT_GATE)
     with connect() as conn:
-        row=conn.execute('SELECT payload FROM paper ORDER BY id DESC LIMIT 1').fetchone() if conn else None
+        row = conn.execute(
+            "SELECT payload,created_at,(json_extract(payload,'$.fingerprint')=? "
+            "AND json_extract(payload,'$.paper_version')=? AND json_extract(payload,'$.mode')=? "
+            "AND json_extract(payload,'$.gate')=?) AS current FROM paper "
+            "ORDER BY COALESCE(current,0) DESC,json_extract(payload,'$.as_of') DESC,id DESC LIMIT 1",
+            identity).fetchone() if conn else None
     records=journals()
     paper=json.loads(row[0]) if row else None
+    expected = pipeline_health.expected_day(datetime.now(TAIPEI)).isoformat()
+    paper_status = "unavailable"
+    if row:
+        paper["saved_at"] = row["created_at"]
+        paper_status = "outdated" if not row["current"] else "stale" if paper["as_of"] < expected else "current"
     research=research_jobs.status()
     forward=walk_forward.load_report()
-    return {'paper':paper,'paper_status':'current' if paper and paper['fingerprint']==research_results.fingerprint() else 'outdated' if paper else 'unavailable',
+    return {'paper':paper,'paper_status':paper_status,'paper_expected_date':expected,
             'research_running':research.get('status')=='running' or research.get('external_running',False),
             'walk_forward':{k:forward.get(k) for k in ('status','message','computed_at')},
             'journals':records,'attribution':attribution(journals(None)),'evidence':evidence(),'disposals':evidence(disposal=True),
-            'message':'研究工具均由按鈕手動執行；週日 Windows 排程不變。'}
+            'message':'每日決策保存成功後更新連續模擬帳戶。'}

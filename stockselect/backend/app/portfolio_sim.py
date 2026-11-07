@@ -12,7 +12,7 @@ def run(calendar, by_date, bars_by_stock, markets, mode, gate, capital=1_000_000
         lot_size=1, max_total_positions=10, max_total_risk_pct=4, ranking="rs"):
     calendar = sorted(calendar)
     if not by_date:
-        return {"curve": [], "trades": [], "skipped": [], "open_positions": 0}
+        return {"curve": [], "trades": [], "skipped": [], "open_positions": 0, "holdings": []}
     first = min(by_date)
     bar_lookup = {sid: {execution.day(b["trade_date"]): b for b in bars}
                   for sid, bars in bars_by_stock.items()}
@@ -93,5 +93,9 @@ def run(calendar, by_date, bars_by_stock, markets, mode, gate, capital=1_000_000
                 market=markets.get(d), limit=500, max_total_positions=max_total_positions,
                 max_total_risk_pct=max_total_risk_pct, ranking=ranking)
             pending = [(item, d) for item in response["items"] if item["selected"]]
-    return {"curve": curve, "trades": trades, "skipped": skipped, "open_positions": len(held),
+    holdings = [{"stock_id": pos["stock_id"], "industry": pos["industry"], "shares": pos["shares"],
+                 "entry_date": pos["fill"]["entry_date"], "entry_price": pos["fill"]["actual_entry_raw"],
+                 "market_value": pos["notional"] * pos["mark"] / pos["fill"]["actual_entry"],
+                 "risk_amount": pos["risk"]} for pos in held.values()]
+    return {"curve": curve, "trades": trades, "skipped": skipped, "open_positions": len(held), "holdings": holdings,
             "accounting": "adjusted-total-return-dividend-reinvestment", "lot_size": lot_size}

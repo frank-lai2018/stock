@@ -128,6 +128,7 @@ class NotificationEpsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             paths = [Path(tmp) / name for name in ("original.json", "lin.json")]
             with patch.object(dc, "scan_market", return_value=source), \
+                 patch("app.pipeline_health.decision_health", side_effect=lambda scan: scan), \
                  patch.object(dc, "settle_pending", return_value=0), \
                  patch.object(dc, "current_holdings", return_value=EMPTY_HOLDINGS), \
                  patch.object(dc, "market_regime", return_value={"above": True, "ma_days": 60}), \

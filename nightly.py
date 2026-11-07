@@ -323,7 +323,7 @@ def plan_jobs(d, state, only, skip=()):
 def run_cmd(cmd, cwd=HERE):
     shown = ["[已隱藏連線字串]" if i and cmd[i - 1] == "--dsn" else value for i, value in enumerate(cmd)]
     print(f"    $ {' '.join(shown)}")
-    name = os.path.splitext(os.path.basename(cmd[1]))[0]
+    name = cmd[2] if cmd[1] == "-m" else os.path.splitext(os.path.basename(cmd[1]))[0]
     if "--strategy" in cmd:
         name += "/" + cmd[cmd.index("--strategy") + 1]
     with track(name) as step:
@@ -467,6 +467,13 @@ def capture_and_notify(dsn, requested_date, results, notify=True):
                 rc = 1
             results.append(("decision", rc == 0))
             print(f"    → {'成功' if rc == 0 else f'失敗 (rc={rc})'}")
+            if rc == 0:
+                print("\n----- continuous paper account -----")
+                try:
+                    paper_rc = run_cmd([sys.executable, "-m", "app.paper_account", "--dsn", dsn], cwd=BACKTEST_DIR)
+                except Exception:
+                    paper_rc = 1
+                results.append(("paper_account", paper_rc == 0))
             if notify and rc == 0:
                 warnings = [job for job, success in results if job not in prerequisites and not success]
                 original_rc = run_line_notify(dsn, requested_date, results,

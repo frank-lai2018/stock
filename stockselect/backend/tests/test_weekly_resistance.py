@@ -205,6 +205,7 @@ class WeeklyResistanceTest(TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "lin.json"
             with patch.object(dc, "scan_market", return_value=scanned), \
+                 patch("app.pipeline_health.decision_health", side_effect=lambda scan: scan), \
                  patch.object(dc, "settle_pending", return_value=0), \
                  patch.object(dc, "current_holdings", return_value=EMPTY), \
                  patch.object(dc, "market_regime", return_value={"above": True, "ma_days": 60}), \

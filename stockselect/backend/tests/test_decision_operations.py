@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from psycopg2 import errors
-from app import db, decision_center as dc, decision_snapshots, pipeline_monitor, strategy_policy, walk_forward
+from app import db, decision_calibration, decision_center as dc, decision_snapshots, pipeline_monitor, strategy_policy, walk_forward
 from app.routers import decision
 
 
@@ -55,10 +55,14 @@ class DecisionReadOnlyTest(unittest.TestCase):
             self.assertIsNone(decision_snapshots.reuse_scan({},(date(2026,10,21),date(2026,10,22))))
         query.assert_not_called()
 
-    def run_query(self, kind="personal", mode="momentum", gate="trend_template"):
+    def run_query(self, kind="personal", mode="momentum", gate="trend_template", expected=date(2026,10,22), otc_count=100):
         source={"as_of":"2026-10-22", "items":[stock()], "scanned":1, "data_health":{"healthy":True}}
         held={"items":[{"stock_id":"TEST"}], "stock_ids":{"TEST"}, "industry_counts":{"測試業":1}, "risk_amount":8000}
+        coverage = [{"market": market, "trade_date": date(2026,10,day), "n": otc_count if market == "上櫃" and day == 22 else 100}
+                    for market in ("上市", "上櫃") for day in (19,20,21,22)]
         with patch.object(decision,"_cached_scan",return_value=source), \
+             patch.object(decision.pipeline_health,"expected_day",return_value=expected), \
+             patch.object(db,"query",return_value=coverage), \
              patch.object(dc,"calibration_rows",return_value=[]), \
              patch.object(dc,"current_holdings",return_value=held) as holdings, \
              patch.object(dc,"market_regime",return_value={"above":True}), \
@@ -83,6 +87,19 @@ class DecisionReadOnlyTest(unittest.TestCase):
         self.assertEqual(calls,1)
         self.assertEqual(personal["summary"]["selected"],0)
 
+    def test_old_but_consistent_prices_cannot_allocate(self):
+        response,_=self.run_query("model", expected=date(2026,10,23))
+        self.assertFalse(response["data_health"]["healthy"])
+        self.assertEqual(response["summary"]["selected"],0)
+        self.assertEqual(response["items"][0]["position_plan"]["suggested_shares"],0)
+        self.assertIn("2026-10-23",response["items"][0]["selection_reason"])
+
+    def test_one_market_with_partial_prices_cannot_allocate(self):
+        response,_=self.run_query("model", otc_count=94)
+        self.assertEqual(response["summary"]["selected"],0)
+        self.assertIn("上櫃行情涵蓋率不足",response["items"][0]["selection_reason"])
+        self.assertEqual([row["ratio"] for row in response["data_health"]["coverage"]],[100.0,94.0])
+
     def test_disabled_strategy_cannot_allocate(self):
         response,_=self.run_query("model", "classic")
         self.assertEqual(response["summary"]["selected"],0)
@@ -104,6 +121,13 @@ class DecisionReadOnlyTest(unittest.TestCase):
              patch.object(dc,"settle_pending",side_effect=AssertionError("讀取不結算")), \
              patch.object(db,"query",side_effect=[[{"d":date(2026,10,22)}],[{"total":0}],[],[]]):
             self.assertEqual(dc.decision_history()["items"],[])
+
+
+class CalibrationTest(unittest.TestCase):
+    def test_many_signals_on_few_dates_do_not_produce_an_interval(self):
+        days = [{"n": 150, "positive_n": 90}] * 21
+        self.assertEqual(decision_calibration.positive_interval(days, 20), (None, None))
+        self.assertEqual(decision_calibration.positive_interval(days * 4, 20), (60.0, 60.0))
 
 
 class DatabaseTransactionsTest(unittest.TestCase):

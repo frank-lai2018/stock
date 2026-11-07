@@ -100,7 +100,7 @@ class DecisionCenterTest(unittest.TestCase):
         with patch.object(decision_center, "ensure_tables"), \
              patch.object(decision_center.db, "query", side_effect=[[{"n": 0}], [{"n": 1}]]), \
              patch.object(decision_center.db, "execute_many") as execute_many:
-            recorded = decision_center.record_candidates(scan, response, "classic")
+            recorded = decision_center.record_candidates(scan, response, "classic", calibration_fingerprint="test-rules")
         self.assertEqual(recorded, 1)
         values = execute_many.call_args.args[1]
         self.assertEqual(len(values), 1)
@@ -108,6 +108,7 @@ class DecisionCenterTest(unittest.TestCase):
         self.assertEqual((values[0][9], values[0][10]), (95, 115))  # 原始規則用策略自己的停損／目標
         self.assertTrue(values[0][17])  # is_selected
         snapshot = json.loads(values[0][22])
+        self.assertEqual(json.loads(values[0][-1])["calibration_fingerprint"], "test-rules")
         self.assertTrue(snapshot["selected"])
         self.assertEqual(snapshot["position_plan"]["entry"], 100)
 

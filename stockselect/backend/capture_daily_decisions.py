@@ -34,7 +34,7 @@ def main(argv=None):
         os.environ["DATABASE_URL"] = args.dsn
 
     # 設好 DATABASE_URL 後才載入 app.config。
-    from app import db, decision_center, decision_snapshots, entry_conditions, lin_bojin, research_results, strategy_policy
+    from app import db, decision_center, decision_snapshots, entry_conditions, lin_bojin, pipeline_health, research_results, strategy_policy
 
     decision_center.ensure_tables()
     decision_snapshots.prepare()
@@ -49,8 +49,9 @@ def main(argv=None):
         {"d": latest, "f": fingerprint, "a": args.min_amt})
     started = perf_counter()
     scan = cached[0]["scan"] if cached else decision_center.scan_market(min_amt=args.min_amt, include_lin_bojin=True)
+    scan = pipeline_health.decision_health(scan)
     if not scan.get("as_of") or scan.get("data_health", {}).get("healthy") is not True:
-        raise RuntimeError("行情或快照尚未就緒，不保存每日決策")
+        raise RuntimeError(scan.get("data_health", {}).get("reason") or "行情或快照尚未就緒，不保存每日決策")
     if not cached:
         db.execute("INSERT INTO decision_scan_snapshot(observed_date,fingerprint,min_amt,scan) "
                    "VALUES(%(d)s,%(f)s,%(a)s,%(s)s::jsonb) ON CONFLICT(observed_date,fingerprint,min_amt) "
@@ -68,7 +69,7 @@ def main(argv=None):
         {"d": scan["as_of"], "c": capture_version})}
     parts = []
     for mode in decision_center.MODES:
-        rows = decision_center.calibration_rows(mode)
+        rows = decision_center.calibration_rows(mode, as_of=scan["as_of"])
         # 動能模式每個篩選條件都記一次入選結果；訊號列只有第一次會新增，其餘只補 gate_selection。
         for gate in (decision_center.GATES if mode != "classic" else [decision_center.DEFAULT_GATE]):
             response = saved.get((mode, gate, "model"))
@@ -80,7 +81,9 @@ def main(argv=None):
                 entry_conditions.attach(response)
                 lin_bojin.attach(response, scan)
                 decision_snapshots.attach_account(response, "model")
-                recorded = decision_center.record_candidates(scan, response, mode, gate)
+                eligible = response["account_context"]["forward_eligible"] and args.min_amt == 20_000_000
+                recorded = decision_center.record_candidates(
+                    scan, response, mode, gate, calibration_fingerprint=fingerprint if eligible else None)
                 decision_snapshots.save(response, "model", capture_version)
             if (mode, gate, "personal") not in saved:
                 personal = decision_center.build_decision_response(

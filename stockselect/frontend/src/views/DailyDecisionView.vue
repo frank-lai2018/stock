@@ -14,7 +14,7 @@ import WalkForwardPanel from '../components/WalkForwardPanel.vue'
 import AgentResearchPanel from '../components/agent/ResearchPanel.vue'
 
 const initialQuery = new URLSearchParams(window.location.search)
-const initialLin = (initialQuery.get('gate') || 'lin_bojin') === 'lin_bojin'
+const initialLin = initialQuery.get('gate') === 'lin_bojin'
 const router = useRouter()
 const loading = ref(false)
 const recalculating = ref(false)
@@ -45,7 +45,7 @@ const form = reactive({
   account_kind: 'personal',
   // momentum：篩選條件＋大盤站上 60 日線＋RS 排序、8% 停損 20 日到期；classic：原始規則（保留對照）
   mode: 'momentum',
-  // 預設動能模式＋強哥；條件在首次 load 前建立，第一次請求就套用基本面下限。
+  // 預設採研究基準；強哥專用連結仍套用基本面下限。
   gate: initialLin ? 'lin_bojin' : 'trend_template',
   theme_codes: [],
   combine: [],
@@ -64,9 +64,9 @@ const form = reactive({
   recent: 3,
   lookback: 5,
   expiry: 5,
-  eps_min: 0,
-  revenue_yoy_min: 0,
-  gross_margin_chg_min: 0,
+  eps_min: initialLin ? 0 : null,
+  revenue_yoy_min: initialLin ? 0 : null,
+  gross_margin_chg_min: initialLin ? 0 : null,
   limit: 200,
   ...savedAccount(),
 })
@@ -325,7 +325,8 @@ const stateMeta = {
   waiting: { label: '等待確認', type: 'warning' },
   watch: { label: '觀察', type: 'info' },
 }
-const confidenceLabel = { low: '低', medium: '中', high: '高' }
+const positiveInterval = row => row.positive_ci_low == null ? '訊號日不足' :
+  `${pct(row.positive_ci_low)}～${pct(row.positive_ci_high)}`
 
 function historicalText(row) {
   if (linConfig.value) return '強哥圖卡研究版：績效尚待驗證'
@@ -335,7 +336,7 @@ function historicalText(row) {
   if (h.source === 'pattern_20d') {
     return `型態先驗 n=${h.n}｜20日正報酬 ${pct(h.positive_rate)}｜超額 ${h.avg_excess_pct >= 0 ? '+' : ''}${pct(h.avg_excess_pct)}`
   }
-  return `分數校準 n=${h.n}｜先到目標 ${pct(h.target_hit_rate)}｜期望 ${h.avg_r >= 0 ? '+' : ''}${num(h.avg_r, 2)}R`
+  return `分數校準 ${h.n} 筆｜正報酬 ${pct(h.positive_rate)}｜平均 ${num(h.avg_r, 2)}R`
 }
 
 function calibrationName(key) {
@@ -752,15 +753,18 @@ onMounted(() => { load(); loadThemeOptions() })
       <template #title>入選代表通過目前規則與資金限制，不是自動買進指令</template>
       {{ result.method }}
       <div class="backtest-note">{{ result.validation?.message }} 比較數據請見「{{ growthConfig ? '營收品質研究' : '策略研究' }}」，實驗尚未證明樣本外有效。</div>
-      <div>現有交易帳沒有停損欄位，總風險暫以持股市值的 8% 估計；隔日成交時須重新核對股數與風險。</div>
+      <div>持股風險依未平倉買批及已保存停損計算。未能換算停損或已觸及停損的買批，暫以持股價值的 8% 估計。</div>
     </el-alert>
     <el-alert v-if="result.data_health && (!result.data_health.healthy || result.data_health.stale_prices)"
               :type="result.data_health.healthy ? 'info' : 'error'" :closable="false" class="notice">
       {{ result.data_health.reason || `已排除 ${result.data_health.stale_prices} 檔過期行情` }}
+      <div v-for="row in result.data_health.coverage || []" :key="row.market">
+        {{ row.market }} {{ row.count }} 檔／基準 {{ row.baseline || '—' }} 檔（{{ pct(row.ratio) }}）
+      </div>
     </el-alert>
     <el-alert v-if="result.holdings?.items?.length && result.summary?.remaining_risk_budget === 0"
               type="warning" :closable="false" class="notice">
-      現有持股的估計停損風險已用盡總額度，暫不新增部位。帳戶淨值與可用現金請填入實際金額（會記在這台瀏覽器）；現有持股風險暫估市值的 8%。
+      目前持股的停損風險已用盡總額度，暫停新增部位。帳戶淨值與可用現金請填入實際金額。
     </el-alert>
 
     <div ref="listHead" class="list-head">
@@ -955,7 +959,7 @@ onMounted(() => { load(); loadThemeOptions() })
         <template #default="{ row }">
           <div>{{ historicalText(row) }}</div>
           <div v-if="row.calibration" class="muted small">
-            95%區間 {{ pct(row.calibration.target_hit_ci_low) }}～{{ pct(row.calibration.target_hit_ci_high) }}・信賴度 {{ confidenceLabel[row.calibration.confidence] }}
+            {{ row.calibration.signal_days }} 個訊號日・{{ row.calibration.stock_count }} 檔・正報酬率 95% 區間 {{ positiveInterval(row.calibration) }}
           </div>
           <div v-else-if="combinationFilter || growthConfig || linConfig" class="muted small">單一策略的校準與績效不適用此實驗</div>
           <div v-else class="muted small">型態先驗與分數校準分開呈現，避免誤把兩者當成同一件事</div>
@@ -987,27 +991,59 @@ onMounted(() => { load(); loadThemeOptions() })
         <template #title><b>分數校準明細與目前持股限制</b></template>
         <el-alert type="info" :closable="false" class="notice">
           盤後訊號採隔日開盤（支撐轉強、W 底測右底是隔日盤中漲到觸發價才買），扣 0.6% 來回成本與每邊 0.1% 滑價。跳空停損依開盤價，一價鎖停則跳過買進或延後賣出。
-          20 日模式到期收盤；趨勢持有跌破 50 日線後隔日出場，最多 60 日。相近日期訊號互相關聯，樣本數與區間不能直接當成飆股機率。
+          只統計本版已度過持有期限且已結算的訊號。正報酬率區間以連續訊號日分塊抽樣，每塊為 20 或 60 個訊號日，至少累積四塊才顯示。
         </el-alert>
         <el-table :data="result.calibration || []" size="small" border
-                  :empty-text="combinationFilter ? '此組合尚無專屬校準；不使用單一策略的歷史樣本' : '尚無已到期的分數校準樣本；系統會從今天開始累積'">
+                  :empty-text="combinationFilter ? '此組合尚無專屬校準' : '目前版本尚無已成熟的分數校準樣本'">
           <el-table-column label="策略" width="100"><template #default="{ row }">{{ calibrationName(row.strategy) }}</template></el-table-column>
           <el-table-column prop="score_bucket" label="分數區間" width="100" />
-          <el-table-column prop="n" label="樣本" width="80" />
+          <el-table-column prop="n" label="已結算筆數" width="100" />
+          <el-table-column prop="signal_days" label="訊號日數" width="90" />
+          <el-table-column prop="stock_count" label="股票數" width="80" />
           <el-table-column label="先到目標" width="110"><template #default="{ row }">{{ pct(row.target_hit_rate) }}</template></el-table-column>
-          <el-table-column label="95% 區間" width="150"><template #default="{ row }">{{ pct(row.target_hit_ci_low) }}～{{ pct(row.target_hit_ci_high) }}</template></el-table-column>
-          <el-table-column label="正期望比例" width="120"><template #default="{ row }">{{ pct(row.positive_rate) }}</template></el-table-column>
+          <el-table-column label="正報酬率" width="100"><template #default="{ row }">{{ pct(row.positive_rate) }}</template></el-table-column>
+          <el-table-column label="正報酬率 95% 區間" width="160"><template #default="{ row }">{{ positiveInterval(row) }}</template></el-table-column>
           <el-table-column label="平均 R" width="100"><template #default="{ row }">{{ num(row.avg_r, 2) }}R</template></el-table-column>
-          <el-table-column label="信賴度" width="90"><template #default="{ row }">{{ confidenceLabel[row.confidence] }}</template></el-table-column>
+          <el-table-column label="規則版本" width="100"><template #default="{ row }"><span :title="row.fingerprint">{{ row.fingerprint?.slice(0, 10) || '—' }}</span></template></el-table-column>
           <el-table-column label="觀察期間"><template #default="{ row }">{{ row.first_date }}～{{ row.last_date }}</template></el-table-column>
         </el-table>
         <div class="holdings-line">
-          <b>交易帳未平倉：</b>
+          <b>交易帳未平倉</b>
           <span v-if="!result.holdings?.items?.length" class="muted">目前沒有持股，產業上限從零開始。</span>
+          <template v-else>
+            <span>持股風險合計 {{ money(result.holdings.risk_amount) }} 元</span>
+            <el-button link type="primary" @click="activeTab = 'strategy-lab'">管理停損履歷</el-button>
+          </template>
           <el-tag v-for="(n, industry) in (result.holdings?.industry_counts || {})" :key="industry" size="small" effect="plain">
             {{ industry }} {{ n }} 檔
           </el-tag>
         </div>
+        <el-table v-if="result.holdings?.items?.length" :data="result.holdings.items" row-key="stock_id" size="small">
+          <el-table-column type="expand">
+            <template #default="{ row }">
+              <el-table :data="row.risk_lots || []" size="small" empty-text="此快照尚無買批風險明細">
+                <el-table-column prop="buy_trade_id" label="買進交易編號" width="110" />
+                <el-table-column prop="shares" label="剩餘股數" width="90" />
+                <el-table-column prop="strategy" label="策略" width="105" />
+                <el-table-column prop="version" label="策略版本" min-width="140" show-overflow-tooltip />
+                <el-table-column label="換算後停損" width="110"><template #default="{ row: lot }">{{ num(lot.stop, 2) }}</template></el-table-column>
+                <el-table-column label="停損風險" width="110"><template #default="{ row: lot }">{{ money(lot.risk_amount) }}</template></el-table-column>
+                <el-table-column label="計算方式" min-width="130">
+                  <template #default="{ row: lot }">
+                    {{ lot.risk_status === 'stop' ? '依停損' : lot.risk_status === 'breached' ? '觸及停損，暫估' : '暫估' }}
+                  </template>
+                </el-table-column>
+              </el-table>
+            </template>
+          </el-table-column>
+          <el-table-column prop="stock_id" label="股票" width="90" />
+          <el-table-column prop="name" label="名稱" min-width="100" />
+          <el-table-column prop="shares" label="股數" width="90" />
+          <el-table-column prop="price_date" label="行情日" width="120" />
+          <el-table-column label="停損風險" min-width="130">
+            <template #default="{ row }">{{ money(row.risk_amount) }} <el-tag v-if="row.risk_estimated" size="small" type="warning">含估算</el-tag></template>
+          </el-table-column>
+        </el-table>
       </el-collapse-item>
     </el-collapse>
 
@@ -1022,10 +1058,10 @@ onMounted(() => { load(); loadThemeOptions() })
       <el-tab-pane label="策略研究" name="research" lazy>
         <WalkForwardPanel />
         <el-alert v-if="combinationFilter || growthConfig || linConfig" type="info" :closable="false" class="notice">以下是另行產生的歷史研究，需確認是否包含目前的規則版本；強哥圖卡研究版與額外族群、籌碼交集尚未完成驗證。</el-alert>
-        <DecisionResearchPanel />
+        <DecisionResearchPanel :key="form.lot_size" :lot-size="form.lot_size" />
       </el-tab-pane>
       <el-tab-pane label="驗證與交易履歷" name="strategy-lab" lazy>
-        <StrategyLabPanel />
+        <StrategyLabPanel @journal-saved="load()" />
       </el-tab-pane>
       <el-tab-pane label="營收品質研究" name="growth-research" lazy>
         <GrowthResearchPanel v-if="activeTab === 'growth-research'" />

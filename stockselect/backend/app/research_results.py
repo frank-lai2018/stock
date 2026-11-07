@@ -13,7 +13,7 @@ RESULT_PATH = ROOT / "research" / "decision_backtest_v3.json"
 # 版本涵蓋進入點及其遞迴 import 的本地模組（含函式內 import），新增相依檔案時自動納入。
 ENTRY_POINTS = ("backtest_decision_center.py", "app/decision_center.py", "app/research_results.py")
 # 連線、設定與背景工作不影響規則或績效；滾動驗證另有自己的版本。
-EXCLUDED = frozenset({"app/config.py", "app/db.py", "app/research_jobs.py", "app/walk_forward.py"})
+EXCLUDED = frozenset({"app/config.py", "app/db.py", "app/holding_risk.py", "app/research_jobs.py", "app/walk_forward.py"})
 
 
 @lru_cache(maxsize=256)
@@ -48,20 +48,47 @@ def fingerprint():
     snapshot_sql = ROOT.parent / "sql" / "mv_stock_snapshot.sql"
     for name, source in [*sources().items(), (snapshot_sql.name, snapshot_sql.read_bytes())]:
         digest.update(name.encode())
-        digest.update(source)
+        digest.update(source.replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
 
-def load_report():
-    if not RESULT_PATH.exists():
-        return {"status": "unvalidated", "message": "新版尚無離線研究结果", "variants": []}
+def report_path(lot_size=1):
+    return RESULT_PATH.with_name("decision_backtest_board_lot.json") if lot_size == 1000 else RESULT_PATH
+
+
+def load_report(lot_size=1):
+    path = report_path(lot_size)
+    if not path.exists():
+        return {"status": "unvalidated", "message": "此交易單位尚無同版本研究", "variants": []}
     try:
-        result = json.loads(RESULT_PATH.read_text(encoding="utf-8"))
+        result = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"status": "unavailable", "message": "研究結果檔無法讀取", "variants": []}
     if result.get("fingerprint") != fingerprint():
         return {"status": "outdated", "message": "規則已改變，需重跑同版本回測", "variants": []}
     return result
+
+
+def validation_for(settings, scan_params, *, custom_universe=False):
+    """只為同策略、同篩選與同交易單位的歷史組合顯示對應期間。"""
+    default_scan = {"min_amt": 20_000_000, "recent": 3, "lookback": 5, "expiry": 5,
+                    "eps_min": None, "revenue_yoy_min": None, "gross_margin_chg_min": None}
+    default_risk = {"risk_per_trade_pct": 0.75, "max_new_positions": 3, "max_industry_positions": 2,
+                    "max_position_pct": 25, "max_total_positions": 10, "max_total_risk_pct": 4,
+                    "ranking": "rs"}
+    if (custom_universe or any(scan_params.get(key) != value for key, value in default_scan.items())
+            or any(settings.get(key) != value for key, value in default_risk.items())):
+        return {"status": "different_settings", "message": "目前篩選或風險設定尚無同參數研究。"}
+
+    report = load_report(settings["lot_size"])
+    if report.get("status") == "in_sample" and report.get("capital") == settings["capital"] == settings["available_capital"]:
+        for variant in report.get("variants", []):
+            if (variant.get("model_version") == settings["model_version"] and variant.get("gate") == settings["gate"]
+                    and variant.get("portfolio", {}).get("lot_size") == settings["lot_size"]):
+                start, end = report["signal_start"], report["signal_end"]
+                return {"status": "in_sample", "signal_start": start, "signal_end": end,
+                        "message": f"同參數歷史研究涵蓋 {start} 至 {end}，回測帳戶從空倉起算。"}
+    return {"status": "unvalidated", "message": "目前版本與交易單位尚無同參數歷史研究。"}
 
 
 def metrics(curve, initial):

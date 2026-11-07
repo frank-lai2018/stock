@@ -59,8 +59,8 @@ export const runAgentResearch = ({ use_ai = false } = {}) =>
   api.post('/agent/run', { use_ai }).then((r) => r.data)
 export const getDailyDecisionHistory = (params = {}) =>
   api.get('/screen/daily-decision/history', { params }).then((r) => r.data)
-export const getDecisionResearch = () =>
-  api.get('/screen/daily-decision/research').then((r) => r.data)
+export const getDecisionResearch = (lotSize = 1) =>
+  api.get('/screen/daily-decision/research', { params: { lot_size: lotSize } }).then((r) => r.data)
 export const getDecisionResearchStatus = () =>
   api.get('/screen/daily-decision/research/status', { timeout: 15000 }).then((r) => r.data)
 export const runDecisionResearch = (params = {}) =>
