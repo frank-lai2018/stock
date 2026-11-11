@@ -55,6 +55,12 @@ def growth_research():
     return growth_research.load_report()
 
 
+@router.get("/screen/daily-decision/factor-research")
+def factor_research():
+    from .. import factor_research
+    return factor_research.load_report()
+
+
 @router.get("/screen/daily-decision/walk-forward")
 def walk_forward_research():
     from .. import walk_forward

@@ -1,0 +1,83 @@
+{
+  "status": "historical",
+  "fingerprint": "1799e16daeacfa2987d36581f24f502985382a2e9067f420d22a1a37bba51132",
+  "signal_start": "2026-06-01",
+  "signal_end": "2026-10-06",
+  "data_end": "2026-11-06",
+  "computed_at": "2026-11-07T18:44:51.876166+08:00",
+  "capital": 1000000,
+  "lot_size": 1000,
+  "min_signal_days": 20,
+  "min_control_trades": 20,
+  "variants": [
+    {
+      "code": "revenue",
+      "label": "營收品質",
+      "rule": "沿用營收品質門檻，營收僅在推估可得日後使用",
+      "status": "historical",
+      "signal_days": 72,
+      "available": 409,
+      "passed": 113,
+      "candidates": 431,
+      "signal_start": "2026-06-01",
+      "signal_end": "2026-10-06",
+      "data_end": "2026-11-06",
+      "full_rs": {
+        "total_return": -0.004290952871332077,
+        "max_drawdown": -0.09316134343032656,
+        "cagr": -0.009983595712547366,
+        "sharpe": -0.02005323158526708,
+        "trades": 48,
+        "skipped": 105,
+        "open_positions": 0,
+        "mean_exposure": 0.3240215399254503,
+        "turnover": 5.8984926
+      },
+      "matched_rs": {
+        "total_return": 0.04816303543520406,
+        "max_drawdown": -0.09765685771014498,
+        "cagr": 0.11600796152099968,
+        "sharpe": 0.907503841365409,
+        "trades": 47,
+        "skipped": 113,
+        "open_positions": 0,
+        "mean_exposure": 0.33437974780770674,
+        "turnover": 5.936330399999999
+      },
+      "factor_rs": {
+        "total_return": -0.02376613540902861,
+        "max_drawdown": -0.07528651229962535,
+        "cagr": -0.05457802219439967,
+        "sharpe": -0.5360659672141641,
+        "trades": 23,
+        "skipped": 66,
+        "open_positions": 0,
+        "mean_exposure": 0.1634618492422278,
+        "turnover": 3.2897864999999995
+      },
+      "return_delta": -0.07192917084423267
+    },
+    {
+      "code": "holders",
+      "label": "集保集中",
+      "rule": "只用當時已取得的連續五期，千張持股比例增加且四百張以上未下降",
+      "status": "insufficient_days",
+      "signal_days": 0,
+      "available": 0,
+      "passed": 0,
+      "candidates": 431
+    },
+    {
+      "code": "etf",
+      "label": "主動 ETF 共識",
+      "rule": "前一交易日持股已取得，至少兩家投信主動淨買且合計淨買為正",
+      "status": "insufficient_days",
+      "signal_days": 4,
+      "available": 13,
+      "passed": 3,
+      "candidates": 431,
+      "signal_start": "2026-10-01",
+      "signal_end": "2026-10-06"
+    }
+  ]
+}

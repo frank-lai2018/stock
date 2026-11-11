@@ -8,18 +8,20 @@ import { getDailyDecision, getThemeOptions } from '../api'
 import DecisionHistoryPanel from '../components/DecisionHistoryPanel.vue'
 import DecisionResearchPanel from '../components/DecisionResearchPanel.vue'
 import GrowthResearchPanel from '../components/GrowthResearchPanel.vue'
+import FactorResearchPanel from '../components/FactorResearchPanel.vue'
 import LinBojinGuide from '../components/LinBojinGuide.vue'
 import DecisionSnapshotPanel from '../components/DecisionSnapshotPanel.vue'
 import WalkForwardPanel from '../components/WalkForwardPanel.vue'
 import AgentResearchPanel from '../components/agent/ResearchPanel.vue'
 
 const initialQuery = new URLSearchParams(window.location.search)
-const initialLin = initialQuery.get('gate') === 'lin_bojin'
+const linDeepLink = initialQuery.get('gate') === 'lin_bojin'
+const DEFAULT_PRESET = { label: '強哥＋趨勢持有60日', gate: 'lin_bojin', codes: [], mode: 'trend_hold' }
 const router = useRouter()
 const loading = ref(false)
 const recalculating = ref(false)
 const result = ref({ items: [], summary: {}, calibration: [], holdings: { items: [], industry_counts: {} } })
-const view = ref(initialLin && initialQuery.get('view') === 'support_recovery' ? 'support_recovery' : 'selected')
+const view = ref(linDeepLink && initialQuery.get('view') === 'support_recovery' ? 'support_recovery' : 'selected')
 const activeTab = ref('today')
 const listHead = ref(null)
 const themeOptions = ref([])
@@ -43,10 +45,8 @@ function savedAccount() {
 
 const form = reactive({
   account_kind: 'personal',
-  // momentum：篩選條件＋大盤站上 60 日線＋RS 排序、8% 停損 20 日到期；classic：原始規則（保留對照）
-  mode: 'momentum',
-  // 預設採研究基準；強哥專用連結仍套用基本面下限。
-  gate: initialLin ? 'lin_bojin' : 'trend_template',
+  mode: DEFAULT_PRESET.mode,
+  gate: DEFAULT_PRESET.gate,
   theme_codes: [],
   combine: [],
   combine_logic: 'all',
@@ -64,9 +64,10 @@ const form = reactive({
   recent: 3,
   lookback: 5,
   expiry: 5,
-  eps_min: initialLin ? 0 : null,
-  revenue_yoy_min: initialLin ? 0 : null,
-  gross_margin_chg_min: initialLin ? 0 : null,
+  // 強哥專用連結沿用原本的基本面下限。
+  eps_min: linDeepLink ? 0 : null,
+  revenue_yoy_min: linDeepLink ? 0 : null,
+  gross_margin_chg_min: linDeepLink ? 0 : null,
   limit: 200,
   ...savedAccount(),
 })
@@ -189,7 +190,7 @@ const combinationOptions = computed(() => COMBINATION_OPTIONS.filter((c) =>
   c.value !== form.gate && !(form.gate === 'weekly' && c.value === 'weekly_structure')))
 const COMBINATION_PRESETS = [
   { label: '量縮收復支撐（提前觀察）', gate: 'lin_bojin', codes: [], mode: 'trend_hold', view: 'support_recovery' },
-  { label: '強哥＋趨勢持有60日', gate: 'lin_bojin', codes: [], mode: 'trend_hold' },
+  DEFAULT_PRESET,
   { label: '強哥＋籌碼集中', gate: 'lin_bojin', codes: ['holder_concentration'], mode: 'trend_hold' },
   { label: '週線買點＋趨勢模板', gate: 'weekly', codes: ['trend_template'] },
   { label: '週線買點＋趨勢＋籌碼', gate: 'weekly', codes: ['trend_template', 'holder_concentration'] },
@@ -1065,6 +1066,9 @@ onMounted(() => { load(); loadThemeOptions() })
       </el-tab-pane>
       <el-tab-pane label="營收品質研究" name="growth-research" lazy>
         <GrowthResearchPanel v-if="activeTab === 'growth-research'" />
+      </el-tab-pane>
+      <el-tab-pane label="因子增量研究" name="factor-research" lazy>
+        <FactorResearchPanel />
       </el-tab-pane>
     </el-tabs>
   </div>

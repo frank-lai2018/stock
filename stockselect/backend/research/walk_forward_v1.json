@@ -1,7 +1,7 @@
 {
   "status": "historical_walk_forward",
-  "fingerprint": "82b9b9ea2402b8fcce5811ab8d70f19c4196a71d0df0d4252b7187baaddac577",
-  "computed_at": "2026-10-31T15:37:59.908716+00:00",
+  "fingerprint": "c1dfe3872d98548649e6e955ca8cb51a4e0f3f62a9d2d2eb05e4d393ed287d89",
+  "computed_at": "2026-11-08T12:24:51.373700+00:00",
   "capital": 1000000,
   "message": "歷史滾動驗證；已研究歷史仍非真正未見資料，模型基準自版本凍結後另累積前向紀錄",
   "settings": {
@@ -28,11 +28,11 @@
           "total_return": -0.15155524785639785,
           "max_drawdown": -0.20674546544543404,
           "cagr": -0.15155524785639785,
-          "sharpe": -1.2874835571456325,
+          "sharpe": -1.2874835456665004,
           "trades": 107,
           "open_positions": 10,
           "skipped": 13,
-          "mean_exposure": 0.32371606607741343
+          "mean_exposure": 0.32371606609070014
         },
         {
           "mode": "momentum",
@@ -106,11 +106,11 @@
           "total_return": -0.23151803712183494,
           "max_drawdown": -0.276938196517564,
           "cagr": -0.23151803712183494,
-          "sharpe": -2.0821012560365624,
+          "sharpe": -2.0821012484649613,
           "trades": 96,
           "open_positions": 10,
           "skipped": 8,
-          "mean_exposure": 0.33937104564018516
+          "mean_exposure": 0.3393710456525827
         },
         {
           "mode": "trend_hold",
@@ -211,40 +211,40 @@
           "mode": "momentum",
           "gate": "trend_template",
           "eligible": true,
-          "total_return": 0.03763321138931919,
+          "total_return": 0.037633218839666416,
           "max_drawdown": -0.11508832216179166,
-          "cagr": 0.03763321138931919,
-          "sharpe": 0.3630151605117287,
+          "cagr": 0.037633218839666416,
+          "sharpe": 0.36301521577078694,
           "trades": 124,
           "open_positions": 7,
           "skipped": 18,
-          "mean_exposure": 0.3901572149015974
+          "mean_exposure": 0.3901572146136221
         },
         {
           "mode": "momentum",
           "gate": "breakout",
           "eligible": true,
-          "total_return": 0.06821068359255578,
+          "total_return": 0.0682106842764516,
           "max_drawdown": -0.06241992541547137,
-          "cagr": 0.06821068359255578,
-          "sharpe": 0.8479596622028793,
+          "cagr": 0.0682106842764516,
+          "sharpe": 0.847959593154229,
           "trades": 52,
           "open_positions": 2,
           "skipped": 1,
-          "mean_exposure": 0.24172545652082653
+          "mean_exposure": 0.24172545867809184
         },
         {
           "mode": "momentum",
           "gate": "consolidation",
           "eligible": true,
-          "total_return": 0.011355031133996718,
+          "total_return": 0.011355031221016443,
           "max_drawdown": -0.06172899180993352,
-          "cagr": 0.011355031133996718,
-          "sharpe": 0.19155380523666254,
+          "cagr": 0.011355031221016443,
+          "sharpe": 0.19155380691453677,
           "trades": 43,
           "open_positions": 2,
           "skipped": 13,
-          "mean_exposure": 0.2321573934632128
+          "mean_exposure": 0.2321573938085569
         },
         {
           "mode": "momentum",
@@ -289,14 +289,14 @@
           "mode": "trend_hold",
           "gate": "trend_template",
           "eligible": false,
-          "total_return": -0.011780339753643676,
+          "total_return": -0.011780358588266981,
           "max_drawdown": -0.18041317059084272,
-          "cagr": -0.011780339753643676,
-          "sharpe": -0.024601111400907497,
+          "cagr": -0.011780358588266981,
+          "sharpe": -0.0246012473010164,
           "trades": 86,
           "open_positions": 9,
           "skipped": 8,
-          "mean_exposure": 0.4260191285217343
+          "mean_exposure": 0.4260191332995353
         },
         {
           "mode": "trend_hold",
@@ -410,40 +410,40 @@
           "mode": "momentum",
           "gate": "trend_template",
           "eligible": false,
-          "total_return": -0.05208912414548916,
+          "total_return": -0.05208911716968656,
           "max_drawdown": -0.1062728253598586,
-          "cagr": -0.05208912414548916,
-          "sharpe": -0.4335208444655082,
+          "cagr": -0.05208911716968656,
+          "sharpe": -0.43352077367310704,
           "trades": 124,
           "open_positions": 8,
           "skipped": 15,
-          "mean_exposure": 0.38629950472923363
+          "mean_exposure": 0.38629950354668097
         },
         {
           "mode": "momentum",
           "gate": "breakout",
           "eligible": true,
-          "total_return": 0.08314275358395085,
+          "total_return": 0.08314275426507778,
           "max_drawdown": -0.042128421323670784,
-          "cagr": 0.08314275358395085,
-          "sharpe": 1.1351178544065046,
+          "cagr": 0.08314275426507778,
+          "sharpe": 1.135117728511955,
           "trades": 39,
           "open_positions": 5,
           "skipped": 0,
-          "mean_exposure": 0.19641852780217278
+          "mean_exposure": 0.1964185299220834
         },
         {
           "mode": "momentum",
           "gate": "consolidation",
           "eligible": true,
-          "total_return": 0.017222350005660747,
-          "max_drawdown": -0.0736660233007701,
-          "cagr": 0.017222350005660747,
-          "sharpe": 0.31753606646577426,
+          "total_return": 0.017222350091493865,
+          "max_drawdown": -0.07366603313252518,
+          "cagr": 0.017222350091493865,
+          "sharpe": 0.3175360696642981,
           "trades": 40,
           "open_positions": 5,
           "skipped": 17,
-          "mean_exposure": 0.2176842716153742
+          "mean_exposure": 0.2176842719533263
         },
         {
           "mode": "momentum",
@@ -488,14 +488,14 @@
           "mode": "trend_hold",
           "gate": "trend_template",
           "eligible": true,
-          "total_return": 0.03936703844647438,
+          "total_return": 0.03936703678583231,
           "max_drawdown": -0.10322775147174823,
-          "cagr": 0.03936703844647438,
-          "sharpe": 0.381303600448266,
+          "cagr": 0.03936703678583231,
+          "sharpe": 0.38130358993082314,
           "trades": 77,
           "open_positions": 9,
           "skipped": 11,
-          "mean_exposure": 0.41523734388347694
+          "mean_exposure": 0.41523734448639227
         },
         {
           "mode": "trend_hold",
@@ -609,53 +609,53 @@
           "mode": "momentum",
           "gate": "trend_template",
           "eligible": true,
-          "total_return": 0.30139722577497396,
-          "max_drawdown": -0.0905715974310598,
-          "cagr": 0.30139722577497396,
-          "sharpe": 1.7202237046423696,
+          "total_return": 0.30139723346259295,
+          "max_drawdown": -0.09057158610948057,
+          "cagr": 0.30139723346259295,
+          "sharpe": 1.7202237432798466,
           "trades": 147,
           "open_positions": 5,
           "skipped": 13,
-          "mean_exposure": 0.4422868313351302
+          "mean_exposure": 0.4422868293492548
         },
         {
           "mode": "momentum",
           "gate": "breakout",
           "eligible": true,
-          "total_return": 0.15669693326564516,
-          "max_drawdown": -0.04499833957618515,
-          "cagr": 0.15669693326564516,
-          "sharpe": 1.582763552163648,
+          "total_return": 0.15669693397525086,
+          "max_drawdown": -0.0449983395496959,
+          "cagr": 0.15669693397525086,
+          "sharpe": 1.5827634485006985,
           "trades": 50,
           "open_positions": 2,
           "skipped": 0,
-          "mean_exposure": 0.23816951916436388
+          "mean_exposure": 0.23816952124964524
         },
         {
           "mode": "momentum",
           "gate": "consolidation",
           "eligible": false,
-          "total_return": -0.02666257393357052,
-          "max_drawdown": -0.07361506595104916,
-          "cagr": -0.02666257393357052,
-          "sharpe": -0.30625018997333264,
+          "total_return": -0.026662573849715154,
+          "max_drawdown": -0.07361507583629023,
+          "cagr": -0.026662573849715154,
+          "sharpe": -0.3062501903983632,
           "trades": 49,
           "open_positions": 5,
           "skipped": 20,
-          "mean_exposure": 0.24979750453555938
+          "mean_exposure": 0.24979750486937943
         },
         {
           "mode": "momentum",
           "gate": "weekly",
           "eligible": true,
-          "total_return": 0.12442739385262547,
+          "total_return": 0.12442739306212602,
           "max_drawdown": -0.08293023854760306,
-          "cagr": 0.12442739385262547,
-          "sharpe": 0.8255110124053189,
+          "cagr": 0.12442739306212602,
+          "sharpe": 0.8255110074873679,
           "trades": 134,
           "open_positions": 7,
           "skipped": 54,
-          "mean_exposure": 0.42824007787051327
+          "mean_exposure": 0.42824007790344937
         },
         {
           "mode": "momentum",
@@ -687,14 +687,14 @@
           "mode": "trend_hold",
           "gate": "trend_template",
           "eligible": true,
-          "total_return": 0.6870207522333001,
-          "max_drawdown": -0.08369095425859863,
-          "cagr": 0.6870207522333001,
-          "sharpe": 2.451144388798012,
+          "total_return": 0.6870207504885748,
+          "max_drawdown": -0.08369095433938589,
+          "cagr": 0.6870207504885748,
+          "sharpe": 2.4511443885123425,
           "trades": 81,
           "open_positions": 9,
           "skipped": 8,
-          "mean_exposure": 0.5145536801850722
+          "mean_exposure": 0.5145536809754209
         },
         {
           "mode": "trend_hold",
