@@ -213,7 +213,8 @@ class CliAndNotificationTests(unittest.TestCase):
             self.assertFalse((Path(tmp) / "state").exists())
 
     def test_ai_failure_still_saves_honest_rule_report(self):
-        with tempfile.TemporaryDirectory() as tmp, patch("app.line_notify.environment_value", return_value="configured"), \
+        with tempfile.TemporaryDirectory() as tmp, patch("app.line_notify.environment_value", side_effect=lambda n: {
+                "STOCK_AGENT_PROVIDER": "openai", "OPENAI_API_KEY": "configured"}.get(n, "")), \
                 patch.object(cli.ai, "analyze", side_effect=ResearchError("OpenAI 呼叫失敗（HTTP 429）")):
             output = Path(tmp) / "result.json"
             self.assertEqual(self.run_cli(tmp, ["--output", str(output)]), 0)
@@ -223,7 +224,7 @@ class CliAndNotificationTests(unittest.TestCase):
             self.assertNotIn("configured", output.read_text(encoding="utf-8"))
 
     def test_missing_api_key_saves_rule_report_without_api(self):
-        with tempfile.TemporaryDirectory() as tmp, patch("app.line_notify.environment_value", return_value=""), \
+        with tempfile.TemporaryDirectory() as tmp, patch("app.line_notify.environment_value", side_effect=lambda n: "openai" if n == "STOCK_AGENT_PROVIDER" else ""), \
                 patch.object(ai, "analyze") as analyze:
             output = Path(tmp) / "report.json"
             self.assertEqual(self.run_cli(tmp, ["--output", str(output)]), 0)
@@ -239,7 +240,8 @@ class CliAndNotificationTests(unittest.TestCase):
         self.assertNotIn("secret-key", str(error.exception))
 
     def test_same_day_same_facts_reuses_ai_with_new_snapshot_hash(self):
-        with tempfile.TemporaryDirectory() as tmp, patch("app.line_notify.environment_value", side_effect=lambda n: "k" if n == "OPENAI_API_KEY" else ""), \
+        with tempfile.TemporaryDirectory() as tmp, patch("app.line_notify.environment_value", side_effect=lambda n: {
+                "STOCK_AGENT_PROVIDER": "openai", "OPENAI_API_KEY": "k"}.get(n, "")), \
                 patch.object(cli.ai, "analyze", return_value={"status": "completed", "model": ai.DEFAULT_MODEL, "notes": [note()]}) as analyze:
             self.assertEqual(self.run_cli(tmp, []), 0)
             second = snapshot()

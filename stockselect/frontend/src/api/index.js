@@ -21,14 +21,14 @@ export const getSectors = (market = '上市') =>
 export const getMoneyflow = (market = '上市') =>
   api.get('/market/moneyflow', { params: { market } }).then((r) => r.data)
 // 族群熱度（L3 市場題材 / L2 櫃買產業鏈節點；見 族群分類設計.md）
-export const getThemeRanking = (layer = 3, limit = 50) =>
-  api.get('/themes/ranking', { params: { layer, limit } }).then((r) => r.data)
+export const getThemeRanking = (layer = 3, limit = 50, config = {}) =>
+  api.get('/themes/ranking', { ...config, params: { layer, limit } }).then((r) => r.data)
 export const getThemeHeatmap = (layer = 3, { days = 20, top = 20, metric = 'heat_score' } = {}) =>
   api.get('/themes/heatmap', { params: { layer, days, top, metric } }).then((r) => r.data)
 export const getThemeMembers = (code) => api.get('/themes/members', { params: { code } }).then((r) => r.data)
 export const getThemeToday = (top = 10) => api.get('/themes/today', { params: { top } }).then((r) => r.data)
 export const getStockThemes = (stock_id) => api.get('/themes/of', { params: { stock_id } }).then((r) => r.data)
-export const getThemeOptions = () => api.get('/themes/options').then((r) => r.data)
+export const getThemeOptions = (config = {}) => api.get('/themes/options', config).then((r) => r.data)
 export const getUsThemeCompare = () => api.get('/themes/us-compare').then((r) => r.data)
 // 主動式 ETF 每日進出（已扣全面等比例增減；見 主動ETF追蹤設計.md）
 export const getActiveEtfOverview = () => api.get('/active-etf/overview').then((r) => r.data)
@@ -55,8 +55,8 @@ export const getBreakoutRanking = (params = {}) =>
 export const getDailyDecision = (params = {}, config = {}) =>
   api.get('/screen/daily-decision', { ...config, params }).then((r) => r.data)
 export const getAgentStatus = () => api.get('/agent/status').then((r) => r.data)
-export const runAgentResearch = ({ use_ai = false } = {}) =>
-  api.post('/agent/run', { use_ai }).then((r) => r.data)
+export const runAgentResearch = ({ use_ai = false, search_news = true, refresh_news = false } = {}) =>
+  api.post('/agent/run', { use_ai, search_news, refresh_news }).then((r) => r.data)
 export const getDailyDecisionHistory = (params = {}) =>
   api.get('/screen/daily-decision/history', { params }).then((r) => r.data)
 export const getDecisionResearch = (lotSize = 1) =>

@@ -162,6 +162,25 @@ def markdown(report):
     for note in report["ai"].get("notes", []):
         lines += ["", f"### {note['stock_id']}", note["explanation"], "待核對：" + note["watch_for"],
                   "依據：" + "、".join(note["evidence_ids"])]
+    news = report["ai"].get("news") or {}
+    if news.get("searched_at"):
+        lines += ["", "## 新聞研究", "", f"行情資料日：{report['as_of']}；新聞搜尋時間：{news['searched_at']}。",
+                  "快取：" + ("重用一小時內研究" if report.get("ai_reused") else "本次實際搜尋"),
+                  news.get("limitations", "")]
+        labels = {"found": "找到相關消息", "no_recent": "未找到近期相關消息", "unavailable": "來源不可用", "partial": "部分來源未通過檢查"}
+        for group in news.get("stocks", []):
+            lines += ["", f"### {group['stock_id']}｜近 {group['window_days']} 天｜{labels[group['status']]}"]
+            for item in group["items"]:
+                # 用純文字標題與獨立 URL，避免外部標題破壞 Markdown 連結語法。
+                title = str(item["title"]).replace("\n", " ")
+                lines += ["", title, f"來源：<{item['url']}>",
+                          f"日期：{item['published_date'] or '未確認'}；分類：{item['kind']}；依據：{item['id']}",
+                          *(["行情日後消息：屬最新補充，非當時選股已知資訊。"] if item.get("after_market_date") else []),
+                          item["summary"], "關聯：" + item["relevance"], "待核對：" + item["watch_for"]]
+        if news.get("rejected_items"):
+            lines += ["", f"排除 {news['rejected_items']} 則來源、日期或格式不符的消息。"]
+    elif news.get("message"):
+        lines += ["", "新聞狀態：" + news["message"]]
     lines += ["", "## 名單與變化", "", json.dumps(report["counts"], ensure_ascii=False), ""]
     for change in report["changes"]:
         lines.append(f"- {change['stock_id']} {change['name']}：{change['kind']}；{change.get('before')} → {change.get('after')}")

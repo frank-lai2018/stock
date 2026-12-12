@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import sys
 
-from . import ai, storage
+from . import ai, codex_ai, news, storage
 from .research import ResearchError, TAIPEI, build_report, line_text, markdown, validate_snapshot
 from datetime import date, datetime
 
@@ -34,27 +34,43 @@ def read_snapshot(path, requested, digest, *, historical=False):
     return digest.make_snapshot(response, scan.get("as_of") if historical else requested, holding_checks=[])
 
 
-def generate_report(snapshot, *, state_dir=storage.LOCAL_DIR, use_ai=False, warning_jobs=(), environment):
+def generate_report(snapshot, *, state_dir=storage.LOCAL_DIR, use_ai=False, warning_jobs=(), environment,
+                    search_news=True, refresh_news=False):
     previous = storage.previous_report(snapshot["profile"], snapshot["response"]["as_of"], state_dir)
     report = build_report(snapshot, previous, warning_jobs)
     cached = storage.same_day_report(report["profile"], report["as_of"], state_dir)
     comparable = ("stocks", "changes", "market", "warnings", "baseline_date", "counts")
-    model = environment.environment_value("STOCK_AGENT_MODEL") or ai.DEFAULT_MODEL
+    provider = environment.environment_value("STOCK_AGENT_PROVIDER") or "codex"
+    model = (environment.environment_value("STOCK_AGENT_CODEX_MODEL") or codex_ai.DEFAULT_MODEL
+             if provider == "codex" else environment.environment_value("STOCK_AGENT_MODEL") or ai.DEFAULT_MODEL)
+    wants_news = bool(search_news and provider == "codex")
     if (use_ai and cached and cached["ai"].get("status") == "completed" and cached["ai"].get("model") == model
+            and cached["ai"].get("provider", "openai") == provider
+            and not (wants_news and refresh_news)
+            and (provider != "codex" or cached["ai"].get("analysis_version") == codex_ai.ANALYSIS_VERSION)
+            and news.cache_valid(cached["ai"], requested=wants_news)
             and all(cached.get(k) == report[k] for k in comparable)):
         report["ai"] = cached["ai"]
         report["ai_reused"] = True
     elif use_ai:
-        key = environment.environment_value("OPENAI_API_KEY")
-        if not key:
-            report["ai"] = {"status": "unconfigured", "message": "未設定 OPENAI_API_KEY；已產生規則報告。"}
-        else:
-            try:
+        try:
+            if provider == "codex":
+                report["ai"] = codex_ai.analyze(report, model, executable=environment.environment_value("STOCK_AGENT_CODEX_BIN"),
+                                                search_news=wants_news)
+            elif provider == "openai":
+                key = environment.environment_value("OPENAI_API_KEY")
+                if not key:
+                    raise ResearchError("未設定 OPENAI_API_KEY")
                 report["ai"] = ai.analyze(report, key, model)
-            except ResearchError as exc:
-                report["ai"] = {"status": "failed", "message": str(exc) + "；已保留規則報告。"}
-            except Exception:
-                report["ai"] = {"status": "failed", "message": "AI 判讀處理異常；已保留規則報告。"}
+                report["ai"]["provider"] = "openai"
+                report["ai"]["news"] = {"status": "disabled", "message": "OpenAI API 模式暫不提供新聞搜尋；切換 codex 模式可使用。"}
+            else:
+                raise ResearchError("STOCK_AGENT_PROVIDER 只接受 codex 或 openai")
+        except ResearchError as exc:
+            report["ai"] = {"status": "unconfigured" if str(exc) == "未設定 OPENAI_API_KEY" else "failed",
+                            "provider": provider, "message": str(exc) + "；已保留規則報告。"}
+        except Exception:
+            report["ai"] = {"status": "failed", "provider": provider, "message": "AI 判讀處理異常；已保留規則報告。"}
     report["line_text"] = line_text(report)
     return report
 
@@ -62,6 +78,7 @@ def generate_report(snapshot, *, state_dir=storage.LOCAL_DIR, use_ai=False, warn
 def run_research(snapshot, args, environment):
     report = generate_report(snapshot, state_dir=args.state_dir,
                              use_ai=not args.no_ai and (not args.dry_run or args.with_ai),
+                             search_news=not args.no_news, refresh_news=args.refresh_news,
                              warning_jobs=[x for x in args.warning_jobs.split(",") if x], environment=environment)
     if args.dry_run:
         print("[預覽：未保存、未推播]\n" + markdown(report))
@@ -86,7 +103,9 @@ def main(argv=None):
     parser.add_argument("--warning-jobs", default="")
     parser.add_argument("--no-ai", action="store_true", help="只產生規則報告，不呼叫付費模型")
     parser.add_argument("--dry-run", action="store_true", help="只預覽、不保存、不推播；預設也不呼叫 AI")
-    parser.add_argument("--with-ai", action="store_true", help="預覽時仍呼叫 AI（會使用 API 額度）")
+    parser.add_argument("--with-ai", action="store_true", help="預覽時仍呼叫 AI（會使用所選 AI 來源的額度）")
+    parser.add_argument("--no-news", action="store_true", help="AI 只判讀行情快照，不搜尋新聞")
+    parser.add_argument("--refresh-news", action="store_true", help="略過一小時新聞快取，重新搜尋及判讀")
     args = parser.parse_args(argv)
     try:
         digest, environment = backend_modules()

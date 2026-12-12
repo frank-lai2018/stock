@@ -4,7 +4,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import * as XLSX from 'xlsx'
-import { getDailyDecision, getThemeOptions } from '../api'
+import { getDailyDecision } from '../api'
+import DecisionThemeFilter from '../components/DecisionThemeFilter.vue'
+import { themeName } from '../utils/decisionThemes'
 import DecisionHistoryPanel from '../components/DecisionHistoryPanel.vue'
 import DecisionResearchPanel from '../components/DecisionResearchPanel.vue'
 import GrowthResearchPanel from '../components/GrowthResearchPanel.vue'
@@ -24,9 +26,6 @@ const result = ref({ items: [], summary: {}, calibration: [], holdings: { items:
 const view = ref(linDeepLink && initialQuery.get('view') === 'support_recovery' ? 'support_recovery' : 'selected')
 const activeTab = ref('today')
 const listHead = ref(null)
-const themeOptions = ref([])
-const themesLoading = ref(false)
-const themesFailed = ref(false)
 
 // 帳戶淨值、可用現金記在這台瀏覽器，下次打開不用重填；其他條件每次回到預設
 const ACCOUNT_KEY = 'dailyDecision.account'
@@ -96,15 +95,6 @@ const shown = computed(() => {
   return items
 })
 
-// 產業鏈節點的完整路徑太長，按鈕與標籤改用常見說法
-const THEME_ALIASES = { 'tpex:L000:L630': 'CCL／銅箔基板', 'tpex:L000:L100': '玻纖布' }
-const themeName = (theme) => THEME_ALIASES[theme.code] || theme.name
-const themeGroups = computed(() => [
-  { label: '市場題材', items: themeOptions.value.filter((t) => t.layer === 3) },
-  { label: '產業鏈節點', items: themeOptions.value.filter((t) => t.layer === 2) },
-])
-const QUICK_THEMES = ['memory', 'tpex:L000:L630', 'tpex:L000:L100', 'pcb', 'cpo', 'ai_server', 'cooling', 'passive']
-const quickThemes = computed(() => QUICK_THEMES.map((code) => themeOptions.value.find((t) => t.code === code)).filter(Boolean))
 const themeFilter = computed(() => result.value.theme_filter || null)
 const combinationFilter = computed(() => result.value.combination_filter || null)
 const combinationExcluded = computed(() => combinationFilter.value?.excluded_items || [])
@@ -139,25 +129,6 @@ const emptyText = computed(() => {
   return '目前條件沒有候選'
 })
 
-function toggleTheme(code) {
-  if (!form.theme_codes.includes(code) && form.theme_codes.length >= 30) {
-    return ElMessage.warning('一次最多選擇 30 個族群')
-  }
-  form.theme_codes = form.theme_codes.includes(code)
-    ? form.theme_codes.filter((value) => value !== code) : [...form.theme_codes, code]
-}
-
-async function loadThemeOptions() {
-  themesLoading.value = true
-  themesFailed.value = false
-  try {
-    themeOptions.value = await getThemeOptions()
-  } catch (e) {
-    themesFailed.value = true
-  } finally {
-    themesLoading.value = false
-  }
-}
 
 const GATES = [
   { value: 'trend_template', label: '趨勢模板', short: '趨勢模板成立',
@@ -557,7 +528,7 @@ function downloadXlsx() {
   XLSX.writeFile(wb, `今日決策_${stamp}_${MODE_LABELS[r.mode] || r.mode}${gatePart}${themePart}${combinationPart}_${VIEW_LABELS[view.value]}.xlsx`)
 }
 
-onMounted(() => { load(); loadThemeOptions() })
+onMounted(load)
 </script>
 
 <template>
@@ -618,28 +589,7 @@ onMounted(() => { load(); loadThemeOptions() })
         <div class="muted small">主買點必須可執行，再檢查勾選的加強條件；預設全部符合。週線結構只認已收完且有效的突破，接近壓力或本週暫時突破不算。籌碼集中比較最新與四期前比例，需五期完整週資料；近四期淨增加與連續增加不同。支撐轉強、W 底請選為主買點，再搭配週線條件。</div>
       </div>
 
-      <div class="theme-filter">
-        <div class="theme-controls">
-          <label for="decision-theme-select">熱門族群</label>
-          <el-select id="decision-theme-select" v-model="form.theme_codes" class="theme-select"
-                     multiple filterable clearable collapse-tags collapse-tags-tooltip :max-collapse-tags="3"
-                     :multiple-limit="30" :loading="themesLoading" aria-label="熱門族群（可複選）"
-                     placeholder="全部族群，可複選記憶體、CCL 等">
-            <el-option-group v-for="group in themeGroups" :key="group.label" :label="group.label">
-              <el-option v-for="t in group.items" :key="t.code" :label="`${themeName(t)}（${t.n} 檔）`" :value="t.code" />
-            </el-option-group>
-          </el-select>
-          <el-button v-if="themesFailed" size="small" type="warning" @click="loadThemeOptions">重試載入族群</el-button>
-        </div>
-        <div class="theme-shortcuts">
-          <el-button size="small" :type="!form.theme_codes.length ? 'primary' : ''"
-                     :plain="!!form.theme_codes.length" @click="form.theme_codes = []">全部族群</el-button>
-          <el-button v-for="t in quickThemes" :key="t.code" size="small"
-                     :type="form.theme_codes.includes(t.code) ? 'primary' : ''" :plain="!form.theme_codes.includes(t.code)"
-                     :aria-pressed="form.theme_codes.includes(t.code)" @click="toggleTheme(t.code)">{{ themeName(t) }}</el-button>
-        </div>
-        <div class="muted small">可複選，符合任一族群就列入；僅篩選今日決策，買點沿用上方條件。既有持股仍納入全帳戶風險。</div>
-      </div>
+      <DecisionThemeFilter v-model="form.theme_codes" :as-of="result.as_of" />
 
       <div class="filters">
         <label>帳戶淨值</label>

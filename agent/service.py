@@ -22,7 +22,7 @@ def check_data_ready():
         raise ResearchError(f"行情已到 {row['latest']}，選股快照尚未同步（{row['snapshot_max'] or '無日期'}）；請先完成夜間資料更新後重試。")
 
 
-def manual_research(use_ai=False):
+def manual_research(use_ai=False, search_news=True, refresh_news=False):
     digest, environment = backend_modules()
     check_data_ready()
     # 手動研究使用最新完整行情日，週末也可研究前一個交易日；健康檢查仍須通過。
@@ -31,7 +31,8 @@ def manual_research(use_ai=False):
     validate_snapshot(snapshot, requested=as_of, digest_version=digest.VERSION, profile=digest.LIN_PROFILE,
                       strategy_version=digest.lin_bojin.VERSION, historical=True)
     with storage.report_lock(snapshot["profile"], as_of):
-        report = generate_report(snapshot, use_ai=use_ai, environment=environment)
+        report = generate_report(snapshot, use_ai=use_ai, environment=environment,
+                                 search_news=search_news, refresh_news=refresh_news)
         storage.save_report(report)
     return report
 
@@ -61,15 +62,17 @@ class AgentRunner:
                 self.loaded = True
             return {**deepcopy(self.state), "report": deepcopy(self.report)}
 
-    def start(self, use_ai=False):
+    def start(self, use_ai=False, search_news=True, refresh_news=False):
         with self.lock:
             if self.state["status"] == "running":
                 raise ResearchError("已有 Agent 研究正在執行，請等待完成。")
             self.loaded = True
             self.state = {"status": "running", "job_id": uuid4().hex, "use_ai": use_ai,
                           "started_at": datetime.now(TAIPEI).isoformat(), "finished_at": None,
-                          "message": "正在讀取行情、檢查資料並建立研究報告…"}
-            thread = Thread(target=self._run, args=(use_ai,), name="manual-stock-agent", daemon=True)
+                          "search_news": bool(use_ai and search_news), "refresh_news": refresh_news,
+                          "message": ("正在檢查行情、搜尋相關新聞並建立研究報告…" if use_ai and search_news else
+                                      "正在讀取行情、檢查資料並建立研究報告…")}
+            thread = Thread(target=self._run, args=(use_ai, search_news, refresh_news), name="manual-stock-agent", daemon=True)
             try:
                 thread.start()
             except Exception:
@@ -77,9 +80,9 @@ class AgentRunner:
                 raise ResearchError(self.state["message"]) from None
             return deepcopy(self.state)
 
-    def _run(self, use_ai):
+    def _run(self, use_ai, search_news=True, refresh_news=False):
         try:
-            report = self.worker(use_ai)
+            report = self.worker(use_ai, search_news=search_news, refresh_news=refresh_news)
             ai_status = report.get("ai", {}).get("status")
             message = ("研究完成；AI 未完成，已保留規則報告。" if ai_status in ("failed", "unconfigured") else "研究報告已完成。")
             with self.lock:

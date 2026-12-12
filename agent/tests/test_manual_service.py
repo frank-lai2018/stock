@@ -26,7 +26,7 @@ class ManualAgentTests(unittest.TestCase):
     def test_only_start_runs_worker_and_duplicate_click_cannot_start_twice(self):
         started, release, finished = Event(), Event(), Event()
 
-        def worker(use_ai):
+        def worker(use_ai, search_news=True, refresh_news=False):
             started.set()
             release.wait(2)
             finished.set()
@@ -38,7 +38,7 @@ class ManualAgentTests(unittest.TestCase):
         self.assertTrue(started.wait(1))
         with self.assertRaises(ResearchError):
             runner.start(use_ai=True)
-        fake_worker.assert_called_once_with(False)
+        fake_worker.assert_called_once_with(False, search_news=True, refresh_news=False)
         release.set()
         self.assertTrue(finished.wait(2))
 
@@ -54,8 +54,11 @@ class ManualAgentTests(unittest.TestCase):
 
     def test_ai_is_opt_in_and_payload_is_strict(self):
         self.assertFalse(web.RunRequest().use_ai)
+        self.assertTrue(web.RunRequest().search_news)
         self.assertTrue(web.RunRequest(use_ai=True).use_ai)
-        for payload in ({"use_ai": "true"}, {"use_ai": False, "auto_run": True}):
+        for payload in ({"use_ai": "true"}, {"use_ai": False, "auto_run": True},
+                        {"use_ai": True, "search_news": "true"}, {"refresh_news": True},
+                        {"use_ai": True, "search_news": False, "refresh_news": True}):
             with self.assertRaises(ValidationError):
                 web.RunRequest(**payload)
 
@@ -66,7 +69,10 @@ class ManualAgentTests(unittest.TestCase):
             runner.status.assert_called_once()
             runner.start.assert_not_called()
             web.run_agent(web.RunRequest())
-            runner.start.assert_called_once_with(use_ai=False)
+            runner.start.assert_called_once_with(use_ai=False, search_news=True, refresh_news=False)
+            runner.start.reset_mock()
+            web.run_agent(web.RunRequest(use_ai=True, refresh_news=True))
+            runner.start.assert_called_once_with(use_ai=True, search_news=True, refresh_news=True)
             runner.start.side_effect = ResearchError("busy")
             with self.assertRaises(HTTPException) as exc:
                 web.run_agent(web.RunRequest(use_ai=True))

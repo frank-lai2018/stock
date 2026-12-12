@@ -1,7 +1,7 @@
 {
   "status": "historical_walk_forward",
   "fingerprint": "c1dfe3872d98548649e6e955ca8cb51a4e0f3f62a9d2d2eb05e4d393ed287d89",
-  "computed_at": "2026-11-08T12:24:51.373700+00:00",
+  "computed_at": "2026-12-06T07:51:48.244806+00:00",
   "capital": 1000000,
   "message": "歷史滾動驗證；已研究歷史仍非真正未見資料，模型基準自版本凍結後另累積前向紀錄",
   "settings": {
@@ -25,27 +25,27 @@
           "mode": "momentum",
           "gate": "trend_template",
           "eligible": false,
-          "total_return": -0.15155524785639785,
-          "max_drawdown": -0.20674546544543404,
-          "cagr": -0.15155524785639785,
-          "sharpe": -1.2874835456665004,
+          "total_return": -0.15155538306110983,
+          "max_drawdown": -0.20674559861772357,
+          "cagr": -0.15155538306110983,
+          "sharpe": -1.2874850562002118,
           "trades": 107,
           "open_positions": 10,
           "skipped": 13,
-          "mean_exposure": 0.32371606609070014
+          "mean_exposure": 0.32371609225189374
         },
         {
           "mode": "momentum",
           "gate": "breakout",
           "eligible": false,
-          "total_return": -0.044898323868141965,
-          "max_drawdown": -0.10982675998767388,
-          "cagr": -0.044898323868141965,
-          "sharpe": -0.5593258170137102,
+          "total_return": -0.044898514244256504,
+          "max_drawdown": -0.1098267772601128,
+          "cagr": -0.044898514244256504,
+          "sharpe": -0.5593286869721491,
           "trades": 42,
           "open_positions": 2,
           "skipped": 0,
-          "mean_exposure": 0.181219712617427
+          "mean_exposure": 0.18121972744112805
         },
         {
           "mode": "momentum",
@@ -64,14 +64,14 @@
           "mode": "momentum",
           "gate": "weekly",
           "eligible": false,
-          "total_return": -0.13251461860743075,
-          "max_drawdown": -0.20296130568403725,
-          "cagr": -0.13251461860743075,
-          "sharpe": -1.426699847609149,
+          "total_return": -0.13251461583007873,
+          "max_drawdown": -0.2029612799617977,
+          "cagr": -0.13251461583007873,
+          "sharpe": -1.4267009305729585,
           "trades": 89,
           "open_positions": 9,
           "skipped": 27,
-          "mean_exposure": 0.30149931547053843
+          "mean_exposure": 0.3014993174124774
         },
         {
           "mode": "momentum",
@@ -90,40 +90,40 @@
           "mode": "momentum",
           "gate": "lin_bojin",
           "eligible": false,
-          "total_return": -0.20546141073931268,
-          "max_drawdown": -0.25356706335845824,
-          "cagr": -0.20546141073931268,
-          "sharpe": -1.7600767447420198,
+          "total_return": -0.2054613092840072,
+          "max_drawdown": -0.2535669796390634,
+          "cagr": -0.2054613092840072,
+          "sharpe": -1.7600753894896728,
           "trades": 110,
           "open_positions": 7,
           "skipped": 64,
-          "mean_exposure": 0.309949965735587
+          "mean_exposure": 0.3099499549357714
         },
         {
           "mode": "trend_hold",
           "gate": "trend_template",
           "eligible": false,
-          "total_return": -0.23151803712183494,
-          "max_drawdown": -0.276938196517564,
-          "cagr": -0.23151803712183494,
-          "sharpe": -2.0821012484649613,
+          "total_return": -0.2315180356348865,
+          "max_drawdown": -0.2769381950529676,
+          "cagr": -0.2315180356348865,
+          "sharpe": -2.082101240289151,
           "trades": 96,
           "open_positions": 10,
           "skipped": 8,
-          "mean_exposure": 0.3393710456525827
+          "mean_exposure": 0.33937104552818265
         },
         {
           "mode": "trend_hold",
           "gate": "breakout",
           "eligible": false,
-          "total_return": -0.0577749001906277,
-          "max_drawdown": -0.12381726263782045,
-          "cagr": -0.0577749001906277,
-          "sharpe": -0.6381941895745623,
+          "total_return": -0.05777491197976958,
+          "max_drawdown": -0.12381728118058954,
+          "cagr": -0.05777491197976958,
+          "sharpe": -0.6381943441855523,
           "trades": 36,
           "open_positions": 4,
           "skipped": 0,
-          "mean_exposure": 0.23776021688690696
+          "mean_exposure": 0.2377602177559509
         },
         {
           "mode": "trend_hold",
@@ -142,14 +142,14 @@
           "mode": "trend_hold",
           "gate": "weekly",
           "eligible": false,
-          "total_return": -0.1803370500087822,
-          "max_drawdown": -0.2219549484540524,
-          "cagr": -0.1803370500087822,
-          "sharpe": -1.7777841543458472,
+          "total_return": -0.18033713720069589,
+          "max_drawdown": -0.22195501002612794,
+          "cagr": -0.18033713720069589,
+          "sharpe": -1.7777854288450472,
           "trades": 75,
           "open_positions": 10,
           "skipped": 19,
-          "mean_exposure": 0.3354179168187199
+          "mean_exposure": 0.33541795218791365
         },
         {
           "mode": "trend_hold",
@@ -168,14 +168,14 @@
           "mode": "trend_hold",
           "gate": "lin_bojin",
           "eligible": false,
-          "total_return": -0.24799372271709286,
-          "max_drawdown": -0.2686625753217099,
-          "cagr": -0.24799372271709286,
-          "sharpe": -2.1383893409252925,
+          "total_return": -0.2479936295013151,
+          "max_drawdown": -0.2686624833101352,
+          "cagr": -0.2479936295013151,
+          "sharpe": -2.1383870193986576,
           "trades": 89,
           "open_positions": 9,
           "skipped": 57,
-          "mean_exposure": 0.346815013477887
+          "mean_exposure": 0.34681501577124885
         }
       ],
       "selected": null,
@@ -211,27 +211,27 @@
           "mode": "momentum",
           "gate": "trend_template",
           "eligible": true,
-          "total_return": 0.037633218839666416,
-          "max_drawdown": -0.11508832216179166,
-          "cagr": 0.037633218839666416,
-          "sharpe": 0.36301521577078694,
+          "total_return": 0.03763326131493838,
+          "max_drawdown": -0.11508831769280048,
+          "cagr": 0.03763326131493838,
+          "sharpe": 0.36301563935259135,
           "trades": 124,
           "open_positions": 7,
           "skipped": 18,
-          "mean_exposure": 0.3901572146136221
+          "mean_exposure": 0.3901572030132076
         },
         {
           "mode": "momentum",
           "gate": "breakout",
           "eligible": true,
-          "total_return": 0.0682106842764516,
-          "max_drawdown": -0.06241992541547137,
-          "cagr": 0.0682106842764516,
-          "sharpe": 0.847959593154229,
+          "total_return": 0.06821048388551532,
+          "max_drawdown": -0.06241993760957121,
+          "cagr": 0.06821048388551532,
+          "sharpe": 0.8479575511222864,
           "trades": 52,
           "open_positions": 2,
           "skipped": 1,
-          "mean_exposure": 0.24172545867809184
+          "mean_exposure": 0.24172548808160435
         },
         {
           "mode": "momentum",
@@ -250,14 +250,14 @@
           "mode": "momentum",
           "gate": "weekly",
           "eligible": false,
-          "total_return": -0.04891357910038974,
-          "max_drawdown": -0.10781565326376885,
-          "cagr": -0.04891357910038974,
-          "sharpe": -0.41694211951656945,
+          "total_return": -0.048913580150568126,
+          "max_drawdown": -0.10781565431394735,
+          "cagr": -0.048913580150568126,
+          "sharpe": -0.41694212709086936,
           "trades": 112,
           "open_positions": 8,
           "skipped": 32,
-          "mean_exposure": 0.3728180872094461
+          "mean_exposure": 0.3728180875132029
         },
         {
           "mode": "momentum",
@@ -276,40 +276,40 @@
           "mode": "momentum",
           "gate": "lin_bojin",
           "eligible": false,
-          "total_return": -0.07549788026206206,
-          "max_drawdown": -0.18164118333066992,
-          "cagr": -0.07549788026206206,
-          "sharpe": -0.5368225715672047,
+          "total_return": -0.07549792358295926,
+          "max_drawdown": -0.18164118222950942,
+          "cagr": -0.07549792358295926,
+          "sharpe": -0.5368231144486414,
           "trades": 129,
           "open_positions": 8,
           "skipped": 64,
-          "mean_exposure": 0.3806410222697214
+          "mean_exposure": 0.3806410183749238
         },
         {
           "mode": "trend_hold",
           "gate": "trend_template",
           "eligible": false,
-          "total_return": -0.011780358588266981,
-          "max_drawdown": -0.18041317059084272,
-          "cagr": -0.011780358588266981,
-          "sharpe": -0.0246012473010164,
+          "total_return": -0.011780273594777735,
+          "max_drawdown": -0.18041315192714114,
+          "cagr": -0.011780273594777735,
+          "sharpe": -0.024600678802329166,
           "trades": 86,
           "open_positions": 9,
           "skipped": 8,
-          "mean_exposure": 0.4260191332995353
+          "mean_exposure": 0.42601909976231733
         },
         {
           "mode": "trend_hold",
           "gate": "breakout",
           "eligible": true,
-          "total_return": 0.2609437872980338,
-          "max_drawdown": -0.06399748938622929,
-          "cagr": 0.2609437872980338,
-          "sharpe": 1.9895188301309772,
+          "total_return": 0.2609437752937991,
+          "max_drawdown": -0.0639975013904639,
+          "cagr": 0.2609437752937991,
+          "sharpe": 1.989518747975692,
           "trades": 45,
           "open_positions": 4,
           "skipped": 0,
-          "mean_exposure": 0.32834004066956723
+          "mean_exposure": 0.32834004246207954
         },
         {
           "mode": "trend_hold",
@@ -354,28 +354,28 @@
           "mode": "trend_hold",
           "gate": "lin_bojin",
           "eligible": false,
-          "total_return": -0.10746348006386941,
+          "total_return": -0.10746356543134483,
           "max_drawdown": -0.1547070259331731,
-          "cagr": -0.10746348006386941,
-          "sharpe": -0.8001774322892053,
+          "cagr": -0.10746356543134483,
+          "sharpe": -0.8001774589244658,
           "trades": 93,
           "open_positions": 7,
           "skipped": 46,
-          "mean_exposure": 0.420801345809761
+          "mean_exposure": 0.4208013242169081
         }
       ],
       "selected": {
         "mode": "trend_hold",
         "gate": "breakout",
         "eligible": true,
-        "total_return": 0.2609437872980338,
-        "max_drawdown": -0.06399748938622929,
-        "cagr": 0.2609437872980338,
-        "sharpe": 1.9895188301309772,
+        "total_return": 0.2609437752937991,
+        "max_drawdown": -0.0639975013904639,
+        "cagr": 0.2609437752937991,
+        "sharpe": 1.989518747975692,
         "trades": 45,
         "open_positions": 4,
         "skipped": 0,
-        "mean_exposure": 0.32834004066956723
+        "mean_exposure": 0.32834004246207954
       },
       "test": {
         "total_return": 0.12655035452746732,
@@ -410,27 +410,27 @@
           "mode": "momentum",
           "gate": "trend_template",
           "eligible": false,
-          "total_return": -0.05208911716968656,
+          "total_return": -0.05208912160789947,
           "max_drawdown": -0.1062728253598586,
-          "cagr": -0.05208911716968656,
-          "sharpe": -0.43352077367310704,
+          "cagr": -0.05208912160789947,
+          "sharpe": -0.43352081917764024,
           "trades": 124,
           "open_positions": 8,
           "skipped": 15,
-          "mean_exposure": 0.38629950354668097
+          "mean_exposure": 0.3862995032029623
         },
         {
           "mode": "momentum",
           "gate": "breakout",
           "eligible": true,
-          "total_return": 0.08314275426507778,
+          "total_return": 0.08314265658382514,
           "max_drawdown": -0.042128421323670784,
-          "cagr": 0.08314275426507778,
-          "sharpe": 1.135117728511955,
+          "cagr": 0.08314265658382514,
+          "sharpe": 1.1351163165842326,
           "trades": 39,
           "open_positions": 5,
           "skipped": 0,
-          "mean_exposure": 0.1964185299220834
+          "mean_exposure": 0.19641852895822737
         },
         {
           "mode": "momentum",
@@ -475,40 +475,40 @@
           "mode": "momentum",
           "gate": "lin_bojin",
           "eligible": true,
-          "total_return": 0.09341437103262495,
+          "total_return": 0.09341400968240365,
           "max_drawdown": -0.08301354440334485,
-          "cagr": 0.09341437103262495,
-          "sharpe": 0.773328103634129,
+          "cagr": 0.09341400968240365,
+          "sharpe": 0.7733254814607835,
           "trades": 133,
           "open_positions": 7,
           "skipped": 74,
-          "mean_exposure": 0.38106648721176717
+          "mean_exposure": 0.38106651859692775
         },
         {
           "mode": "trend_hold",
           "gate": "trend_template",
           "eligible": true,
-          "total_return": 0.03936703678583231,
+          "total_return": 0.0393669300016366,
           "max_drawdown": -0.10322775147174823,
-          "cagr": 0.03936703678583231,
-          "sharpe": 0.38130358993082314,
+          "cagr": 0.0393669300016366,
+          "sharpe": 0.3813027861864753,
           "trades": 77,
           "open_positions": 9,
           "skipped": 11,
-          "mean_exposure": 0.41523734448639227
+          "mean_exposure": 0.41523734449927774
         },
         {
           "mode": "trend_hold",
           "gate": "breakout",
           "eligible": true,
-          "total_return": 0.3753572564033836,
+          "total_return": 0.3753571075221924,
           "max_drawdown": -0.042762397134235464,
-          "cagr": 0.3753572564033836,
-          "sharpe": 2.8615275303235994,
+          "cagr": 0.3753571075221924,
+          "sharpe": 2.861526618559745,
           "trades": 34,
           "open_positions": 5,
           "skipped": 0,
-          "mean_exposure": 0.2593221008848716
+          "mean_exposure": 0.2593220974448207
         },
         {
           "mode": "trend_hold",
@@ -553,28 +553,28 @@
           "mode": "trend_hold",
           "gate": "lin_bojin",
           "eligible": true,
-          "total_return": 0.20285043302495387,
-          "max_drawdown": -0.12113921309373732,
-          "cagr": 0.20285043302495387,
-          "sharpe": 1.178767966961175,
+          "total_return": 0.20285004311164911,
+          "max_drawdown": -0.12113910251423632,
+          "cagr": 0.20285004311164911,
+          "sharpe": 1.1787656784426175,
           "trades": 90,
           "open_positions": 10,
           "skipped": 53,
-          "mean_exposure": 0.4387455887283975
+          "mean_exposure": 0.4387455464060926
         }
       ],
       "selected": {
         "mode": "trend_hold",
         "gate": "breakout",
         "eligible": true,
-        "total_return": 0.3753572564033836,
+        "total_return": 0.3753571075221924,
         "max_drawdown": -0.042762397134235464,
-        "cagr": 0.3753572564033836,
-        "sharpe": 2.8615275303235994,
+        "cagr": 0.3753571075221924,
+        "sharpe": 2.861526618559745,
         "trades": 34,
         "open_positions": 5,
         "skipped": 0,
-        "mean_exposure": 0.2593221008848716
+        "mean_exposure": 0.2593220974448207
       },
       "test": {
         "total_return": 0.039351352508011805,
@@ -609,27 +609,27 @@
           "mode": "momentum",
           "gate": "trend_template",
           "eligible": true,
-          "total_return": 0.30139723346259295,
-          "max_drawdown": -0.09057158610948057,
-          "cagr": 0.30139723346259295,
-          "sharpe": 1.7202237432798466,
+          "total_return": 0.3013972309213089,
+          "max_drawdown": -0.09057156770147834,
+          "cagr": 0.3013972309213089,
+          "sharpe": 1.7202236611221227,
           "trades": 147,
           "open_positions": 5,
           "skipped": 13,
-          "mean_exposure": 0.4422868293492548
+          "mean_exposure": 0.4422868250012265
         },
         {
           "mode": "momentum",
           "gate": "breakout",
           "eligible": true,
-          "total_return": 0.15669693397525086,
-          "max_drawdown": -0.0449983395496959,
-          "cagr": 0.15669693397525086,
-          "sharpe": 1.5827634485006985,
+          "total_return": 0.15669683227305198,
+          "max_drawdown": -0.044998343346191794,
+          "cagr": 0.15669683227305198,
+          "sharpe": 1.582762300990831,
           "trades": 50,
           "open_positions": 2,
           "skipped": 0,
-          "mean_exposure": 0.23816952124964524
+          "mean_exposure": 0.2381695254360144
         },
         {
           "mode": "momentum",
@@ -674,40 +674,40 @@
           "mode": "momentum",
           "gate": "lin_bojin",
           "eligible": true,
-          "total_return": 0.15343208653909723,
-          "max_drawdown": -0.08100705767710525,
-          "cagr": 0.15343208653909723,
-          "sharpe": 1.034343667489361,
-          "trades": 150,
-          "open_positions": 8,
-          "skipped": 113,
-          "mean_exposure": 0.4371076598004181
+          "total_return": 0.20100336253482642,
+          "max_drawdown": -0.08557786440724346,
+          "cagr": 0.20100336253482642,
+          "sharpe": 1.1594060164212612,
+          "trades": 148,
+          "open_positions": 7,
+          "skipped": 109,
+          "mean_exposure": 0.43984667067472727
         },
         {
           "mode": "trend_hold",
           "gate": "trend_template",
           "eligible": true,
-          "total_return": 0.6870207504885748,
-          "max_drawdown": -0.08369095433938589,
-          "cagr": 0.6870207504885748,
-          "sharpe": 2.4511443885123425,
+          "total_return": 0.6870206235987564,
+          "max_drawdown": -0.0836909553542674,
+          "cagr": 0.6870206235987564,
+          "sharpe": 2.451144357754699,
           "trades": 81,
           "open_positions": 9,
           "skipped": 8,
-          "mean_exposure": 0.5145536809754209
+          "mean_exposure": 0.514553672407358
         },
         {
           "mode": "trend_hold",
           "gate": "breakout",
           "eligible": true,
-          "total_return": 0.9896145407197265,
-          "max_drawdown": -0.05127055692394067,
-          "cagr": 0.9896145407197265,
-          "sharpe": 3.9712989456191914,
+          "total_return": 0.9896144610885727,
+          "max_drawdown": -0.05127055155251525,
+          "cagr": 0.9896144610885727,
+          "sharpe": 3.9712979556947556,
           "trades": 40,
           "open_positions": 6,
           "skipped": 0,
-          "mean_exposure": 0.36454763747076074
+          "mean_exposure": 0.3645476326408598
         },
         {
           "mode": "trend_hold",
@@ -752,43 +752,43 @@
           "mode": "trend_hold",
           "gate": "lin_bojin",
           "eligible": true,
-          "total_return": 0.7972535845214568,
-          "max_drawdown": -0.07339402201841005,
-          "cagr": 0.7972535845214568,
-          "sharpe": 2.9267052542853076,
+          "total_return": 0.7972531534591045,
+          "max_drawdown": -0.0733940422312237,
+          "cagr": 0.7972531534591045,
+          "sharpe": 2.9267045605806485,
           "trades": 87,
           "open_positions": 10,
           "skipped": 62,
-          "mean_exposure": 0.5265629857109501
+          "mean_exposure": 0.5265629861334966
         }
       ],
       "selected": {
         "mode": "trend_hold",
         "gate": "breakout",
         "eligible": true,
-        "total_return": 0.9896145407197265,
-        "max_drawdown": -0.05127055692394067,
-        "cagr": 0.9896145407197265,
-        "sharpe": 3.9712989456191914,
+        "total_return": 0.9896144610885727,
+        "max_drawdown": -0.05127055155251525,
+        "cagr": 0.9896144610885727,
+        "sharpe": 3.9712979556947556,
         "trades": 40,
         "open_positions": 6,
         "skipped": 0,
-        "mean_exposure": 0.36454763747076074
+        "mean_exposure": 0.3645476326408598
       },
       "test": {
-        "total_return": 0.04092465682336832,
-        "max_drawdown": -0.06795735258428648,
-        "cagr": 0.17402456452602633,
-        "sharpe": 0.9157794961018898,
+        "total_return": 0.04092466540958917,
+        "max_drawdown": -0.06795735205403441,
+        "cagr": 0.17402460326248725,
+        "sharpe": 0.9157796700781855,
         "trades": 15,
         "open_positions": 7,
         "skipped": 0,
-        "mean_exposure": 0.36605570193186665
+        "mean_exposure": 0.36605569987221137
       },
       "regimes": {
         "range": {
           "days": 15,
-          "compounded_return": -0.019770490897583204
+          "compounded_return": -0.019770490798448725
         },
         "bear": {
           "days": 2,
@@ -796,7 +796,7 @@
         },
         "bull": {
           "days": 45,
-          "compounded_return": 0.0677577284384292
+          "compounded_return": 0.0677577371379996
         },
         "unknown": {
           "days": 1,
@@ -2387,258 +2387,258 @@
     },
     {
       "date": "2026-09-09",
-      "equity": 1149925.1448426945,
+      "equity": 1149925.1544223838,
       "cash": 554934.9448426946,
       "positions": 6,
-      "exposure": 0.5174164619918737,
-      "risk_pct": 4.005268672188265
+      "exposure": 0.5174164660121355,
+      "risk_pct": 4.005268638821546
     },
     {
       "date": "2026-09-10",
-      "equity": 1144567.8948426945,
+      "equity": 1144567.8953748995,
       "cash": 554934.9448426946,
       "positions": 6,
-      "exposure": 0.5151576875926938,
-      "risk_pct": 4.024015682034308
+      "exposure": 0.5151576878181373,
+      "risk_pct": 4.024015680163207
     },
     {
       "date": "2026-09-11",
-      "equity": 1134044.7869011946,
-      "cash": 586113.0869011945,
+      "equity": 1134044.7969546427,
+      "cash": 586113.0969546428,
       "positions": 5,
-      "exposure": 0.4831658381828436,
-      "risk_pct": 3.8178733009574013
+      "exposure": 0.4831658338995184,
+      "risk_pct": 3.81787326711148
     },
     {
       "date": "2026-09-14",
-      "equity": 1136655.0002111944,
-      "cash": 563794.1002111945,
+      "equity": 1136655.0102646425,
+      "cash": 563794.1102646427,
       "positions": 6,
-      "exposure": 0.5039883692884476,
-      "risk_pct": 3.9657214837945194
+      "exposure": 0.5039883648307881,
+      "risk_pct": 3.965721448718639
     },
     {
       "date": "2026-09-15",
-      "equity": 1139181.4190211943,
-      "cash": 560049.1690211945,
+      "equity": 1139181.4290746427,
+      "cash": 560049.1790746427,
       "positions": 7,
-      "exposure": 0.5083757866219422,
-      "risk_pct": 3.9831469494110294
+      "exposure": 0.508375782135449,
+      "risk_pct": 3.983146914259155
     },
     {
       "date": "2026-09-16",
-      "equity": 1160301.4738675945,
-      "cash": 559607.1738675945,
+      "equity": 1160301.4839210426,
+      "cash": 559607.1839210427,
       "positions": 7,
-      "exposure": 0.5177053666903703,
-      "risk_pct": 3.9106448592840346
+      "exposure": 0.517705362204705,
+      "risk_pct": 3.910644825400199
     },
     {
       "date": "2026-09-17",
-      "equity": 1169124.6742839944,
-      "cash": 541272.8742839944,
+      "equity": 1169124.6843374427,
+      "cash": 541272.8843374427,
       "positions": 8,
-      "exposure": 0.5370272425261357,
-      "risk_pct": 4.006213183780822
+      "exposure": 0.5370272379081718,
+      "risk_pct": 4.006213149330897
     },
     {
       "date": "2026-09-18",
-      "equity": 1197406.4742839944,
-      "cash": 541272.8742839944,
+      "equity": 1197406.4843374426,
+      "cash": 541272.8843374427,
       "positions": 8,
-      "exposure": 0.5479622952534511,
-      "risk_pct": 3.9115895764641806
+      "exposure": 0.5479622906527489,
+      "risk_pct": 3.9115895436223984
     },
     {
       "date": "2026-09-21",
-      "equity": 1223549.9278489945,
-      "cash": 519039.22784899443,
+      "equity": 1223549.9379024426,
+      "cash": 519039.2379024427,
       "positions": 9,
-      "exposure": 0.5757923595635632,
-      "risk_pct": 3.9729476770480705
+      "exposure": 0.5757923548324947,
+      "risk_pct": 3.972947644403859
     },
     {
       "date": "2026-09-22",
-      "equity": 1193312.6426948933,
-      "cash": 510991.6418024944,
+      "equity": 1193312.6527483414,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.5717872889970336,
-      "risk_pct": 4.1274078488576755
+      "exposure": 0.5717872841798267,
+      "risk_pct": 4.127407814084994
     },
     {
       "date": "2026-09-23",
-      "equity": 1195338.6430129579,
-      "cash": 510991.6418024944,
+      "equity": 1195338.653066406,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.5725130741908466,
-      "risk_pct": 4.1204122332942985
+      "exposure": 0.5725130693757003,
+      "risk_pct": 4.12041219863939
     },
     {
       "date": "2026-09-24",
-      "equity": 1216414.4419351728,
-      "cash": 510991.6418024944,
+      "equity": 1216414.4519886211,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.5799197837625419,
-      "risk_pct": 4.049021285676649
+      "exposure": 0.5799197789696083,
+      "risk_pct": 4.049021252212212
     },
     {
       "date": "2026-09-29",
-      "equity": 1212492.8419351727,
-      "cash": 510991.6418024944,
+      "equity": 1212492.851988621,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.5785611064004821,
-      "risk_pct": 4.062117150101356
+      "exposure": 0.5785611016033122,
+      "risk_pct": 4.062117116420097
     },
     {
       "date": "2026-09-30",
-      "equity": 1223434.8421296468,
-      "cash": 510991.6418024944,
+      "equity": 1223434.852183095,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.5823303177200629,
-      "risk_pct": 4.025786905844935
+      "exposure": 0.5823303129348244,
+      "risk_pct": 4.025786872763452
     },
     {
       "date": "2026-10-01",
-      "equity": 1239672.0423950036,
-      "cash": 510991.6418024944,
+      "equity": 1239672.052448452,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.5878009470833301,
-      "risk_pct": 3.9730572273651594
+      "exposure": 0.5878009423164028,
+      "risk_pct": 3.973057195144601
     },
     {
       "date": "2026-10-02",
-      "equity": 1270291.3428730094,
-      "cash": 510991.6418024944,
+      "equity": 1270291.3529264578,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.5977366572877777,
-      "risk_pct": 3.8772900368355714
+      "exposure": 0.5977366525571192,
+      "risk_pct": 3.877290006149591
     },
     {
       "date": "2026-10-05",
-      "equity": 1271404.6416716333,
-      "cash": 510991.6418024944,
+      "equity": 1271404.6517250817,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.5980888970716307,
-      "risk_pct": 3.8738949081735816
+      "exposure": 0.5980888923423293,
+      "risk_pct": 3.8738948775413182
     },
     {
       "date": "2026-10-06",
-      "equity": 1248262.60222624,
-      "cash": 510991.6418024944,
+      "equity": 1248262.6122796885,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.5906377064480217,
-      "risk_pct": 3.945714594682152
+      "exposure": 0.5906377016910533,
+      "risk_pct": 3.9457145629035524
     },
     {
       "date": "2026-10-07",
-      "equity": 1269688.5065005382,
-      "cash": 510991.6418024944,
+      "equity": 1269688.5165539864,
+      "cash": 510991.6518559427,
       "positions": 10,
-      "exposure": 0.597545666369094,
-      "risk_pct": 3.879130938323501
+      "exposure": 0.5975456616377017,
+      "risk_pct": 3.879130907608376
     },
     {
       "date": "2026-10-08",
-      "equity": 1271540.7124726786,
-      "cash": 638628.9086294945,
+      "equity": 1271540.722526127,
+      "cash": 638628.9186829427,
       "positions": 8,
-      "exposure": 0.4977518986493194,
-      "risk_pct": 3.0396988485597127
+      "exposure": 0.49775189471383946,
+      "risk_pct": 3.0396988245263064
     },
     {
       "date": "2026-10-12",
-      "equity": 1279476.9191303172,
-      "cash": 520035.4718676945,
+      "equity": 1279476.9291837653,
+      "cash": 520035.4819211428,
       "positions": 9,
-      "exposure": 0.5935561915246024,
-      "risk_pct": 3.7601386413989606
+      "exposure": 0.593556186860754,
+      "risk_pct": 3.7601386118537943
     },
     {
       "date": "2026-10-13",
-      "equity": 1252832.758009054,
-      "cash": 490311.9630526945,
+      "equity": 1252832.7680625021,
+      "cash": 490311.9731061428,
       "positions": 10,
-      "exposure": 0.6086373381297305,
-      "risk_pct": 4.029338642471478
+      "exposure": 0.6086373332456757,
+      "risk_pct": 4.029338610137755
     },
     {
       "date": "2026-10-14",
-      "equity": 1288454.9839930714,
-      "cash": 490311.9630526945,
+      "equity": 1288454.9940465195,
+      "cash": 490311.9731061428,
       "positions": 10,
-      "exposure": 0.6194574361199947,
-      "risk_pct": 3.9179385443140515
+      "exposure": 0.6194574312865444,
+      "risk_pct": 3.917938513743491
     },
     {
       "date": "2026-10-15",
-      "equity": 1237550.29414212,
-      "cash": 615163.8867010945,
+      "equity": 1237550.3041955682,
+      "cash": 615163.8967545427,
       "positions": 8,
-      "exposure": 0.5029180716024707,
-      "risk_pct": 3.19449950689923
+      "exposure": 0.5029180675169311,
+      "risk_pct": 3.1944994809481755
     },
     {
       "date": "2026-10-16",
-      "equity": 1252668.8687494355,
-      "cash": 485429.63105009444,
+      "equity": 1252668.8788028837,
+      "cash": 485429.6411035427,
       "positions": 10,
-      "exposure": 0.6124836793184549,
-      "risk_pct": 3.981996890670511
+      "exposure": 0.6124836744028919,
+      "risk_pct": 3.981996858712505
     },
     {
       "date": "2026-10-19",
-      "equity": 1235644.0865230851,
-      "cash": 485429.63105009444,
+      "equity": 1235644.0965765333,
+      "cash": 485429.6411035427,
       "positions": 10,
-      "exposure": 0.6071444549894462,
-      "risk_pct": 4.036861095200821
+      "exposure": 0.6071444500495972,
+      "risk_pct": 4.036861062356109
     },
     {
       "date": "2026-10-20",
-      "equity": 1233774.5978337335,
-      "cash": 506460.25586009445,
+      "equity": 1233774.607887182,
+      "cash": 506460.2659135427,
       "positions": 9,
-      "exposure": 0.5895034176020975,
-      "risk_pct": 3.8986908215208858
+      "exposure": 0.5895034127985116,
+      "risk_pct": 3.8986907897522904
     },
     {
       "date": "2026-10-21",
-      "equity": 1255975.26330112,
-      "cash": 506460.25586009445,
+      "equity": 1255975.273354568,
+      "cash": 506460.2659135427,
       "positions": 9,
-      "exposure": 0.5967593704600926,
-      "risk_pct": 3.829777417556334
+      "exposure": 0.5967593656833351,
+      "risk_pct": 3.8297773869008984
     },
     {
       "date": "2026-10-22",
-      "equity": 1226865.1467653299,
-      "cash": 471782.99624309444,
+      "equity": 1226865.1568187783,
+      "cash": 471783.0062965427,
       "positions": 10,
-      "exposure": 0.6154565173793015,
-      "risk_pct": 4.146090567338419
+      "exposure": 0.6154565123359923,
+      "risk_pct": 4.146090533363611
     },
     {
       "date": "2026-10-27",
-      "equity": 1200894.994356873,
-      "cash": 577302.9945110944,
+      "equity": 1200895.0044103214,
+      "cash": 577303.0045645427,
       "positions": 9,
-      "exposure": 0.5192727114161526,
-      "risk_pct": 3.520610944559893
+      "exposure": 0.5192727070689936,
+      "risk_pct": 3.5206109150866416
     },
     {
       "date": "2026-10-28",
-      "equity": 1218799.563725196,
-      "cash": 718321.8145251961,
+      "equity": 1218799.5737786444,
+      "cash": 718321.8245786444,
       "positions": 7,
-      "exposure": 0.4116020509517656,
-      "risk_pct": 2.6969478294740523
+      "exposure": 0.4116020475621951,
+      "risk_pct": 2.696947807264506
     }
   ],
   "portfolio": {
-    "total_return": 0.21879956372519604,
-    "max_drawdown": -0.1203111306729725,
-    "cagr": 0.21879956372519604,
-    "sharpe": 1.260350417000547
+    "total_return": 0.21879957377864434,
+    "max_drawdown": -0.12031112287442125,
+    "cagr": 0.21879957377864434,
+    "sharpe": 1.2603504688741252
   },
   "limitations": [
     "目前主檔的存活者偏差與推估公告日仍存在",
