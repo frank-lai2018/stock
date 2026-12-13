@@ -11,6 +11,7 @@ const years = ref(3)
 const data = ref({ items: [], bands: {}, per_now: null, per_pctile: null, eps_ttm_now: null })
 const el = ref(null)
 let chart = null
+let resizeObserver = null
 
 const BANDS = [                                    // 由貴到便宜（畫堆疊面積用）
   { key: 'p90', name: '貴 (90%)', color: '#F6BDBD' },
@@ -31,6 +32,7 @@ const level = computed(() => {                     // 目前位階的白話結�
 })
 
 function render() {
+  if (!el.value || !data.value.items.length || !el.value.clientWidth || !el.value.clientHeight) return
   if (!chart) chart = echarts.init(el.value)
   const items = data.value.items
   const x = items.map((r) => r.trade_date)
@@ -56,7 +58,8 @@ function render() {
       { name: '收盤價', type: 'line', showSymbol: false, data: items.map((r) => r.close),
         lineStyle: { color: '#303133', width: 2 }, itemStyle: { color: '#303133' }, z: 5 },
     ],
-  })
+  }, true)
+  chart.resize()
 }
 
 async function load() {
@@ -67,11 +70,22 @@ async function load() {
     ElMessage.error('載入本益比河流圖失敗：' + (e?.response?.data?.detail || e.message))
   }
 }
-function onResize() { if (chart) chart.resize() }
+function onResize() {
+  if (!el.value?.clientWidth || !el.value?.clientHeight) return
+  if (chart) chart.resize()
+  else if (data.value.items.length) render()
+}
 
-onMounted(() => { load(); window.addEventListener('resize', onResize) })
+onMounted(() => {
+  if (typeof ResizeObserver !== 'undefined' && el.value) {
+    resizeObserver = new ResizeObserver(onResize)
+    resizeObserver.observe(el.value)
+  }
+  load()
+  window.addEventListener('resize', onResize)
+})
 watch([years, () => props.stockId], load)
-onBeforeUnmount(() => { window.removeEventListener('resize', onResize); if (chart) chart.dispose() })
+onBeforeUnmount(() => { resizeObserver?.disconnect(); window.removeEventListener('resize', onResize); if (chart) chart.dispose() })
 </script>
 
 <template>

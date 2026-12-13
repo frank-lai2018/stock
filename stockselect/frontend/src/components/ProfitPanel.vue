@@ -11,6 +11,7 @@ const quarters = ref(20)
 const rows = ref([])
 const el = ref(null)
 let chart = null
+let resizeObserver = null
 
 const UP = '#EA4C4C'
 const DOWN = '#3F9E5A'
@@ -27,6 +28,7 @@ const clr = (v) => (v == null ? '' : Number(v) >= 0 ? UP : DOWN)
 const last = computed(() => rows.value[rows.value.length - 1] || null)
 
 function render() {
+  if (!el.value || !el.value.clientWidth || !el.value.clientHeight) return
   if (!chart) chart = echarts.init(el.value)
   const x = rows.value.map((r) => q(r.period_date))
   const line = (name, key, color) => ({
@@ -58,7 +60,8 @@ function render() {
       line('營益率', 'op_margin', '#FF7A00'),
       line('淨利率', 'net_margin', '#8E44AD'),
     ],
-  })
+  }, true)
+  chart.resize()
 }
 
 async function load() {
@@ -69,11 +72,22 @@ async function load() {
     ElMessage.error('載入獲利能力失敗：' + (e?.response?.data?.detail || e.message))
   }
 }
-function onResize() { if (chart) chart.resize() }
+function onResize() {
+  if (!el.value?.clientWidth || !el.value?.clientHeight) return
+  if (chart) chart.resize()
+  else if (rows.value.length) render()
+}
 
-onMounted(() => { load(); window.addEventListener('resize', onResize) })
+onMounted(() => {
+  if (typeof ResizeObserver !== 'undefined' && el.value) {
+    resizeObserver = new ResizeObserver(onResize)
+    resizeObserver.observe(el.value)
+  }
+  load()
+  window.addEventListener('resize', onResize)
+})
 watch([quarters, () => props.stockId], load)
-onBeforeUnmount(() => { window.removeEventListener('resize', onResize); if (chart) chart.dispose() })
+onBeforeUnmount(() => { resizeObserver?.disconnect(); window.removeEventListener('resize', onResize); if (chart) chart.dispose() })
 </script>
 
 <template>

@@ -11,6 +11,7 @@ const tf = ref('D')
 const rows = ref([])
 const el = ref(null)
 let chart = null
+let resizeObserver = null
 const BARS = { D: 60, W: 52, M: 36, Q: 16 }
 
 const tableRows = computed(() => [...rows.value].reverse())     // 表格新到舊
@@ -19,6 +20,7 @@ const sign = (v) => (v == null ? '—' : (Number(v) >= 0 ? '+' : '') + Number(v)
 const dstr = (d) => String(d).slice(0, 10)
 
 function render() {
+  if (!el.value || !el.value.clientWidth || !el.value.clientHeight) return
   if (!chart) chart = echarts.init(el.value)
   const x = rows.value.map((r) => dstr(r.trade_date))
   let cum = 0
@@ -39,7 +41,8 @@ function render() {
       { name: '合計累積', type: 'line', yAxisIndex: 1, showSymbol: false, data: cumTotal,
         lineStyle: { color: '#909399', width: 2 }, itemStyle: { color: '#909399' } },
     ],
-  })
+  }, true)
+  chart.resize()
 }
 
 async function load() {
@@ -50,11 +53,22 @@ async function load() {
     ElMessage.error('載入法人買賣失敗：' + (e?.response?.data?.detail || e.message))
   }
 }
-function onResize() { if (chart) chart.resize() }
+function onResize() {
+  if (!el.value?.clientWidth || !el.value?.clientHeight) return
+  if (chart) chart.resize()
+  else if (rows.value.length) render()
+}
 
-onMounted(() => { load(); window.addEventListener('resize', onResize) })
-watch(tf, load)
-onBeforeUnmount(() => { window.removeEventListener('resize', onResize); if (chart) chart.dispose() })
+onMounted(() => {
+  if (typeof ResizeObserver !== 'undefined' && el.value) {
+    resizeObserver = new ResizeObserver(onResize)
+    resizeObserver.observe(el.value)
+  }
+  load()
+  window.addEventListener('resize', onResize)
+})
+watch([tf, () => props.stockId], load)
+onBeforeUnmount(() => { resizeObserver?.disconnect(); window.removeEventListener('resize', onResize); if (chart) chart.dispose() })
 </script>
 
 <template>

@@ -12,6 +12,7 @@ const el = ref(null)
 const vtEl = ref(null)
 let chart = null
 let vtChart = null
+let resizeObserver = null
 
 const ACT = {
   new: { label: '新建倉', type: 'danger', effect: 'dark' },
@@ -32,7 +33,7 @@ const spct = (v) => (v == null ? '—' : (Number(v) >= 0 ? '+' : '') + (Number(v
 const vtRows = computed(() => (props.data.vs_trust || []).filter((r) => Number(r.etf_shares) || r.trust_net))
 
 function render() {
-  if (!el.value) return
+  if (!el.value || !el.value.clientWidth || !el.value.clientHeight) return
   if (!chart) chart = echarts.init(el.value)
   const series = props.data.series || []
   chart.setOption({
@@ -50,7 +51,7 @@ function render() {
 }
 
 function renderVs() {
-  if (!vtEl.value || !vtRows.value.length) return
+  if (!vtEl.value || !vtRows.value.length || !vtEl.value.clientWidth || !vtEl.value.clientHeight) return
   if (vtChart && vtChart.getDom() !== vtEl.value) { vtChart.dispose(); vtChart = null }   // 換股票時 v-if 重建了容器
   if (!vtChart) vtChart = echarts.init(vtEl.value)
   const rs = props.data.vs_trust || []
@@ -70,10 +71,33 @@ function renderVs() {
   vtChart.resize()
 }
 
-function onResize() { if (chart) chart.resize(); if (vtChart) vtChart.resize() }
-onMounted(async () => { await nextTick(); render(); renderVs(); window.addEventListener('resize', onResize) })
-watch(() => props.data, () => nextTick(() => { render(); renderVs() }))
+function onResize() {
+  if (el.value?.clientWidth && el.value?.clientHeight) {
+    if (chart) chart.resize()
+    else render()
+  }
+  if (vtEl.value?.clientWidth && vtEl.value?.clientHeight) {
+    if (vtChart) vtChart.resize()
+    else renderVs()
+  }
+}
+function observeContainers() {
+  if (typeof ResizeObserver === 'undefined') return
+  resizeObserver?.disconnect()
+  resizeObserver = new ResizeObserver(onResize)
+  if (el.value) resizeObserver.observe(el.value)
+  if (vtEl.value) resizeObserver.observe(vtEl.value)
+}
+onMounted(async () => {
+  await nextTick()
+  observeContainers()
+  render()
+  renderVs()
+  window.addEventListener('resize', onResize)
+})
+watch(() => props.data, () => nextTick(() => { observeContainers(); render(); renderVs() }))
 onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
   window.removeEventListener('resize', onResize)
   if (chart) chart.dispose()
   if (vtChart) vtChart.dispose()

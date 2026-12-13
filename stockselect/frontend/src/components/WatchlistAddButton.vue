@@ -8,6 +8,7 @@ import { getWatchCategories, addWatchCategory, addWatchItem } from '../api'
 const props = defineProps({
   row: { type: Object, required: true },
   size: { type: String, default: 'small' },
+  label: { type: String, default: '' },
 })
 
 const show = ref(false)
@@ -63,7 +64,9 @@ async function confirm() {
 
 <template>
   <span @click.stop>
-    <el-button :size="size" text bg circle title="加入自選股" @click="open">★</el-button>
+    <el-button :size="size" text bg :circle="!label" title="加入自選股" @click="open">
+      ★<template v-if="label">&nbsp;{{ label }}</template>
+    </el-button>
     <el-dialog v-model="show" title="加入自選股" width="360px" append-to-body>
       <div style="margin-bottom: 10px">個股：<b>{{ row.stock_id }} {{ row.name }}</b></div>
       <el-select v-model="catId" placeholder="選擇分類" style="width: 100%; margin-bottom: 10px"

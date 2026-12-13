@@ -5,10 +5,14 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getPrices, getLevels, getStockTrades, getDividends, getFundamentals,
          getDrawings, addDrawing, updateDrawing, deleteDrawing, clearDrawings } from '../api'
 
-const props = defineProps({ stockId: { type: String, required: true } })
+const props = defineProps({
+  stockId: { type: String, required: true },
+  height: { type: String, default: 'clamp(500px, calc(100vh - 210px), 980px)' },
+})
 
 const el = ref(null)
 let chart = null
+let resizeObserver = null
 let dataList = []            // 目前圖上的資料
 let priceLineId = null       // 點擊後的固定收盤水平線
 let levelIds = []            // 壓力/頸線 粗線
@@ -460,7 +464,9 @@ async function load() {
   }
 }
 
-function onResize() { if (chart) chart.resize() }
+function onResize() {
+  if (chart && el.value?.clientWidth && el.value?.clientHeight) chart.resize()
+}
 function onKey(e) { if (e.key === 'Escape' && drawTool.value) cancelDraw() }   // Esc 中止畫線
 
 onMounted(() => {
@@ -482,9 +488,15 @@ onMounted(() => {
   try { chart.subscribeAction('onScroll', onRangeChange) } catch (e) { /* ignore */ }
   el.value.addEventListener('click', onChartClick)
   load()
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(onResize)
+    resizeObserver.observe(el.value)
+  }
   window.addEventListener('resize', onResize)
   window.addEventListener('keydown', onKey)
 })
+
+defineExpose({ resize: onResize })
 
 watch([period, adj], load)
 watch(() => props.stockId, load)      // 換股（同頁換 route 參數）也要重載，手繪才會跟著換
@@ -502,6 +514,7 @@ watch([zoomOn, scrollOn], applyInteract)
 onBeforeUnmount(() => {
   ++tradeDrawRun
   clearTradeOverlays()
+  resizeObserver?.disconnect()
   window.removeEventListener('resize', onResize)
   window.removeEventListener('keydown', onKey)
   if (el.value) el.value.removeEventListener('click', onChartClick)
@@ -592,6 +605,6 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 圖：高度自適應視窗 -->
-    <div ref="el" style="width: 100%; height: clamp(500px, calc(100vh - 210px), 980px)"></div>
+    <div ref="el" :style="{ width: '100%', height: props.height }"></div>
   </div>
 </template>
