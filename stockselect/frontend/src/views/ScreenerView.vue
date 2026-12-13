@@ -14,7 +14,8 @@ const items = ref([])
 const count = ref(0)
 const asOf = ref('')
 const loading = ref(false)
-const appliedTag = ref('')   // 目前套用的策略 tag（手動篩選則清空）
+const appliedKey = ref('')
+const appliedTag = ref('')
 
 // 策略 tag 顯示名對應（其他未列者顯示策略原名）
 const TAG_LABELS = { minervini: 'VCP口袋名單' }
@@ -37,7 +38,10 @@ function cleanFilters() {
 }
 
 async function search(fromStrategy = false) {
-  if (!fromStrategy) appliedTag.value = ''   // 手動篩選 → 非具名策略，清掉 tag
+  if (!fromStrategy) {
+    appliedKey.value = ''
+    appliedTag.value = ''
+  }
   loading.value = true
   try {
     const res = await runScreen({ filters: cleanFilters(), sort: sort.value, desc: true, limit: limit.value })
@@ -51,7 +55,16 @@ async function search(fromStrategy = false) {
   }
 }
 
-// 匯出目前結果為 CSV（UTF-8 BOM，Excel 直接開）
+function resetFilters() {
+  for (const k in filters) delete filters[k]
+  filters.in_universe = true
+  filters.security_type = ''
+  sort.value = 'ret_3m'
+  limit.value = 50
+  appliedKey.value = ''
+  appliedTag.value = ''
+}
+
 const EXPORT_COLS = [
   ['stock_id', '代碼'], ['name', '名稱'], ['industry', '產業'],
   ['security_type', '類別'], ['rs_rating', 'RS評等'],
@@ -81,7 +94,7 @@ function download() {
   if (!items.value.length) return ElMessage.warning('目前沒有結果可下載')
   const header = EXPORT_COLS.map((c) => c[1]).join(',')
   const lines = items.value.map((r) => EXPORT_COLS.map((c) => csvEscape(cell(r, c[0], c[2]))).join(','))
-  const csv = '﻿' + [header, ...lines].join('\r\n')          // BOM → Excel 中文正常
+  const csv = '\ufeff' + [header, ...lines].join('\r\n')
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
@@ -91,10 +104,10 @@ function download() {
 }
 function downloadXlsx() {
   if (!items.value.length) return ElMessage.warning('目前沒有結果可下載')
-  const aoa = [EXPORT_COLS.map((c) => c[1])]                 // 表頭
+  const aoa = [EXPORT_COLS.map((c) => c[1])]
   for (const r of items.value) {
     aoa.push(EXPORT_COLS.map((c) => {
-      const v = cell(r, c[0], c[2])                          // 數值欄回傳數字型，讓 Excel 當數字
+      const v = cell(r, c[0], c[2])
       return (c[2] === 'pct' || ['rs_rating', 'roe', 'per', 'dividend_yield', 'rev_yoy',
         'inst_net_20d', 'big1000_pct', 'vpa_accum_20d', 'vpa_distrib_20d', 'close'].includes(c[0]))
         && v !== '' ? Number(v) : v
@@ -109,37 +122,86 @@ function downloadXlsx() {
 function applyStrategy(key) {
   const s = strategies.value[key]
   if (!s) return
-  const keepType = filters.security_type          // 套用策略保留「證券類別」選擇
+  const keepType = filters.security_type
   for (const k in filters) delete filters[k]
   Object.assign(filters, s.filters)
   filters.security_type = keepType ?? ''
   sort.value = s.sort || 'ret_3m'
-  if (s.limit) limit.value = s.limit   // 策略可自帶顯示筆數（趨勢範本=100 供比對）
-  appliedTag.value = TAG_LABELS[key] || s.name   // 標題列顯示套用的 tag
+  if (s.limit) limit.value = s.limit
+  appliedKey.value = key
+  appliedTag.value = TAG_LABELS[key] || s.name
   search(true)
 }
 </script>
 
 <template>
-  <div style="display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap">
-    <div style="flex: 1 1 320px; min-width: 300px; max-width: 400px">
-      <FilterPanel :filters="filters" :strategies="strategies"
-                   v-model:sort="sort" v-model:limit="limit"
-                   @search="search" @apply="applyStrategy" />
-    </div>
-    <div style="flex: 3 1 480px; min-width: 320px">
-      <div style="margin-bottom: 8px">
-        <el-tag v-if="asOf">資料日 {{ asOf }}</el-tag>
-        <el-tag type="success" style="margin-left: 8px">符合 {{ count }} 檔</el-tag>
-        <el-tag v-if="appliedTag" type="danger" effect="dark" size="large"
-                style="margin-left: 8px">{{ appliedTag }}</el-tag>
-        <el-button size="small" type="success" style="margin-left: 12px" :disabled="!items.length" @click="downloadXlsx">
-          ⬇ 下載 Excel
-        </el-button>
-        <el-button size="small" :disabled="!items.length" @click="download">⬇ CSV</el-button>
-        <span style="margin-left: 12px; color: #999">點任一列看個股 K 線</span>
+  <div class="screener-page">
+    <FilterPanel
+      :filters="filters"
+      :strategies="strategies"
+      :active-strategy="appliedKey"
+      :loading="loading"
+      v-model:sort="sort"
+      v-model:limit="limit"
+      @search="() => search(false)"
+      @apply="applyStrategy"
+      @reset="resetFilters"
+    />
+
+    <section class="results-card">
+      <div class="results-bar">
+        <div class="bar-left">
+          <el-tag v-if="asOf" size="small" type="info" effect="plain">資料日 {{ asOf }}</el-tag>
+          <el-tag type="success" size="small">符合 {{ count }} 檔</el-tag>
+          <el-tag v-if="appliedTag" type="danger" effect="dark" size="small">{{ appliedTag }}</el-tag>
+          <span class="muted">點任一列看個股 K 線</span>
+        </div>
+        <div class="bar-right">
+          <el-button size="small" type="success" plain :disabled="!items.length" @click="downloadXlsx">⬇ 下載 Excel</el-button>
+          <el-button size="small" :disabled="!items.length" @click="download">⬇ CSV</el-button>
+        </div>
       </div>
+
       <ResultTable :items="items" :loading="loading" selectable />
-    </div>
+    </section>
   </div>
 </template>
+
+<style scoped>
+.screener-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.results-card {
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bar-left,
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.muted {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+</style>

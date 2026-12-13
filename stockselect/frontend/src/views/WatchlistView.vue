@@ -10,6 +10,7 @@ import {
   getWatchItems, addWatchItem, deleteWatchItem, searchStocks,
   getWatchPriceAction, getWatchBreakout,
 } from '../api'
+import { summarizeWatchlistControls } from '../utils/phase2Filters'
 import PatternResultTable from '../components/PatternResultTable.vue'
 import PriceActionTable, { CONCLUSIONS } from '../components/PriceActionTable.vue'
 import BreakoutDecisionTable, { STATUS } from '../components/BreakoutDecisionTable.vue'
@@ -22,11 +23,13 @@ const items = ref([])
 const asOf = ref('')
 const loading = ref(false)
 const showTarget = ref(true)      // 顯示/隱藏「量測滿足價 / 方向」兩欄
-const showTargetTrack = ref(true)  // 顯示/隱藏「達標 / 進度 / 距滿足價」三欄
+const showTargetTrack = ref(true) // 顯示/隱藏「達標 / 進度 / 距滿足價」三欄
 const showHold = ref(true)        // 顯示/隱藏「進場價 / 持有報酬」兩欄
 const rsMin = ref(0)              // RS 過濾（只顯示 RS ≥ 此值；0=不過濾）
 const epsQ = ref(4)               // EPS 過濾看幾季（1/2/4）
 const epsMin = ref('')            // 近 epsQ 季「每季」EPS 門檻（空=不過濾）
+const showControlsDrawer = ref(false) // 收納「篩選與顯示欄位」抽屜
+const showLegendDrawer = ref(false)   // 收納「欄位說明」抽屜
 
 // 前端即時過濾：RS ≥ rsMin，且近 epsQ 季「每季」EPS ≥ epsMin（與型態各頁行為一致）
 const shownItems = computed(() => {
@@ -45,6 +48,23 @@ const shownItems = computed(() => {
   return arr
 })
 const filtering = computed(() => !!Number(rsMin.value) || (epsMin.value !== '' && epsMin.value != null))
+const controlStats = computed(() => summarizeWatchlistControls({
+  rsMin: rsMin.value,
+  epsMin: epsMin.value,
+  showTarget: showTarget.value,
+  showTargetTrack: showTargetTrack.value,
+  showHold: showHold.value,
+}))
+
+function resetListControls() {
+  rsMin.value = 0
+  epsQ.value = 4
+  epsMin.value = ''
+  showTarget.value = true
+  showTargetTrack.value = true
+  showHold.value = true
+}
+
 // 手動加入
 const options = ref([])
 const picked = ref(null)
@@ -232,7 +252,7 @@ function pts(row) {
   return (row.breakout?.points || []).map((p) => `${p.label} ${p.date.slice(5)} @${p.price}`).join('　')
 }
 
-// 欄位說明（顯示在頁面供參考）
+// 欄位說明（收納在「欄位說明」抽屜供隨時參考）
 const legend = [
   ['K棒型態', '最新一根 K 棒的陰陽線型態（紅＝偏多、綠＝偏空、灰＝中性）'],
   ['型態', '加入當下命中的波段型態；滑鼠移上顯示關鍵轉折點（底/頸線等）'],
@@ -298,75 +318,172 @@ function downloadXlsx() {
 </script>
 
 <template>
-  <div>
-    <el-tabs v-if="cats.length" v-model="active" type="card" editable
-             @edit="tabsEdit" @tab-change="onTab">
-      <el-tab-pane v-for="c in cats" :key="c.id" :label="`${c.name} (${c.n})`" :name="String(c.id)" />
-    </el-tabs>
-    <el-empty v-else description="尚無分類，先建立第一個分類">
-      <el-button type="primary" @click="addCat">＋ 新增分類</el-button>
-    </el-empty>
+  <div class="watchlist-page">
+    <div v-if="!cats.length" class="empty-card">
+      <el-empty description="尚無分類，先建立第一個分類">
+        <el-button type="primary" @click="addCat">＋ 新增分類</el-button>
+      </el-empty>
+    </div>
 
-    <div v-if="cats.length">
-      <div class="view-bar">
-        <el-radio-group v-model="view">
-          <el-radio-button value="list">清單</el-radio-button>
-          <el-radio-button value="pa">裸K決策</el-radio-button>
-          <el-radio-button value="bk">突破決策</el-radio-button>
-        </el-radio-group>
-        <span v-if="view !== 'list'" class="view-hint">規則同決策頁的「指定個股分析」：只看本分類，不套母體、流動性、證券類別和基本面門檻</span>
-      </div>
+    <template v-else>
+      <!-- 頂部控制卡：分類頁籤 ＋ 檢視模式切換 ＋ 精簡工具列 -->
+      <div class="control-card">
+        <div class="cat-and-view">
+          <el-tabs
+            v-model="active"
+            type="card"
+            editable
+            class="cat-tabs"
+            @edit="tabsEdit"
+            @tab-change="onTab"
+          >
+            <el-tab-pane v-for="c in cats" :key="c.id" :label="`${c.name} (${c.n})`" :name="String(c.id)" />
+          </el-tabs>
 
-      <div v-show="view === 'list'">
-      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0">
-        <el-select v-model="picked" filterable remote :remote-method="remoteSearch" :loading="searching"
-                   placeholder="搜尋代碼/名稱手動加入" style="width: 260px" clearable>
-          <el-option v-for="s in options" :key="s.stock_id" :label="`${s.stock_id} ${s.name}`" :value="s.stock_id" />
-        </el-select>
-        <el-button type="primary" :disabled="!picked" @click="addPicked">加入本分類</el-button>
-        <el-button type="success" :disabled="!shownItems.length" @click="downloadXlsx">⬇ 下載 Excel</el-button>
-        <el-checkbox v-model="showTarget" size="small" label="滿足價/方向" border />
-        <el-checkbox v-model="showTargetTrack" size="small" label="達標/進度" border />
-        <el-checkbox v-model="showHold" size="small" label="進場價/持有報酬" border />
-        <span style="color: #666; font-size: 13px">RS &gt;</span>
-        <el-input-number v-model="rsMin" :min="0" :max="99" :step="5" size="small" controls-position="right" style="width: 110px" />
-        <span style="color: #666; font-size: 13px">近</span>
-        <el-select v-model="epsQ" size="small" style="width: 80px">
-          <el-option label="1 季" :value="1" />
-          <el-option label="2 季" :value="2" />
-          <el-option label="4 季" :value="4" />
-        </el-select>
-        <span style="color: #666; font-size: 13px">每季EPS &gt;</span>
-        <el-input v-model="epsMin" type="number" size="small" placeholder="不限" style="width: 96px" clearable />
-        <el-tag v-if="asOf">資料日 {{ asOf }}</el-tag>
-        <el-tag type="danger" effect="dark">{{ shownItems.length }} 檔<span v-if="filtering"> / 共 {{ items.length }}</span></el-tag>
-        <span style="color: #999; font-size: 12px">即時：價格 / RS / 近3月 / 突破後 / 持有報酬；型態為加入當下快照。點列看 K 線</span>
-      </div>
+          <div class="view-switch">
+            <el-radio-group v-model="view" size="small">
+              <el-radio-button value="list">清單</el-radio-button>
+              <el-radio-button value="pa">裸K決策</el-radio-button>
+              <el-radio-button value="bk">突破決策</el-radio-button>
+            </el-radio-group>
+          </div>
+        </div>
 
-      <el-collapse style="margin-bottom: 8px">
-        <el-collapse-item name="legend">
-          <template #title>
-            <span style="font-weight: 600">📖 欄位說明</span>
-            <span style="color: #999; font-size: 12px; margin-left: 8px">（紅漲綠跌；點開參考各欄意義）</span>
-          </template>
-          <div class="legend-grid">
-            <div v-for="[k, v] in legend" :key="k" class="legend-row">
-              <span class="legend-k">{{ k }}</span>
-              <span class="legend-v">{{ v }}</span>
+        <div v-if="view !== 'list'" class="view-hint">
+          規則同決策頁的「指定個股分析」：只看本分類，不套母體、流動性、證券類別和基本面門檻
+        </div>
+
+        <!-- 清單模式的精簡單排工具列 -->
+        <template v-if="view === 'list'">
+          <div class="list-toolbar">
+            <div class="toolbar-left">
+              <el-select
+                v-model="picked"
+                size="small"
+                filterable
+                remote
+                :remote-method="remoteSearch"
+                :loading="searching"
+                placeholder="搜尋代碼 / 名稱手動加入"
+                style="width: 230px"
+                clearable
+              >
+                <el-option v-for="s in options" :key="s.stock_id" :label="`${s.stock_id} ${s.name}`" :value="s.stock_id" />
+              </el-select>
+              <el-button type="primary" size="small" :disabled="!picked" @click="addPicked">加入本分類</el-button>
+            </div>
+
+            <div class="toolbar-right">
+              <el-button
+                size="small"
+                :type="showControlsDrawer ? 'primary' : 'default'"
+                :plain="showControlsDrawer"
+                @click="showControlsDrawer = !showControlsDrawer"
+              >
+                ⚙ 篩選與顯示欄位{{ controlStats.totalActive ? ` (${controlStats.totalActive})` : '' }} {{ showControlsDrawer ? '▴' : '▾' }}
+              </el-button>
+              <el-button
+                size="small"
+                :type="showLegendDrawer ? 'primary' : 'default'"
+                :plain="showLegendDrawer"
+                @click="showLegendDrawer = !showLegendDrawer"
+              >
+                📖 欄位說明 {{ showLegendDrawer ? '▴' : 'ⓘ' }}
+              </el-button>
+              <el-button size="small" type="success" :disabled="!shownItems.length" @click="downloadXlsx">
+                ⬇ 下載 Excel
+              </el-button>
+              <el-tag v-if="asOf" size="small" effect="plain">資料日 {{ asOf }}</el-tag>
+              <el-tag size="small" type="danger" effect="dark">
+                {{ shownItems.length }} 檔<span v-if="filtering"> / 共 {{ items.length }}</span>
+              </el-tag>
             </div>
           </div>
-        </el-collapse-item>
-      </el-collapse>
 
-      <PatternResultTable :items="shownItems" :loading="loading" :show-target="showTarget" :show-dir="true"
-                          :show-hold="showHold" :show-track="true" :show-target-track="showTargetTrack">
-        <template #action="{ row }">
-          <el-button size="small" text bg circle title="移出自選" @click.stop="removeItem(row)">✕</el-button>
+          <!-- 已啟用篩選提示條（即使抽屜收合也一目了然） -->
+          <div v-if="filtering" class="active-filter-bar">
+            <span class="muted small">已套用篩選：</span>
+            <el-tag v-if="Number(rsMin) > 0" size="small" type="danger" effect="plain" closable @close="rsMin = 0">
+              RS ≥ {{ rsMin }}
+            </el-tag>
+            <el-tag
+              v-if="epsMin !== '' && epsMin != null"
+              size="small"
+              type="warning"
+              effect="plain"
+              closable
+              @close="epsMin = ''"
+            >
+              近 {{ epsQ }} 季每季 EPS ≥ {{ epsMin }}
+            </el-tag>
+            <el-button link type="primary" size="small" @click="resetListControls">重設</el-button>
+          </div>
+
+          <!-- 折疊抽屜 1：篩選與顯示欄位 -->
+          <div v-show="showControlsDrawer" class="drawer-box">
+            <div class="drawer-row">
+              <div class="drawer-group">
+                <span class="drawer-label">顯示欄位</span>
+                <el-checkbox v-model="showTarget" size="small" label="滿足價/方向" border />
+                <el-checkbox v-model="showTargetTrack" size="small" label="達標/進度" border />
+                <el-checkbox v-model="showHold" size="small" label="進場價/持有報酬" border />
+              </div>
+
+              <div class="drawer-group">
+                <span class="drawer-label">快速過濾</span>
+                <span class="field-lbl">RS &gt;</span>
+                <el-input-number v-model="rsMin" :min="0" :max="99" :step="5" size="small" controls-position="right" style="width: 102px" />
+                <span class="field-lbl">近</span>
+                <el-select v-model="epsQ" size="small" style="width: 78px">
+                  <el-option label="1 季" :value="1" />
+                  <el-option label="2 季" :value="2" />
+                  <el-option label="4 季" :value="4" />
+                </el-select>
+                <span class="field-lbl">每季EPS &gt;</span>
+                <el-input v-model="epsMin" type="number" size="small" placeholder="不限" style="width: 88px" clearable />
+                <el-button link type="primary" size="small" @click="resetListControls">重設預設</el-button>
+              </div>
+            </div>
+            <div class="muted small">
+              即時：價格 / RS / 近3月 / 突破後 / 持有報酬；型態為加入當下快照。點列看 K 線
+            </div>
+          </div>
+
+          <!-- 折疊抽屜 2：欄位說明（修正字級為易讀 13px） -->
+          <div v-show="showLegendDrawer" class="drawer-box">
+            <div class="legend-head">
+              <b>📖 欄位說明（紅漲綠跌）</b>
+              <el-button link type="primary" size="small" @click="showLegendDrawer = false">收合</el-button>
+            </div>
+            <div class="legend-grid">
+              <div v-for="[k, v] in legend" :key="k" class="legend-row">
+                <span class="legend-k">{{ k }}</span>
+                <span class="legend-v">{{ v }}</span>
+              </div>
+            </div>
+          </div>
         </template>
-      </PatternResultTable>
       </div>
 
-      <div v-if="view === 'pa'">
+      <!-- 清單主表 -->
+      <div v-show="view === 'list'" class="table-card">
+        <PatternResultTable
+          :items="shownItems"
+          :loading="loading"
+          :show-target="showTarget"
+          :show-dir="true"
+          :show-hold="showHold"
+          :show-track="true"
+          :show-target-track="showTargetTrack"
+        >
+          <template #action="{ row }">
+            <el-button size="small" text bg circle title="移出自選" @click.stop="removeItem(row)">✕</el-button>
+          </template>
+        </PatternResultTable>
+      </div>
+
+      <!-- 裸K決策檢視 -->
+      <div v-if="view === 'pa'" class="table-card">
         <div class="dec-bar">
           <el-select v-model="paLookback" size="small" style="width: 125px">
             <el-option label="近 3 根訊號" :value="3" />
@@ -383,10 +500,20 @@ function downloadXlsx() {
             <el-option label="空方" value="bear" />
           </el-select>
           <el-button size="small" :loading="pa.loading" @click="loadPa(true)">重新計算</el-button>
-          <el-tag v-for="(t, k) in PA_TAGS" :key="k" :type="t.type" :effect="paPick === k ? 'dark' : 'plain'"
-                  class="pick" @click="paPick = paPick === k ? '' : k">{{ t.label }} {{ paCount[k] }}</el-tag>
-          <el-tag v-if="pa.asOf">資料日 {{ pa.asOf }}</el-tag>
-          <el-tag type="danger" effect="dark">{{ paRows.length }} 檔<span v-if="paRows.length !== pa.items.length"> / 共 {{ pa.items.length }}</span></el-tag>
+          <el-tag
+            v-for="(t, k) in PA_TAGS"
+            :key="k"
+            :type="t.type"
+            :effect="paPick === k ? 'dark' : 'plain'"
+            class="pick"
+            @click="paPick = paPick === k ? '' : k"
+          >
+            {{ t.label }} {{ paCount[k] }}
+          </el-tag>
+          <el-tag v-if="pa.asOf" size="small" effect="plain">資料日 {{ pa.asOf }}</el-tag>
+          <el-tag size="small" type="danger" effect="dark">
+            {{ paRows.length }} 檔<span v-if="paRows.length !== pa.items.length"> / 共 {{ pa.items.length }}</span>
+          </el-tag>
         </div>
         <el-alert v-if="paBear.n" type="warning" :closable="false" show-icon class="bear-alert">
           <template #title>
@@ -397,8 +524,13 @@ function downloadXlsx() {
           </template>
           只算決策不是「略過」的；持有的話可以當減碼、停利的提醒，還沒買的先別進場。
         </el-alert>
-        <PriceActionTable :items="paRows" :loading="pa.loading" empty-text="沒有符合條件的股票"
-                          no-chart-text="近 10 日沒有" action-label="操作">
+        <PriceActionTable
+          :items="paRows"
+          :loading="pa.loading"
+          empty-text="沒有符合條件的股票"
+          no-chart-text="近 10 日沒有"
+          action-label="操作"
+        >
           <template #action="{ row }">
             <el-button size="small" text bg circle title="移出自選" @click.stop="removeDecisionRow(row)">✕</el-button>
           </template>
@@ -406,7 +538,8 @@ function downloadXlsx() {
         <PriceActionGuide watchlist />
       </div>
 
-      <div v-if="view === 'bk'">
+      <!-- 突破決策檢視 -->
+      <div v-if="view === 'bk'" class="table-card">
         <div class="dec-bar">
           <el-select v-model="bkRecent" size="small" style="width: 112px">
             <el-option label="近 3 日" :value="3" />
@@ -414,10 +547,20 @@ function downloadXlsx() {
             <el-option label="近 1 月" :value="20" />
           </el-select>
           <el-button size="small" :loading="bk.loading" @click="loadBk(true)">重新計算</el-button>
-          <el-tag v-for="(t, k) in BK_TAGS" :key="k" :type="t.type" :effect="bkPick === k ? 'dark' : 'plain'"
-                  class="pick" @click="bkPick = bkPick === k ? '' : k">{{ t.label }} {{ bkCount[k] }}</el-tag>
-          <el-tag v-if="bk.asOf">資料日 {{ bk.asOf }}</el-tag>
-          <el-tag type="danger" effect="dark">{{ bkRows.length }} 檔<span v-if="bkRows.length !== bk.items.length"> / 共 {{ bk.items.length }}</span></el-tag>
+          <el-tag
+            v-for="(t, k) in BK_TAGS"
+            :key="k"
+            :type="t.type"
+            :effect="bkPick === k ? 'dark' : 'plain'"
+            class="pick"
+            @click="bkPick = bkPick === k ? '' : k"
+          >
+            {{ t.label }} {{ bkCount[k] }}
+          </el-tag>
+          <el-tag v-if="bk.asOf" size="small" effect="plain">資料日 {{ bk.asOf }}</el-tag>
+          <el-tag size="small" type="danger" effect="dark">
+            {{ bkRows.length }} 檔<span v-if="bkRows.length !== bk.items.length"> / 共 {{ bk.items.length }}</span>
+          </el-tag>
         </div>
         <BreakoutDecisionTable :items="bkRows" :loading="bk.loading" empty-text="沒有符合條件的股票" action-label="操作">
           <template #action="{ row }">
@@ -426,35 +569,175 @@ function downloadXlsx() {
         </BreakoutDecisionTable>
         <BreakoutDecisionGuide watchlist />
       </div>
-    </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
-.view-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 4px; }
-.view-hint { color: #909399; font-size: 12px; }
-.dec-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
-.bear-alert { margin-bottom: 8px; }
-.bear-btn { margin-left: 8px; }
-.pick { cursor: pointer; }
+.watchlist-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.empty-card,
+.control-card,
+.table-card {
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.control-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cat-and-view {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cat-tabs {
+  flex: 1 1 auto;
+  min-width: 240px;
+}
+
+.cat-tabs :deep(.el-tabs__header) {
+  margin: 0;
+}
+
+.view-switch {
+  flex: 0 0 auto;
+}
+
+.view-hint {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.active-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.drawer-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--el-fill-color-lighter);
+  border: 1px solid var(--el-border-color-lighter);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.drawer-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.drawer-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el-text-color-regular);
+}
+
+.field-lbl {
+  color: var(--el-text-color-regular);
+  font-size: 12px;
+}
+
+.legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
 .legend-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(560px, 1fr));
-  gap: 8px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 6px 20px;
 }
+
 .legend-row {
   display: flex;
   gap: 8px;
-  font-size: 24px;
+  font-size: 13px;
   line-height: 1.5;
 }
+
 .legend-k {
-  flex: 0 0 184px;
+  flex: 0 0 112px;
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
 }
+
 .legend-v {
   flex: 1;
-  color: #666;
+  color: var(--el-text-color-regular);
+}
+
+.dec-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.bear-alert {
+  margin-bottom: 10px;
+}
+
+.bear-btn {
+  margin-left: 8px;
+}
+
+.pick {
+  cursor: pointer;
+}
+
+.muted {
+  color: #909399;
+}
+
+.small {
+  font-size: 12px;
 }
 </style>
