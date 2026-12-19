@@ -53,10 +53,16 @@ const scoreOf = (row) => row.decision?.score ?? -1
         <span v-else class="muted">—</span>
       </template>
     </el-table-column>
-    <el-table-column label="股票" width="150" fixed>
+    <el-table-column label="股票" width="160" fixed>
       <template #default="{ row }">
         <router-link :to="`/stock/${row.stock_id}`" class="stock-link">{{ row.stock_id }} {{ row.name }}</router-link>
         <div class="muted small">{{ row.industry || '—' }}</div>
+        <div v-if="row.display_themes?.length" style="margin-top: 2px">
+          <el-tag v-for="t in row.display_themes.slice(0, 2)" :key="t.code" size="small"
+                  :type="t.layer === 3 ? 'danger' : 'info'" effect="plain" style="margin: 1px 2px 0 0" :title="t.full_name">
+            {{ t.name }}
+          </el-tag>
+        </div>
       </template>
     </el-table-column>
     <el-table-column label="訊號" min-width="175">

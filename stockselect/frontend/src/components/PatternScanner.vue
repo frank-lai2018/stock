@@ -5,6 +5,8 @@ import * as XLSX from 'xlsx'
 import { getBreakoutPatterns, screenBreakout } from '../api'
 import PatternResultTable from './PatternResultTable.vue'
 import WatchlistAddButton from './WatchlistAddButton.vue'
+import ResultThemeFilter from './ResultThemeFilter.vue'
+import { filterItemsByThemes } from '../utils/resultThemes'
 
 const props = defineProps({
   group: { type: String, required: true },        // 初始群組 bottom / continuation / top
@@ -33,12 +35,13 @@ const epsQ = ref(4)                                 // EPS 過濾看幾季（1/2
 const epsMin = ref('')                              // 近 epsQ 季「每季」EPS 門檻（空=不過濾）
 const accel = ref('')                               // 盈餘加速：qoq / yoy / both / ''=不過濾
 const items = ref([])
+const themeCodes = ref([])
 const count = ref(0)
 const asOf = ref('')
 const loading = ref(false)
 
-// 前端即時過濾：RS ≥ rsMin、盈餘加速、且近 epsQ 季「每季」EPS ≥ epsMin
-const shownItems = computed(() => {
+// 前端即時過濾：RS ≥ rsMin、盈餘加速、近 epsQ 季「每季」EPS ≥ epsMin、以及族群過濾
+const preThemeItems = computed(() => {
   const rs = Number(rsMin.value) || 0
   const em = (epsMin.value === '' || epsMin.value == null) ? null : Number(epsMin.value)
   const nq = Number(epsQ.value) || 4
@@ -55,8 +58,9 @@ const shownItems = computed(() => {
   }
   return arr
 })
+const shownItems = computed(() => filterItemsByThemes(preThemeItems.value, themeCodes.value))
 const filtering = computed(() => !!Number(rsMin.value) || !!accel.value
-  || (epsMin.value !== '' && epsMin.value != null))
+  || (epsMin.value !== '' && epsMin.value != null) || themeCodes.value.length > 0)
 
 async function loadCatalog() {
   try {
@@ -78,7 +82,7 @@ async function run() {
   try {
     const params = {
       pattern: pattern.value, group: curGroup.value,
-      security_type: secType.value, mode: props.mode,
+      security_type: secType.value, mode: props.mode, limit: 300,
     }
     if (isNear) params.near_band = band.value
     else params.recent = recentSel.value
@@ -139,6 +143,7 @@ function downloadXlsx() {
     ['股價', (r) => r.close],
     ['近3月%', (r) => (r.ret_3m == null ? '' : Number((r.ret_3m * 100).toFixed(2)))],
     ['產業', (r) => r.industry],
+    ['題材族群', (r) => (r.display_themes || []).map((t) => t.name).join('、')],
     ['關鍵點', (r) => pts(r)],
   ]
   const aoa = [cols.map((c) => c[0])]
@@ -212,6 +217,8 @@ function downloadXlsx() {
         </span>
       </div>
     </el-card>
+
+    <ResultThemeFilter v-if="items.length" v-model="themeCodes" :items="preThemeItems" :filtered-count="shownItems.length" />
 
     <el-collapse style="margin-bottom: 8px">
       <el-collapse-item name="legend">

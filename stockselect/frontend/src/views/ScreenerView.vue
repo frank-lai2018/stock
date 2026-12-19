@@ -1,21 +1,25 @@
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import * as XLSX from 'xlsx'
 import { getStrategies, runScreen } from '../api'
 import FilterPanel from '../components/FilterPanel.vue'
 import ResultTable from '../components/ResultTable.vue'
+import ResultThemeFilter from '../components/ResultThemeFilter.vue'
+import { filterItemsByThemes } from '../utils/resultThemes'
 
 const filters = reactive({ in_universe: true, security_type: '' })
 const sort = ref('ret_3m')
-const limit = ref(50)
+const limit = ref(100)
 const strategies = ref({})
 const items = ref([])
+const themeCodes = ref([])
 const count = ref(0)
 const asOf = ref('')
 const loading = ref(false)
 const appliedKey = ref('')
 const appliedTag = ref('')
+const shownItems = computed(() => filterItemsByThemes(items.value, themeCodes.value))
 
 // 策略 tag 顯示名對應（其他未列者顯示策略原名）
 const TAG_LABELS = { minervini: 'VCP口袋名單' }
@@ -59,14 +63,15 @@ function resetFilters() {
   for (const k in filters) delete filters[k]
   filters.in_universe = true
   filters.security_type = ''
+  themeCodes.value = []
   sort.value = 'ret_3m'
-  limit.value = 50
+  limit.value = 100
   appliedKey.value = ''
   appliedTag.value = ''
 }
 
 const EXPORT_COLS = [
-  ['stock_id', '代碼'], ['name', '名稱'], ['industry', '產業'],
+  ['stock_id', '代碼'], ['name', '名稱'], ['industry', '產業'], ['display_themes', '題材族群', 'themes'],
   ['security_type', '類別'], ['rs_rating', 'RS評等'],
   ['ret_3m', '近3月%', 'pct'], ['ret_12_1', '12-1動能%', 'pct'],
   ['roe', 'ROE'], ['per', 'PER'], ['dividend_yield', '殖利率%'], ['rev_yoy', '營收YoY%'],
@@ -81,6 +86,7 @@ function cell(row, key, fmt) {
   if (fmt === 'pct') return v == null ? '' : (Number(v) * 100).toFixed(2)
   if (fmt === 'bool') return v ? '是' : ''
   if (fmt === 'pats') return (v || []).map((p) => p.name).join('、')
+  if (fmt === 'themes') return (v || []).map((t) => t.name).join('、')
   return v == null ? '' : v
 }
 function csvEscape(s) {
@@ -91,9 +97,9 @@ function fname(ext) {
   return `screen_${(asOf.value || '').replace(/-/g, '') || 'result'}.${ext}`
 }
 function download() {
-  if (!items.value.length) return ElMessage.warning('目前沒有結果可下載')
+  if (!shownItems.value.length) return ElMessage.warning('目前沒有結果可下載')
   const header = EXPORT_COLS.map((c) => c[1]).join(',')
-  const lines = items.value.map((r) => EXPORT_COLS.map((c) => csvEscape(cell(r, c[0], c[2]))).join(','))
+  const lines = shownItems.value.map((r) => EXPORT_COLS.map((c) => csvEscape(cell(r, c[0], c[2]))).join(','))
   const csv = '\ufeff' + [header, ...lines].join('\r\n')
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
@@ -103,9 +109,9 @@ function download() {
   URL.revokeObjectURL(url)
 }
 function downloadXlsx() {
-  if (!items.value.length) return ElMessage.warning('目前沒有結果可下載')
+  if (!shownItems.value.length) return ElMessage.warning('目前沒有結果可下載')
   const aoa = [EXPORT_COLS.map((c) => c[1])]
-  for (const r of items.value) {
+  for (const r of shownItems.value) {
     aoa.push(EXPORT_COLS.map((c) => {
       const v = cell(r, c[0], c[2])
       return (c[2] === 'pct' || ['rs_rating', 'roe', 'per', 'dividend_yield', 'rev_yoy',
@@ -152,17 +158,21 @@ function applyStrategy(key) {
       <div class="results-bar">
         <div class="bar-left">
           <el-tag v-if="asOf" size="small" type="info" effect="plain">資料日 {{ asOf }}</el-tag>
-          <el-tag type="success" size="small">符合 {{ count }} 檔</el-tag>
+          <el-tag type="success" size="small">
+            符合 {{ shownItems.length }} 檔<template v-if="themeCodes.length"> / 共 {{ count }}</template>
+          </el-tag>
           <el-tag v-if="appliedTag" type="danger" effect="dark" size="small">{{ appliedTag }}</el-tag>
           <span class="muted">點任一列看個股 K 線</span>
         </div>
         <div class="bar-right">
-          <el-button size="small" type="success" plain :disabled="!items.length" @click="downloadXlsx">⬇ 下載 Excel</el-button>
-          <el-button size="small" :disabled="!items.length" @click="download">⬇ CSV</el-button>
+          <el-button size="small" type="success" plain :disabled="!shownItems.length" @click="downloadXlsx">⬇ 下載 Excel</el-button>
+          <el-button size="small" :disabled="!shownItems.length" @click="download">⬇ CSV</el-button>
         </div>
       </div>
 
-      <ResultTable :items="items" :loading="loading" selectable />
+      <ResultThemeFilter v-if="items.length" v-model="themeCodes" :items="items" :filtered-count="shownItems.length" />
+
+      <ResultTable :items="shownItems" :loading="loading" selectable />
     </section>
   </div>
 </template>

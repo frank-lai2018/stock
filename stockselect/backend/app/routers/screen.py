@@ -3,7 +3,7 @@ import contextlib
 
 from fastapi import APIRouter, HTTPException
 
-from .. import db, patterns, swings, wave_cost
+from .. import db, decision_themes, patterns, swings, wave_cost
 from ..breakout_rank import score_breakout
 from ..filters import SORT_WHITELIST, build_where
 from ..growth import fundamental_trends, passes
@@ -222,6 +222,7 @@ def screen(req: ScreenRequest):
     rows = db.query(sql, params)
     _attach_last_pattern(rows)
     _attach_wave_cost(rows)
+    decision_themes.attach_item_themes(rows)
     as_of = rows[0]["as_of_date"].isoformat() if rows and rows[0].get("as_of_date") else None
     return {"count": len(rows), "as_of": as_of, "items": rows}
 
@@ -243,7 +244,7 @@ GROWTH_SORTS = {
 
 @router.get("/screen/growth")
 def growth(sort: str = "eps_yoy", desc: bool = True, security_type: str = "", industry: str = "",
-           min_amt: int = 20000000, accel: str = "", limit: int = 100):
+           min_amt: int = 20000000, accel: str = "", theme_codes: str = "", limit: int = 300):
     """財報成長排行榜：依 EPS 年增/季增、三率變化等排名（資料源 mv_stock_snapshot）。
 
     accel：qoq＝只看連兩季 EPS 季增；yoy＝只看 EPS 年增率逐季擴大；both＝兩者皆是；空＝不過濾。
@@ -251,7 +252,17 @@ def growth(sort: str = "eps_yoy", desc: bool = True, security_type: str = "", in
     if sort not in GROWTH_SORTS:
         raise HTTPException(400, f"不支援的排序：{sort}")
     cond = ["in_universe = true", "amt20 >= %(amt)s", f"{sort} IS NOT NULL"]
-    params = {"amt": max(0, int(min_amt)), "n": max(1, min(int(limit), 300))}
+    params = {"amt": max(0, int(min_amt)), "n": max(1, min(int(limit), 800))}
+    if theme_codes.strip():
+        tcodes = list(decision_themes.parse_codes(theme_codes))
+        if tcodes:
+            cond.append(
+                "stock_id IN (SELECT st.stock_id FROM stock_theme st JOIN theme t USING (theme_id) "
+                "WHERE (t.code = ANY(%(tcodes)s) OR t.parent_code = ANY(%(tcodes)s)) AND t.is_active "
+                "AND st.valid_to IS NULL AND ((t.layer = 2 AND st.status = 'confirmed') "
+                "OR (t.layer = 3 AND st.status IN ('confirmed', 'seed'))))"
+            )
+            params["tcodes"] = tcodes
     if security_type in ("stock", "etf"):
         cond.append("security_type = %(st)s")
         params["st"] = security_type
@@ -269,6 +280,7 @@ def growth(sort: str = "eps_yoy", desc: bool = True, security_type: str = "", in
         "  per, per_pctile, per_med3y, as_of_date "
         f"FROM mv_stock_snapshot WHERE {' AND '.join(cond)} "
         f"ORDER BY {sort} {'DESC' if desc else 'ASC'} NULLS LAST LIMIT %(n)s", params)
+    decision_themes.attach_item_themes(rows)
     as_of = rows[0]["as_of_date"].isoformat() if rows and rows[0].get("as_of_date") else None
     return {"count": len(rows), "as_of": as_of, "sorts": GROWTH_SORTS, "items": rows}
 
@@ -318,6 +330,7 @@ def backtest_events(pattern: str, limit: int = 200):
         {"p": pattern, "n": lim})
     for r in rows:
         r["trigger_date"] = r["trigger_date"].isoformat() if r["trigger_date"] else None
+    decision_themes.attach_item_themes(rows)
     return {"pattern": pattern, "pattern_name": swings.PATTERN_NAMES.get(pattern, pattern),
             "count": len(rows), "items": rows}
 
@@ -426,6 +439,7 @@ def pattern_breakout(pattern: str = "all", group: str = "bottom", limit: int = 1
     out = out[:max(1, min(int(limit), 500))]
     _attach_last_pattern(out)
     _attach_recent_eps(out)                           # 近 4 季 EPS（供前端「每季 EPS >」過濾）
+    decision_themes.attach_item_themes(out)
     first_snap = next(iter(snap.values()), {})
     as_of_date = out[0].get("as_of_date") if out else first_snap.get("as_of_date")
     as_of = as_of_date.isoformat() if as_of_date else None

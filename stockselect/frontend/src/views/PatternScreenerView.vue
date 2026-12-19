@@ -5,11 +5,14 @@ import { ElMessage } from 'element-plus'
 import { getPatterns, screenPattern } from '../api'
 import WatchlistAddButton from '../components/WatchlistAddButton.vue'
 import WatchlistBatchAdd from '../components/WatchlistBatchAdd.vue'
+import ResultThemeFilter from '../components/ResultThemeFilter.vue'
+import { filterItemsByThemes } from '../utils/resultThemes'
 
 const router = useRouter()
 const cat = ref([])
 const pattern = ref('')
 const items = ref([])
+const themeCodes = ref([])
 const name = ref('')
 const loading = ref(false)
 const rsMin = ref(0)                                // RS 過濾（只顯示 RS ≥ 此值；0=不過濾）
@@ -21,8 +24,8 @@ const selected = ref([])
 function onSel(rows) { selected.value = rows }
 function clearSel() { tableRef.value?.clearSelection(); selected.value = [] }
 
-// 前端即時過濾：RS ≥ rsMin，且近 epsQ 季「每季」EPS ≥ epsMin
-const shownItems = computed(() => {
+// 前端即時過濾：RS ≥ rsMin、盈餘加速、近 epsQ 季「每季」EPS ≥ epsMin、以及族群過濾
+const preThemeItems = computed(() => {
   const rs = Number(rsMin.value) || 0
   const em = (epsMin.value === '' || epsMin.value == null) ? null : Number(epsMin.value)
   const nq = Number(epsQ.value) || 4
@@ -39,8 +42,9 @@ const shownItems = computed(() => {
   }
   return arr
 })
+const shownItems = computed(() => filterItemsByThemes(preThemeItems.value, themeCodes.value))
 const filtering = computed(() => !!Number(rsMin.value) || !!accel.value
-  || (epsMin.value !== '' && epsMin.value != null))
+  || (epsMin.value !== '' && epsMin.value != null) || themeCodes.value.length > 0)
 
 const dirColor = { bull: '#EA4C4C', bear: '#3F9E5A', neutral: '#909399' }
 const dirText = { bull: '偏多', bear: '偏空', neutral: '中性' }
@@ -64,7 +68,7 @@ async function run() {
   if (!pattern.value) return
   loading.value = true
   try {
-    const res = await screenPattern(pattern.value, 150)
+    const res = await screenPattern(pattern.value, 300)
     items.value = res.items
     name.value = res.name
   } catch (e) {
@@ -111,6 +115,8 @@ function go(row, column) {
       </div>
     </el-card>
 
+    <ResultThemeFilter v-if="items.length" v-model="themeCodes" :items="preThemeItems" :filtered-count="shownItems.length" />
+
     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px">
       <el-tag>「{{ name }}」符合 {{ shownItems.length }} 檔<span v-if="filtering"> / 共 {{ items.length }}</span></el-tag>
       <template v-if="selected.length">
@@ -125,6 +131,14 @@ function go(row, column) {
       <el-table-column prop="stock_id" label="代碼" width="80" />
       <el-table-column prop="name" label="名稱" width="120" />
       <el-table-column prop="industry" label="產業" width="130" show-overflow-tooltip />
+      <el-table-column label="題材族群" width="150">
+        <template #default="{ row }">
+          <el-tag v-for="t in (row.display_themes || []).slice(0, 3)" :key="t.code" size="small"
+                  :type="t.layer === 3 ? 'danger' : 'info'" effect="plain" style="margin: 1px 2px" :title="t.full_name">
+            {{ t.name }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="收盤" width="90"><template #default="{ row }">{{ row.close }}</template></el-table-column>
       <el-table-column label="近1月" width="90"><template #default="{ row }">
         <span :style="{ color: row.ret_1m >= 0 ? '#EA4C4C' : '#3F9E5A' }">{{ pct(row.ret_1m) }}</span>

@@ -4,9 +4,12 @@ import { ElMessage } from 'element-plus'
 import { getBreakoutPatterns, getBreakoutRanking } from '../api'
 import BreakoutDecisionTable, { STATUS } from '../components/BreakoutDecisionTable.vue'
 import BreakoutDecisionGuide from '../components/BreakoutDecisionGuide.vue'
+import ResultThemeFilter from '../components/ResultThemeFilter.vue'
+import { filterItemsByThemes } from '../utils/resultThemes'
 
 const loading = ref(false)
 const items = ref([])
+const themeCodes = ref([])
 const asOf = ref('')
 const method = ref('')
 const stockIdInput = ref('')
@@ -27,15 +30,20 @@ const revenueMonthStreak = ref(0)
 const revenueQuarterStreak = ref(0)
 const grossMarginQuarterStreak = ref(0)
 
-const shown = computed(() => items.value.filter((r) => {
+const scoreFiltered = computed(() => items.value.filter((r) => {
   const d = r.decision || {}
-  return d.score >= Number(minScore.value || 0) && (!status.value || d.status === status.value)
+  return d.score >= Number(minScore.value || 0)
+}))
+const themeFiltered = computed(() => filterItemsByThemes(scoreFiltered.value, themeCodes.value))
+const shown = computed(() => themeFiltered.value.filter((r) => {
+  const d = r.decision || {}
+  return !status.value || d.status === status.value
 }))
 
 const summary = computed(() => ({
-  priority: shown.value.filter((r) => r.decision?.status === 'priority').length,
-  watch: shown.value.filter((r) => r.decision?.status === 'watch').length,
-  skip: shown.value.filter((r) => r.decision?.status === 'skip').length,
+  priority: themeFiltered.value.filter((r) => r.decision?.status === 'priority').length,
+  watch: themeFiltered.value.filter((r) => r.decision?.status === 'watch').length,
+  skip: themeFiltered.value.filter((r) => r.decision?.status === 'skip').length,
 }))
 
 async function load() {
@@ -167,6 +175,8 @@ onMounted(async () => {
         <el-button type="primary" :loading="loading" @click="load">套用條件</el-button>
       </div>
     </el-card>
+
+    <ResultThemeFilter v-if="items.length && !analysisStockId" v-model="themeCodes" :items="scoreFiltered" :filtered-count="shown.length" />
 
     <div class="summary-grid">
       <el-card shadow="never" class="summary priority" @click="status = status === 'priority' ? '' : 'priority'">

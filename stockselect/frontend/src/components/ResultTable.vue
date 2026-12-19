@@ -52,6 +52,21 @@ function go(row, column) {
       </template>
     </el-table-column>
     <el-table-column prop="industry" label="產業" width="120" show-overflow-tooltip />
+    <el-table-column label="題材族群" width="150">
+      <template #default="{ row }">
+        <el-tag
+          v-for="t in (row.display_themes || []).slice(0, 3)"
+          :key="t.code"
+          size="small"
+          :type="t.layer === 3 ? 'danger' : 'info'"
+          effect="plain"
+          style="margin: 1px 2px"
+          :title="t.full_name"
+        >
+          {{ t.name }}
+        </el-tag>
+      </template>
+    </el-table-column>
     <el-table-column label="RS評等" width="90" :sort-method="cmp('rs_rating')" sortable>
       <template #default="{ row }">
         <b v-if="row.rs_rating != null"

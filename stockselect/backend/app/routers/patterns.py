@@ -1,7 +1,7 @@
 """K 棒型態 API：型態目錄 + 型態選股。"""
 from fastapi import APIRouter, HTTPException
 
-from .. import db, patterns, price_action, swings
+from .. import db, decision_themes, patterns, price_action, swings
 from ..growth import fundamental_trends, passes
 from .screen import _attach_recent_eps, _split_ids
 
@@ -36,6 +36,7 @@ def screen_pattern(pattern: str, limit: int = 100):
         "ORDER BY amt20 DESC NULLS LAST LIMIT %(n)s",
         {"ids": matches, "n": n})
     _attach_recent_eps(snap)                          # 近 4 季 EPS（供前端「每季 EPS >」過濾）
+    decision_themes.attach_item_themes(snap)
     return {"pattern": pattern, "name": patterns.CATALOG[pattern][0], "count": len(snap), "items": snap}
 
 
@@ -121,6 +122,7 @@ def screen_price_action(security_type: str = "stock", min_amt: int = 20000000,
     out.sort(key=lambda r: (cr[r["decision"]["conclusion"]], r["decision"]["score"],
                             r.get("amt20") or 0), reverse=True)
     out = out[:max(1, min(int(limit), 500))]
+    decision_themes.attach_item_themes(out)
     summary = {k: sum(1 for r in out if r["decision"]["conclusion"] == k)
                for k in ("priority", "waiting", "watch", "skip")}
     first_snap = next(iter(snap.values()), {})

@@ -1,12 +1,14 @@
 <script setup>
 // 財報成長排行榜：EPS 年增/季增、三率變化排名，可只看「盈餘加速」
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import * as XLSX from 'xlsx'
 import { getGrowthRank, getIndustries } from '../api'
 import WatchlistAddButton from '../components/WatchlistAddButton.vue'
 import WatchlistBatchAdd from '../components/WatchlistBatchAdd.vue'
+import ResultThemeFilter from '../components/ResultThemeFilter.vue'
+import { filterItemsByThemes } from '../utils/resultThemes'
 
 const router = useRouter()
 const sortKey = ref('eps_yoy')
@@ -16,6 +18,8 @@ const industry = ref('')
 const industries = ref([])
 const minAmt = ref(20000000)
 const items = ref([])
+const themeCodes = ref([])
+const shownItems = computed(() => filterItemsByThemes(items.value, themeCodes.value))
 const sorts = ref({})
 const asOf = ref('')
 const loading = ref(false)
@@ -37,7 +41,7 @@ async function run() {
   try {
     const res = await getGrowthRank({
       sort: sortKey.value, accel: accel.value, security_type: secType.value,
-      industry: industry.value, min_amt: minAmt.value, limit: 150,
+      industry: industry.value, min_amt: minAmt.value, limit: 500,
     })
     items.value = res.items
     sorts.value = res.sorts
@@ -59,9 +63,10 @@ function go(row, column) {
 }
 
 function downloadXlsx() {
-  if (!items.value.length) return ElMessage.warning('目前沒有結果可下載')
+  if (!shownItems.value.length) return ElMessage.warning('目前沒有結果可下載')
   const cols = [
     ['代碼', (r) => r.stock_id], ['名稱', (r) => r.name], ['產業', (r) => r.industry],
+    ['題材族群', (r) => (r.display_themes || []).map((t) => t.name).join('、')],
     ['股價', (r) => r.close], ['RS', (r) => r.rs_rating],
     ['EPS', (r) => r.eps], ['近四季EPS', (r) => r.eps_ttm],
     ['EPS年增%', (r) => r.eps_yoy], ['EPS季增%', (r) => r.eps_qoq],
@@ -72,7 +77,7 @@ function downloadXlsx() {
     ['盈餘加速', (r) => (r.eps_accel ? 'Y' : '')], ['年增加速', (r) => (r.eps_yoy_accel ? 'Y' : '')],
   ]
   const aoa = [cols.map((c) => c[0])]
-  for (const r of items.value) aoa.push(cols.map((c) => { const v = c[1](r); return v == null ? '' : v }))
+  for (const r of shownItems.value) aoa.push(cols.map((c) => { const v = c[1](r); return v == null ? '' : v }))
   const ws = XLSX.utils.aoa_to_sheet(aoa)
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, '財報成長')
@@ -112,14 +117,18 @@ function downloadXlsx() {
           <el-option label="1 億" :value="100000000" />
         </el-select>
         <el-button type="primary" @click="run">查詢</el-button>
-        <el-button size="small" type="success" :disabled="!items.length" @click="downloadXlsx">⬇ 下載 Excel</el-button>
+        <el-button size="small" type="success" :disabled="!shownItems.length" @click="downloadXlsx">⬇ 下載 Excel</el-button>
         <el-tag v-if="asOf">資料日 {{ asOf }}</el-tag>
-        <el-tag type="danger" effect="dark">{{ items.length }} 檔</el-tag>
+        <el-tag type="danger" effect="dark">
+          {{ shownItems.length }} 檔<template v-if="themeCodes.length"> / 共 {{ items.length }}</template>
+        </el-tag>
         <span style="color: #999; font-size: 12px">
           成長率分母取絕對值（由虧轉盈也算得出來），基期極小時倍數會很誇張，請搭配 EPS 絕對值一起看
         </span>
       </div>
     </el-card>
+
+    <ResultThemeFilter v-if="items.length" v-model="themeCodes" :items="items" :filtered-count="shownItems.length" />
 
     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px">
       <template v-if="selected.length">
@@ -129,12 +138,20 @@ function downloadXlsx() {
       </template>
     </div>
 
-    <el-table ref="tableRef" :data="items" v-loading="loading" stripe style="cursor: pointer"
+    <el-table ref="tableRef" :data="shownItems" v-loading="loading" stripe style="cursor: pointer"
               @row-click="go" @selection-change="onSel">
       <el-table-column type="selection" width="42" fixed />
       <el-table-column prop="stock_id" label="代碼" width="80" fixed />
       <el-table-column prop="name" label="名稱" width="110" fixed />
       <el-table-column prop="industry" label="產業" width="120" show-overflow-tooltip />
+      <el-table-column label="題材族群" width="150">
+        <template #default="{ row }">
+          <el-tag v-for="t in (row.display_themes || []).slice(0, 3)" :key="t.code" size="small"
+                  :type="t.layer === 3 ? 'danger' : 'info'" effect="plain" style="margin: 1px 2px" :title="t.full_name">
+            {{ t.name }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="股價" width="80" align="right"><template #default="{ row }">{{ row.close }}</template></el-table-column>
       <el-table-column prop="rs_rating" label="RS" width="64" align="right" sortable />
       <el-table-column label="EPS" width="76" align="right"><template #default="{ row }">{{ row.eps ?? '—' }}</template></el-table-column>

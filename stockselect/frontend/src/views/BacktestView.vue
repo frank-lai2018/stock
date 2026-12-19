@@ -5,6 +5,8 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getPatternBacktest, getPatternBacktestEvents } from '../api'
+import ResultThemeFilter from '../components/ResultThemeFilter.vue'
+import { filterItemsByThemes } from '../utils/resultThemes'
 
 const router = useRouter()
 const data = ref({ items: [], horizons: [], computed_at: null })
@@ -15,9 +17,12 @@ const loading = ref(false)
 const evDlg = ref(false)
 const evLoading = ref(false)
 const evData = ref({ pattern_name: '', items: [] })
+const evThemeCodes = ref([])
+const shownEvents = computed(() => filterItemsByThemes(evData.value.items || [], evThemeCodes.value))
 async function openEvents(row) {
   evDlg.value = true
   evLoading.value = true
+  evThemeCodes.value = []
   evData.value = { pattern_name: row.pattern_name, items: [] }
   try {
     evData.value = await getPatternBacktestEvents(row.pattern, 300)
@@ -115,15 +120,24 @@ onMounted(load)
       </template>
     </el-table>
 
-    <el-dialog v-model="evDlg" :title="`${evData.pattern_name}　歷史突破事件（近 ${evData.items?.length || 0} 筆）`"
-               width="80%" top="6vh">
+    <el-dialog v-model="evDlg" :title="`${evData.pattern_name}　歷史突破事件（顯示 ${shownEvents.length} / 共 ${evData.items?.length || 0} 筆）`"
+               width="82%" top="5vh">
+      <ResultThemeFilter v-if="evData.items?.length" v-model="evThemeCodes" :items="evData.items" :filtered-count="shownEvents.length" />
       <span style="color: #999; font-size: 12px">
         報酬為方向調整後淨值（底部/多方漲為正、頭部/空方跌為正；已扣成本+停損）。點列看該股 K 線。
       </span>
-      <el-table :data="evData.items" v-loading="evLoading" height="62vh" stripe size="small"
+      <el-table :data="shownEvents" v-loading="evLoading" height="56vh" stripe size="small"
                 style="cursor: pointer; margin-top: 8px" @row-click="(r) => router.push(`/stock/${r.stock_id}`)">
         <el-table-column prop="stock_id" label="代碼" width="80" />
         <el-table-column prop="name" label="名稱" width="120" show-overflow-tooltip />
+        <el-table-column label="題材族群" width="150">
+          <template #default="{ row }">
+            <el-tag v-for="t in (row.display_themes || []).slice(0, 3)" :key="t.code" size="small"
+                    :type="t.layer === 3 ? 'danger' : 'info'" effect="plain" style="margin: 1px 2px" :title="t.full_name">
+              {{ t.name }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="觸發日" width="120" sortable
                          :sort-method="(a, b) => (a.trigger_date < b.trigger_date ? -1 : 1)">
           <template #default="{ row }">{{ row.trigger_date }}</template>

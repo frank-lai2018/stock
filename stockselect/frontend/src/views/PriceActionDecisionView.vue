@@ -4,9 +4,12 @@ import { ElMessage } from 'element-plus'
 import { getBreakoutPatterns, getPriceActionDecisions } from '../api'
 import PriceActionTable, { CONCLUSIONS, STATES } from '../components/PriceActionTable.vue'
 import PriceActionGuide from '../components/PriceActionGuide.vue'
+import ResultThemeFilter from '../components/ResultThemeFilter.vue'
+import { filterItemsByThemes } from '../utils/resultThemes'
 
 const loading = ref(false)
 const items = ref([])
+const themeCodes = ref([])
 const asOf = ref('')
 const method = ref('')
 const stockIdInput = ref('')
@@ -30,12 +33,13 @@ const conclusion = ref('')
 const signalState = ref('')
 const direction = ref('')
 
-const baseShown = computed(() => items.value.filter((row) => {
+const preThemeShown = computed(() => items.value.filter((row) => {
   const d = row.decision || {}
   return d.score >= Number(minScore.value || 0)
     && (!signalState.value || d.status === signalState.value)
     && (!direction.value || d.direction === direction.value)
 }))
+const baseShown = computed(() => filterItemsByThemes(preThemeShown.value, themeCodes.value))
 
 const shown = computed(() => baseShown.value.filter((row) => (
   !conclusion.value || row.decision?.conclusion === conclusion.value
@@ -214,6 +218,8 @@ onMounted(async () => {
         <el-input-number v-model="minScore" :min="0" :max="100" :step="5" controls-position="right" style="width: 112px" />
       </div>
     </el-card>
+
+    <ResultThemeFilter v-if="items.length && !analysisStockId" v-model="themeCodes" :items="preThemeShown" :filtered-count="shown.length" />
 
     <div class="summary-grid">
       <el-card shadow="never" class="summary priority" @click="toggleConclusion('priority')">

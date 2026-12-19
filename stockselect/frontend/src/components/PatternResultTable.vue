@@ -62,6 +62,14 @@ function clearSel() { tableRef.value?.clearSelection(); selected.value = [] }
         <el-tag v-if="row.security_type === 'etf'" size="small" type="warning" effect="plain">ETF</el-tag>
       </template>
     </el-table-column>
+    <el-table-column label="題材族群" width="150">
+      <template #default="{ row }">
+        <el-tag v-for="t in (row.display_themes || []).slice(0, 3)" :key="t.code" size="small"
+                :type="t.layer === 3 ? 'danger' : 'info'" effect="plain" style="margin: 1px 2px" :title="t.full_name">
+          {{ t.name }}
+        </el-tag>
+      </template>
+    </el-table-column>
     <el-table-column label="K棒型態" width="130">
       <template #default="{ row }">
         <el-tag v-for="(p, i) in (row.last_patterns || [])" :key="i"

@@ -1,7 +1,7 @@
 """週線突破（實驗）選股頁：先看週線趨勢與突破，再看日線進場點。規則在 app/weekly_breakout.py。"""
 from fastapi import APIRouter, HTTPException
 
-from .. import db, weekly_breakout
+from .. import db, decision_themes, weekly_breakout
 from .screen import _split_ids
 
 router = APIRouter(prefix="/api", tags=["weekly"])
@@ -64,6 +64,7 @@ def weekly_breakout_screen(security_type: str = "stock", min_amt: int = 20_000_0
     items.sort(key=lambda r: (STATUS_ORDER.get((r["weekly"] or {}).get("status"), -1),
                               r.get("rs_rating") or 0), reverse=True)
     items = items[:max(1, min(int(limit), 1000))]
+    decision_themes.attach_item_themes(items)
     out = {
         "as_of": latest, "count": len(items), "items": items,
         "summary": {k: sum(1 for r in items if (r["weekly"] or {}).get("status") == k)

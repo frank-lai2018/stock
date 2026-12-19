@@ -113,3 +113,83 @@ def attach_display_themes(response):
     for item in items:
         item["display_themes"] = deepcopy(labels.get(item["stock_id"], []))
     return response
+
+
+_RESULT_SHORT_NAMES = {
+    **_DISPLAY_NAMES,
+    "tpex:L000:L100": "玻纖布",
+    "cpo": "CPO",
+    "tsmc": "CoWoS",
+    "ai_server": "AI伺服器",
+    "cooling": "散熱",
+    "power_grid": "重電",
+    "robot": "機器人",
+    "asic_ip": "ASIC",
+    "defense": "國防",
+    "ev_tesla": "電動車",
+    "solar": "太陽能",
+    "edge_ai": "邊緣AI",
+    "foplp": "FOPLP",
+}
+
+
+def attach_item_themes(items):
+    """為「選股與型態」各頁查詢結果批次附上 theme_codes（含 L2 父節點）與精簡 display_themes。"""
+    if not items:
+        return items
+    stock_ids = sorted({str(item["stock_id"]) for item in items if item.get("stock_id")})
+    if not stock_ids:
+        return items
+    try:
+        has_tbl = db.query("SELECT to_regclass('public.stock_theme') AS t")[0]["t"] is not None
+    except Exception:
+        return items
+    if not has_tbl:
+        return items
+
+    members = db.query(
+        "SELECT DISTINCT st.stock_id, t.code, t.parent_code, t.name, t.layer "
+        "FROM stock_theme st JOIN theme t USING (theme_id) "
+        "WHERE st.stock_id = ANY(%(ids)s) AND st.valid_to IS NULL AND t.is_active "
+        "AND ((t.layer = 2 AND t.parent_code IS NOT NULL AND st.status = 'confirmed') "
+        "OR (t.layer = 3 AND st.status IN ('confirmed', 'seed'))) "
+        "ORDER BY st.stock_id, t.layer DESC, t.code",
+        {"ids": stock_ids},
+    )
+    by_stock = {}
+    codes_by_stock = {}
+    for m in members:
+        sid = m["stock_id"]
+        by_stock.setdefault(sid, []).append(m)
+        bucket = codes_by_stock.setdefault(sid, set())
+        bucket.add(m["code"])
+        if m.get("parent_code"):
+            bucket.add(m["parent_code"])
+
+    labels = {}
+    for sid, themes in by_stock.items():
+        preferred = [t for t in themes if t["code"] in ("tpex:L000:L630", "tpex:L000:L100") or t["layer"] == 3]
+        ordered = sorted(
+            preferred or themes,
+            key=lambda t: (t["code"] not in ("tpex:L000:L630", "tpex:L000:L100"), -int(t["layer"]), t["code"]),
+        )
+        names = set()
+        labels[sid] = []
+        for theme in ordered:
+            full_name = theme["name"]
+            short = _RESULT_SHORT_NAMES.get(theme["code"]) or re.split(r"[（(／/]", full_name.split(">")[-1])[0].strip()
+            if not short or short in {"其他", "其它", "未分類"} or short in names:
+                continue
+            names.add(short)
+            labels[sid].append({
+                "code": theme["code"],
+                "name": short,
+                "full_name": full_name,
+                "layer": theme["layer"],
+            })
+
+    for item in items:
+        sid = item.get("stock_id")
+        item["theme_codes"] = sorted(codes_by_stock.get(sid, ()))
+        item["display_themes"] = deepcopy(labels.get(sid, []))
+    return items

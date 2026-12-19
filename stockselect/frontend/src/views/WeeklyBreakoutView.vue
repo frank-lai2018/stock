@@ -5,6 +5,8 @@ import { ElMessage } from 'element-plus'
 import { getWeeklyBreakout } from '../api'
 import WatchlistAddButton from '../components/WatchlistAddButton.vue'
 import WeeklyBreakoutGuide from '../components/WeeklyBreakoutGuide.vue'
+import ResultThemeFilter from '../components/ResultThemeFilter.vue'
+import { filterItemsByThemes } from '../utils/resultThemes'
 
 const STATUS = {
   priority: { label: '可進場', type: 'success' },
@@ -20,6 +22,7 @@ const statusOf = (w) => (w ? STAGE[w.stage] || STATUS[w.status] : null) || { lab
 
 const loading = ref(false)
 const items = ref([])
+const themeCodes = ref([])
 const asOf = ref('')
 const method = ref('')
 const secType = ref('stock')
@@ -30,8 +33,9 @@ const analysisStockId = ref('')
 const analysis = ref(null)
 const analysisError = ref('')
 
-const shown = computed(() => items.value.filter((r) => !status.value || r.weekly?.status === status.value))
-const count = (k) => items.value.filter((r) => r.weekly?.status === k).length
+const themeFiltered = computed(() => filterItemsByThemes(items.value, themeCodes.value))
+const shown = computed(() => themeFiltered.value.filter((r) => !status.value || r.weekly?.status === status.value))
+const count = (k) => themeFiltered.value.filter((r) => r.weekly?.status === k).length
 const summary = computed(() => ({ priority: count('priority'), waiting: count('waiting'), watch: count('watch') }))
 const pick = (k) => { status.value = status.value === k ? '' : k }
 
@@ -126,6 +130,8 @@ onMounted(load)
       </div>
     </el-card>
 
+    <ResultThemeFilter v-if="items.length && !analysisStockId" v-model="themeCodes" :items="items" :filtered-count="shown.length" />
+
     <div class="summary-grid">
       <el-card shadow="never" class="summary priority" @click="pick('priority')"><span>可進場</span><b>{{ summary.priority }}</b></el-card>
       <el-card shadow="never" class="summary waiting" @click="pick('waiting')"><span>等回測</span><b>{{ summary.waiting }}</b></el-card>
@@ -154,10 +160,16 @@ onMounted(load)
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="股票" width="150" fixed>
+      <el-table-column label="股票" width="160" fixed>
         <template #default="{ row }">
           <router-link :to="`/stock/${row.stock_id}`" class="stock-link">{{ row.stock_id }} {{ row.name }}</router-link>
           <div class="muted small">{{ row.industry || '—' }}</div>
+          <div v-if="row.display_themes?.length" style="margin: 2px 0">
+            <el-tag v-for="t in row.display_themes.slice(0, 2)" :key="t.code" size="small"
+                    :type="t.layer === 3 ? 'danger' : 'info'" effect="plain" style="margin: 1px 2px 0 0" :title="t.full_name">
+              {{ t.name }}
+            </el-tag>
+          </div>
           <div class="small">RS <b>{{ row.rs_rating ?? '—' }}</b><el-tag v-if="row.trend_template" size="small" type="danger" effect="plain" class="tt">趨勢模板</el-tag></div>
         </template>
       </el-table-column>

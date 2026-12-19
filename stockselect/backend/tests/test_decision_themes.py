@@ -151,6 +151,22 @@ class DisplayThemesTest(unittest.TestCase):
             decision_themes.attach_display_themes({"items": []})
         query.assert_not_called()
 
+    def test_attach_item_themes_includes_parent_codes_and_short_labels(self):
+        items = [{"stock_id": "3081"}, {"stock_id": "3491"}, {"stock_id": "2881"}]
+        members = [
+            {"stock_id": "3081", "code": "cpo", "parent_code": None, "name": "CPO／矽光子／光通訊", "layer": 3},
+            {"stock_id": "3081", "code": "tpex:D000:D125", "parent_code": "tpex:D000:D120", "name": "光通訊IC", "layer": 2},
+            {"stock_id": "3491", "code": "leo_sat", "parent_code": None, "name": "低軌衛星", "layer": 3},
+        ]
+        with patch.object(decision_themes.db, "query", side_effect=[[{"t": "stock_theme"}], members]):
+            decision_themes.attach_item_themes(items)
+        self.assertEqual(items[0]["theme_codes"], ["cpo", "tpex:D000:D120", "tpex:D000:D125"])
+        self.assertEqual([t["name"] for t in items[0]["display_themes"]], ["CPO"])
+        self.assertEqual(items[1]["theme_codes"], ["leo_sat"])
+        self.assertEqual([t["name"] for t in items[1]["display_themes"]], ["低軌衛星"])
+        self.assertEqual(items[2]["theme_codes"], [])
+        self.assertEqual(items[2]["display_themes"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
