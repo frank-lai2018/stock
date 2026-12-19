@@ -3,6 +3,9 @@ import axios from 'axios'
 const api = axios.create({ baseURL: '/api', withCredentials: true })
 export const getBrokerFlowStatus = () => api.get('/broker-flow/status').then(r => r.data)
 export const importBrokerFlowCSV = (body) => api.post('/broker-flow/import', body).then(r => r.data)
+export const scanBrokerInbox = () => api.post('/broker-flow/scan-inbox', {}, { timeout: 60000 }).then(r => r.data)
+export const importBrokerFlowAuto = (body) => api.post('/broker-flow/import-auto', body, { timeout: 60000 }).then(r => r.data)
+export const refreshBrokerRankings = (body = {}) => api.post('/broker-flow/refresh-rankings', body, { timeout: 180000 }).then(r => r.data)
 
 let unauthorizedHandler = null
 export function registerUnauthorizedHandler(fn) {

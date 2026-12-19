@@ -119,7 +119,8 @@ def save_state(state):
 # FINMIND_MAX_PER_HOUR=550）就得睡到視窗釋放 → 平常上班日晚上跑不完，一律排週日。
 #   capreduction / dividend 各 1 資料集 ≈ 2,300 次 ≈ 4~5hr（兩者同日跑則共用額度，會接著排隊）
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
-JOBS = ["backfill", "daily", "market_activity", "main_cost", "holderdist", "revenue", "quarterly", "dividend",
+JOBS = ["backfill", "daily", "broker_inbox", "market_activity", "main_cost", "broker_rankings",
+        "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
         "renko", "wave_cost", "backtest", "walkforward"]   # --only / --skip 可指定的工作名
 BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
@@ -177,6 +178,7 @@ def plan_jobs(d, state, only, skip=()):
     # daily：每晚都跑
     run = only in (None, "daily")
     jobs.append(("daily", "每晚固定（休市日自動跳過；應開市卻沒資料會重試，仍沒有則失敗）", run, {}))
+    jobs.append(("broker_inbox", "掃描官方分點 CSV 收件夾自動入庫並歸檔（無檔案時立即跳過）", only in (None, "broker_inbox"), {}))
     jobs.append(("market_activity", "官方借券／當沖，更新最近三交易日（含修訂）", only in (None, "market_activity"), {}))
 
     # holderdist：集保股權分散（TDCC 週資料；便宜且 idempotent，每晚檢查自動抓最新週）
@@ -317,6 +319,7 @@ def plan_jobs(d, state, only, skip=()):
     run = only == "walkforward" or (only is None and d.weekday() == 6 and state.get("walkforward") != wl)
     jobs.append(("walkforward", "週日滾動驗證（重工作；成功後本週略過）", run, {"label": wl}))
     jobs.append(("main_cost", "決策與通知後更新候選、自選及追蹤股的主力成本", only in (None, "main_cost"), {}))
+    jobs.append(("broker_rankings", "決策與通知後更新候選與自選股當日 Top15 分點（隔日沖／官股檢查）", only in (None, "broker_rankings"), {}))
 
     if skip:            # --skip 最後統一蓋掉，語意單純：不管排程怎麼判，指定的就是不跑
         jobs = [(j, "--skip 指定略過" if j in skip else why, run and j not in skip, e)
@@ -406,6 +409,10 @@ def backfill(d, dsn, closed=closed_reason):
 def build_cmd(job, d, dsn, extra):
     if job == "main_cost":
         return [sys.executable, os.path.join(BACKTEST_DIR, "update_main_cost.py"), "--date", str(d), "--dsn", dsn]
+    if job == "broker_rankings":
+        return [sys.executable, os.path.join(HERE, "fetch_broker_rankings.py"), "--candidates", "--save-db", "--dsn", dsn]
+    if job == "broker_inbox":
+        return [sys.executable, os.path.join(HERE, "import_broker_flow.py"), "--scan-inbox", "--dsn", dsn]
     di = d.isoformat()
     if job == "market_activity":
         return [sys.executable, os.path.join(HERE, "update_market_activity.py"), "--end", di, "--dsn", dsn]
@@ -541,7 +548,7 @@ def main():
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     if skip - set(JOBS):
         raise SystemExit(f"--skip 有無效工作名：{sorted(skip - set(JOBS))}；可選：{JOBS}")
-    if args.only == "main_cost":
+    if args.only in ("main_cost", "broker_rankings", "broker_inbox"):
         args.skip_refresh = True
     notify = not (args.only or args.skip_refresh or args.skip_line or skip & {"daily", "quarterly", "revenue"})
 
@@ -575,7 +582,7 @@ def main():
         print("\n開始執行：")
         results = []
         for job, extra in to_run:
-            if job == "main_cost":
+            if job in ("main_cost", "broker_rankings"):
                 continue  # 需要當日決策掃描，並避免延遲原本的 LINE 通知
             print(f"\n----- {job} -----")
             try:
@@ -615,6 +622,15 @@ def main():
                 print("主力成本更新失敗", type(exc).__name__)
                 rc = 1
             results.append(("main_cost", rc == 0))
+
+        if any(job == "broker_rankings" for job, _ in to_run):
+            print("\n----- broker_rankings -----")
+            try:
+                rc = run_cmd(build_cmd("broker_rankings", d, args.dsn, {}), cwd=HERE)
+            except Exception as exc:
+                print("候選股 Top15 分點更新失敗", type(exc).__name__)
+                rc = 1
+            results.append(("broker_rankings", rc == 0))
 
         print("\n=== nightly 完成 ===")
         for job, ok in results:

@@ -114,42 +114,140 @@ def save(rows, directory=OUT):
     return path
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stocks', nargs='+', help='上市或上櫃股票代號，空格分隔')
-    stocks = list(dict.fromkeys(parser.parse_args().stocks))
-    if not all(re.fullmatch(r'[0-9]{4,6}[A-Z]?', sid) for sid in stocks):
-        parser.error('股票代號格式不符')
+def candidate_stocks(db_mod, day, limit=40):
+    """取得當日決策候選股與自選股清單（去重、維持順序）。"""
+    ids = []
+    scan = db_mod.query(
+        "SELECT scan FROM decision_scan_snapshot "
+        "WHERE observed_date=%(day)s AND min_amt=20000000 ORDER BY created_at DESC LIMIT 1",
+        {'day': day},
+    )
+    if scan:
+        items = scan[0]['scan'].get('items') or []
+        # 優先取已達可執行或強哥候選，再補其餘掃描項
+        items = sorted(items, key=lambda r: (r.get('rs_rating') or 0), reverse=True)
+        ids.extend(r['stock_id'] for r in items)
+    if db_mod.query("SELECT to_regclass('public.watchlist_item') AS t")[0]['t']:
+        ids.extend(r['stock_id'] for r in db_mod.query('SELECT DISTINCT stock_id FROM watchlist_item'))
+    out = [sid for sid in dict.fromkeys(ids) if re.fullmatch(r'[0-9]{4,6}[A-Z]?', str(sid))]
+    return out[:max(1, int(limit))] if limit else out
+
+
+def fetch_and_persist(stocks, *, save_db=True, skip_existing=True, sleep_sec=1.5):
+    """抓取指定股票最新交易日 Top15 分點排行，通過收盤核對後存檔並寫入 PostgreSQL。"""
     sys.path.insert(0, str(BACKEND))
-    from dotenv import load_dotenv
-    load_dotenv(BACKEND / '.env')
-    from app import db
-    prices = db.query("""SELECT stock_id, trade_date, close FROM price_daily
-        WHERE trade_date = (SELECT max(trade_date) FROM price_daily)
-        AND stock_id = ANY(%(ids)s) AND volume > 0""", {'ids': stocks})
+    from app import broker_flow, db
+    latest_row = db.query("SELECT max(trade_date) AS d FROM price_daily")[0]
+    day = latest_row['d']
+    if not stocks:
+        return {'as_of': str(day), 'requested': 0, 'fetched': 0, 'skipped_existing': 0, 'failed': 0, 'items': []}
+
+    existing = set()
+    if save_db and skip_existing:
+        broker_flow.ensure_pg_tables()
+        existing = {
+            r['stock_id'] for r in db.query(
+                "SELECT stock_id FROM broker_flow_summary WHERE trade_date=%(d)s AND source='nstock_top15' AND stock_id=ANY(%(ids)s)",
+                {'d': day, 'ids': stocks},
+            )
+        }
+
+    todo = [sid for sid in dict.fromkeys(stocks) if sid not in existing]
+    prices = db.query(
+        """SELECT p.stock_id, p.trade_date, p.close, p.volume, s.market
+           FROM price_daily p JOIN stock s USING (stock_id)
+           WHERE p.trade_date = %(d)s AND p.stock_id = ANY(%(ids)s)
+             AND p.volume > 0 AND s.security_type = 'stock'""",
+        {'d': day, 'ids': todo},
+    ) if todo else []
     by_id = {r['stock_id']: r for r in prices}
-    success = 0
-    for i, sid in enumerate(stocks):
+
+    fetched = failed = 0
+    results = []
+    for i, sid in enumerate(todo):
         if sid not in by_id:
-            print(f'{sid} 缺最新交易日行情，略過')
             continue
-        if i:
-            time.sleep(2)
+        if i and sleep_sec > 0:
+            time.sleep(sleep_sec)
+        info = by_id[sid]
+        market = 'tpex' if '上櫃' in str(info.get('market') or '') else 'twse'
         try:
             with urlopen(URL.format(sid), timeout=15) as response:
                 html = response.read(2_000_000).decode('utf8')
-            data = parse(html, sid, by_id[sid]['trade_date'], by_id[sid]['close'])
+            data = parse(html, sid, info['trade_date'], info['close'])
             path = save(data)
-            print(f'{sid} {len(data)} 筆排行 {path}')
-            success += 1
+            summary = None
+            if save_db:
+                summary = broker_flow.save_top15_rankings(data, info['volume'], market=market, source_url=URL.format(sid))
+            fetched += 1
+            results.append({
+                'stock_id': sid,
+                'status': 'ok',
+                'csv': str(path),
+                'daytrade_buy_pct': summary.get('daytrade_buy_pct') if summary else None,
+                'gov_bank_net_lots': round((summary.get('gov_bank_net_shares') or 0) / 1000, 2) if summary else None,
+            })
+            print(
+                f"{sid} {len(data)} 筆排行"
+                + (f"｜隔日沖買超 {summary['daytrade_buy_pct']:.1f}%｜官股 {(summary['gov_bank_net_shares']/1000):+.1f} 張" if summary else ''),
+                flush=True,
+            )
         except HTTPError as exc:
-            print(f'{sid} HTTP {exc.code}')
+            failed += 1
+            results.append({'stock_id': sid, 'status': 'failed', 'message': f'HTTP {exc.code}'})
+            print(f'{sid} HTTP {exc.code}', flush=True)
             if exc.code in (401, 403, 429):
                 break
         except (OSError, KeyError, ValueError, TypeError, IndexError) as exc:
-            print(f'{sid} 未保存：{exc}')
-    print(f'通過核對 {success}/{len(stocks)} 檔')
-    return int(success != len(stocks))
+            failed += 1
+            results.append({'stock_id': sid, 'status': 'failed', 'message': str(exc)})
+            print(f'{sid} 未保存：{exc}', flush=True)
+
+    return {
+        'as_of': str(day),
+        'requested': len(stocks),
+        'fetched': fetched,
+        'skipped_existing': len(existing),
+        'failed': failed,
+        'items': results,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('stocks', nargs='*', help='上市或上櫃股票代號，空格分隔（或使用 --candidates）')
+    parser.add_argument('--candidates', action='store_true', help='自動抓取當日決策候選股與自選股')
+    parser.add_argument('--limit', type=int, default=40, help='--candidates 最大抓取檔數（預設 40）')
+    parser.add_argument('--save-db', action='store_true', help='同步寫入 PostgreSQL broker_flow_summary / detail')
+    parser.add_argument('--force', action='store_true', help='重抓今日已存在的 Top15 資料')
+    parser.add_argument('--dsn', default='', help='PostgreSQL 連線字串')
+    args = parser.parse_args()
+    if not args.stocks and not args.candidates:
+        parser.error('請提供股票代號或加上 --candidates')
+
+    sys.path.insert(0, str(BACKEND))
+    from dotenv import load_dotenv
+    load_dotenv(BACKEND / '.env')
+    if args.dsn:
+        import os
+        from app import config, db
+        config.DATABASE_URL = db.DATABASE_URL = os.environ['DATABASE_URL'] = args.dsn
+    from app import db
+
+    if args.candidates:
+        latest_d = db.query("SELECT max(trade_date) AS d FROM price_daily")[0]['d']
+        stocks = candidate_stocks(db, latest_d, limit=args.limit)
+        print(f'{latest_d} 候選與自選股 Top15 分點：共 {len(stocks)} 檔', flush=True)
+        report = fetch_and_persist(stocks, save_db=True, skip_existing=not args.force)
+        print(f"完成：新增 {report['fetched']} 檔、既有 {report['skipped_existing']} 檔、失敗 {report['failed']} 檔")
+        return 0
+
+    stocks = list(dict.fromkeys(args.stocks))
+    if not all(re.fullmatch(r'[0-9]{4,6}[A-Z]?', sid) for sid in stocks):
+        parser.error('股票代號格式不符')
+    report = fetch_and_persist(stocks, save_db=args.save_db, skip_existing=not args.force)
+    print(f"通過核對 {report['fetched']}/{len(stocks)} 檔")
+    return int(report['fetched'] + report['skipped_existing'] != len(stocks))
 
 
 if __name__ == '__main__':

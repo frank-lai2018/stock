@@ -63,3 +63,65 @@ class BrokerFlowTest(TestCase):
             with patch('app.routers.broker_flow.db.query',return_value=[{'volume':400,'market':'上市'}]), TestClient(app) as client:
                 self.assertEqual(client.post('/api/broker-flow/import',json=body).status_code,422)
         finally:app.dependency_overrides.clear()
+
+    def test_tags_hints_auto_date_match_and_inbox_archival(self):
+        # 1) 驗證檔名與標頭提示萃取
+        self.assertEqual(b.extract_hints('', '2330.csv'), {'stock_id': '2330', 'trade_date': None})
+        self.assertEqual(b.extract_hints('', '2330 (1).csv'), {'stock_id': '2330', 'trade_date': None})
+        self.assertEqual(b.extract_hints('', '1151218_3265.csv'), {'stock_id': '3265', 'trade_date': date(2026, 12, 18)})
+        self.assertEqual(b.extract_hints('', '2330_20261218.csv'), {'stock_id': '2330', 'trade_date': date(2026, 12, 18)})
+
+        # 2) 無日期標頭的 TWSE CSV（含隔日沖 9268 凱基台北買超 + 八大官股 1040 臺銀賣超）→ 應由成交量+價位自動配對日期並歸檔
+        twse_no_date = '\n'.join([
+            '券商買賣證券日報表查詢系統',
+            '序,證券商,成交單價,買進股數,賣出股數',
+            '1,9268凱基-台北,100.0,300,0',
+            '2,1040臺銀,100.0,0,200',
+            '3,9800元大,100.0,0,100',
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            inbox = Path(tmp) / 'inbox'
+            store = Path(tmp) / 'store'
+            inbox.mkdir()
+            (inbox / '2330.csv').write_bytes(twse_no_date.encode('cp950'))
+            (inbox / '9999.csv').write_text('序,證券商,成交單價,買進股數,賣出股數\n1,9268凱基-台北,50,100,0\n2,1040臺銀,50,0,100', encoding='utf-8')
+
+            def fake_query(sql, params=None):
+                if 'FROM stock' in sql:
+                    return [{'stock_id': params['s'], 'market': '上市'}] if params['s'] in ('2330', '9999') else []
+                if 'FROM price_daily' in sql:
+                    if params['s'] == '2330':
+                        return [
+                            {'trade_date': date(2026, 12, 18), 'volume': 300, 'low': 99.0, 'high': 101.0},
+                            {'trade_date': date(2026, 12, 17), 'volume': 900, 'low': 95.0, 'high': 98.0},
+                        ]
+                    return [{'trade_date': date(2026, 12, 17), 'volume': 9999, 'low': 50.0, 'high': 52.0}]
+                return []
+
+            with patch.object(b.db, 'query', side_effect=fake_query):
+                rep = b.scan_inbox(inbox, directory=store, persist_pg=False)
+
+            self.assertEqual(rep['total'], 2)
+            self.assertEqual(rep['imported'], 1)
+            self.assertEqual(rep['waiting_price'], 1)
+            self.assertEqual(rep['failed'], 0)
+            # 2330.csv 應已移至 archived/2026-12-18/；9999.csv 待行情留在收件夾
+            self.assertFalse((inbox / '2330.csv').exists())
+            self.assertTrue((inbox / '9999.csv').exists())
+            archived = list((inbox / 'archived' / '2026-12-18').glob('2330_*.csv'))
+            self.assertEqual(len(archived), 1)
+            r2330 = next(x for x in rep['results'] if x['file'] == '2330.csv')
+            self.assertEqual(r2330['daytrade_buy_pct'], 100.0)
+            self.assertAlmostEqual(r2330['gov_bank_net_lots'], -0.2, places=2)
+
+        # 3) Top15 來源不可冒充完整官方 CSV 通過吃貨／倒貨篩選
+        top15_item = {'broker_flow': {'trade_date': '2026-12-18', 'source': 'nstock_top15', 'signal': 'top15_only'}}
+        self.assertFalse(b.check(top15_item, 'broker_accumulation', '2026-12-18')['passed'])
+
+        # 4) /api/broker-flow/scan-inbox 需要管理員權限
+        app.dependency_overrides[auth.optional_auth] = lambda: None
+        try:
+            with TestClient(app) as client:
+                self.assertEqual(client.post('/api/broker-flow/scan-inbox').status_code, 401)
+        finally:
+            app.dependency_overrides.clear()

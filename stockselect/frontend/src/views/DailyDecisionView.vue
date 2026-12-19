@@ -1238,16 +1238,28 @@ onMounted(load)
                 <span v-else class="small muted">{{ row.main_cost?.reason || '無估值' }}</span>
               </template>
             </el-table-column>
-            <el-table-column v-if="tableDensity === 'full' || form.combine.some(c => c.startsWith('broker_'))" label="券商分點" min-width="180">
+            <el-table-column v-if="tableDensity === 'full' || form.combine.some(c => c.startsWith('broker_'))" label="券商分點" min-width="200">
               <template #default="{row}">
                 <template v-if="row.broker_flow">
-                  <b>{{ row.broker_flow.trade_date !== result.as_of ? '舊資料・不作本日判斷' : {accumulation:'吃貨跡象',distribution:'倒貨跡象',neutral:'中性'}[row.broker_flow.signal] }}</b>
-                  <div>資料日 {{ row.broker_flow.trade_date }}</div>
-                  <div>Top15差額 {{ (row.broker_flow.top15_net_shares/1000).toFixed(2) }} 張</div>
-                  <div>家數差 {{ row.broker_flow.branch_diff }}</div>
-                  <a :href="row.broker_flow.source_url" target="_blank" rel="noopener">官方來源・人工匯入</a>
+                  <div>
+                    <el-tag size="small" :type="row.broker_flow.source === 'nstock_top15' ? 'info' : 'primary'" effect="plain" style="margin-right:4px">
+                      {{ row.broker_flow.source === 'nstock_top15' ? 'Top15' : '官方完整' }}
+                    </el-tag>
+                    <b>{{ row.broker_flow.trade_date !== result.as_of ? '舊資料' : ({accumulation:'吃貨跡象',distribution:'倒貨跡象',neutral:'中性',top15_only:'隔日沖檢視'}[row.broker_flow.signal] || '—') }}</b>
+                  </div>
+                  <div class="small muted">資料日 {{ row.broker_flow.trade_date }}</div>
+                  <div>Top15差額 {{ ((row.broker_flow.top15_net_shares || 0)/1000).toFixed(1) }} 張<template v-if="row.broker_flow.branch_diff != null"> · 家數差 {{ row.broker_flow.branch_diff }}</template></div>
+                  <div v-if="row.broker_flow.daytrade_buy_pct != null || row.broker_flow.gov_bank_net_shares != null" class="small">
+                    <span :style="{ color: (row.broker_flow.daytrade_buy_pct || 0) >= 10 ? '#EA4C4C' : '#606266', fontWeight: (row.broker_flow.daytrade_buy_pct || 0) >= 10 ? 700 : 400 }">
+                      隔日沖 {{ Number(row.broker_flow.daytrade_buy_pct || 0).toFixed(1) }}%<template v-if="(row.broker_flow.daytrade_buy_pct || 0) >= 10">⚠️</template>
+                    </span>
+                    <template v-if="row.broker_flow.gov_bank_net_shares != null">
+                      · 官股 {{ (row.broker_flow.gov_bank_net_shares/1000).toFixed(1) }}張
+                    </template>
+                  </div>
+                  <a :href="row.broker_flow.source_url" target="_blank" rel="noopener" class="small">{{ row.broker_flow.source === 'nstock_top15' ? 'nStock排行' : '官方來源・人工匯入' }}</a>
                 </template>
-                <span v-else class="muted">缺完整分點資料，待匯入</span>
+                <span v-else class="muted">缺分點資料，待匯入</span>
               </template>
             </el-table-column>
 
