@@ -1,20 +1,25 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import axios from 'axios'
+import { ref, onMounted, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import api from '../api'
+import { useAuthStore } from '../stores/auth'
 const emit = defineEmits(['journal-saved'])
+const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
 const data=ref({}), busy=ref(false), message=ref(''), diagnostic=ref(null)
 const evidenceCode=ref(''), evidencePage=ref(1)
 const evidenceRows=computed(()=>(data.value.evidence||[]).slice((evidencePage.value-1)*20,evidencePage.value*20))
-async function findEvidence(){try{data.value.evidence=(await axios.get('/api/strategy-lab/evidence',{params:{stock_id:evidenceCode.value||undefined}})).data;evidencePage.value=1}catch{message.value='讀取公告版本失敗'}}
+async function findEvidence(){try{data.value.evidence=(await api.get('/strategy-lab/evidence',{params:{stock_id:evidenceCode.value||undefined}})).data;evidencePage.value=1}catch{message.value='讀取公告版本失敗'}}
 const sid=ref('6672'), observed=ref(''), details=ref(false)
 const journal=ref({trade_id:null,strategy:'',version:'',signal_date:'',planned_stop:null,stop_date:null,exit_reason:'',deviation:''})
 const publication=ref({stock_id:'',source:'',published_at:'',title:''})
-async function load(){try{data.value=(await axios.get('/api/strategy-lab')).data}catch{message.value='讀取研究工作台失敗'}}
+async function load(){try{data.value=(await api.get('/strategy-lab')).data}catch{message.value='讀取研究工作台失敗'}}
 async function action(path,body={}){
   busy.value=true
   message.value='處理中…'
   try {
-    const r=(await axios.post('/api/strategy-lab/'+path,body)).data
+    const r=(await api.post('/strategy-lab/'+path,body)).data
     message.value=r.message||r.note||'已完成'
     if(r.sources) message.value+='；'+r.sources.map(x=>`${x.source}：${x.status}，新增${x.added??0}`).join('／')
     if(path==='journal') emit('journal-saved')
@@ -25,7 +30,9 @@ async function action(path,body={}){
     busy.value=false
   }
 }
-async function diagnose(){busy.value=true;try{diagnostic.value=(await axios.get('/api/strategy-lab/diagnose',{params:{stock_id:sid.value,observed:observed.value}})).data;message.value=diagnostic.value.message}catch(e){message.value=e.response?.data?.detail||'診斷失敗'}finally{busy.value=false}}
+async function diagnose(){busy.value=true;try{diagnostic.value=(await api.get('/strategy-lab/diagnose',{params:{stock_id:sid.value,observed:observed.value}})).data;message.value=diagnostic.value.message}catch(e){message.value=e.response?.data?.detail||'診斷失敗'}finally{busy.value=false}}
+const goLogin=()=>router.push({path:'/login',query:{redirect:route.fullPath}})
+watch(()=>auth.authenticated,load)
 const money=v=>v==null?'—':Math.round(v).toLocaleString()
 const exitLabel=r=>({loss:'停損',win:'目標出場',timeout:'持有期限到期',trend:'趨勢出場',ma_exit:'均線出場'})[r.status]||r.status||'待核對'
 const paperStrategy=computed(()=>{
@@ -73,9 +80,17 @@ onMounted(load)
 <div v-for="x in data.paper?.limitations||[]" :key="x" class="muted">{{x}}</div>
 <h3>實際交易策略履歷</h3>
 <p>用買進交易編號保存策略版本與目前採用的停損。決策中心採該筆最新履歷。停損基準日留空時採訊號日，遇公司行動會按還原因子換算。</p>
-<div class="fields"><el-input-number v-model="journal.trade_id" :min="1" placeholder="交易編號"/><el-input v-model="journal.strategy" placeholder="買進策略"/><el-input v-model="journal.version" placeholder="策略版本／快照識別"/><el-date-picker v-model="journal.signal_date" value-format="YYYY-MM-DD" placeholder="原訊號日期"/><el-input-number v-model="journal.planned_stop" :min="0.01" placeholder="停損價"/><el-date-picker v-model="journal.stop_date" value-format="YYYY-MM-DD" placeholder="停損基準日（選填）"/><el-input v-model="journal.exit_reason" placeholder="出場原因"/><el-input v-model="journal.deviation" placeholder="操作偏差／補充"/><el-button :loading="busy" @click="action('journal',journal)">追加履歷</el-button></div>
-<el-table :data="data.attribution||[]"><el-table-column prop="strategy" label="策略"/><el-table-column prop="version" label="版本"/><el-table-column prop="matched_lots" label="配對批次"/><el-table-column prop="net_pnl" label="扣費稅已實現損益"/></el-table>
-<details><summary>已保存履歷</summary><div v-for="r in data.journals||[]" :key="r.id">交易{{r.trade_id}}｜{{r.created_at}}｜{{r.payload.strategy}}／{{r.payload.version}}｜訊號{{r.payload.signal_date}}｜停損{{r.payload.planned_stop}}｜{{r.payload.exit_reason}}｜{{r.payload.deviation}}</div></details>
+<el-alert v-if="data.private_locked || !auth.authenticated" type="info" :closable="false" show-icon class="notice">
+  <template #title>
+    個人交易策略履歷與損益歸因需登入後檢視與編輯
+    <el-button size="small" type="primary" plain style="margin-left: 10px" @click="goLogin">🔒 前往登入</el-button>
+  </template>
+</el-alert>
+<template v-else>
+  <div class="fields"><el-input-number v-model="journal.trade_id" :min="1" placeholder="交易編號"/><el-input v-model="journal.strategy" placeholder="買進策略"/><el-input v-model="journal.version" placeholder="策略版本／快照識別"/><el-date-picker v-model="journal.signal_date" value-format="YYYY-MM-DD" placeholder="原訊號日期"/><el-input-number v-model="journal.planned_stop" :min="0.01" placeholder="停損價"/><el-date-picker v-model="journal.stop_date" value-format="YYYY-MM-DD" placeholder="停損基準日（選填）"/><el-input v-model="journal.exit_reason" placeholder="出場原因"/><el-input v-model="journal.deviation" placeholder="操作偏差／補充"/><el-button :loading="busy" @click="action('journal',journal)">追加履歷</el-button></div>
+  <el-table :data="data.attribution||[]"><el-table-column prop="strategy" label="策略"/><el-table-column prop="version" label="版本"/><el-table-column prop="matched_lots" label="配對批次"/><el-table-column prop="net_pnl" label="扣費稅已實現損益"/></el-table>
+  <details><summary>已保存履歷</summary><div v-for="r in data.journals||[]" :key="r.id">交易{{r.trade_id}}｜{{r.created_at}}｜{{r.payload.strategy}}／{{r.payload.version}}｜訊號{{r.payload.signal_date}}｜停損{{r.payload.planned_stop}}｜{{r.payload.exit_reason}}｜{{r.payload.deviation}}</div></details>
+</template>
 <h3>歷史漏選／誤選診斷</h3>
 <div class="fields"><el-input v-model="sid" placeholder="股票代號"/><el-date-picker v-model="observed" value-format="YYYY-MM-DD" placeholder="診斷日期"/><el-button :loading="busy" @click="diagnose">回放當日條件</el-button></div>
 <div v-for="r in diagnostic?.decisions||[]" :key="r.mode+r.gate"><b>{{r.mode}}／{{r.gate}}：{{r.selected?'入選':'未入選'}}</b> {{r.reason}}<div v-for="c in r.checks" :key="c.label">{{c.passed?'✓':'待確認'}} {{c.label}}：{{c.reason}}</div></div>

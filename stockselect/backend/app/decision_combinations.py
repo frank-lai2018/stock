@@ -7,7 +7,8 @@ from copy import deepcopy
 from math import isfinite
 
 from . import decision_center, weekly_breakout
-from . import main_cost
+from .free_chip_filters import LABELS
+from . import broker_flow, main_cost
 
 CONDITIONS = {
     "trend_template": "趨勢模板成立",
@@ -21,6 +22,8 @@ CONDITIONS = {
     "lin_bojin": "強哥選股條件可執行（圖卡研究版）",
 }
 VERSION = "decision-combination-v1"
+CONDITIONS.update(LABELS)
+CONDITIONS.update(broker_flow.LABELS)
 CONDITIONS.update(main_cost.LABELS)
 
 
@@ -66,6 +69,13 @@ def _check(item, code, entry):
              "reason": "尚未成立", "max_entry": None}
     if code in main_cost.LABELS:
         check.update(main_cost.check(item.get('main_cost'), code))
+        return check
+    if code in broker_flow.LABELS:
+        check.update(broker_flow.check(item, code, item.get('broker_as_of')))
+        return check
+    if code in LABELS:
+        data = item.get('free_chip_checks', {}).get(code, {})
+        check.update(passed=data.get('passed') is True, reason=data.get('reason') or '資料不足，暫不通過')
         return check
     if code == "trend_template":
         check.update(passed=bool(item.get("trend_template")),

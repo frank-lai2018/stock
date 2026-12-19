@@ -1,10 +1,12 @@
 <script setup>
 import StrategyLabPanel from '../components/StrategyLabPanel.vue'
+import BrokerFlowPanel from '../components/BrokerFlowPanel.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import * as XLSX from 'xlsx'
 import { getDailyDecision } from '../api'
+import { useAuthStore } from '../stores/auth'
 import DecisionThemeFilter from '../components/DecisionThemeFilter.vue'
 import { themeName } from '../utils/decisionThemes'
 import { buildActiveFilterChips, formatAccountBrief, summarizeMarketPill } from '../utils/dailyDecisionSummary'
@@ -20,7 +22,15 @@ import AgentResearchPanel from '../components/agent/ResearchPanel.vue'
 const initialQuery = new URLSearchParams(window.location.search)
 const linDeepLink = initialQuery.get('gate') === 'lin_bojin'
 const DEFAULT_PRESET = { label: '強哥＋趨勢持有60日', gate: 'lin_bojin', codes: [], mode: 'trend_hold' }
+const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
+const goLoginForHoldings = () => router.push({ path: '/login', query: { redirect: route.fullPath } })
+watch(() => auth.authenticated, (nextVal, prevVal) => {
+  if (prevVal !== undefined && nextVal !== prevVal && form.account_kind === 'personal') {
+    load()
+  }
+})
 const loading = ref(false)
 const recalculating = ref(false)
 const result = ref({ items: [], summary: {}, calibration: [], holdings: { items: [], industry_counts: {} } })
@@ -197,6 +207,16 @@ const COMBINATION_OPTIONS = [
   { value: 'main_cost_above', label: '收盤站上主力成本' },
   { value: 'main_cost_cross', label: '今日向上突破主力成本' },
   { value: 'main_cost_rising', label: '主力成本高於 5 個交易日前' },
+  { value: 'broker_accumulation', label: '主力吃貨跡象：Top15差額正、家數差負（實驗）' },
+  { value: 'broker_no_distribution', label: '避開主力倒貨：排除Top15差額負且家數差正（實驗）' },
+  { value: 'trust_accumulation', label: '投信積極布局：5日買超占成交量 ≥3%（實驗）' },
+  { value: 'foreign_buying', label: '外資持續買超：近5日至少3日（實驗）' },
+  { value: 'institution_sync', label: '法人同步買超：外資、投信5日皆正（實驗）' },
+  { value: 'short_covering', label: '借券空單減少：近5日餘額下降（實驗）' },
+  { value: 'low_daytrade', label: '排除高當沖：當日占比 <40%（實驗）' },
+  { value: 'low_margin_growth', label: '排除融資追價：5日增幅 <10%（實驗）' },
+  { value: 'holders_retail', label: '大戶增散戶減：近4期千張增、5張以下戶數減（實驗）' },
+  { value: 'effective_volume', label: '有效量突破：扣當沖量 ≥前20日均量1.5倍（實驗）' },
   { value: 'trend_template', label: '趨勢模板成立' },
   { value: 'weekly_structure', label: '週線結構成立（已確認突破）' },
   { value: 'weekly', label: '週線買點可執行' },
@@ -797,6 +817,8 @@ onMounted(load)
                   <el-checkbox v-for="c in combinationOptions" :key="c.value" :value="c.value">{{ c.label }}</el-checkbox>
                 </el-checkbox-group>
                 <p class="muted small">主力成本為每日前 15 大分點買賣超差額的 FIFO 試算，按當日成交均價入帳。至少連續 20 日且仍有模擬部位才有估值。突破需昨日收盤在成本線下方或持平、今日收盤在上方。成本條件不必匯入分點 CSV。</p>
+                <BrokerFlowPanel @updated="load()" />
+                <p class="muted small">免費籌碼條件可搭配全部符合／任一符合。5日餘額變化比較今日與5個交易日前，需6日完整資料。大戶增散戶減比較近4期千張比例與5張以下持股級距戶數（不等於所有散戶）。有效量＝成交股數－當沖成交股數，與前20日有效量均值比較，僅為量能指標。缺漏不通過，新增條件尚待回測。</p>
                 <div class="theme-shortcuts">
                   <span class="muted small">全部預設組合：</span>
                   <el-button
@@ -1210,6 +1232,19 @@ onMounted(load)
                 <span v-else class="small muted">{{ row.main_cost?.reason || '無估值' }}</span>
               </template>
             </el-table-column>
+            <el-table-column v-if="tableDensity === 'full' || form.combine.some(c => c.startsWith('broker_'))" label="券商分點" min-width="180">
+              <template #default="{row}">
+                <template v-if="row.broker_flow">
+                  <b>{{ row.broker_flow.trade_date !== result.as_of ? '舊資料・不作本日判斷' : {accumulation:'吃貨跡象',distribution:'倒貨跡象',neutral:'中性'}[row.broker_flow.signal] }}</b>
+                  <div>資料日 {{ row.broker_flow.trade_date }}</div>
+                  <div>Top15差額 {{ (row.broker_flow.top15_net_shares/1000).toFixed(2) }} 張</div>
+                  <div>家數差 {{ row.broker_flow.branch_diff }}</div>
+                  <a :href="row.broker_flow.source_url" target="_blank" rel="noopener">官方來源・人工匯入</a>
+                </template>
+                <span v-else class="muted">缺完整分點資料，待匯入</span>
+              </template>
+            </el-table-column>
+
             <el-table-column v-if="tableDensity === 'full'" label="進場條件" min-width="290">
               <template #default="{ row }">
                 <div v-for="c in row.entry_conditions || []" :key="c.strategy" class="cond">
@@ -1302,7 +1337,11 @@ onMounted(load)
 
               <div class="holdings-line">
                 <b>交易帳未平倉</b>
-                <span v-if="!result.holdings?.items?.length" class="muted">目前沒有持股，產業上限從零開始。</span>
+                <template v-if="result.holdings_auth_required">
+                  <span class="muted">未登入：以空手計算公開訊號，</span>
+                  <el-button link type="primary" @click="goLoginForHoldings">🔒 登入以載入個人持股</el-button>
+                </template>
+                <span v-else-if="!result.holdings?.items?.length" class="muted">目前沒有持股，產業上限從零開始。</span>
                 <template v-else>
                   <span>持股風險合計 {{ money(result.holdings.risk_amount) }} 元</span>
                   <el-button link type="primary" @click="selectMainTab('strategy-lab')">管理停損履歷</el-button>

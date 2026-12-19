@@ -2,9 +2,14 @@
 from . import db, execution, strategy_lab
 
 
-def attach(items, positions, estimate_pct):
+def attach(items, positions, estimate_pct, user_id=None, include_legacy_journals=False):
     metadata = {}
-    for record in strategy_lab.journals(None):
+    records = (
+        strategy_lab.journals(None)
+        if user_id is None
+        else strategy_lab.journals(None, user_id=user_id, include_legacy=include_legacy_journals)
+    )
+    for record in records:
         metadata.setdefault(record["trade_id"], record["payload"])
 
     lots = []

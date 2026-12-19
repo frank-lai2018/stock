@@ -285,7 +285,7 @@ def render_lin_digest(snapshot, warning_jobs=()):
             reasons = Counter(x.get("selection_reason") or "未通過帳戶限制" for x in ready)
             lines += [f"• {reason}（{n}檔）" for reason, n in reasons.most_common(3)]
     lines += ["", f"【提前觀察：{len(observations)}檔｜尚未確認買點】",
-              "週線接近壓力／量縮收復支撐；不配置部位，不是買進訊號。"]
+              "週線接近壓力／量縮收復支撐／縮量長下影；不配置部位，不是買進訊號。"]
     for item in observations[:5]:
         observed = item["lin_bojin"]["observation"]
         close = _f(item.get("raw_close")) or _f(item.get("close"))
@@ -295,13 +295,18 @@ def render_lin_digest(snapshot, warning_jobs=()):
             lines += [f"收復支撐：{observed['support']:g}｜訊號日：{observed['signal_date']}｜測壓日：{observed['test_date']}",
                       f"訊號高／低：{observed['signal_high']:g}／{observed['signal_low']:g}｜訊號量比：{observed['volume_ratio']:g}",
                       observed["confirmation"], observed["volume_note"]]
-        else:
+        elif observed.get("pressure_band"):
             band = observed["pressure_band"]
             lines.append(f"週壓力：{band['low']:g}～{band['high']:g}｜測試{band['touch_count']}次｜距上緣{observed['extension_pct']:+g}%｜量比：{observed['volume_ratio']:g}")
             for extra in item["lin_bojin"].get("observations", []):
                 if extra.get("type") == "support_recovery":
                     lines += [f"另符合{extra['label']}：支撐{extra['support']:g}｜訊號日{extra['signal_date']}",
                               extra["confirmation"], extra["volume_note"]]
+        for shadow in item["lin_bojin"].get("observations", [observed]):
+            if shadow.get("type") == "pullback_shadow":
+                lines += [f"縮量長下影：訊號日{shadow['signal_date']}｜高／低{shadow['signal_high']:g}／{shadow['signal_low']:g}",
+                          f"量比{shadow['volume_ratio']:g}｜下影{shadow['lower_shadow_pct']:g}%｜結構風險參考{shadow['structure_risk_pct']:g}%",
+                          shadow["confirmation"], shadow["volume_note"]]
         lines.append(f"收盤：{close:g}｜RS：{item.get('rs_rating', '—')}｜最新單季 EPS：{_f(item.get('eps')):g}元")
     if len(observations) > 5:
         lines.append(f"另有 {len(observations) - 5} 檔，請至今日決策中心的「提前觀察」查看。")

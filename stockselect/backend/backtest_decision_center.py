@@ -224,7 +224,7 @@ def run_chunk(payload):
             strategies += decision_center._buy_stop_strategies(win)       # 支撐轉強、W 底測右底
             setup = decision_center.lin_bojin.analyze(
                 bars[max(0, j - decision_center.lin_bojin.HISTORY_BARS + 1):j + 1], snap.get("rs_rating"),
-                near_cache=near_cache)
+                near_cache=near_cache, market_calendar=dates[:mi + 1])
             if setup:
                 strategies.append(setup)
             if strategies:

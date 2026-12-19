@@ -29,13 +29,52 @@ export function fmtNum(v, digits = 0, signed = false) {
   return `${prefix}${n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
 }
 
-export function fmtLotsFromShares(shares, signed = true) {
-  if (!isFiniteNum(shares)) return '—'
+export function sharesToLots(shares) {
+  if (!isFiniteNum(shares)) return null
   const raw = Number(shares) / 1000
   const lots = raw === 0 ? 0 : Math.sign(raw) * Math.round(Math.abs(raw))
-  const normalized = Object.is(lots, -0) ? 0 : lots
+  return Object.is(lots, -0) ? 0 : lots
+}
+
+export function fmtLotsFromShares(shares, signed = true) {
+  const normalized = sharesToLots(shares)
+  if (normalized == null) return '—'
   const prefix = signed && normalized > 0 ? '+' : ''
   return `${prefix}${normalized.toLocaleString('en-US')} 張`
+}
+
+/**
+ * 彙整三大法人近 N 個交易日累積買賣超（單位：張）。
+ * 優先以原始股數加總後再換算張數，避免逐日四捨五入累積尾差，與快照 inst_net_20d 口徑一致。
+ * dailyRows 為由舊到新的日線陣列。
+ */
+export function summarizeInstWindows(dailyRows = [], windows = [5, 10, 20]) {
+  const safe = Array.isArray(dailyRows) ? dailyRows : []
+  const sumMetric = (slice, shareKey, lotKey) => {
+    if (!slice.length) return null
+    const allHaveShares = slice.every((r) => isFiniteNum(r?.[shareKey]))
+    if (allHaveShares) {
+      const totalShares = slice.reduce((acc, r) => acc + Number(r[shareKey]), 0)
+      return sharesToLots(totalShares)
+    }
+    const totalLots = slice.reduce((acc, r) => acc + (isFiniteNum(r?.[lotKey]) ? Number(r[lotKey]) : 0), 0)
+    return Object.is(totalLots, -0) ? 0 : totalLots
+  }
+  return windows.map((days) => {
+    const slice = safe.slice(-days)
+    const startDate = slice.length ? String(slice[0].trade_date || '').slice(0, 10) : ''
+    const endDate = slice.length ? String(slice[slice.length - 1].trade_date || '').slice(0, 10) : ''
+    return {
+      days,
+      actualDays: slice.length,
+      startDate,
+      endDate,
+      foreign: sumMetric(slice, 'foreign_shares', 'foreign_lots'),
+      trust: sumMetric(slice, 'trust_shares', 'trust_lots'),
+      dealer: sumMetric(slice, 'dealer_shares', 'dealer_lots'),
+      total: sumMetric(slice, 'total_shares', 'total_lots'),
+    }
+  })
 }
 
 export function trendColor(v) {

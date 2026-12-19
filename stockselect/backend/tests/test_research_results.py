@@ -29,7 +29,7 @@ class ResearchTest(unittest.TestCase):
     def test_fingerprint_covers_strategy_dependencies(self):
         covered = set(research.sources())
         for path in ('backtest_decision_center.py', 'app/lin_bojin.py', 'app/weekly_resistance.py',
-                     'app/support_recovery.py', 'app/patterns.py', 'app/strategy_policy.py'):
+                     'app/support_recovery.py', 'app/pullback_shadow.py', 'app/patterns.py', 'app/strategy_policy.py'):
             self.assertIn(path, covered)
         self.assertFalse(covered & research.EXCLUDED)
 

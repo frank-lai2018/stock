@@ -93,45 +93,72 @@ def evidence(sid=None, disposal=False):
     return [{**dict(r),'payload':json.loads(r['payload'])} for r in rows]
 
 
-def save_journal(trade_id, payload):
+def save_journal(trade_id, payload, user_id=None):
     from . import db
-    trade = db.query('SELECT id,stock_id,action,trade_date,shares,price FROM trade_log WHERE id=%(id)s', {'id':trade_id})
+    if user_id is not None:
+        trade = db.query(
+            'SELECT id,stock_id,action,trade_date,shares,price FROM trade_log WHERE id=%(id)s AND user_id=%(uid)s',
+            {'id': trade_id, 'uid': int(user_id)},
+        )
+    else:
+        trade = db.query('SELECT id,stock_id,action,trade_date,shares,price FROM trade_log WHERE id=%(id)s', {'id': trade_id})
     if not trade:
-        raise ValueError('交易編號不存在')
+        raise ValueError('交易編號不存在或無權存取')
     if payload.get("planned_stop") is not None and trade[0]["action"] != "buy":
         raise ValueError("停損價請記錄在對應的買進交易")
-    raw = {**payload,'trade':dict(trade[0])}
+    raw = {**payload, 'trade': dict(trade[0])}
+    if user_id is not None:
+        raw['user_id'] = int(user_id)
     with connect(True) as conn:
         conn.execute('INSERT INTO trade_journal(trade_id,created_at,payload) VALUES(?,?,?)',
-                     (trade_id,datetime.now(TAIPEI).isoformat(),encode(raw)))
-    return {'status':'saved','message':'已追加策略履歷；保留先前版本，不改寫原交易帳。'}
+                     (trade_id, datetime.now(TAIPEI).isoformat(), encode(raw)))
+    return {'status': 'saved', 'message': '已追加策略履歷；保留先前版本，不改寫原交易帳。'}
 
 
-def journals(limit=200):
+def journals(limit=200, user_id=None, include_legacy=False):
     with connect() as conn:
-        rows=conn.execute('SELECT * FROM trade_journal ORDER BY id DESC'+(' LIMIT 200' if limit else '')).fetchall() if conn else []
-    return [{**dict(r),'payload':json.loads(r['payload'])} for r in rows]
+        if user_id is None:
+            rows = conn.execute('SELECT * FROM trade_journal ORDER BY id DESC' + (' LIMIT 200' if limit else '')).fetchall() if conn else []
+            return [{**dict(r), 'payload': json.loads(r['payload'])} for r in rows]
+        rows = conn.execute('SELECT * FROM trade_journal ORDER BY id DESC').fetchall() if conn else []
+    uid = int(user_id)
+    out = []
+    for r in rows:
+        p = json.loads(r['payload'])
+        owner = p.get('user_id')
+        if owner == uid or (include_legacy and owner is None):
+            out.append({**dict(r), 'payload': p})
+            if limit and len(out) >= limit:
+                break
+    return out
 
 
-def attribution(records):
+def attribution(records, user_id=None):
     if not records:
         return []
     from . import db, ledger
-    metadata={}
+    metadata = {}
     for r in records:
-        metadata.setdefault(r['trade_id'],r['payload'])
-    grouped={}
-    for t in db.query('SELECT id,stock_id,action,trade_date,shares,price,fee,tax FROM trade_log ORDER BY trade_date,id'):
-        grouped.setdefault(t['stock_id'],[]).append(t)
-    totals={}
+        metadata.setdefault(r['trade_id'], r['payload'])
+    grouped = {}
+    if user_id is not None:
+        txns_rows = db.query(
+            'SELECT id,stock_id,action,trade_date,shares,price,fee,tax FROM trade_log WHERE user_id=%(uid)s ORDER BY trade_date,id',
+            {'uid': int(user_id)},
+        )
+    else:
+        txns_rows = db.query('SELECT id,stock_id,action,trade_date,shares,price,fee,tax FROM trade_log ORDER BY trade_date,id')
+    for t in txns_rows:
+        grouped.setdefault(t['stock_id'], []).append(t)
+    totals = {}
     for txns in grouped.values():
         for closed in ledger.build(txns)['closed']:
-            m=metadata.get(closed['buy_trade_id'],{})
-            key=(m.get('strategy','未標記'),m.get('version','未知'))
-            bucket=totals.setdefault(key,{'strategy':key[0],'version':key[1],'matched_lots':0,'net_pnl':0,'wins':0})
-            bucket['matched_lots']+=1
-            bucket['net_pnl']+=closed['pnl']
-            bucket['wins']+=closed['pnl']>0
+            m = metadata.get(closed['buy_trade_id'], {})
+            key = (m.get('strategy', '未標記'), m.get('version', '未知'))
+            bucket = totals.setdefault(key, {'strategy': key[0], 'version': key[1], 'matched_lots': 0, 'net_pnl': 0, 'wins': 0})
+            bucket['matched_lots'] += 1
+            bucket['net_pnl'] += closed['pnl']
+            bucket['wins'] += closed['pnl'] > 0
     return list(totals.values())
 
 
@@ -177,7 +204,7 @@ def diagnose(sid, observed):
         'evidence':evidence(sid),'message':'僅回放保存的當日資料；未出現在快照可能因母體、流動性、資料缺漏或未觸發型態，不能推定單一原因。'}
 
 
-def overview():
+def overview(include_private=True, user_id=None, include_legacy_journals=False):
     from . import decision_center, paper_account, pipeline_health, research_results, research_jobs, walk_forward
     identity = (research_results.fingerprint(), paper_account.VERSION, decision_center.DEFAULT_MODE, decision_center.DEFAULT_GATE)
     with connect() as conn:
@@ -187,17 +214,23 @@ def overview():
             "AND json_extract(payload,'$.gate')=?) AS current FROM paper "
             "ORDER BY COALESCE(current,0) DESC,json_extract(payload,'$.as_of') DESC,id DESC LIMIT 1",
             identity).fetchone() if conn else None
-    records=journals()
-    paper=json.loads(row[0]) if row else None
+    if include_private:
+        records = journals(200, user_id=user_id, include_legacy=include_legacy_journals)
+        attr = attribution(journals(None, user_id=user_id, include_legacy=include_legacy_journals), user_id=user_id)
+    else:
+        records = []
+        attr = []
+    paper = json.loads(row[0]) if row else None
     expected = pipeline_health.expected_day(datetime.now(TAIPEI)).isoformat()
     paper_status = "unavailable"
     if row:
         paper["saved_at"] = row["created_at"]
         paper_status = "outdated" if not row["current"] else "stale" if paper["as_of"] < expected else "current"
-    research=research_jobs.status()
-    forward=walk_forward.load_report()
-    return {'paper':paper,'paper_status':paper_status,'paper_expected_date':expected,
-            'research_running':research.get('status')=='running' or research.get('external_running',False),
-            'walk_forward':{k:forward.get(k) for k in ('status','message','computed_at')},
-            'journals':records,'attribution':attribution(journals(None)),'evidence':evidence(),'disposals':evidence(disposal=True),
-            'message':'每日決策保存成功後更新連續模擬帳戶。'}
+    research = research_jobs.status()
+    forward = walk_forward.load_report()
+    return {'paper': paper, 'paper_status': paper_status, 'paper_expected_date': expected,
+            'research_running': research.get('status') == 'running' or research.get('external_running', False),
+            'walk_forward': {k: forward.get(k) for k in ('status', 'message', 'computed_at')},
+            'journals': records, 'attribution': attr, 'private_locked': not include_private,
+            'evidence': evidence(), 'disposals': evidence(disposal=True),
+            'message': '每日決策保存成功後更新連續模擬帳戶。'}

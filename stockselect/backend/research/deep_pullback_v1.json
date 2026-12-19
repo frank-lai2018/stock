@@ -1,0 +1,40 @@
+{
+  "version": "deep-pullback-v1",
+  "baseline": "lin-bojin-cards-v5",
+  "fingerprint": "d45b514e4dc497cdc8b49fbb28da94daf9118c9d48699a934e0027378fc52aa4",
+  "start": "2017-01-03",
+  "end": "2026-12-11",
+  "days": 2422,
+  "rows": {
+    "original": {
+      "n": 754,
+      "wins": 218,
+      "open": 0,
+      "win_pct": 28.91247,
+      "avg": 1.74734,
+      "total": 180.29361,
+      "annualized": 10.93032,
+      "max_dd": -28.6899
+    },
+    "deep": {
+      "n": 1574,
+      "wins": 399,
+      "open": 0,
+      "win_pct": 25.34943,
+      "avg": -0.54895,
+      "total": -43.36558,
+      "annualized": -5.56159,
+      "max_dd": -69.71119
+    },
+    "combined": {
+      "n": 1271,
+      "wins": 354,
+      "open": 1,
+      "win_pct": 27.85208,
+      "avg": 0.48999,
+      "total": 12.96559,
+      "annualized": 1.23456,
+      "max_dd": -45.90244
+    }
+  }
+}

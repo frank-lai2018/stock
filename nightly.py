@@ -118,7 +118,7 @@ def save_state(state):
 # FINMIND_MAX_PER_HOUR=550）就得睡到視窗釋放 → 平常上班日晚上跑不完，一律排週日。
 #   capreduction / dividend 各 1 資料集 ≈ 2,300 次 ≈ 4~5hr（兩者同日跑則共用額度，會接著排隊）
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
-JOBS = ["backfill", "daily", "main_cost", "holderdist", "revenue", "quarterly", "dividend",
+JOBS = ["backfill", "daily", "market_activity", "main_cost", "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
         "renko", "backtest", "walkforward"]   # --only / --skip 可指定的工作名
 BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
@@ -176,6 +176,7 @@ def plan_jobs(d, state, only, skip=()):
     # daily：每晚都跑
     run = only in (None, "daily")
     jobs.append(("daily", "每晚固定（休市日自動跳過；應開市卻沒資料會重試，仍沒有則失敗）", run, {}))
+    jobs.append(("market_activity", "官方借券／當沖，更新最近三交易日（含修訂）", only in (None, "market_activity"), {}))
 
     # holderdist：集保股權分散（TDCC 週資料；便宜且 idempotent，每晚檢查自動抓最新週）
     run = only in (None, "holderdist")
@@ -402,6 +403,8 @@ def build_cmd(job, d, dsn, extra):
     if job == "main_cost":
         return [sys.executable, os.path.join(BACKTEST_DIR, "update_main_cost.py"), "--date", str(d), "--dsn", dsn]
     di = d.isoformat()
+    if job == "market_activity":
+        return [sys.executable, os.path.join(HERE, "update_market_activity.py"), "--end", di, "--dsn", dsn]
     if job == "daily":
         return [sys.executable, DAILY, "--date", di, "--dsn", dsn, *extra.get("flags", [])]
     if job == "revenue":

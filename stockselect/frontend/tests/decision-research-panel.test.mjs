@@ -13,6 +13,7 @@ function panel(api = {}) {
   const timers = new Map()
   let mount, unmount, timerId = 0
   const context = vm.createContext({
+    defineProps: () => ({ lotSize: 1 }),
     ref: value => ({ value }), computed: fn => ({ get value() { return fn() } }), nextTick: async () => {},
     onMounted: fn => { mount = fn }, onBeforeUnmount: fn => { unmount = fn },
     echarts: {}, ElMessage: { error() {} },

@@ -137,6 +137,15 @@ def _lin_bojin(s, mode):
                           f"{observed['signal_high']:.2f}／{observed['signal_low']:.2f}",
                           observed["confirmation"], observed["volume_note"],
                           "尚未確認買點、不配置部位；觀察參考價不是委託價"]}
+    shadow = next((o for o in info.get("observations", [observed]) if o and o.get("type") == "pullback_shadow"), None)
+    if shadow and s.get("status") != "priority":
+        return {"strategy": "lin_bojin", "label": "強哥・強漲回檔縮量長下影（實驗）",
+                "trigger_low": None, "trigger_high": None, "invalid_below": None,
+                "deadline": "提前觀察", "score_after": None,
+                "lines": [f"訊號日 {shadow['signal_date']}；訊號高／低 {shadow['signal_high']:.2f}／{shadow['signal_low']:.2f}",
+                          shadow["confirmation"], f"結構風險參考 {shadow['structure_risk_pct']:.2f}%（非委託價）",
+                          shadow["volume_note"], "僅隔日可轉強；後續觸及訊號低點或收回訊號高點以下即終止，最多追蹤3日",
+                          "原強哥買點與大盤配置限制另行檢查；觀察參考價不是委託價，不配置部位"]}
     pivot, cap, invalid = (number(info.get(k)) for k in ("neckline", "max_entry", "invalid_below"))
     if pivot is None or cap is None or invalid is None:
         return None

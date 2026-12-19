@@ -2,8 +2,11 @@
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { init, dispose, registerOverlay, registerIndicator, getSupportedIndicators } from 'klinecharts'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getPrices, getLevels, getStockTrades, getDividends, getFundamentals,
+import { getPrices, getLevels, getStockTrades, getDividends, getFundamentals, refreshMainCost,
          getDrawings, addDrawing, updateDrawing, deleteDrawing, clearDrawings } from '../api'
+import { useAuthStore } from '../stores/auth'
+
+const auth = useAuthStore()
 
 const props = defineProps({
   stockId: { type: String, required: true },
@@ -43,6 +46,7 @@ const showTrades = ref(true)
 const showLevels = ref(true)
 const showCost = ref(true)
 const costInfo = ref(null)
+const updatingCost = ref(false)
 const COST_COLOR = '#00857c'
 let loadRun = 0
 
@@ -62,6 +66,21 @@ function setCost(on) {
   chart.createIndicator('MAIN_COST', true, { id: 'candle_pane' })
 }
 
+async function updateCost() {
+  const id = props.stockId
+  updatingCost.value = true
+  try {
+    await refreshMainCost(id)
+    if (props.stockId === id && chart) {
+      await load()
+      ElMessage.success('主力資料已更新，已加入每晚追蹤')
+    }
+  } catch (e) {
+    ElMessage.error(e?.response?.data?.detail || '更新主力資料失敗')
+  } finally {
+    updatingCost.value = false
+  }
+}
 const showEvents = ref(false)
 // 互動開關（縮放 / 移動），關掉即鎖住圖不動
 const zoomOn = ref(true)
@@ -240,11 +259,11 @@ async function drawTrades() {
   const run = ++tradeDrawRun
   const stockId = props.stockId
   clearTradeOverlays()
-  if (!showTrades.value) return
+  if (!showTrades.value || !auth.authenticated) return
   let ts
   try { ts = await getStockTrades(stockId) } catch (e) { return }
-  // 等資料期間若已關閉、換股或又觸發重畫，舊請求不可再把標記畫回來。
-  if (!chart || !showTrades.value || stockId !== props.stockId || run !== tradeDrawRun) return
+  // 等資料期間若已關閉、換股、登出或又觸發重畫，舊請求不可再把標記畫回來。
+  if (!chart || !showTrades.value || !auth.authenticated || stockId !== props.stockId || run !== tradeDrawRun) return
   const agg = {}                                   // 同日同動作彙總，避免多筆重疊
   for (const t of ts || []) {
     const day = String(t.trade_date).slice(0, 10)
@@ -535,6 +554,7 @@ watch(showKdj, (v) => setSub('KDJ', v))
 watch(showLevels, drawLevels)
 watch(showCost, setCost)
 watch(showTrades, drawTrades)
+watch(() => auth.authenticated, drawTrades)
 watch(showEvents, drawEvents)
 watch(showDraw, drawSaved)
 watch([drawColor, drawWidth], applyStyle)     // 有選取的線 → 立刻改它；沒選 → 只當新線預設
@@ -582,7 +602,9 @@ onBeforeUnmount(() => {
       <el-checkbox v-model="showKdj" size="small" label="KD" border />
 
       <!-- C/D：疊圖開關 -->
-      <el-checkbox v-model="showTrades" size="small" label="買賣點" border />
+      <el-tooltip :disabled="auth.authenticated" content="登入後顯示個人買賣點" placement="top">
+        <el-checkbox v-model="showTrades" size="small" :label="auth.authenticated ? '買賣點' : '🔒 買賣點'" :disabled="!auth.authenticated" border />
+      </el-tooltip>
       <el-checkbox v-model="showLevels" size="small" label="壓力/支撐" border />
       <el-checkbox v-model="showCost" size="small" label="主力成本線" border />
       <el-checkbox v-model="showEvents" size="small" label="除息/財報" border />
@@ -635,6 +657,8 @@ onBeforeUnmount(() => {
       <el-tooltip placement="top" content="以每日買賣超前 15 大分點差額模擬。從零庫存開始，淨買超按全日成交均價入帳，賣超先扣最早部位。至少連續 20 個交易日才顯示。缺日或股數異動重新起算，無剩餘部位時斷線。">
         <a :href="costInfo.source" target="_blank" rel="noopener">FIFO 試算 · CMoney 資料</a>
       </el-tooltip>
+      <el-button v-if="auth.isAdmin" link type="primary" size="small" :loading="updatingCost" @click="updateCost">更新並加入每晚追蹤</el-button>
+      <span v-else-if="costInfo.reason && !costInfo.days">管理員可補抓並加入每晚追蹤</span>
     </div>
     <!-- 壓力/頸線/支撐 圖例 -->
     <div v-if="showLevels && levels.length" style="margin: 2px 0 4px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px">

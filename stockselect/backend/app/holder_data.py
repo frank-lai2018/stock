@@ -82,6 +82,7 @@ def series(stock_ids, weeks=104, as_of=None, known_at=None, with_prices=False):
           max(holders) FILTER (WHERE level=17) AS official_holders,
           max(shares) FILTER (WHERE level=16) AS adjustment_shares,
           sum(pct) FILTER (WHERE level=15) AS big1000_pct,
+          sum(holders) FILTER (WHERE level BETWEEN 1 AND 2) AS small_holders,
           sum(shares) FILTER (WHERE level=15) AS big1000_shares,
           sum(holders) FILTER (WHERE level=15) AS big1000_holders,
           sum(pct) FILTER (WHERE level BETWEEN 12 AND 15) AS big400_pct,

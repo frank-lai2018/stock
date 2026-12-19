@@ -6,6 +6,7 @@ import {
   UP_COLOR, DOWN_COLOR,
   fmtRatioPct, fmtPct, fmtLotsFromShares, perLevelOf,
   buildSignalBadges, buildKpiItems, summarizeRecentSignals,
+  summarizeInstWindows,
 } from '../src/utils/stockDetailSummary.js'
 
 test('formatters handle positive, negative, zero, and null safely', () => {
@@ -161,14 +162,58 @@ test('summarizeRecentSignals merges VPA and K-bar signals newest-first and count
   ])
 })
 
-test('StockDetailView.vue parses and compiles cleanly with no template errors', () => {
-  const sfc = readFileSync(new URL('../src/views/StockDetailView.vue', import.meta.url), 'utf8')
-  const { descriptor, errors } = parse(sfc)
-  assert.equal(errors.length, 0)
-  const compiled = compileTemplate({
-    source: descriptor.template.content,
-    filename: 'StockDetailView.vue',
-    id: 'stock-detail-test',
-  })
-  assert.equal(compiled.errors.length, 0)
+test('summarizeInstWindows computes 5/10/20d cumulative totals from shares with lots fallback', () => {
+  const rows = [
+    { trade_date: '2026-12-10', foreign_shares: 600, trust_shares: 0, dealer_shares: 0, total_shares: 600, foreign_lots: 1, trust_lots: 0, dealer_lots: 0, total_lots: 1 },
+    { trade_date: '2026-12-11', foreign_shares: 600, trust_shares: -1000, dealer_shares: 200, total_shares: -200, foreign_lots: 1, trust_lots: -1, dealer_lots: 0, total_lots: 0 },
+    { trade_date: '2026-12-14', foreign_shares: -2600, trust_shares: 500, dealer_shares: -300, total_shares: -2400, foreign_lots: -3, trust_lots: 1, dealer_lots: 0, total_lots: -2 },
+    { trade_date: '2026-12-15', foreign_shares: 1000, trust_shares: 0, dealer_shares: 100, total_shares: 1100, foreign_lots: 1, trust_lots: 0, dealer_lots: 0, total_lots: 1 },
+    { trade_date: '2026-12-16', foreign_shares: 4000, trust_shares: 500, dealer_shares: -500, total_shares: 4000, foreign_lots: 4, trust_lots: 1, dealer_lots: -1, total_lots: 4 },
+  ]
+  const res = summarizeInstWindows(rows, [2, 5, 20])
+  assert.equal(res[0].days, 2)
+  assert.equal(res[0].actualDays, 2)
+  assert.equal(res[0].startDate, '2026-12-15')
+  assert.equal(res[0].endDate, '2026-12-16')
+  assert.equal(res[0].foreign, 5)
+  assert.equal(res[0].trust, 1)
+  assert.equal(res[0].dealer, 0)
+  assert.equal(res[0].total, 5)
+
+  // Shares sum avoids per-day rounding drift: foreign shares = 3600 -> 4 lots, total shares = 3100 -> 3 lots (vs sum of lots = 4)
+  assert.equal(res[1].actualDays, 5)
+  assert.equal(res[1].foreign, 4)
+  assert.equal(res[1].trust, 0)
+  assert.equal(res[1].dealer, -1)
+  assert.equal(res[1].total, 3)
+
+  // Fewer than 20 rows clamps gracefully to actualDays
+  assert.equal(res[2].days, 20)
+  assert.equal(res[2].actualDays, 5)
+  assert.equal(res[2].total, 3)
+
+  // Fallback when *_shares are omitted
+  const lotsOnly = [
+    { trade_date: '2026-12-15', foreign_lots: -10, trust_lots: 2, dealer_lots: 1, total_lots: -7 },
+    { trade_date: '2026-12-16', foreign_lots: 15, trust_lots: -1, dealer_lots: 3, total_lots: 17 },
+  ]
+  const fb = summarizeInstWindows(lotsOnly, [5])[0]
+  assert.equal(fb.foreign, 5)
+  assert.equal(fb.trust, 1)
+  assert.equal(fb.dealer, 4)
+  assert.equal(fb.total, 10)
+})
+
+test('StockDetailView.vue and InstPanel.vue parse and compile cleanly with no template errors', () => {
+  for (const rel of ['../src/views/StockDetailView.vue', '../src/components/InstPanel.vue']) {
+    const sfc = readFileSync(new URL(rel, import.meta.url), 'utf8')
+    const { descriptor, errors } = parse(sfc)
+    assert.equal(errors.length, 0, `${rel} parse errors`)
+    const compiled = compileTemplate({
+      source: descriptor.template.content,
+      filename: rel,
+      id: `test-${rel}`,
+    })
+    assert.equal(compiled.errors.length, 0, `${rel} compile errors`)
+  }
 })

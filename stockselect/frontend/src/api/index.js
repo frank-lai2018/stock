@@ -1,6 +1,45 @@
 import axios from 'axios'
 
-const api = axios.create({ baseURL: '/api' })
+const api = axios.create({ baseURL: '/api', withCredentials: true })
+export const getBrokerFlowStatus = () => api.get('/broker-flow/status').then(r => r.data)
+export const importBrokerFlowCSV = (body) => api.post('/broker-flow/import', body).then(r => r.data)
+
+let unauthorizedHandler = null
+export function registerUnauthorizedHandler(fn) {
+  unauthorizedHandler = typeof fn === 'function' ? fn : null
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status
+    const url = String(error?.config?.url || '')
+    if (status === 401 && !url.startsWith('/auth/') && unauthorizedHandler) {
+      unauthorizedHandler(error)
+    }
+    return Promise.reject(error)
+  },
+)
+
+// 認證（HttpOnly Cookie Session）
+export const getAuthMe = () => api.get('/auth/me').then((r) => r.data)
+export const loginAuth = (payload) => api.post('/auth/login', payload).then((r) => r.data)
+export const registerAuth = (payload) => api.post('/auth/register', payload).then((r) => r.data)
+export const logoutAuth = () => api.post('/auth/logout').then((r) => r.data)
+export const changePasswordAuth = (payload) => api.post('/auth/change-password', payload).then((r) => r.data)
+// 管理員帳號管理（僅 admin）
+export const getAdminUsers = () => api.get('/auth/admin/users').then((r) => r.data)
+export const adminCreateUser = (payload) => api.post('/auth/admin/users', payload).then((r) => r.data)
+export const adminResetPassword = (userId, new_password) =>
+  api.post(`/auth/admin/users/${userId}/reset-password`, { new_password }).then((r) => r.data)
+export const adminSetUserActive = (userId, is_active) =>
+  api.patch(`/auth/admin/users/${userId}/active`, { is_active }).then((r) => r.data)
+export const adminUpdateSettings = (payload) => api.put('/auth/admin/settings', payload).then((r) => r.data)
+
+export const getDeepPullback = () => api.get('/lin-streams/deep-pullback').then(r => r.data)
+
+export const getLinStreams = (since) => api.get('/lin-streams', { params: { since: since || undefined } }).then(r => r.data)
+export const syncLinStreams = () => api.post('/lin-streams/sync').then(r => r.data)
 
 export const getDataHealth = () => api.get('/health/data').then(r => r.data)
 export const getDecisionSnapshot = (params = {}, config = {}) => api.get('/screen/daily-decision/snapshot', { ...config, params }).then(r => r.data)
@@ -82,6 +121,7 @@ export const getPatternBacktestEvents = (pattern, limit = 200) =>
 export const getStock = (id) => api.get(`/stock/${id}`).then((r) => r.data)
 export const getPrices = (id, { tf = 'D', bars = 250, adj = 1, with_cost = false } = {}) =>
   api.get(`/stock/${id}/prices`, { params: { tf, bars, adj, with_cost } }).then((r) => r.data)
+export const refreshMainCost = (id) => api.post(`/stock/${id}/main-cost`, {}, { timeout: 30000 }).then((r) => r.data)
 export const getChips = (id, days = 60) =>
   api.get(`/stock/${id}/chips`, { params: { days } }).then((r) => r.data)
 export const getMargin = (id, tf = 'D', bars = 60) =>

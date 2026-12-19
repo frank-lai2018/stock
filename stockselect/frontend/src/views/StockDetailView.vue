@@ -475,7 +475,7 @@ onBeforeUnmount(() => {
                 @click="selectChipSub('inst')"
               >
                 <div class="chip-card-head">
-                  <span>三大法人</span>
+                  <span>三大法人（近 20 日）</span>
                   <span v-if="chipSub === 'inst'" class="chip-active-label">檢視中</span>
                 </div>
                 <b class="chip-card-val" :style="{ color: trendColor(s.inst_net_20d) || undefined }">

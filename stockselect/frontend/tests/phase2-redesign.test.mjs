@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { compileTemplate, parse } from '@vue/compiler-sfc'
 import { FILTER_GROUPS, summarizeScreenerFilters } from '../src/utils/screenerFilters.js'
+import { DIRECT_NAV_LINKS, buildNavGroups, countGroupItems, findActiveGroupKey } from '../src/utils/navConfig.js'
 import {
   QUADRANT_ORDER,
   countUsQuadrants,
@@ -104,6 +105,28 @@ test('summarizeWatchlistControls counts active filters and hidden column toggles
     summarizeWatchlistControls({ rsMin: 70, epsMin: '0', showTarget: false, showTargetTrack: true, showHold: false }),
     { filterCount: 2, hiddenColsCount: 2, totalActive: 4 },
   )
+})
+
+test('navConfig builds accurate group counts, descriptions, and active group matching', () => {
+  assert.equal(DIRECT_NAV_LINKS.length, 2)
+  const groupsNoLin = buildNavGroups({ hasLinStreams: false })
+  assert.deepEqual(groupsNoLin.map((g) => countGroupItems(g)), [3, 11, 4])
+
+  const groupsWithLin = buildNavGroups({ hasLinStreams: true })
+  assert.deepEqual(groupsWithLin.map((g) => countGroupItems(g)), [4, 11, 4])
+  assert.equal(findActiveGroupKey(groupsWithLin, '/themes'), 'market')
+  assert.equal(findActiveGroupKey(groupsWithLin, '/screener'), 'screen')
+  assert.equal(findActiveGroupKey(groupsWithLin, '/portfolio'), 'trade')
+  assert.equal(findActiveGroupKey(groupsWithLin, '/'), null)
+
+  // 確認所有子項目都具備說明文字
+  for (const g of groupsWithLin) {
+    for (const sec of g.sections) {
+      for (const item of sec.items) {
+        assert.ok(item.label && item.desc && item.path.startsWith('/'))
+      }
+    }
+  }
 })
 
 const PHASE2_SFC_FILES = [

@@ -5,12 +5,12 @@
 型態偵測只看最近幾個波段低點，突破前墊高的低點會讓型態重算而消失（例：1815 富喬 2026-10-16）。
 所有數值是研究參數。
 """
-from . import support_recovery, swings, weekly_resistance
+from . import pullback_shadow, support_recovery, swings, weekly_resistance
 from .execution import day, number
 
 KEY = "lin_bojin"
 LABEL = "強哥選股條件（圖卡研究版）"
-VERSION = "lin-bojin-cards-v4"
+VERSION = "lin-bojin-cards-v5"
 SOURCE = "依使用者提供的日線／週線圖卡歸納；數值為系統研究設定，非強哥本人官方公式"
 BARS_NEEDED = 70
 HISTORY_BARS = 320
@@ -31,6 +31,7 @@ RULES = [
     {"item": "提前觀察", "rule": "收盤在週壓力上緣下方 0～8%，RS ≥70、站上往上的20日線可列接近壓力；多個壓力帶先取測試次數最多者，同次數取較高上緣。另有量比 ≥1.5、紅 K 上漲且最高價碰到壓力帶時列放量挑戰。僅為觀察，尚非買點、不配置股數；通知另要求最新單季EPS>0、20日均額至少2千萬。"},
     {"item": "量縮收復支撐（實驗）", "rule": "RS≥70、站上往上的20日線；近3～15日曾有上影≥振幅50%、實體≤40%的測壓棒，測壓高點不低於此前10日高點且當時20日收盤漲幅≥10%。支撐取訊號日前5日低點、須在測壓後形成；低點短暫跌破支撐≤3%、收盤站回，紅K實體≥50%、收在振幅上方30%，量≤此前20日均量0.6倍。"},
     {"item": "支撐觀察追蹤", "rule": "訊號日起至後續3個交易日固定支撐、訊號高低點與測壓紀錄；後續低點觸及訊號低點或收盤跌回支撐即失效。越過訊號高點仍須核對成交價至訊號低點的8%結構風險與交易限制；僅列觀察、不配置部位。量比未區分處置／正常撮合，不把量縮當作惜售證據。通知仍須最新單季EPS>0及20日均額≥2千萬。"},
+    {"item": "強漲回檔縮量長下影（實驗）", "rule": pullback_shadow.RULE},
     {"item": "首次突破", "rule": "當日收盤由頸線下穿越到頸線上；量 ≥ 前 20 日均量 1.5 倍，紅 K 實體 ≥ 全振幅 50%、收盤位於振幅上方 30%。型態偵測另要求突破量通過其前 50 日均量門檻。"},
     {"item": "頸線鎖定", "rule": "前 10 個交易日內曾列「等待頸線突破」的日線頸線，之後就算墊高的波段低點讓型態重算而消失，仍沿用該頸線：鎖定後第一次收盤站上、量 ≥ 前 50 日均量 1.5 倍，視同首次突破，其餘確認條件不變。"},
     {"item": "回測再轉強", "rule": "突破後第 2～20 個交易日，最近三根 K 棒至少一根低點在頸線 −2%～+3%；今日紅 K 收盤高於昨日最高價、位於振幅上方 30%，量 ≥ 前 20 日均量 1.2 倍。"},
@@ -163,7 +164,7 @@ def _evaluate(bars, setup, age, rs, factor):
             "parts": {}, "pattern_prior": None, "lin_bojin": info}
 
 
-def analyze(bars, rs_rating=None, near_cache=None):
+def analyze(bars, rs_rating=None, near_cache=None, market_calendar=None):
     """輸入僅截至掃描日的還原日 K；回傳最佳買點或等待狀態，不使用外部／未來資料。
 
     near_cache：同一檔逐日重播時沿用的 {日期: 當日等待突破的型態}，回測用；預設每次重算。
@@ -240,11 +241,15 @@ def analyze(bars, rs_rating=None, near_cache=None):
         band = observed["pressure_band"]
         setup = {"pattern": weekly_resistance.PATTERN, "neckline": band["high"] * factor}
         options.append(_evaluate(normalized, setup, -1, rs, factor))
+    shadow = pullback_shadow.observation(normalized, rs, factor, market_calendar=market_calendar)
+    # 所有原分支先決定結果；新分支只補沒有訊號時的 waiting，不改原買點及分數。
+    if shadow and not options:
+        options.append(pullback_shadow.waiting_strategy(shadow, KEY, VERSION, SOURCE))
     rank = {"priority": 3, "waiting": 2, "watch": 1}
     best = max(options, key=lambda s: (rank[s["status"]], s["score"],
                                       -(s["lin_bojin"]["age_days"] or 0)), default=None)
     if best:
-        observations = [x for x in (observed, recovered) if x]
+        observations = [x for x in (observed, recovered, shadow) if x]
         if observations:
             observations.sort(key=lambda x: observation_rank(x), reverse=True)
             best["lin_bojin"]["observation"] = observations[0]
@@ -253,7 +258,7 @@ def analyze(bars, rs_rating=None, near_cache=None):
 
 
 def observation_rank(observed):
-    return {"challenge": 2, support_recovery.PATTERN: 1, "near": 0}.get(observed.get("type"), 0)
+    return {"challenge": 2, support_recovery.PATTERN: 1, "near": 0, pullback_shadow.PATTERN: -1}.get(observed.get("type"), 0)
 
 
 def observation_items(response):

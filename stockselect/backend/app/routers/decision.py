@@ -2,10 +2,11 @@
 from datetime import date, datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.params import Depends as DependsParam
 from pydantic import BaseModel, ConfigDict
 
-from .. import db, decision_center, decision_combinations, decision_snapshots, decision_themes, entry_conditions, growth_quality, holder_data, lin_bojin, pipeline_health, research_results, strategy_policy
+from .. import auth, db, decision_center, decision_combinations, decision_snapshots, decision_themes, entry_conditions, growth_quality, holder_data, lin_bojin, pipeline_health, research_results, strategy_policy
 from ..scan_cache import ScanCache
 
 
@@ -96,7 +97,8 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
                    available_capital: float | None = None, max_total_positions: int = 10,
                    max_total_risk_pct: float = 4, theme_codes: str | None = None,
                    combine: str | None = None, combine_logic: str = "all", ranking: str = "rs",
-                   account_kind: str = "personal", force: bool = False):
+                   account_kind: str = "personal", force: bool = False,
+                   user: dict | None = Depends(auth.optional_auth)):
     """整合多方突破與多方裸 K，回傳最多 N 檔新倉及未入選原因。
 
     capital 是帳戶淨值；available_capital 是可用現金，未傳入時假設全額可用。
@@ -135,13 +137,29 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
             scan = growth_quality.attach_scan(scan)
         if "holder_concentration" in conditions:
             scan = holder_data.attach_scan(scan, datetime.now(timezone.utc))
+        from .. import free_chip_filters
+        scan = free_chip_filters.attach_scan(scan, conditions)
+        from .. import broker_flow
+        scan = broker_flow.attach_scan(scan)
         from .. import main_cost
         scan = main_cost.attach_scan(scan)
         scan = decision_combinations.filter_scan(scan, conditions, combine_logic, gate)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     calibrations = decision_center.calibration_rows(mode, as_of=scan.get("as_of"))
-    holdings = strategy_policy.empty_holdings() if account_kind == "model" else decision_center.current_holdings()
+    holdings_auth_required = False
+    if account_kind == "model":
+        holdings = strategy_policy.empty_holdings()
+    elif isinstance(user, DependsParam):
+        holdings = decision_center.current_holdings()
+    elif user is None:
+        holdings = strategy_policy.empty_holdings()
+        holdings_auth_required = True
+    else:
+        holdings = decision_center.current_holdings(
+            user_id=user["id"],
+            include_legacy_journals=(user.get("role") == "admin"),
+        )
     if account_kind == "model":
         fixed = strategy_policy.model_settings()
         capital, available_capital, lot_size = fixed["capital"], fixed["available_capital"], fixed["lot_size"]
@@ -180,14 +198,21 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
     restrictions(response.get('items',[]),response.get('as_of'))
     # 顯示分類在記錄之後補上，避免影響策略掃描快取與歷史研究。
     decision_themes.attach_display_themes(response)
+    response["holdings_auth_required"] = holdings_auth_required
     response["calculation"] = {"forced": force, "completed_at": datetime.now(timezone.utc).isoformat()}
     return response
 
 
 @router.get("/screen/daily-decision/snapshot")
-def decision_snapshot(account_kind: str = "model", mode: str = "momentum", gate: str = "trend_template"):
+def decision_snapshot(account_kind: str = "model", mode: str = "momentum", gate: str = "trend_template",
+                      user: dict | None = Depends(auth.optional_auth)):
     if account_kind not in ("model", "personal") or mode not in decision_center.MODES or gate not in decision_center.GATES:
         raise HTTPException(422, "帳戶類別、模式或策略無效")
+    if account_kind == "personal" and not isinstance(user, DependsParam):
+        if user is None:
+            return {"status": "auth_required", "snapshot": None}
+        if user.get("role") != "admin":
+            return {"status": "unavailable", "snapshot": None}
     saved = decision_snapshots.latest(account_kind, mode, gate)
     return {"status": ("ready" if saved["compatible"] else "outdated") if saved else "unavailable", "snapshot": saved}
 

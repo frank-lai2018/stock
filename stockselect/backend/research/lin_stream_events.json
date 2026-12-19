@@ -1,0 +1,11 @@
+[
+  {"video":"huHxIloi7RE","second":1819,"stock":"6173","kind":"匿名圖","identified":"2026-12-03","note":"與次場回顧的 6xxx 線圖事後配對。"},
+  {"video":"ZhPzS2kLdu0","second":1559,"stock":"6173","kind":"揭牌","note":"回顧 6xxx，畫面明示信昌電。"},
+  {"video":"ZhPzS2kLdu0","second":1567,"stock":"6173","kind":"自述買進","action":"2026-12-02","note":"投顧訊息稱前一日已買，無完整成交價格與數量。"},
+  {"video":"ZhPzS2kLdu0","second":1617,"stock":"3105","kind":"回顧","note":"畫面為 11/23 起的週 K，不能當成買進日。"},
+  {"video":"sRJWJk0753I","second":2010,"stock":"7717","kind":"匿名圖","identified":"2026-12-09","note":"低軌衛星、週線 W 底與頸線，依後續揭牌回溯辨識。"},
+  {"video":"bwL1CDAlrgE","second":1568,"stock":"7717","kind":"匿名圖","identified":"2026-12-09","note":"重複展示前場匿名圖，不視為第二次買進。"},
+  {"video":"YvuayfR25sc","second":1656,"stock":"7717","kind":"揭牌","note":"圖表顯示萊德光電-KY 與 12/07 週線。"},
+  {"video":"TXY6BaXewmo","second":1472,"stock":"7717","kind":"待核對","action":"2026-12-10","note":"提及前日調節加碼單，光電股用字有出入且未列代碼，不認定為 7717 已賣出。"},
+  {"video":"TXY6BaXewmo","second":1593,"stock":null,"kind":"減碼","action":"2026-12-10","note":"說明部分調節，未確認逐檔成交。"}
+]

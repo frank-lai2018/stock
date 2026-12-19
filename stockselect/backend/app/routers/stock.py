@@ -1,7 +1,7 @@
 """個股 API：快照 / K 線 / 籌碼 / 基本面。"""
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
-from .. import db, holder_data, main_cost, patterns, vpa
+from .. import auth, db, holder_data, main_cost, patterns, vpa
 
 router = APIRouter(prefix="/api/stock", tags=["stock"])
 
@@ -42,6 +42,19 @@ def prices(stock_id: str, tf: str = "D", bars: int = 250, adj: int = 1, with_cos
            f") z ORDER BY trade_date")
     rows = db.query(sql, {"id": stock_id, "u": unit, "n": n})
     return main_cost.add_to_chart(stock_id, rows) if with_cost else rows
+
+
+@router.post("/{stock_id}/main-cost")
+def refresh_main_cost(stock_id: str, user: dict = Depends(auth.require_admin)):
+    rows = db.query("SELECT trade_date FROM price_daily JOIN stock USING(stock_id) "
+                    "WHERE stock_id=%(id)s AND security_type='stock' AND volume>0 "
+                    "AND trade_date=(SELECT max(trade_date) FROM price_daily)", {"id": stock_id})
+    if not rows:
+        raise HTTPException(422, "缺少最新個股行情或不支援此類商品")
+    try:
+        return main_cost.update(stock_id, rows[0]['trade_date'], tracked=True)
+    except (OSError, ArithmeticError, ValueError) as exc:
+        raise HTTPException(502, "來源未更新或未通過行情核對，已保留原有資料") from exc
 
 
 @router.get("/{stock_id}/chips")
@@ -127,7 +140,9 @@ def inst(stock_id: str, tf: str = "D", bars: int = 60):
     sql = (
         "SELECT trade_date, "
         "  round(fo/1000.0) AS foreign_lots, round(tr/1000.0) AS trust_lots, "
-        "  round(de/1000.0) AS dealer_lots, round((fo+tr+de)/1000.0) AS total_lots FROM ("
+        "  round(de/1000.0) AS dealer_lots, round((fo+tr+de)/1000.0) AS total_lots, "
+        "  fo AS foreign_shares, tr AS trust_shares, de AS dealer_shares, "
+        "  (fo+tr+de) AS total_shares FROM ("
         "  SELECT trade_date, fo, tr, de, row_number() OVER (ORDER BY trade_date DESC) AS rn "
         f"  FROM ({src}) g"
         ") z WHERE rn <= %(n)s ORDER BY trade_date")

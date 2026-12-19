@@ -5,10 +5,10 @@
 """
 from datetime import date
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from .. import db, diagnose, ledger, patterns, review
+from .. import auth, db, diagnose, ledger, patterns, review
 from .stock import levels as compute_levels
 
 router = APIRouter(prefix="/api", tags=["portfolio"])
@@ -20,6 +20,7 @@ def _ensure():
     global _ensured
     if _ensured:
         return
+    auth.ensure_tables()
     db.execute(
         "CREATE TABLE IF NOT EXISTS trade_log ("
         " id SERIAL PRIMARY KEY,"
@@ -33,10 +34,13 @@ def _ensure():
         " trade_type VARCHAR(20),"               # 交易類別（現股/當沖/融資/融券）
         " pnl        NUMERIC,"                    # 券商申報損益（賣出，匯入用）
         " note       VARCHAR(200),"
+        " user_id    INTEGER     REFERENCES app_user(id),"
         " created_at TIMESTAMP DEFAULT now())")
     db.execute("ALTER TABLE trade_log ADD COLUMN IF NOT EXISTS trade_type VARCHAR(20)")  # 舊表補欄
     db.execute("ALTER TABLE trade_log ADD COLUMN IF NOT EXISTS pnl NUMERIC")
+    db.execute("ALTER TABLE trade_log ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES app_user(id)")
     db.execute("CREATE INDEX IF NOT EXISTS idx_trade_stock ON trade_log(stock_id)")
+    db.execute("CREATE INDEX IF NOT EXISTS idx_trade_log_user_stock ON trade_log(user_id, stock_id)")
     _ensured = True
 
 
@@ -70,7 +74,8 @@ def _last_patterns(ids):
 
 @router.get("/portfolio")
 def portfolio(year: int | None = None, peak_min: float = 0.10,
-              giveback: float = 0.5, stop_pct: float = -0.10):
+              giveback: float = 0.5, stop_pct: float = -0.10,
+              user: dict = Depends(auth.require_auth)):
     """未平倉持股 + 每檔診斷 + 未實現損益 + 停利監控，及組合總覽。
 
     停利監控（回應交易復盤的發現：賠錢單中途平均曾浮盈 +3.94%，17 筆曾賺逾 10% 最後收黑）：
@@ -85,7 +90,11 @@ def portfolio(year: int | None = None, peak_min: float = 0.10,
     只計算 `year`（預設當年度）內賣出配對的部分。回傳 years 供前端下拉。
     """
     _ensure()
-    txns = db.query("SELECT id, stock_id, action, trade_date, shares, price, fee, tax FROM trade_log")
+    txns = db.query(
+        "SELECT id, stock_id, action, trade_date, shares, price, fee, tax "
+        "FROM trade_log WHERE user_id = %(uid)s",
+        {"uid": user["id"]},
+    )
     cur_year = date.today().year
     years = sorted({t["trade_date"].year for t in txns} | {cur_year}, reverse=True)
     year = year or cur_year
@@ -229,7 +238,7 @@ def portfolio(year: int | None = None, peak_min: float = 0.10,
 
 
 @router.get("/trades/review")
-def trades_review():
+def trades_review(user: dict = Depends(auth.require_auth)):
     """交易復盤：全部已實現交易（FIFO 配對）的橫切分析。
 
     回傳 summary（勝率/賺賠比/獲利因子/期望值/賺賠各抱多久）、cuts（分產業・持有天數・
@@ -237,8 +246,11 @@ def trades_review():
     進場情境用買進日當下的資料重算（point-in-time），不吃今天的快照。
     """
     _ensure()
-    txns = db.query("SELECT id, stock_id, action, trade_date, shares, price, fee, tax, trade_type "
-                    "FROM trade_log")
+    txns = db.query(
+        "SELECT id, stock_id, action, trade_date, shares, price, fee, tax, trade_type "
+        "FROM trade_log WHERE user_id = %(uid)s",
+        {"uid": user["id"]},
+    )
     if not txns:
         return {"count": 0, "summary": None, "cuts": {}, "periods": {"months": [], "years": []}, "items": []}
 
@@ -288,28 +300,29 @@ def trades_review():
 
 
 @router.get("/trades")
-def list_trades(year: int | None = None, stock_id: str | None = None):
+def list_trades(year: int | None = None, stock_id: str | None = None,
+                user: dict = Depends(auth.require_auth)):
     """原始交易明細（新到舊）。給 year 只回該年度、給 stock_id 只回該檔；不給則全部。"""
     _ensure()
-    conds, params = [], {}
+    conds, params = ["t.user_id = %(uid)s"], {"uid": user["id"]}
     if year:
         conds.append("extract(year FROM t.trade_date) = %(y)s")
         params["y"] = year
     if stock_id:
         conds.append("t.stock_id = %(sid)s")
         params["sid"] = stock_id.strip()
-    where = ("WHERE " + " AND ".join(conds)) if conds else ""
+    where = "WHERE " + " AND ".join(conds)
     rows = db.query(
         "SELECT t.id, t.stock_id, s.name, t.action, t.trade_date, t.shares, t.price, "
         "t.fee, t.tax, t.trade_type, t.pnl, t.note "
         "FROM trade_log t LEFT JOIN stock s USING(stock_id) "
         f"{where} ORDER BY t.trade_date DESC, t.id DESC",
-        params or None)
+        params)
     return rows
 
 
 @router.post("/trades")
-def add_trade(t: Trade):
+def add_trade(t: Trade, user: dict = Depends(auth.require_auth)):
     _ensure()
     sid = (t.stock_id or "").strip()
     act = (t.action or "").strip().lower()
@@ -320,16 +333,21 @@ def add_trade(t: Trade):
     if t.shares is None or t.shares <= 0 or t.price is None or t.price < 0:
         raise HTTPException(400, "股數需 >0、價格需 ≥0")
     rows = db.execute(
-        "INSERT INTO trade_log (stock_id, action, trade_date, shares, price, fee, tax, trade_type, note) "
-        "VALUES (%(id)s, %(act)s, %(d)s::date, %(shares)s, %(price)s, %(fee)s, %(tax)s, %(tt)s, %(note)s) "
+        "INSERT INTO trade_log (stock_id, action, trade_date, shares, price, fee, tax, trade_type, note, user_id) "
+        "VALUES (%(id)s, %(act)s, %(d)s::date, %(shares)s, %(price)s, %(fee)s, %(tax)s, %(tt)s, %(note)s, %(uid)s) "
         "RETURNING id",
         {"id": sid, "act": act, "d": t.trade_date, "shares": t.shares, "price": t.price,
-         "fee": t.fee, "tax": t.tax, "tt": t.trade_type, "note": t.note}, returning=True)
+         "fee": t.fee, "tax": t.tax, "tt": t.trade_type, "note": t.note, "uid": user["id"]}, returning=True)
     return {"ok": True, "id": rows[0]["id"]}
 
 
 @router.delete("/trades/{trade_id}")
-def delete_trade(trade_id: int):
+def delete_trade(trade_id: int, user: dict = Depends(auth.require_auth)):
     _ensure()
-    n = db.execute("DELETE FROM trade_log WHERE id=%(id)s", {"id": trade_id})
+    n = db.execute(
+        "DELETE FROM trade_log WHERE id=%(id)s AND user_id=%(uid)s",
+        {"id": trade_id, "uid": user["id"]},
+    )
+    if not n:
+        raise HTTPException(404, "查無此交易紀錄或無權刪除")
     return {"ok": True, "deleted": n}

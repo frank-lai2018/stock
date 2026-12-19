@@ -304,6 +304,7 @@ def scan_market(min_amt=20_000_000, recent=3, lookback=5, expiry=5,
     grouped = {}
     for row in bars_rows:
         grouped.setdefault(row["stock_id"], []).append(row)
+    market_calendar = sorted({row["trade_date"] for row in bars_rows})
     backtests = _pattern_backtests()
     out = []
     stale = 0
@@ -333,7 +334,7 @@ def scan_market(min_amt=20_000_000, recent=3, lookback=5, expiry=5,
             strategies.append(weekly)
         strategies += _buy_stop_strategies(bars)
         if include_lin_bojin:
-            setup = lin_bojin.analyze(history, snap.get("rs_rating"))
+            setup = lin_bojin.analyze(history, snap.get("rs_rating"), market_calendar=market_calendar)
             if setup:
                 strategies.append(setup)
         if strategies:
@@ -728,14 +729,27 @@ def calibration_rows(mode=DEFAULT_MODE, *, as_of=None):
     return decision_calibration.rows(MODES[mode], 60 if mode == "trend_hold" else HORIZON, as_of)
 
 
-def current_holdings():
+def current_holdings(user_id=None, include_legacy_journals=False):
     from . import holding_risk
 
     exists = db.query("SELECT to_regclass('public.trade_log') AS t")[0]["t"]
     if not exists:
         return {"items": [], "stock_ids": set(), "industry_counts": {}}
-    transactions = db.query(
-        "SELECT id,stock_id,action,trade_date,shares,price,fee,tax FROM trade_log ORDER BY trade_date,id")
+    if user_id is not None:
+        has_col = db.query(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_schema='public' AND table_name='trade_log' AND column_name='user_id'"
+        )
+        if not has_col:
+            return {"items": [], "stock_ids": set(), "industry_counts": {}}
+        transactions = db.query(
+            "SELECT id,stock_id,action,trade_date,shares,price,fee,tax "
+            "FROM trade_log WHERE user_id=%(uid)s ORDER BY trade_date,id",
+            {"uid": int(user_id)},
+        )
+    else:
+        transactions = db.query(
+            "SELECT id,stock_id,action,trade_date,shares,price,fee,tax FROM trade_log ORDER BY trade_date,id")
     by = {}
     for txn in transactions:
         by.setdefault(txn["stock_id"], []).append(txn)
@@ -758,7 +772,13 @@ def current_holdings():
             "price_date": _iso(snap.get("last_price_date")),
             "market_value": close * pos["net_shares"] if close is not None else None,
         })
-    holding_risk.attach(items, open_positions, MOMENTUM_STOP_PCT)
+    if user_id is None:
+        holding_risk.attach(items, open_positions, MOMENTUM_STOP_PCT)
+    else:
+        holding_risk.attach(
+            items, open_positions, MOMENTUM_STOP_PCT,
+            user_id=int(user_id), include_legacy_journals=include_legacy_journals,
+        )
     return {"items": items, "stock_ids": set(open_positions), "industry_counts": counts,
             "risk_amount": sum(x["risk_amount"] for x in items),
             "risk_estimated": any(x["risk_estimated"] for x in items)}
