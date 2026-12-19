@@ -193,6 +193,10 @@ const GATES = [
     rule: '多方型態＋RS ≥70＋往上的20日線；三種買點擇一，隔日含滑價成交價不得高於頸線5%' },
 ]
 const COMBINATION_OPTIONS = [
+  { value: 'main_cost_near', label: '接近主力成本（收盤距離 ±5% 內）' },
+  { value: 'main_cost_above', label: '收盤站上主力成本' },
+  { value: 'main_cost_cross', label: '今日向上突破主力成本' },
+  { value: 'main_cost_rising', label: '主力成本高於 5 個交易日前' },
   { value: 'trend_template', label: '趨勢模板成立' },
   { value: 'weekly_structure', label: '週線結構成立（已確認突破）' },
   { value: 'weekly', label: '週線買點可執行' },
@@ -792,6 +796,7 @@ onMounted(load)
                 <el-checkbox-group v-model="form.combine" class="combination-checkboxes" aria-label="加強條件（可複選）">
                   <el-checkbox v-for="c in combinationOptions" :key="c.value" :value="c.value">{{ c.label }}</el-checkbox>
                 </el-checkbox-group>
+                <p class="muted small">主力成本為每日前 15 大分點買賣超差額的 FIFO 試算，按當日成交均價入帳。至少連續 20 日且仍有模擬部位才有估值。突破需昨日收盤在成本線下方或持平、今日收盤在上方。成本條件不必匯入分點 CSV。</p>
                 <div class="theme-shortcuts">
                   <span class="muted small">全部預設組合：</span>
                   <el-button
@@ -918,6 +923,9 @@ onMounted(load)
               <b>目前組合：{{ combinationFilter.primary_label }}＋加強條件（{{ combinationFilter.logic_label }}）</b>
               <span class="small">
                 ｜主策略候選 {{ combinationFilter.candidate_count }} 檔 → 通過 {{ combinationFilter.matched_count }} 檔、未通過 {{ combinationFilter.excluded_count }} 檔。
+              </span>
+              <span v-if="combinationFilter.cost_available != null" class="small">
+                其中 {{ combinationFilter.cost_available }} 檔有當日成本估值，缺值不通過成本條件。
               </span>
               <span class="small muted">{{ combinationFilter.validation }}</span>
             </div>
@@ -1192,6 +1200,16 @@ onMounted(load)
               </template>
             </el-table-column>
 
+            <el-table-column v-if="tableDensity === 'full' || form.combine.some(c => c.startsWith('main_cost_'))" label="主力成本（估）" min-width="155">
+              <template #default="{ row }">
+                <template v-if="row.main_cost?.cost">
+                  <b style="color:#00857c">{{ num(row.main_cost.cost, 2) }} 元</b>
+                  <div>收盤乖離 {{ pct(row.main_cost.gap_pct, 2) }}</div>
+                  <div class="small muted">5 日前 {{ num(row.main_cost.prev5, 2) }} · 連續 {{ row.main_cost.days }} 日</div>
+                </template>
+                <span v-else class="small muted">{{ row.main_cost?.reason || '無估值' }}</span>
+              </template>
+            </el-table-column>
             <el-table-column v-if="tableDensity === 'full'" label="進場條件" min-width="290">
               <template #default="{ row }">
                 <div v-for="c in row.entry_conditions || []" :key="c.strategy" class="cond">

@@ -7,6 +7,7 @@ from copy import deepcopy
 from math import isfinite
 
 from . import decision_center, weekly_breakout
+from . import main_cost
 
 CONDITIONS = {
     "trend_template": "趨勢模板成立",
@@ -20,6 +21,7 @@ CONDITIONS = {
     "lin_bojin": "強哥選股條件可執行（圖卡研究版）",
 }
 VERSION = "decision-combination-v1"
+CONDITIONS.update(main_cost.LABELS)
 
 
 def parse_conditions(value, logic="all", mode="momentum", gate="trend_template"):
@@ -62,6 +64,9 @@ def _primary(item, gate):
 def _check(item, code, entry):
     check = {"code": code, "label": CONDITIONS[code], "role": "confirmation", "passed": False,
              "reason": "尚未成立", "max_entry": None}
+    if code in main_cost.LABELS:
+        check.update(main_cost.check(item.get('main_cost'), code))
+        return check
     if code == "trend_template":
         check.update(passed=bool(item.get("trend_template")),
                      reason="趨勢模板成立" if item.get("trend_template") else "多頭排列或 RS 門檻未通過")
@@ -113,11 +118,14 @@ def filter_scan(scan, codes, logic="all", gate="trend_template"):
     scoped = {**scan, "items": []}
     excluded = []
     considered = 0
+    with_cost = 0
     for source in scan.get("items", []):
         active, primary, entry = _primary(source, gate)
         if not active:
             continue
         considered += 1
+        if (source.get('main_cost') or {}).get('cost'):
+            with_cost += 1
         checks = [_check(source, code, entry) for code in codes]
         passing = [c for c in checks if c["passed"]]
         matched = len(passing) == len(checks) if logic == "all" else bool(passing)
@@ -144,6 +152,8 @@ def filter_scan(scan, codes, logic="all", gate="trend_template"):
         "excluded_items": excluded[:100], "excluded_shown": min(len(excluded), 100), "version": VERSION,
         "validation": "新組合尚未回測；單一策略績效不適用；今日查詢不覆寫基準歷史",
     }
+    if any(c in main_cost.LABELS for c in codes):
+        scoped["combination_filter"]["cost_available"] = with_cost
     if "holder_concentration" in codes:
         scoped["combination_filter"]["holder_evaluated_at"] = scan.get("holder_evaluated_at")
         scoped["combination_filter"]["validation"] += "；籌碼以本次取得時點判斷，歷史發布時間未知者不回填"

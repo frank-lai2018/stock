@@ -1,7 +1,7 @@
 """個股 API：快照 / K 線 / 籌碼 / 基本面。"""
 from fastapi import APIRouter, HTTPException
 
-from .. import db, holder_data, patterns, vpa
+from .. import db, holder_data, main_cost, patterns, vpa
 
 router = APIRouter(prefix="/api/stock", tags=["stock"])
 
@@ -15,28 +15,33 @@ def detail(stock_id: str):
 
 
 @router.get("/{stock_id}/prices")
-def prices(stock_id: str, tf: str = "D", bars: int = 250, adj: int = 1):
+def prices(stock_id: str, tf: str = "D", bars: int = 250, adj: int = 1, with_cost: bool = False):
     """K 線 OHLCV。tf=D/W/M（日/週/月；W/M 由日線 resample）；adj=1 用還原價。回傳由舊到新。"""
     n = max(1, min(int(bars), 5000))
     o, h, l, c = (("adj_open", "adj_high", "adj_low", "adj_close") if adj
                   else ("open", "high", "low", "close"))   # 白名單欄位，安全內插
     if tf.upper() == "D":
+        extra = ", close AS raw_price" if with_cost else ""
         sql = (f"SELECT * FROM (SELECT trade_date, {o} AS open, {h} AS high, {l} AS low, "
-               f"{c} AS close, volume FROM price_daily WHERE stock_id=%(id)s "
+               f"{c} AS close, volume{extra} FROM price_daily WHERE stock_id=%(id)s "
                f"ORDER BY trade_date DESC LIMIT %(n)s) z ORDER BY trade_date")
-        return db.query(sql, {"id": stock_id, "n": n})
+        rows = db.query(sql, {"id": stock_id, "n": n})
+        return main_cost.add_to_chart(stock_id, rows) if with_cost else rows
     unit = {"W": "week", "M": "month"}.get(tf.upper())
     if not unit:
         raise HTTPException(400, "tf 需為 D / W / M")
+    extra = (", max(trade_date) AS last_day, (array_agg(close ORDER BY trade_date DESC))[1] AS raw_price"
+             if with_cost else "")
     sql = (f"SELECT * FROM ("
            f"  SELECT date_trunc(%(u)s, trade_date)::date AS trade_date,"
            f"         (array_agg({o} ORDER BY trade_date))[1] AS open,"
            f"         max({h}) AS high, min({l}) AS low,"
            f"         (array_agg({c} ORDER BY trade_date DESC))[1] AS close,"
-           f"         sum(volume) AS volume"
+           f"         sum(volume) AS volume{extra}"
            f"  FROM price_daily WHERE stock_id=%(id)s GROUP BY 1 ORDER BY 1 DESC LIMIT %(n)s"
            f") z ORDER BY trade_date")
-    return db.query(sql, {"id": stock_id, "u": unit, "n": n})
+    rows = db.query(sql, {"id": stock_id, "u": unit, "n": n})
+    return main_cost.add_to_chart(stock_id, rows) if with_cost else rows
 
 
 @router.get("/{stock_id}/chips")

@@ -135,6 +135,8 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
             scan = growth_quality.attach_scan(scan)
         if "holder_concentration" in conditions:
             scan = holder_data.attach_scan(scan, datetime.now(timezone.utc))
+        from .. import main_cost
+        scan = main_cost.attach_scan(scan)
         scan = decision_combinations.filter_scan(scan, conditions, combine_logic, gate)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc

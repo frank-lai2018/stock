@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import { init, dispose, registerOverlay } from 'klinecharts'
+import { init, dispose, registerOverlay, registerIndicator, getSupportedIndicators } from 'klinecharts'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getPrices, getLevels, getStockTrades, getDividends, getFundamentals,
          getDrawings, addDrawing, updateDrawing, deleteDrawing, clearDrawings } from '../api'
@@ -41,6 +41,27 @@ const showKdj = ref(false)
 // C / D：疊圖開關
 const showTrades = ref(true)
 const showLevels = ref(true)
+const showCost = ref(true)
+const costInfo = ref(null)
+const COST_COLOR = '#00857c'
+let loadRun = 0
+
+function setCost(on) {
+  if (!chart) return
+  if (!on) {
+    chart.removeIndicator('candle_pane', 'MAIN_COST')
+    return
+  }
+  if (!getSupportedIndicators().includes('MAIN_COST')) {
+    registerIndicator({
+      name: 'MAIN_COST', shortName: '主力成本估', series: 'price', precision: 2,
+      figures: [{ key: 'cost', title: ' ', type: 'line', styles: () => ({ color: COST_COLOR, size: 2 }) }],
+      calc: bars => bars.map(bar => bar.mainCost > 0 ? { cost: bar.mainCost } : {}),
+    })
+  }
+  chart.createIndicator('MAIN_COST', true, { id: 'candle_pane' })
+}
+
 const showEvents = ref(false)
 // 互動開關（縮放 / 移動），關掉即鎖住圖不動
 const zoomOn = ref(true)
@@ -444,14 +465,20 @@ function clearClickLine() { if (priceLineId) { safeRemove(priceLineId); priceLin
 
 async function load() {
   if (!chart) return
+  const run = ++loadRun
+  costInfo.value = null
   try {
     ++tradeDrawRun              // 讓上一檔／上一週期仍在等待的交易請求失效
     clearTradeOverlays()        // applyNewData 不保證清除 overlay，先主動移除
     const rows = await getPrices(props.stockId, {
-      tf: period.value, bars: BARS[period.value], adj: adj.value ? 1 : 0,
+      tf: period.value, bars: BARS[period.value], adj: adj.value ? 1 : 0, with_cost: true,
     })
+    if (!chart || run !== loadRun) return
+    const last = rows.at(-1)
+    if (last?.cost_info) costInfo.value = { ...last.cost_info, cost: last.main_cost }
     dataList = rows.map((r) => ({
       timestamp: new Date(r.trade_date).getTime(),
+      mainCost: r.main_cost,
       open: +r.open, high: +r.high, low: +r.low, close: +r.close, volume: +r.volume,
     }))
     priceLineId = null; levelIds = []; eventIds = []; drawIds = []; pendingId = null
@@ -479,6 +506,7 @@ onMounted(() => {
     },
   })
   setMA()
+  setCost(showCost.value)
   setSub('VOL', showVol.value, [5, 20])
   setSub('MACD', showMacd.value)
   setSub('KDJ', showKdj.value)
@@ -505,6 +533,7 @@ watch(showVol, (v) => setSub('VOL', v, [5, 20]))
 watch(showMacd, (v) => setSub('MACD', v))
 watch(showKdj, (v) => setSub('KDJ', v))
 watch(showLevels, drawLevels)
+watch(showCost, setCost)
 watch(showTrades, drawTrades)
 watch(showEvents, drawEvents)
 watch(showDraw, drawSaved)
@@ -555,6 +584,7 @@ onBeforeUnmount(() => {
       <!-- C/D：疊圖開關 -->
       <el-checkbox v-model="showTrades" size="small" label="買賣點" border />
       <el-checkbox v-model="showLevels" size="small" label="壓力/支撐" border />
+      <el-checkbox v-model="showCost" size="small" label="主力成本線" border />
       <el-checkbox v-model="showEvents" size="small" label="除息/財報" border />
       <el-button size="small" @click="clearClickLine">清除點擊線</el-button>
 
@@ -599,6 +629,13 @@ onBeforeUnmount(() => {
       </span>
     </div>
 
+    <div v-if="showCost && costInfo" class="cost-legend">
+      <b :style="{ color: COST_COLOR }">▬ 主力成本（估）{{ costInfo.cost?.toFixed(2) ?? '—' }}</b>
+      <span>{{ costInfo.date }} · {{ costInfo.reason || `連續 ${costInfo.days} 日 · ${adj ? '還原價' : '原始價'}` }}</span>
+      <el-tooltip placement="top" content="以每日買賣超前 15 大分點差額模擬。從零庫存開始，淨買超按全日成交均價入帳，賣超先扣最早部位。至少連續 20 個交易日才顯示。缺日或股數異動重新起算，無剩餘部位時斷線。">
+        <a :href="costInfo.source" target="_blank" rel="noopener">FIFO 試算 · CMoney 資料</a>
+      </el-tooltip>
+    </div>
     <!-- 壓力/頸線/支撐 圖例 -->
     <div v-if="showLevels && levels.length" style="margin: 2px 0 4px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px">
       <span v-for="x in levels" :key="x.type" :style="{ color: LVCOLORS[x.type] }">▬ {{ x.label }} {{ x.price }}</span>
@@ -608,3 +645,8 @@ onBeforeUnmount(() => {
     <div ref="el" :style="{ width: '100%', height: props.height }"></div>
   </div>
 </template>
+
+<style scoped>
+.cost-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0; color: #64748b; font-size: 13px; }
+.cost-legend a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+</style>

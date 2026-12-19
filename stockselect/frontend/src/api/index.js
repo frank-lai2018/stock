@@ -80,8 +80,8 @@ export const getPatternBacktest = () => api.get('/screen/backtest').then((r) => 
 export const getPatternBacktestEvents = (pattern, limit = 200) =>
   api.get('/screen/backtest/events', { params: { pattern, limit } }).then((r) => r.data)
 export const getStock = (id) => api.get(`/stock/${id}`).then((r) => r.data)
-export const getPrices = (id, { tf = 'D', bars = 250, adj = 1 } = {}) =>
-  api.get(`/stock/${id}/prices`, { params: { tf, bars, adj } }).then((r) => r.data)
+export const getPrices = (id, { tf = 'D', bars = 250, adj = 1, with_cost = false } = {}) =>
+  api.get(`/stock/${id}/prices`, { params: { tf, bars, adj, with_cost } }).then((r) => r.data)
 export const getChips = (id, days = 60) =>
   api.get(`/stock/${id}/chips`, { params: { days } }).then((r) => r.data)
 export const getMargin = (id, tf = 'D', bars = 60) =>

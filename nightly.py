@@ -118,7 +118,7 @@ def save_state(state):
 # FINMIND_MAX_PER_HOUR=550）就得睡到視窗釋放 → 平常上班日晚上跑不完，一律排週日。
 #   capreduction / dividend 各 1 資料集 ≈ 2,300 次 ≈ 4~5hr（兩者同日跑則共用額度，會接著排隊）
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
-JOBS = ["backfill", "daily", "holderdist", "revenue", "quarterly", "dividend",
+JOBS = ["backfill", "daily", "main_cost", "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
         "renko", "backtest", "walkforward"]   # --only / --skip 可指定的工作名
 BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
@@ -311,6 +311,7 @@ def plan_jobs(d, state, only, skip=()):
 
     run = only == "walkforward" or (only is None and d.weekday() == 6 and state.get("walkforward") != wl)
     jobs.append(("walkforward", "週日滾動驗證（重工作；成功後本週略過）", run, {"label": wl}))
+    jobs.append(("main_cost", "決策與通知後更新候選、自選及追蹤股的主力成本", only in (None, "main_cost"), {}))
 
     if skip:            # --skip 最後統一蓋掉，語意單純：不管排程怎麼判，指定的就是不跑
         jobs = [(j, "--skip 指定略過" if j in skip else why, run and j not in skip, e)
@@ -398,6 +399,8 @@ def backfill(d, dsn, closed=closed_reason):
 
 
 def build_cmd(job, d, dsn, extra):
+    if job == "main_cost":
+        return [sys.executable, os.path.join(BACKTEST_DIR, "update_main_cost.py"), "--date", str(d), "--dsn", dsn]
     di = d.isoformat()
     if job == "daily":
         return [sys.executable, DAILY, "--date", di, "--dsn", dsn, *extra.get("flags", [])]
@@ -529,6 +532,8 @@ def main():
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     if skip - set(JOBS):
         raise SystemExit(f"--skip 有無效工作名：{sorted(skip - set(JOBS))}；可選：{JOBS}")
+    if args.only == "main_cost":
+        args.skip_refresh = True
     notify = not (args.only or args.skip_refresh or args.skip_line or skip & {"daily", "quarterly", "revenue"})
 
     state = load_state()
@@ -561,6 +566,8 @@ def main():
         print("\n開始執行：")
         results = []
         for job, extra in to_run:
+            if job == "main_cost":
+                continue  # 需要當日決策掃描，並避免延遲原本的 LINE 通知
             print(f"\n----- {job} -----")
             try:
                 cwd = BACKTEST_DIR if job in ("backtest", "renko", "walkforward") else HERE
@@ -590,6 +597,15 @@ def main():
             results.append(("refresh", ok))
             print("    → " + ("已刷新 ✓" if ok else f"刷新失敗（{err}）；若尚未建視圖請先跑 stockselect/sql/mv_stock_snapshot.sql"))
             capture_and_notify(args.dsn, d, results, notify=notify)
+
+        if any(job == "main_cost" for job, _ in to_run):
+            print("\n----- main_cost -----")
+            try:
+                rc = run_cmd(build_cmd("main_cost", d, args.dsn, {}), cwd=BACKTEST_DIR)
+            except Exception as exc:
+                print("主力成本更新失敗", type(exc).__name__)
+                rc = 1
+            results.append(("main_cost", rc == 0))
 
         print("\n=== nightly 完成 ===")
         for job, ok in results:
