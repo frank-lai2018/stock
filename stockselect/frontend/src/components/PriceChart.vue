@@ -45,26 +45,39 @@ const showKdj = ref(false)
 const showTrades = ref(true)
 const showLevels = ref(true)
 const showCost = ref(true)
+const showTrustCost = ref(true)
+const showForeignCost = ref(false)
+const showAvwap = ref(true)
 const costInfo = ref(null)
+const waveCostInfo = ref(null)
 const updatingCost = ref(false)
 const COST_COLOR = '#00857c'
+const TRUST_COLOR = '#8E44AD'
+const FOREIGN_COLOR = '#2563EB'
+const AVWAP_COLOR = '#D97706'
 let loadRun = 0
 
-function setCost(on) {
+function setLineIndicator(on, name, shortName, field, color) {
   if (!chart) return
   if (!on) {
-    chart.removeIndicator('candle_pane', 'MAIN_COST')
+    chart.removeIndicator('candle_pane', name)
     return
   }
-  if (!getSupportedIndicators().includes('MAIN_COST')) {
+  if (!getSupportedIndicators().includes(name)) {
     registerIndicator({
-      name: 'MAIN_COST', shortName: '主力成本估', series: 'price', precision: 2,
-      figures: [{ key: 'cost', title: ' ', type: 'line', styles: () => ({ color: COST_COLOR, size: 2 }) }],
-      calc: bars => bars.map(bar => bar.mainCost > 0 ? { cost: bar.mainCost } : {}),
+      name, shortName, series: 'price', precision: 2,
+      figures: [{ key: 'cost', title: ' ', type: 'line', styles: () => ({ color, size: 2 }) }],
+      calc: bars => bars.map(bar => bar[field] > 0 ? { cost: bar[field] } : {}),
     })
   }
-  chart.createIndicator('MAIN_COST', true, { id: 'candle_pane' })
+  chart.createIndicator(name, true, { id: 'candle_pane' })
 }
+
+function setCost(on) { setLineIndicator(on, 'MAIN_COST', '主力成本估', 'mainCost', COST_COLOR) }
+function setTrustCost(on) { setLineIndicator(on, 'TRUST_COST', '投信成本', 'trustCost', TRUST_COLOR) }
+function setForeignCost(on) { setLineIndicator(on, 'FOREIGN_COST', '外資成本', 'foreignCost', FOREIGN_COLOR) }
+function setAvwap(on) { setLineIndicator(on, 'AVWAP', '突破VWAP', 'avwap', AVWAP_COLOR) }
+const fmtGap = (v) => (v == null ? '' : `(${v >= 0 ? '+' : ''}${Number(v).toFixed(1)}%)`)
 
 async function updateCost() {
   const id = props.stockId
@@ -486,6 +499,7 @@ async function load() {
   if (!chart) return
   const run = ++loadRun
   costInfo.value = null
+  waveCostInfo.value = null
   try {
     ++tradeDrawRun              // 讓上一檔／上一週期仍在等待的交易請求失效
     clearTradeOverlays()        // applyNewData 不保證清除 overlay，先主動移除
@@ -495,9 +509,13 @@ async function load() {
     if (!chart || run !== loadRun) return
     const last = rows.at(-1)
     if (last?.cost_info) costInfo.value = { ...last.cost_info, cost: last.main_cost }
+    if (last?.wave_cost_info) waveCostInfo.value = last.wave_cost_info
     dataList = rows.map((r) => ({
       timestamp: new Date(r.trade_date).getTime(),
       mainCost: r.main_cost,
+      trustCost: r.trust_cost,
+      foreignCost: r.foreign_cost,
+      avwap: r.avwap,
       open: +r.open, high: +r.high, low: +r.low, close: +r.close, volume: +r.volume,
     }))
     priceLineId = null; levelIds = []; eventIds = []; drawIds = []; pendingId = null
@@ -526,6 +544,9 @@ onMounted(() => {
   })
   setMA()
   setCost(showCost.value)
+  setTrustCost(showTrustCost.value)
+  setForeignCost(showForeignCost.value)
+  setAvwap(showAvwap.value)
   setSub('VOL', showVol.value, [5, 20])
   setSub('MACD', showMacd.value)
   setSub('KDJ', showKdj.value)
@@ -553,6 +574,9 @@ watch(showMacd, (v) => setSub('MACD', v))
 watch(showKdj, (v) => setSub('KDJ', v))
 watch(showLevels, drawLevels)
 watch(showCost, setCost)
+watch(showTrustCost, setTrustCost)
+watch(showForeignCost, setForeignCost)
+watch(showAvwap, setAvwap)
 watch(showTrades, drawTrades)
 watch(() => auth.authenticated, drawTrades)
 watch(showEvents, drawEvents)
@@ -607,6 +631,9 @@ onBeforeUnmount(() => {
       </el-tooltip>
       <el-checkbox v-model="showLevels" size="small" label="壓力/支撐" border />
       <el-checkbox v-model="showCost" size="small" label="主力成本線" border />
+      <el-checkbox v-model="showTrustCost" size="small" label="投信成本" border />
+      <el-checkbox v-model="showForeignCost" size="small" label="外資成本" border />
+      <el-checkbox v-model="showAvwap" size="small" label="突破VWAP" border />
       <el-checkbox v-model="showEvents" size="small" label="除息/財報" border />
       <el-button size="small" @click="clearClickLine">清除點擊線</el-button>
 
@@ -659,6 +686,26 @@ onBeforeUnmount(() => {
       </el-tooltip>
       <el-button v-if="auth.isAdmin" link type="primary" size="small" :loading="updatingCost" @click="updateCost">更新並加入每晚追蹤</el-button>
       <span v-else-if="costInfo.reason && !costInfo.days">管理員可補抓並加入每晚追蹤</span>
+    </div>
+    <div v-if="(showTrustCost || showForeignCost || showAvwap) && waveCostInfo" class="cost-legend">
+      <b v-if="showTrustCost" :style="{ color: TRUST_COLOR }">
+        ▬ 投信FIFO {{ waveCostInfo.trust_cost != null ? waveCostInfo.trust_cost.toFixed(2) : '無部位' }}
+        <template v-if="waveCostInfo.trust_gap_pct != null">{{ fmtGap(waveCostInfo.trust_gap_pct) }}</template>
+      </b>
+      <b v-if="showForeignCost" :style="{ color: FOREIGN_COLOR }">
+        ▬ 外資FIFO {{ waveCostInfo.foreign_cost != null ? waveCostInfo.foreign_cost.toFixed(2) : '無部位' }}
+        <template v-if="waveCostInfo.foreign_gap_pct != null">{{ fmtGap(waveCostInfo.foreign_gap_pct) }}</template>
+      </b>
+      <b v-if="showAvwap" :style="{ color: AVWAP_COLOR }">
+        ▬ 突破VWAP {{ waveCostInfo.avwap != null ? waveCostInfo.avwap.toFixed(2) : '無錨點' }}
+        <template v-if="waveCostInfo.avwap_gap_pct != null">{{ fmtGap(waveCostInfo.avwap_gap_pct) }}</template>
+      </b>
+      <span v-if="showAvwap && waveCostInfo.avwap_anchor_date">
+        錨點 {{ waveCostInfo.avwap_anchor_date }}（第 {{ waveCostInfo.avwap_days }} 日）
+      </span>
+      <el-tooltip placement="top" content="全市場官方日資料計算（零外部依賴）：投信／外資以近一年 240 交易日 FIFO 搭配當日成交均價與除權息縮放；突破 VWAP 自動錨定近 60 日新高且量 ≥1.5 倍首日紅 K。">
+        <span>官方 PG 波段成本（{{ adj ? '還原價' : '原始價' }}）</span>
+      </el-tooltip>
     </div>
     <!-- 壓力/頸線/支撐 圖例 -->
     <div v-if="showLevels && levels.length" style="margin: 2px 0 4px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px">

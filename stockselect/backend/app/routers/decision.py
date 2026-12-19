@@ -143,6 +143,8 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
         scan = broker_flow.attach_scan(scan)
         from .. import main_cost
         scan = main_cost.attach_scan(scan)
+        from .. import wave_cost
+        scan = wave_cost.attach_scan(scan, conditions)
         scan = decision_combinations.filter_scan(scan, conditions, combine_logic, gate)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc

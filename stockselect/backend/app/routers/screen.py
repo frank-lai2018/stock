@@ -3,7 +3,7 @@ import contextlib
 
 from fastapi import APIRouter, HTTPException
 
-from .. import db, patterns, swings
+from .. import db, patterns, swings, wave_cost
 from ..breakout_rank import score_breakout
 from ..filters import SORT_WHITELIST, build_where
 from ..growth import fundamental_trends, passes
@@ -44,6 +44,26 @@ def _attach_recent_eps(rows, n=4):
         by.setdefault(e["stock_id"], []).append(e["eps"])
     for r in rows:
         r["eps_recent"] = by.get(r["stock_id"], [])
+
+
+def _attach_wave_cost(rows):
+    """為選股結果附上全市場波段成本線（投信/外資 FIFO 與突破日錨定 VWAP）。"""
+    ids = [r["stock_id"] for r in rows]
+    if not ids:
+        return
+    states = wave_cost.read_states(ids)
+    for r in rows:
+        st = states.get(r["stock_id"])
+        if not st:
+            continue
+        r["trust_cost"] = st["trust_cost"]
+        r["trust_gap_pct"] = st["trust_gap_pct"]
+        r["trust_rising"] = st["trust_rising"]
+        r["foreign_cost"] = st["foreign_cost"]
+        r["foreign_gap_pct"] = st["foreign_gap_pct"]
+        r["avwap"] = st["avwap"]
+        r["avwap_anchor_date"] = st["avwap_anchor_date"]
+        r["avwap_gap_pct"] = st["avwap_gap_pct"]
 
 
 def _split_ids(text, cap=500):
@@ -151,6 +171,13 @@ STRATEGIES = {
         "filters": {"mf_distribute": True, "in_universe": True},
         "sort": "vpa_distrib_20d",
     },
+    "wave_cost_support": {
+        "name": "法人成本＋突破VWAP",
+        "desc": "免費全市場波段成本線：趨勢範本 + 站上投信波段 FIFO 成本 + 站上突破日錨定 VWAP（零外部請求）",
+        "filters": {"trend_template": True, "trust_above_cost": True, "avwap_above": True, "in_universe": True},
+        "sort": "rs_rating",
+        "limit": 100,
+    },
     # 型態突破（W底/頭肩底/三重底/圓弧底/V反轉/杯柄）改由獨立頁「型態突破」/breakout 掃描，
     # 走 /screen/pattern-breakout（波段偵測，非 MV 篩選），不放在此策略清單。
 }
@@ -194,6 +221,7 @@ def screen(req: ScreenRequest):
            f"ORDER BY {sort} {order} NULLS LAST LIMIT {limit}")
     rows = db.query(sql, params)
     _attach_last_pattern(rows)
+    _attach_wave_cost(rows)
     as_of = rows[0]["as_of_date"].isoformat() if rows and rows[0].get("as_of_date") else None
     return {"count": len(rows), "as_of": as_of, "items": rows}
 

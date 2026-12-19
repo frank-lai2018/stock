@@ -1,7 +1,7 @@
 """個股 API：快照 / K 線 / 籌碼 / 基本面。"""
 from fastapi import APIRouter, Depends, HTTPException
 
-from .. import auth, db, holder_data, main_cost, patterns, vpa
+from .. import auth, db, holder_data, main_cost, patterns, vpa, wave_cost
 
 router = APIRouter(prefix="/api/stock", tags=["stock"])
 
@@ -26,7 +26,10 @@ def prices(stock_id: str, tf: str = "D", bars: int = 250, adj: int = 1, with_cos
                f"{c} AS close, volume{extra} FROM price_daily WHERE stock_id=%(id)s "
                f"ORDER BY trade_date DESC LIMIT %(n)s) z ORDER BY trade_date")
         rows = db.query(sql, {"id": stock_id, "n": n})
-        return main_cost.add_to_chart(stock_id, rows) if with_cost else rows
+        if with_cost:
+            wave_cost.add_to_chart(stock_id, rows, adj=bool(adj))
+            main_cost.add_to_chart(stock_id, rows)
+        return rows
     unit = {"W": "week", "M": "month"}.get(tf.upper())
     if not unit:
         raise HTTPException(400, "tf 需為 D / W / M")
@@ -41,7 +44,10 @@ def prices(stock_id: str, tf: str = "D", bars: int = 250, adj: int = 1, with_cos
            f"  FROM price_daily WHERE stock_id=%(id)s GROUP BY 1 ORDER BY 1 DESC LIMIT %(n)s"
            f") z ORDER BY trade_date")
     rows = db.query(sql, {"id": stock_id, "u": unit, "n": n})
-    return main_cost.add_to_chart(stock_id, rows) if with_cost else rows
+    if with_cost:
+        wave_cost.add_to_chart(stock_id, rows, adj=bool(adj))
+        main_cost.add_to_chart(stock_id, rows)
+    return rows
 
 
 @router.post("/{stock_id}/main-cost")

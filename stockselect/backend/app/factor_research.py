@@ -18,6 +18,9 @@ FACTORS = {
     "revenue": ("營收品質", "沿用營收品質門檻，營收僅在推估可得日後使用"),
     "holders": ("集保集中", "只用當時已取得的連續五期，千張持股比例增加且四百張以上未下降"),
     "etf": ("主動 ETF 共識", "前一交易日持股已取得，至少兩家投信主動淨買且合計淨買為正"),
+    "trust_cost": ("投信波段成本支撐", "以 PostgreSQL 官方三大法人＋日均價 FIFO 計算，收盤站上投信成本且近 5 日成本上行"),
+    "foreign_cost": ("外資波段成本支撐", "以 PostgreSQL 官方三大法人＋日均價 FIFO 計算，收盤站上外資波段成本"),
+    "avwap": ("突破日錨定 VWAP", "以因果帶量創 60 日高首日為錨點，收盤站上突破日錨定 VWAP"),
 }
 
 
@@ -28,7 +31,7 @@ def cutoff(day):
 def fingerprint():
     digest = hashlib.sha256(research_results.fingerprint().encode())
     for path in ("app/factor_research.py", "app/growth_quality.py", "app/holder_data.py",
-                 "backtest_growth_quality.py", "backtest_factors.py"):
+                 "app/wave_cost.py", "backtest_growth_quality.py", "backtest_factors.py"):
         digest.update(path.encode())
         digest.update((research_results.ROOT / path).read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()

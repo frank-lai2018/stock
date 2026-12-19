@@ -13,6 +13,12 @@ const router = useRouter()
 const tableRef = ref()
 const selected = ref([])
 const hasBreakout = computed(() => (props.items || []).some((r) => r.breakout))
+const hasWaveCost = computed(() => (props.items || []).some((r) => r.trust_cost != null || r.foreign_cost != null || r.avwap != null))
+const fmtCostGap = (cost, gap) => {
+  if (cost == null) return '—'
+  const g = gap == null ? '' : ` (${gap >= 0 ? '+' : ''}${Number(gap).toFixed(1)}%)`
+  return `${Number(cost).toFixed(1)}${g}`
+}
 function onSel(rows) { selected.value = rows }
 function clearSel() { tableRef.value?.clearSelection(); selected.value = [] }
 
@@ -114,6 +120,28 @@ function go(row, column) {
     <el-table-column label="法人20日(股)" width="130" :sort-method="cmp('inst_net_20d')" sortable>
       <template #default="{ row }">
         <span :style="{ color: row.inst_net_20d >= 0 ? '#f56c6c' : '#67c23a' }">{{ num(row.inst_net_20d) }}</span>
+      </template>
+    </el-table-column>
+    <el-table-column v-if="hasWaveCost" label="投信成本(乖離)" width="132" :sort-method="cmp('trust_gap_pct')" sortable>
+      <template #default="{ row }">
+        <span :style="{ color: row.trust_gap_pct == null ? '#909399' : row.trust_gap_pct >= 0 ? '#f56c6c' : '#67c23a' }">
+          {{ fmtCostGap(row.trust_cost, row.trust_gap_pct) }}
+        </span>
+      </template>
+    </el-table-column>
+    <el-table-column v-if="hasWaveCost" label="外資成本(乖離)" width="132" :sort-method="cmp('foreign_gap_pct')" sortable>
+      <template #default="{ row }">
+        <span :style="{ color: row.foreign_gap_pct == null ? '#909399' : row.foreign_gap_pct >= 0 ? '#f56c6c' : '#67c23a' }">
+          {{ fmtCostGap(row.foreign_cost, row.foreign_gap_pct) }}
+        </span>
+      </template>
+    </el-table-column>
+    <el-table-column v-if="hasWaveCost" label="突破VWAP(乖離)" width="142" :sort-method="cmp('avwap_gap_pct')" sortable>
+      <template #default="{ row }">
+        <span :title="row.avwap_anchor_date ? `突破錨點 ${row.avwap_anchor_date}` : ''"
+              :style="{ color: row.avwap_gap_pct == null ? '#909399' : row.avwap_gap_pct >= 0 ? '#f56c6c' : '#67c23a' }">
+          {{ fmtCostGap(row.avwap, row.avwap_gap_pct) }}
+        </span>
       </template>
     </el-table-column>
     <el-table-column label="千張大戶%" width="100" :sort-method="cmp('big1000_pct')" sortable>

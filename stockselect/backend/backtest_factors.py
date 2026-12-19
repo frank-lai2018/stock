@@ -6,7 +6,7 @@ import sys
 
 import backtest_decision_center as baseline
 from backtest_growth_quality import enrich
-from app import db, decision_center as dc, factor_research as study, holder_data, research_results
+from app import db, decision_center as dc, factor_research as study, holder_data, research_results, wave_cost
 
 
 def eligible(by_date, markets):
@@ -84,6 +84,52 @@ def etf_flags(signals, sessions):
     return flags
 
 
+def wave_cost_flags(signals, start, end):
+    """以純因果官方日資料計算投信 FIFO、外資 FIFO、突破日錨定 VWAP 逐日通過旗標。"""
+    ids = sorted({item["stock_id"] for items in signals.values() for item in items})
+    if not ids:
+        return {"trust_cost": {}, "foreign_cost": {}, "avwap": {}}
+    pad_start = date.fromordinal(max(1, start.toordinal() - 480))
+    grouped = wave_cost.load_batch_bars(ids, start_date=pad_start, end_date=end)
+    ratios = wave_cost._load_share_ratios(ids, start_date=pad_start, end_date=end)
+
+    by_stock = {}
+    for sid, bars in grouped.items():
+        series = wave_cost.compute_series(bars, ratios.get(sid))
+        index = {}
+        for i, p in enumerate(series):
+            prev5 = series[i - 5] if i >= 5 else None
+            ac = p["adj_close"]
+            t_cost, f_cost, a_cost = p["trust_adj_cost"], p["foreign_adj_cost"], p["avwap_adj"]
+            t_rising = (
+                prev5 is not None
+                and t_cost is not None
+                and prev5["trust_adj_cost"] is not None
+                and t_cost > prev5["trust_adj_cost"]
+            )
+            index[p["date"]] = {
+                "trust_cost": (ac > t_cost and t_rising) if (ac and t_cost) else None,
+                "foreign_cost": (ac > f_cost) if (ac and f_cost) else None,
+                "avwap": (ac > a_cost) if (ac and a_cost) else None,
+            }
+        by_stock[sid] = index
+
+    out = {"trust_cost": {}, "foreign_cost": {}, "avwap": {}}
+    for d, items in signals.items():
+        iso = d.isoformat()
+        for key in out:
+            out[key][d] = {}
+        for item in items:
+            sid = item["stock_id"]
+            rec = by_stock.get(sid, {}).get(iso)
+            if not rec:
+                continue
+            for key in out:
+                if rec[key] is not None:
+                    out[key][d][sid] = rec[key]
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", type=date.fromisoformat, default=date(2026, 6, 1))
@@ -110,11 +156,15 @@ def main():
         "AND trade_date BETWEEN %(start)s::date-14 AND %(end)s ORDER BY trade_date",
         {"start": start, "end": end})]
     bars = baseline.price_bars(data["px"])
+    wc_flags = wave_cost_flags(signals, start, end)
     variants = []
     for code, flags in (
         ("revenue", revenue_flags(signals, start)),
         ("holders", holder_flags(signals, end)),
         ("etf", etf_flags(signals, sessions)),
+        ("trust_cost", wc_flags["trust_cost"]),
+        ("foreign_cost", wc_flags["foreign_cost"]),
+        ("avwap", wc_flags["avwap"]),
     ):
         result = study.compare(calendar, signals, flags, bars, data["market"])
         label, rule = study.FACTORS[code]

@@ -203,6 +203,12 @@ const GATES = [
     rule: '多方型態＋RS ≥70＋往上的20日線；三種買點擇一，隔日含滑價成交價不得高於頸線5%' },
 ]
 const COMBINATION_OPTIONS = [
+  { value: 'trust_cost_above', label: '收盤站上投信波段成本（免費PG）' },
+  { value: 'trust_cost_near', label: '接近投信波段成本：距離 ±5% 內（免費PG）' },
+  { value: 'trust_cost_support', label: '回測投信成本支撐：成本上行且收盤 0%～+5%（免費PG）' },
+  { value: 'foreign_cost_above', label: '收盤站上外資波段成本（免費PG）' },
+  { value: 'avwap_above', label: '收盤站上突破日錨定 VWAP（免費PG）' },
+  { value: 'avwap_near', label: '接近突破日錨定 VWAP：收盤 0%～+5%（免費PG）' },
   { value: 'main_cost_near', label: '接近主力成本（收盤距離 ±5% 內）' },
   { value: 'main_cost_above', label: '收盤站上主力成本' },
   { value: 'main_cost_cross', label: '今日向上突破主力成本' },

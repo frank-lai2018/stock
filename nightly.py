@@ -94,6 +94,7 @@ BACKTEST_DIR = os.path.join(HERE, "stockselect", "backend")   # 回測腳本在�
 BACKTEST = os.path.join(BACKTEST_DIR, "backtest_patterns.py")
 WALK_FORWARD = os.path.join(BACKTEST_DIR, "backtest_decision_center.py")
 RENKO = os.path.join(BACKTEST_DIR, "renko_etl.py")            # 磚形圖狀態（同樣需 import app）
+WAVE_COST = os.path.join(BACKTEST_DIR, "wave_cost_etl.py")    # 全市場波段成本線（投信/外資 FIFO + 突破 VWAP）
 DECISION_CAPTURE = os.path.join(BACKTEST_DIR, "capture_daily_decisions.py")
 LINE_NOTIFY = os.path.join(BACKTEST_DIR, "notify_daily_decision.py")
 HOLDERS_RAW = r"H:\data\Holders"           # 集保週快照封存（往後自建歷史）
@@ -120,7 +121,7 @@ def save_state(state):
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
 JOBS = ["backfill", "daily", "market_activity", "main_cost", "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
-        "renko", "backtest", "walkforward"]   # --only / --skip 可指定的工作名
+        "renko", "wave_cost", "backtest", "walkforward"]   # --only / --skip 可指定的工作名
 BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
 
 HEAVY_DAY = {"capreduction": 6, "dividend": 6}   # 6=週日（季報已改走 opendata，不再是重工作）
@@ -295,6 +296,9 @@ def plan_jobs(d, state, only, skip=()):
     run = only in (None, "renko")
     jobs.append(("renko", "每晚固定（磚形圖狀態 → renko_state，約 35 秒；須早於 refresh）", run, {}))
 
+    run = only in (None, "wave_cost")
+    jobs.append(("wave_cost", "每晚固定（投信/外資 FIFO 與突破 VWAP → wave_cost_state，約 20 秒）", run, {}))
+
     # backtest：型態回測，每週一次（週日跑；重工作 ~數十分鐘，狀態檔防重）
     done_bt = state.get("backtest")
     if only == "backtest":
@@ -433,6 +437,8 @@ def build_cmd(job, d, dsn, extra):
         return [sys.executable, USTHEME, "--dsn", dsn]
     if job == "renko":
         return [sys.executable, RENKO]             # 同 backtest：cwd=BACKTEST_DIR 才 import 得到 app
+    if job == "wave_cost":
+        return [sys.executable, WAVE_COST, "--dsn", dsn]
     if job == "backtest":
         return [sys.executable, BACKTEST]          # 讀 backend/.env 的 DATABASE_URL；cwd=BACKTEST_DIR
     if job == "walkforward":
@@ -573,7 +579,7 @@ def main():
                 continue  # 需要當日決策掃描，並避免延遲原本的 LINE 通知
             print(f"\n----- {job} -----")
             try:
-                cwd = BACKTEST_DIR if job in ("backtest", "renko", "walkforward") else HERE
+                cwd = BACKTEST_DIR if job in ("backtest", "renko", "wave_cost", "walkforward") else HERE
                 if job == "backfill":
                     rc = backfill(d, args.dsn)
                 else:

@@ -254,6 +254,11 @@ onMounted(async () => {
           </el-select>
         </div>
         <div class="field"><label>法人20日 ≥</label><el-input-number v-model="filters.inst_net_20d_min" size="small" :step="1000000" controls-position="right" style="width: 130px" /><span class="hint">股</span></div>
+        <div class="field switch-field"><label>站上投信成本</label><el-switch v-model="filters.trust_above_cost" size="small" /></div>
+        <div class="field"><label>距投信成本 ≤</label><el-input-number v-model="filters.trust_gap_max" size="small" :min="1" :max="50" :step="1" controls-position="right" style="width: 96px" /><span class="hint">%（±）</span></div>
+        <div class="field switch-field"><label>站上外資成本</label><el-switch v-model="filters.foreign_above_cost" size="small" /></div>
+        <div class="field switch-field"><label>站上突破VWAP</label><el-switch v-model="filters.avwap_above" size="small" /></div>
+        <div class="field"><label>距突破VWAP ≤</label><el-input-number v-model="filters.avwap_gap_max" size="small" :min="1" :max="50" :step="1" controls-position="right" style="width: 96px" /><span class="hint">%（0~+）</span></div>
         <div class="field"><label>千張大戶% ≥</label><el-input-number v-model="filters.big1000_pct_min" size="small" controls-position="right" style="width: 105px" /></div>
         <div class="field"><label>大戶連增 ≥</label><el-input-number v-model="filters.big1000_up_weeks_min" size="small" :min="0" :max="26" controls-position="right" style="width: 100px" /><span class="hint">週</span></div>
         <div class="field"><label>散戶變化 ≤</label><el-input-number v-model="filters.retail_chg_max" size="small" :step="0.1" :precision="1" controls-position="right" style="width: 105px" /><span class="hint">0=散戶減少</span></div>

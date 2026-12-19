@@ -71,6 +71,12 @@ FILTERS = {
     "big1000_chg_min":   ("big1000_chg >= %(big1000_chg_min)s", _NUM),
     "big1000_up_weeks_min": ("big1000_up_weeks >= %(big1000_up_weeks_min)s", _NUM),   # 大戶連 N 週增加
     "retail_chg_max":    ("retail_chg <= %(retail_chg_max)s", _NUM),                  # 散戶佔比變化（負=散戶退場）
+    # 全市場波段成本線（由 wave_cost_etl.py 算進 wave_cost_state；直查生效、不必等 mv 刷新）
+    "trust_above_cost":  ("(stock_id IN (SELECT stock_id FROM wave_cost_state WHERE trust_gap_pct > 0)) = %(trust_above_cost)s", _BOOL),
+    "trust_gap_max":     ("stock_id IN (SELECT stock_id FROM wave_cost_state WHERE trust_gap_pct IS NOT NULL AND abs(trust_gap_pct) <= %(trust_gap_max)s)", _NUM),
+    "foreign_above_cost":("(stock_id IN (SELECT stock_id FROM wave_cost_state WHERE foreign_gap_pct > 0)) = %(foreign_above_cost)s", _BOOL),
+    "avwap_above":       ("(stock_id IN (SELECT stock_id FROM wave_cost_state WHERE avwap_gap_pct > 0)) = %(avwap_above)s", _BOOL),
+    "avwap_gap_max":     ("stock_id IN (SELECT stock_id FROM wave_cost_state WHERE avwap_gap_pct IS NOT NULL AND avwap_gap_pct >= 0 AND avwap_gap_pct <= %(avwap_gap_max)s)", _NUM),
     # 品質 / 母體
     "amt20_min":         ("amt20 >= %(amt20_min)s", _NUM),
     "industry":          ("industry = %(industry)s", _STR),

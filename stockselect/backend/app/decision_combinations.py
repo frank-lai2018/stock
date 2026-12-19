@@ -8,7 +8,7 @@ from math import isfinite
 
 from . import decision_center, weekly_breakout
 from .free_chip_filters import LABELS
-from . import broker_flow, main_cost
+from . import broker_flow, main_cost, wave_cost
 
 CONDITIONS = {
     "trend_template": "趨勢模板成立",
@@ -25,6 +25,7 @@ VERSION = "decision-combination-v1"
 CONDITIONS.update(LABELS)
 CONDITIONS.update(broker_flow.LABELS)
 CONDITIONS.update(main_cost.LABELS)
+CONDITIONS.update(wave_cost.LABELS)
 
 
 def parse_conditions(value, logic="all", mode="momentum", gate="trend_template"):
@@ -69,6 +70,9 @@ def _check(item, code, entry):
              "reason": "尚未成立", "max_entry": None}
     if code in main_cost.LABELS:
         check.update(main_cost.check(item.get('main_cost'), code))
+        return check
+    if code in wave_cost.LABELS:
+        check.update(wave_cost.check(item.get('wave_cost'), code))
         return check
     if code in broker_flow.LABELS:
         check.update(broker_flow.check(item, code, item.get('broker_as_of')))
