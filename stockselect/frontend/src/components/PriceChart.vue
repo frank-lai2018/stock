@@ -19,10 +19,13 @@ let resizeObserver = null
 let dataList = []            // 目前圖上的資料
 let priceLineId = null       // 點擊後的固定收盤水平線
 let levelIds = []            // 壓力/頸線 粗線
+let levelDrawRun = 0         // 非同步繪製版本；切換週期/關閉開關後讓舊請求失效
 let tradeIds = []            // 我的買賣點標記
 let tradeDrawRun = 0         // 非同步繪製版本；關閉/換股後讓舊請求失效
 let eventIds = []            // 除權息/財報 事件標記
+let eventDrawRun = 0
 let drawIds = []             // 手繪圖形（趨勢線等）overlay id
+let savedDrawRun = 0
 let pendingId = null         // 正在畫、還沒點完點的那一條
 const drawDb = {}            // overlay id -> Promise<DB id>（存檔用；剛畫完可能還在寫入）
 const subPanes = {}          // name -> paneId（副圖）
@@ -32,6 +35,9 @@ const LVCOLORS = { resistance: '#FF7A00', neckline: '#2E7DEE', support: '#8E44AD
 const UP = '#EA4C4C'         // 漲：紅（台股慣例）
 const DOWN = '#3F9E5A'       // 跌：綠
 const TRADE_OVERLAY_GROUP = 'auto_trade_markers'
+const LEVEL_OVERLAY_GROUP = 'auto_level_lines'
+const EVENT_OVERLAY_GROUP = 'auto_event_markers'
+const DRAW_OVERLAY_GROUP = 'user_saved_drawings'
 
 const period = ref('D')      // D / W / M
 const adj = ref(true)        // 還原
@@ -233,18 +239,30 @@ function setSub(name, on, calcParams) {
 }
 
 // ---------- D：壓力/頸線/支撐 ----------
+function clearLevelOverlays() {
+  if (!chart) return
+  try { chart.removeOverlay({ groupId: LEVEL_OVERLAY_GROUP }) } catch (e) { /* ignore */ }
+  try { chart.removeOverlay({ name: 'levelLine' }) } catch (e) { /* ignore */ }
+  levelIds.forEach(safeRemove)
+  levelIds = []
+}
 async function drawLevels() {
   if (!chart) return
-  levelIds.forEach(safeRemove); levelIds = []
+  const run = ++levelDrawRun
+  const stockId = props.stockId
+  const tf = period.value
+  clearLevelOverlays()
   levels.value = []
   if (!showLevels.value) return
   try {
-    const lv = await getLevels(props.stockId, LVBARS[period.value] || 120, period.value)
+    const lv = await getLevels(stockId, LVBARS[tf] || 120, tf)
+    if (!chart || !showLevels.value || stockId !== props.stockId || tf !== period.value || run !== levelDrawRun) return
     levels.value = lv
     for (const x of lv) {
       const color = LVCOLORS[x.type] || '#2E7DEE'
       const id = chart.createOverlay({
         name: 'levelLine',
+        groupId: LEVEL_OVERLAY_GROUP,
         lock: true,                                   // 自動標線，不可拖動
         points: [{ value: x.price }],
         extendData: { text: `${x.label} ${x.price}`, color },   // 中文標籤 + 價
@@ -304,9 +322,18 @@ async function drawTrades() {
 }
 
 // ---------- D：除權息 / 財報 事件 ----------
+function clearEventOverlays() {
+  if (!chart) return
+  try { chart.removeOverlay({ groupId: EVENT_OVERLAY_GROUP }) } catch (e) { /* ignore */ }
+  eventIds.forEach(safeRemove)
+  eventIds = []
+}
 async function drawEvents() {
   if (!chart) return
-  eventIds.forEach(safeRemove); eventIds = []
+  const run = ++eventDrawRun
+  const stockId = props.stockId
+  const tf = period.value
+  clearEventOverlays()
   if (!showEvents.value) return
   const mark = (ts, label, color) => {
     const bar = barAt(ts)
@@ -314,6 +341,7 @@ async function drawEvents() {
     try {
       const id = chart.createOverlay({
         name: 'simpleAnnotation',
+        groupId: EVENT_OVERLAY_GROUP,
         points: [{ timestamp: ts, value: bar.low }],
         extendData: label,
         styles: { text: { color: '#fff', backgroundColor: color, size: 11,
@@ -323,14 +351,16 @@ async function drawEvents() {
     } catch (e) { /* ignore */ }
   }
   try {
-    const d = await getDividends(props.stockId)
+    const d = await getDividends(stockId)
+    if (!chart || !showEvents.value || stockId !== props.stockId || tf !== period.value || run !== eventDrawRun) return
     for (const it of (d.items || [])) {
       const ex = it.ex_cash_date || it.ex_stock_date
       if (ex) mark(new Date(ex).getTime(), '除息', '#B8860B')
     }
   } catch (e) { /* ignore */ }
   try {
-    const f = await getFundamentals(props.stockId)
+    const f = await getFundamentals(stockId)
+    if (!chart || !showEvents.value || stockId !== props.stockId || tf !== period.value || run !== eventDrawRun) return
     for (const q of (f.quarterly || [])) {
       if (q.period_date) mark(new Date(q.period_date).getTime(), '財報', '#2E7DEE')
     }
@@ -399,7 +429,8 @@ function startDraw(tool) {
   try {
     // mode 用 normal：吸附改由 snapPoint 自己做（才能選影線高低 / 實體高低 / 四價 / 收盤）
     pendingId = chart.createOverlay({
-      name: tool, mode: 'normal', styles: styleOf(drawColor.value, drawWidth.value), ...drawHooks(),
+      name: tool, groupId: DRAW_OVERLAY_GROUP, mode: 'normal',
+      styles: styleOf(drawColor.value, drawWidth.value), ...drawHooks(),
     })
   } catch (e) { drawTool.value = ''; pendingId = null }
 }
@@ -415,18 +446,30 @@ function delSelected() {
   safeRemove(oid)
 }
 // 從 DB 還原手繪（切換週期/還原價/換股都會重抓；各組各自的線）
+function clearSavedDrawings() {
+  if (!chart) return
+  try { chart.removeOverlay({ groupId: DRAW_OVERLAY_GROUP }) } catch (e) { /* ignore */ }
+  drawIds.forEach(safeRemove)
+  drawIds = []
+  for (const k in drawDb) delete drawDb[k]
+  selId = null
+  selected.value = false
+}
 async function drawSaved() {
   if (!chart) return
-  drawIds.forEach(safeRemove); drawIds = []
-  for (const k in drawDb) delete drawDb[k]
-  selId = null; selected.value = false
+  const run = ++savedDrawRun
+  const stockId = props.stockId
+  const tf = period.value
+  const adjFlag = adj.value
+  clearSavedDrawings()
   if (!showDraw.value) return
   let res
-  try { res = await getDrawings(props.stockId, period.value, adj.value) } catch (e) { return }
+  try { res = await getDrawings(stockId, tf, adjFlag) } catch (e) { return }
+  if (!chart || !showDraw.value || stockId !== props.stockId || tf !== period.value || adjFlag !== adj.value || run !== savedDrawRun) return
   for (const d of (res.items || [])) {
     try {
       const id = chart.createOverlay({
-        name: d.tool, mode: 'normal', points: d.points,
+        name: d.tool, groupId: DRAW_OVERLAY_GROUP, mode: 'normal', points: d.points,
         styles: d.styles || styleOf(drawColor.value, drawWidth.value), ...drawHooks(),
       })
       if (id) { drawIds.push(id); drawDb[id] = Promise.resolve(d.id) }
@@ -495,14 +538,28 @@ function onChartClick(ev) {
 }
 function clearClickLine() { if (priceLineId) { safeRemove(priceLineId); priceLineId = null } }
 
+function clearAllOverlays() {
+  if (!chart) return
+  cancelDraw()
+  clearClickLine()
+  clearLevelOverlays()
+  clearTradeOverlays()
+  clearEventOverlays()
+  clearSavedDrawings()
+  try { chart.removeOverlay() } catch (e) { /* 清空畫布上任何殘留 overlay */ }
+}
+
 async function load() {
   if (!chart) return
   const run = ++loadRun
   costInfo.value = null
   waveCostInfo.value = null
   try {
-    ++tradeDrawRun              // 讓上一檔／上一週期仍在等待的交易請求失效
-    clearTradeOverlays()        // applyNewData 不保證清除 overlay，先主動移除
+    ++levelDrawRun
+    ++tradeDrawRun              // 讓上一檔／上一週期仍在等待的請求全部失效
+    ++eventDrawRun
+    ++savedDrawRun
+    clearAllOverlays()          // klinecharts 的 applyNewData 不會自動移除 overlay，必須先主動清掉
     const rows = await getPrices(props.stockId, {
       tf: period.value, bars: BARS[period.value], adj: adj.value ? 1 : 0, with_cost: true,
     })
@@ -518,7 +575,7 @@ async function load() {
       avwap: r.avwap,
       open: +r.open, high: +r.high, low: +r.low, close: +r.close, volume: +r.volume,
     }))
-    priceLineId = null; levelIds = []; eventIds = []; drawIds = []; pendingId = null
+    clearAllOverlays()
     chart.applyNewData(dataList)
     setRange('6M')            // 預設看近半年，不用手拖
     boundScroll()            // applyNewData/setBarSpace 會重置限制 → 最後重套過捲邊界
@@ -585,8 +642,11 @@ watch([drawColor, drawWidth], applyStyle)     // 有選取的線 → 立刻改�
 watch([zoomOn, scrollOn], applyInteract)
 
 onBeforeUnmount(() => {
+  ++levelDrawRun
   ++tradeDrawRun
-  clearTradeOverlays()
+  ++eventDrawRun
+  ++savedDrawRun
+  clearAllOverlays()
   resizeObserver?.disconnect()
   window.removeEventListener('resize', onResize)
   window.removeEventListener('keydown', onKey)
