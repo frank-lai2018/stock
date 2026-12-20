@@ -1,0 +1,5 @@
+period,paired_dates,quarters,delta,lower,upper,setup
+early,118,24,1.34643,-1.11199,4.12103,weekly
+recent,78,11,-0.06418,-4.19676,3.77166,weekly
+early,79,17,-2.45799,-5.79142,1.55647,pull
+recent,52,9,2.84348,-0.30417,5.08802,pull

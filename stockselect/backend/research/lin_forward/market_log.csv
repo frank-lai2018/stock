@@ -1,0 +1,15 @@
+﻿signal_day,recorded_at,data_last_day,genuine,mkt_dd_pct,eq_chg_pct,eq_low10_day,eq_up,eq_age2_up,tw,tw_above60,m_dd60_pct,engine1,engine2,e1_buy,e1_skip,e2_buy,e2_skip,twse_last,chips_ok
+2026-12-01,2026-12-20T16:58:28+08:00,2026-12-18,False,-22.52,4.39,2026-11-20,True,True,41540.04,False,-26.69,on,not_thursday,2,0,0,0,2026-12-18,True
+2026-12-02,2026-12-20T16:58:32+08:00,2026-12-18,False,-24.15,-2.11,2026-11-20,False,False,41252.01,False,-26.36,paused_down_day,not_thursday,0,0,0,0,2026-12-18,True
+2026-12-03,2026-12-20T16:58:35+08:00,2026-12-18,False,-20.86,4.34,2026-11-20,True,True,42043.09,False,-25.86,on,off_below_ma60,3,0,0,3,2026-12-18,True
+2026-12-04,2026-12-20T16:58:40+08:00,2026-12-18,False,-22.68,-2.3,2026-11-23,False,False,40963.46,False,-25.7,paused_down_day,not_thursday,0,0,0,0,2026-12-18,True
+2026-12-07,2026-12-20T16:58:44+08:00,2026-12-18,False,-27.55,-6.29,2026-11-25,False,False,38886.28,False,-26.32,paused_down_day,not_thursday,0,0,0,0,2026-12-18,True
+2026-12-08,2026-12-20T16:58:47+08:00,2026-12-18,False,-26.21,1.84,2026-11-25,True,True,38976.81,False,-26.13,on,not_thursday,0,0,0,0,2026-12-18,True
+2026-12-09,2026-12-20T16:58:51+08:00,2026-12-18,False,-27.13,-1.24,2026-11-27,False,False,38633.29,False,-25.89,paused_down_day,not_thursday,0,1,0,0,2026-12-18,True
+2026-12-10,2026-12-20T16:58:55+08:00,2026-12-18,False,-25.42,2.34,2026-11-27,True,True,38880.12,False,-25.68,on,off_below_ma60,0,0,0,0,2026-12-18,True
+2026-12-11,2026-12-20T16:59:00+08:00,2026-12-18,False,-30.43,-6.72,2026-12-11,False,False,36814.39,False,-26.58,paused_down_day,not_thursday,0,4,0,0,2026-12-18,True
+2026-12-14,2026-12-20T16:59:03+08:00,2026-12-18,False,-31.3,-1.25,2026-12-14,False,False,37028.17,False,-26.92,paused_down_day,not_thursday,0,0,0,0,2026-12-18,True
+2026-12-15,2026-12-20T16:59:07+08:00,2026-12-18,False,-32.39,-1.59,2026-12-15,False,False,36102.06,False,-27.01,paused_down_day,not_thursday,0,0,0,0,2026-12-18,True
+2026-12-16,2026-12-20T16:59:11+08:00,2026-12-18,False,-30.2,3.24,2026-12-15,True,False,36866.52,False,-27.32,on,not_thursday,2,0,0,0,2026-12-18,True
+2026-12-17,2026-12-20T16:59:14+08:00,2026-12-18,False,-26.64,5.1,2026-12-15,True,True,38267.23,False,-26.75,on,off_below_ma60,1,0,0,4,2026-12-18,True
+2026-12-18,2026-12-20T16:59:19+08:00,2026-12-18,True,-27.16,-0.71,2026-12-15,False,False,38437.38,False,-27.01,paused_down_day,not_thursday,0,2,0,0,2026-12-18,True

@@ -18,6 +18,16 @@ def price(day, p):
 
 
 class ArchiveTests(TestCase):
+    def test_abbreviated_name_is_episode_specific(self):
+        item = next(s for s in ls.seed() if s.video == "zFIHwoGrQM8")
+        self.assertIn("東捷", item.tags)
+        item = item.model_copy(update={"tags": ["東捷"]})
+        other = item.model_copy(update={"video": "12345678901"})
+        valid, warnings = ls.resolve([item, other], {"6697": "東捷資訊", "8064": "東捷"})
+        self.assertFalse(warnings)
+        self.assertEqual([r["stocks"] for r in valid], [["6697"], ["8064"]])
+        self.assertFalse(ls.resolve([item], {"8064": "東捷"})[0])
+
     def test_feed_filter(self):
         xml = f"""<feed><channelId>{ls.CHANNEL}</channelId>
         <entry><videoId>12345678901</videoId><published>2026-01-01T12:00:00Z</published>

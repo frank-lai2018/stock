@@ -1,0 +1,411 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥的裸 K 與選股邏輯</title><style>
+    *{box-sizing:border-box}html{scroll-padding-top:72px}body{margin:0;background:#fafaf7;color:#192f36;font:17px/1.85 system-ui,"Microsoft JhengHei",sans-serif}
+    main{max-width:1010px;margin:auto;padding:20px 4% 90px}nav{display:flex;position:sticky;top:0;background:#143b41;gap:24px;justify-content:safe center;overflow:auto;padding:12px 18px;white-space:nowrap}
+    nav a{font-size:15px;color:#fbfffa;text-decoration:none}a{color:#096660;text-underline-offset:4px}a:hover{text-decoration:underline}
+    h1{font-size:clamp(27px,4vw,40px);line-height:1.4;letter-spacing:.01em}h1+p,small{color:#526568;font-size:14px}h2{font-size:25px;border-top:2px solid #1c5757;padding-top:24px;margin-top:52px;line-height:1.5}
+    h3{margin-top:30px;font-size:20px}strong,h3{color:#0c5753}figure{margin:15px 0;padding:20px;background:white;border:1px solid #d6e3df;border-radius:9px}
+    figcaption{font-weight:700}svg{width:100%;font-size:16px}table{width:100%;border-collapse:collapse;background:white;font-size:15px;line-height:1.65;min-width:665px}
+    th{background:#deece9;color:#0f4747;white-space:nowrap;text-align:left}td,th{padding:11px 12px;border-bottom:1px solid #dce4e0;vertical-align:top}
+    td:first-child{min-width:115px}tr:hover{background:#f0f6f3}.wide,pre{overflow:auto;margin:22px 0}pre{padding:20px;background:#e6efed;font-size:14px}
+    li{margin:.5em 0}code{overflow-wrap:anywhere}@media(max-width:650px){body{font-size:16px}figure{padding:8px;overflow:auto}svg{min-width:650px}}
+    @media print{nav{display:none}body{background:white;font-size:11pt}h2,h3{break-after:avoid}figure,tr{break-inside:avoid}.wide{overflow:visible}table{font-size:9pt;min-width:0}td,th{padding:4px}}
+    </style><nav><a href="#p0">頸線實例</a><a href="#p1">直播索引</a><a href="#p2">買進前一日</a><a href="#p3">裸 K 回測</a><a href="#p4">週線對照</a><a href="#p5">驗證方式</a><a href="#p6">重算</a></nav><main><h1>強哥的裸 K 怎麼看？先找價位，再看反彈有沒有站穩</h1>
+<p>2026 年 12 月 20 日　｜　9 場直播研究　｜　行情截至 12 月 18 日　｜　研究股票池只保留電子、資訊與數位雲端九類普通股</p>
+<p><strong>最值得保留的做法，是在看下一根 K 棒之前，先標出左側哪個價位會改變判斷。</strong> 強哥把個股形態、K 棒轉折和加減碼分開談。大盤看見止跌，他可以先看多，隔天反彈過不了壓力，也可以只減掉最近加碼的部分。同一個「看多」因而不能直接換算成隔日買進所有題材股。</p>
+<p>本次把節目可確認的內容、買進前已知的資料和自行設定的測試分開。沒有變更實盤、通知或既有的標題追蹤資料。排除傳產是本研究的限制，強哥本人在 <a href="https://www.youtube.com/watch?v=TXY6BaXewmo&amp;t=1914s">12/11 31:54</a> 仍談到台玻。</p>
+<h2 id="p0">一次可以逐格驗證的判斷</h2><figure><figcaption>加權指數　｜　12 月 7 至 18 日收盤點位</figcaption><svg role="img" aria-label="12 月 10 日盤中越過舊低點，收盤仍在下方，至 18 日仍未收復" viewBox="0 0 890 355"><path stroke="#e0e5e4" d="M40 270.0 H855"/><path stroke="#e0e5e4" d="M40 215.0 H855"/><path stroke="#e0e5e4" d="M40 160.0 H855"/><path stroke="#e0e5e4" d="M40 105.0 H855"/><path stroke="#b15330" stroke-width="2" stroke-dasharray="7 4" d="M40 83.83325000000008 H855"/><text x="50" y="69" fill="#a74a26">7/29 低點　39,384.85</text><path stroke="#b15330" stroke-width="2" d="M319 111.59339999999986 V71.9543499999999 h10"/><text x="335" y="75.9543499999999" fill="#a74a26">12/10 盤中高點　39,600.83</text><polyline points="70,111.25460000000007 153,106.27545000000012 236,125.16904999999996 319,111.59339999999986 402,225.20855000000003 485,213.4506500000001 568,264.38670000000013 651,222.34140000000016 734,145.30234999999982 817,135.94410000000016" fill="none" stroke="#14655f" stroke-width="3"/><g><title>12/07 收盤 38,886.28</title><circle cx="70" cy="111.25460000000007" r="5" fill="#14655f"/><text text-anchor="middle" x="70" y="136.25460000000007">38,886</text><text text-anchor="middle" x="70" y="330" fill="#536874">12/07</text></g><g><title>12/08 收盤 38,976.81</title><circle cx="153" cy="106.27545000000012" r="5" fill="#14655f"/><text text-anchor="middle" x="153" y="93.27545000000012">38,977</text><text text-anchor="middle" x="153" y="330" fill="#536874">12/08</text></g><g><title>12/09 收盤 38,633.29</title><circle cx="236" cy="125.16904999999996" r="5" fill="#14655f"/><text text-anchor="middle" x="236" y="150.16904999999997">38,633</text><text text-anchor="middle" x="236" y="330" fill="#536874">12/09</text></g><g><title>12/10 收盤 38,880.12</title><circle cx="319" cy="111.59339999999986" r="5" fill="#14655f"/><text text-anchor="middle" x="319" y="136.59339999999986">38,880</text><text text-anchor="middle" x="319" y="330" fill="#536874">12/10</text></g><g><title>12/11 收盤 36,814.39</title><circle cx="402" cy="225.20855000000003" r="5" fill="#14655f"/><text text-anchor="middle" x="402" y="250.20855000000003">36,814</text><text text-anchor="middle" x="402" y="330" fill="#536874">12/11</text></g><g><title>12/14 收盤 37,028.17</title><circle cx="485" cy="213.4506500000001" r="5" fill="#14655f"/><text text-anchor="middle" x="485" y="200.4506500000001">37,028</text><text text-anchor="middle" x="485" y="330" fill="#536874">12/14</text></g><g><title>12/15 收盤 36,102.06</title><circle cx="568" cy="264.38670000000013" r="5" fill="#14655f"/><text text-anchor="middle" x="568" y="289.38670000000013">36,102</text><text text-anchor="middle" x="568" y="330" fill="#536874">12/15</text></g><g><title>12/16 收盤 36,866.52</title><circle cx="651" cy="222.34140000000016" r="5" fill="#14655f"/><text text-anchor="middle" x="651" y="209.34140000000016">36,867</text><text text-anchor="middle" x="651" y="330" fill="#536874">12/16</text></g><g><title>12/17 收盤 38,267.23</title><circle cx="734" cy="145.30234999999982" r="5" fill="#14655f"/><text text-anchor="middle" x="734" y="132.30234999999982">38,267</text><text text-anchor="middle" x="734" y="330" fill="#536874">12/17</text></g><g><title>12/18 收盤 38,437.38</title><circle cx="817" cy="135.94410000000016" r="5" fill="#14655f"/><text text-anchor="middle" x="817" y="122.94410000000016">38,437</text><text text-anchor="middle" x="817" y="330" fill="#536874">12/18</text></g></svg><small>綠線連接各日收盤，橘色直線標出 12 月 10 日最高點。單位為點。</small></figure>
+<p><a href="https://www.youtube.com/watch?v=YvuayfR25sc&amp;t=484s">12/09 08:04</a> 講的是加權指數。拉回後先出現紅色小實體，第二根很小，稱十字或黑紡錘都可以。強哥在意前一日低點有沒有破。<a href="https://www.youtube.com/watch?v=YvuayfR25sc&amp;t=1166s">19:26</a> 他給出偏多解讀。再看 <a href="https://www.youtube.com/watch?v=TXY6BaXewmo&amp;t=1496s">12/11 24:56–26:46</a>，他解釋前一天盤中上攻乏力，第二隻腳沒有如預期形成，所以調節近期加碼單。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>時點</th>
+<th>可回看的證據</th>
+<th>當時能判斷什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7/29</td>
+<td><a href="https://www.youtube.com/watch?v=TXY6BaXewmo&amp;t=1539s">12/11 畫面回指 7/29</a>，當日低點 39,384.85</td>
+<td>跌穿後，舊支撐成為反彈時的壓力。這是回顧時核對出的參照點，沒有證據可把精確數字當作 12/09 已公布的委託價。</td>
+</tr>
+<tr>
+<td>12/08–09</td>
+<td><a href="https://www.youtube.com/watch?v=YvuayfR25sc&amp;t=540s">12/08 低點約 38,244</a>，<a href="https://www.youtube.com/watch?v=YvuayfR25sc&amp;t=712s">12/09 約 38,323</a>，收 38,633.29</td>
+<td>第二天沒有再破低。離舊頸線仍有約 752 點。</td>
+</tr>
+<tr>
+<td>12/10</td>
+<td><a href="https://www.youtube.com/watch?v=TXY6BaXewmo&amp;t=1518s">日線報價列</a> 顯示高 39,600.83、收 38,880.12</td>
+<td>最高越線約 216 點，收盤卻低於頸線約 505 點。當日收漲 0.64%，反彈未站穩。</td>
+</tr>
+<tr>
+<td>12/11</td>
+<td>收 36,814.39，較 12/10 跌 5.31%</td>
+<td>跌破兩根小 K 的低點。節目回述減碼不等於能以盤中高點成交，也不能推定全部賣出。</td>
+</tr>
+</tbody>
+</table></div>
+<p>這個例子有兩個不同的判斷價。近兩天低點用來看賣壓是否減輕，左側重要低點用來看反彈能否收復壓力。把兩個價位都叫作「支撐」會漏掉這段差異。</p>
+<h2 id="p1">九場直播對照</h2>
+<p>下列為畫面與本機語音辨識的意譯。國台語混用，術語、人名和數字容易誤辨。時間連到相關片段，圖卡優先用來核對代碼、日期及價位。口述的交易均視為節目自述。影片是圖卡抽查加重點段落核對，未逐字人工校訂。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>場次與片段</th>
+<th>如何解讀</th>
+<th>研究時保留的區別</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=k2d8q2Evv4A&amp;t=154s">11/16 02:34</a>・<a href="https://www.youtube.com/watch?v=k2d8q2Evv4A&amp;t=792s">13:12</a></td>
+<td>移除參數，看倒 T 的上方賣壓。急跌後考慮融資清洗、原頸線及跳空缺口。</td>
+<td>先畫支撐，跌破後要重新判斷。</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=gtUHA2IGYWo&amp;t=770s">11/30 12:50</a>・<a href="https://www.youtube.com/watch?v=gtUHA2IGYWo&amp;t=1012s">16:52</a></td>
+<td>月線移掉均線，看長下影與頸線，切回日線看光腳紅 K。</td>
+<td>月線定位置，日線看買盤。未完成的月份不能代入後來的月收。</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=huHxIloi7RE&amp;t=726s">12/02 12:06</a>・<a href="https://www.youtube.com/watch?v=huHxIloi7RE&amp;t=1540s">25:40</a>・<a href="https://www.youtube.com/watch?v=huHxIloi7RE&amp;t=1672s">27:52</a></td>
+<td>可整理為一根看強弱、兩根看轉折、三根斷多空。選股看形態，買賣點看 K 棒。創意圖往左找壓力。</td>
+<td>保留前後順序。第三根如何確認沒有公開固定公式。</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=YvuayfR25sc&amp;t=660s">12/09 11:00</a>・<a href="https://www.youtube.com/watch?v=YvuayfR25sc&amp;t=1650s">27:30</a></td>
+<td>大盤講紅黑小 K 守低，萊德光電展示週線雙底和水平線。</td>
+<td>指數訊號與個股選擇分開記。揭牌日和最初匿名圖分開記。</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=TXY6BaXewmo&amp;t=1518s">12/11 25:18</a>・<a href="https://www.youtube.com/watch?v=TXY6BaXewmo&amp;t=1804s">30:04</a></td>
+<td>盤中攻關失敗後調節。另談軟體會看 W 形態、獲利與籌碼。</td>
+<td>他對軟體邏輯的描述，不能據此還原權重、主力條件或 EPS 年期。</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=Xuaj8uIBNqY&amp;t=352s">12/14 05:52</a>・<a href="https://www.youtube.com/watch?v=Xuaj8uIBNqY&amp;t=1340s">22:20</a></td>
+<td>同為長上影，高檔流星與低檔倒錘意義相反。立端圖旁列出資安需求、合約負債與接單出貨比。</td>
+<td>位階應在 K 棒出現前決定。單一營收門檻只能近似基本面。</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=zFIHwoGrQM8&amp;t=1550s">12/15 25:50</a>・<a href="https://www.youtube.com/watch?v=zFIHwoGrQM8&amp;t=1654s">27:34</a></td>
+<td>比較力旺與世芯業務，世芯圖在頸線附近討論突破後空間。</td>
+<td>產業題材相同，營收來源不同。接近壓力仍可列入觀察。</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=UPd3CZxLGiU&amp;t=748s">12/16 12:28</a>・<a href="https://www.youtube.com/watch?v=UPd3CZxLGiU&amp;t=1200s">20:00</a>・<a href="https://www.youtube.com/watch?v=UPd3CZxLGiU&amp;t=1240s">20:40</a></td>
+<td>大盤尚未站回頸線，卻已回述買進世芯和力旺。</td>
+<td>大盤站上頸線不宜設為所有個股首次買進的必要條件。</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=djWoYQciJRM&amp;t=1446s">12/17 24:06</a></td>
+<td>匿名圖先畫水平線，比較兩個低點和收腳，再看能否轉強。</td>
+<td>6XXX 仍未具名。聯茂僅是<a href="lin_20261220.md">前輪形狀比對</a>的候選。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>大盤去槓桿與個股籌碼分開看</h3>
+<p><a href="https://www.youtube.com/watch?v=zFIHwoGrQM8&amp;t=638s">12/15 10:38</a> 他先要求畫出頸線再判斷是不是底，<a href="https://www.youtube.com/watch?v=zFIHwoGrQM8&amp;t=748s">12:28</a> 則指出反彈時融資又增加，缺乏連續清洗。對照<a href="lin_barek_dec_margin.csv">本機上市融資金額</a>，12/07 約 4,276.41 億元，12/08、09、10 日連續增加，12/10 約 4,334.03 億元。12/11 才單日減少 95.79 億元，12/14 再減少 41.70 億元。</p>
+<p>因此，12/09 一方面出現小 K 守低，另一方面融資還在增加。事後才知道的減幅不能回填成當晚的多頭條件。<a href="https://www.youtube.com/watch?v=zFIHwoGrQM8&amp;t=1122s">12/15 18:42</a> 又提到以盤代跌及迅速站回頸線。12/16 至 18 的三個收盤分別為 36,866.52、38,267.23、38,437.38。<a href="https://www.youtube.com/watch?v=djWoYQciJRM&amp;t=506s">12/17 08:26</a> 他再次點出 7/29 和 39,384，<a href="https://www.youtube.com/watch?v=djWoYQciJRM&amp;t=1012s">16:52</a> 解釋為何有反攻訊號仍不預期一次 V 轉。反彈確實出現，截至資料末日仍沒有收復 39,384.85。</p>
+<h2 id="p2">三筆回述買進，往前一個交易日看</h2>
+<p><a href="https://www.youtube.com/watch?v=ZhPzS2kLdu0&amp;t=1567s">信昌電 12/03 回顧</a> 沿用<a href="lin_stream_events.json">前輪事件紀錄</a>，另兩筆已對照 12/16 原片。三筆都只有節目說法。下表不用回述買進當天的量價、盤後法人或融資資料。外資及投信單位為股，融資為張。量比採觀察日成交股數除以前 20 日均量。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>個股</th>
+<th>自述買進日</th>
+<th>觀察日</th>
+<th style="text-align:right">量比</th>
+<th style="text-align:right">五日外資淨額</th>
+<th style="text-align:right">五日投信淨額</th>
+<th style="text-align:right">融資餘額變化</th>
+<th style="text-align:right">近三月營收年增</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信昌電 6173</td>
+<td>12/02</td>
+<td>12/01</td>
+<td style="text-align:right">0.31</td>
+<td style="text-align:right">+1,089,470</td>
+<td style="text-align:right">−330,000</td>
+<td style="text-align:right">3,658 → 3,533</td>
+<td style="text-align:right">+59.77%</td>
+</tr>
+<tr>
+<td>力旺 3529</td>
+<td>12/14</td>
+<td>12/11</td>
+<td style="text-align:right">0.83</td>
+<td style="text-align:right">+1,927,577</td>
+<td style="text-align:right">+585,000</td>
+<td style="text-align:right">1,458 → 1,182</td>
+<td style="text-align:right">+22.49%</td>
+</tr>
+<tr>
+<td>世芯 3661</td>
+<td>12/15</td>
+<td>12/14</td>
+<td style="text-align:right">0.99</td>
+<td style="text-align:right">+522,067</td>
+<td style="text-align:right">+366,518</td>
+<td style="text-align:right">3,920 → 3,603</td>
+<td style="text-align:right">+409.98%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>三例共同點是大盤回檔、成交量低於均量、營收成長、外資近五日淨買、融資減少。</strong> 世芯的量只低了約 1.3%，沒有理由一律要求大幅量縮。信昌電 12/01 的最高價和收盤都是 173 元，較前一日 157.5 元明顯走高。量低也可能與強勢鎖價有關。力旺、世芯距近 20 日最高收盤分別約 −3.88%、−4.49%，信昌電卻約 −26.38%，所以不能把「比大盤抗跌」寫成三例的共同前提。</p>
+<p>更重要的是篩完還剩多少檔。<a href="lin_barek_case_pool.csv">當日全體候選</a>以大盤距 20 日最高收盤回落至少 5%、個股低於自己的 20 日最高收盤、成交量低於前 20 日均量、流動性及營收達標為起點，再加外資淨買和融資減少。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>觀察日</th>
+<th style="text-align:right">量價與營收合格</th>
+<th style="text-align:right">加入兩項籌碼後</th>
+<th>有沒有包含該例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12/01</td>
+<td style="text-align:right">189</td>
+<td style="text-align:right">98</td>
+<td>信昌電在內</td>
+</tr>
+<tr>
+<td>12/11</td>
+<td style="text-align:right">273</td>
+<td style="text-align:right">78</td>
+<td>力旺在內</td>
+</tr>
+<tr>
+<td>12/14</td>
+<td style="text-align:right">238</td>
+<td style="text-align:right">75</td>
+<td>世芯在內</td>
+</tr>
+</tbody>
+</table></div>
+<p>三次都包含，但每次仍有數十檔。樣本由這些案例反推條件，不能把 3/3 當預測準確率。缺少的辨識力可能來自左側壓力選點、波段結構或產業訂單，現有資料無法確定每項權重。</p>
+<h3>量縮回檔，籌碼能否區分表現？</h3>
+<p>先固定量價與營收合格的第一筆訊號，同股持有中不重複，再按訊號日已知的籌碼分組。次日開盤進，持有 20 個交易日，沒有另設停損。這個分組回答同批候選中籌碼有沒有區辨力。若某天籌碼不合就等到下一次才進，會是另一套交易規則。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>訊號期</th>
+<th>兩項籌碼</th>
+<th style="text-align:right">筆數</th>
+<th style="text-align:right">淨勝率</th>
+<th style="text-align:right">平均淨報酬</th>
+<th style="text-align:right">中位數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2017–2023</td>
+<td>同時符合</td>
+<td style="text-align:right">897</td>
+<td style="text-align:right">59.64%</td>
+<td style="text-align:right">+3.60%</td>
+<td style="text-align:right">+2.23%</td>
+</tr>
+<tr>
+<td>2017–2023</td>
+<td>至少一項不符</td>
+<td style="text-align:right">1,805</td>
+<td style="text-align:right">60.89%</td>
+<td style="text-align:right">+3.83%</td>
+<td style="text-align:right">+2.60%</td>
+</tr>
+<tr>
+<td>2024–2026</td>
+<td>同時符合</td>
+<td style="text-align:right">828</td>
+<td style="text-align:right">48.19%</td>
+<td style="text-align:right">+1.27%</td>
+<td style="text-align:right">−0.97%</td>
+</tr>
+<tr>
+<td>2024–2026</td>
+<td>至少一項不符</td>
+<td style="text-align:right">1,617</td>
+<td style="text-align:right">41.13%</td>
+<td style="text-align:right">−2.34%</td>
+<td style="text-align:right">−3.36%</td>
+</tr>
+</tbody>
+</table></div>
+<p>5,328 筆已結束交易中，兩段分別有 117、64 筆缺籌碼，僅列入全體。近期符合組最差單筆 −54.42%，2024、2025、2026 年平均各為 +4.26%、+6.11%、−1.78%。若只比較兩組同時出現的 74 天，先各算當天平均再按日等權，近期領先 <strong>1.21 個百分點</strong>。按訊號季度整批重抽 10,000 次，95% 區間 −1.22 至 +3.85 個百分點，只有 10 個季度。早期 106 個共同交易日反而落後 0.43 個百分點。可用來排序觀察，缺乏穩定獨立優勢。</p>
+<p><a href="lin_barek_pull_trades.csv">逐筆資料</a> · <a href="lin_barek_pull_summary.csv">按年統計</a> · <a href="lin_barek_paired.csv">同日比較</a> · <a href="lin_barek_cases.csv">個案當日與前日資料</a></p>
+<h2 id="p3">把裸 K 拆開測</h2>
+<p>以下都是研究者制定的近似條件。節目裡的大盤範例套到電子股，檢驗的是能否移用。結果不代表強哥或其會員績效。</p>
+<h3>同樣長上影，放在高低檔有差嗎？</h3>
+<p>前一日收盤在過去 60 日最高最低區間的下四分之一算低檔，上四分之一算高檔。收黑且實體不超過全振幅 35% 為共同條件。長上影組再要求上影至少兩倍實體、下影不超過振幅 20%。各位階先消除同股重疊交易，再比較同日其他小黑 K。隔日開盤起持有五日。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th style="text-align:right">近期長上影筆數</th>
+<th style="text-align:right">平均淨報酬</th>
+<th style="text-align:right">共同日期</th>
+<th style="text-align:right">同日相對其他小黑 K</th>
+<th style="text-align:right">早期同日差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低檔</td>
+<td style="text-align:right">2,274</td>
+<td style="text-align:right">−0.62%</td>
+<td style="text-align:right">555</td>
+<td style="text-align:right">+0.20 個百分點</td>
+<td style="text-align:right">−0.22 個百分點</td>
+</tr>
+<tr>
+<td>高檔</td>
+<td style="text-align:right">2,030</td>
+<td style="text-align:right">−0.55%</td>
+<td style="text-align:right">558</td>
+<td style="text-align:right">−0.69 個百分點</td>
+<td style="text-align:right">+0.12 個百分點</td>
+</tr>
+</tbody>
+</table></div>
+<p>高檔組近期同日差的季度重抽區間約 −1.26 至 −0.17 個百分點，低檔組為 −0.21 至 +0.61。早期兩組方向均反轉。近期可把高檔長上影列為觀察警訊，缺乏跨期證據支持單看低檔倒錘就進場。兩個位置分別與各自的同日組對照，不能直接相減推算交易報酬。</p>
+<h3>連續紅黑小 K 和反攻頸線</h3>
+<p>前五日至前二日收盤走低，接著一紅一黑或十字，兩根實體各不超過振幅 35%。第二日相對前日低點分組。這裡把強哥口述的紡錘與十字概括成小實體，不強制上下影等長。近期五日持有結果如下。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>條件</th>
+<th style="text-align:right">筆數</th>
+<th style="text-align:right">淨勝率</th>
+<th style="text-align:right">平均淨報酬</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>盤中未破前低</td>
+<td style="text-align:right">3,359</td>
+<td style="text-align:right">40.93%</td>
+<td style="text-align:right">−0.60%</td>
+</tr>
+<tr>
+<td>盤中跌破、收盤收回</td>
+<td style="text-align:right">974</td>
+<td style="text-align:right">45.38%</td>
+<td style="text-align:right">−0.43%</td>
+</tr>
+<tr>
+<td>收盤仍在前低下方</td>
+<td style="text-align:right">602</td>
+<td style="text-align:right">47.84%</td>
+<td style="text-align:right">+0.21%</td>
+</tr>
+<tr>
+<td>另等第三根收過兩根最高價</td>
+<td style="text-align:right">837</td>
+<td style="text-align:right">39.67%</td>
+<td style="text-align:right">−0.69%</td>
+</tr>
+</tbody>
+</table></div>
+<p>分組各自去重，因此不可相加。第三根測試只接受第二根收盤守住前低者，訊號在第三根收盤後形成。收破組若按訊號日等權，平均反而是 −0.33%，不支持反向操作。</p>
+<p>另取第 120 到第 21 個交易日前的最低點當作已知遠端支撐。前日收在其下，今天最高碰到，次日開盤進。近期收復者 1,450 筆平均 −1.07%，未收復者 1,351 筆平均 −0.94%。若限定前一天剛完成上述紅黑守低，只剩 26 對 25 筆，兩組都虧損。這種機械取低點無法代表人工選定的 7/29 關鍵價。測到的是新開部位的結果，無從估算當時部分減碼減少了多少風險。</p>
+<p><a href="lin_barek_location.csv">長上影</a> · <a href="lin_barek_location_paired.csv">長上影同日差</a> · <a href="lin_barek_level.csv">收復舊低</a> · <a href="lin_barek_summary.csv">紅黑小 K 與週線對照</a></p>
+<h2 id="p4">回到前輪週線研究</h2>
+<p>沿用<a href="lin_growth_20261220.md">原週線版本</a>，週四收盤高過本週開盤、50 日均線及前 12 個完整曆週最高價，另要求營收成長。這是用來比較的舊模型。強哥在 <a href="https://www.youtube.com/watch?v=huHxIloi7RE&amp;t=1298s">12/02 21:38</a> 也提到看不出趨勢線可以參考均線，但沒有公開 50 日門檻。該模型抓不到三例的前一日晚間情境，當時皆非週四。信昌電缺完整 12 週高點，力旺及世芯也都還低於各自前 12 週高點。</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>條件</th>
+<th style="text-align:right">2017–2023 平均</th>
+<th style="text-align:right">2024 起筆數</th>
+<th style="text-align:right">2024 起淨勝率</th>
+<th style="text-align:right">2024 起平均</th>
+<th style="text-align:right">2024 起按日等權</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>週線突破＋營收</td>
+<td style="text-align:right">+1.59%</td>
+<td style="text-align:right">1,036</td>
+<td style="text-align:right">54.25%</td>
+<td style="text-align:right">+1.89%</td>
+<td style="text-align:right">+3.14%</td>
+</tr>
+<tr>
+<td>再要求量比 ≥ 1.5</td>
+<td style="text-align:right">+1.86%</td>
+<td style="text-align:right">693</td>
+<td style="text-align:right">51.80%</td>
+<td style="text-align:right">+0.84%</td>
+<td style="text-align:right">+3.15%</td>
+</tr>
+<tr>
+<td>再要求融資減少</td>
+<td style="text-align:right">+0.72%</td>
+<td style="text-align:right">371</td>
+<td style="text-align:right">57.68%</td>
+<td style="text-align:right">+3.14%</td>
+<td style="text-align:right">+4.28%</td>
+</tr>
+<tr>
+<td>再要求外資淨買及融資減少</td>
+<td style="text-align:right">+0.45%</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">57.19%</td>
+<td style="text-align:right">+3.13%</td>
+<td style="text-align:right">+3.32%</td>
+</tr>
+<tr>
+<td>再要求外資、投信各自淨買</td>
+<td style="text-align:right">+1.90%</td>
+<td style="text-align:right">337</td>
+<td style="text-align:right">58.46%</td>
+<td style="text-align:right">+3.39%</td>
+<td style="text-align:right">+3.22%</td>
+</tr>
+<tr>
+<td>量比 ≥ 1.5、雙買、融資不增加</td>
+<td style="text-align:right">+0.44%</td>
+<td style="text-align:right">71</td>
+<td style="text-align:right">61.97%</td>
+<td style="text-align:right">+3.59%</td>
+<td style="text-align:right">+2.68%</td>
+</tr>
+</tbody>
+</table></div>
+<p>各列獨立從第一列加條件後重新去重。表末看似最好的勝率，拆分後 2024 年只有 9/26 成功、2025 年 30/35、2026 年 5/10。雙買組的每筆淨報酬在這三年分別為 −0.51%、+10.80%、−3.11%。沒有理由把這些條件直接升格為正式選股公式。</p>
+<p><strong>另兩個檢查。</strong> <a href="https://www.youtube.com/watch?v=TXY6BaXewmo&amp;t=1826s">12/11 30:26</a> 提到獲利能力，所以另看兩季前單季 EPS 是否為正。近期原週線交易按此分組，正值組 854 筆平均 +1.55%，非正值組 182 筆 +3.46%，同日差僅 −0.06 個百分點。量縮回檔組截至 2026 年 9 月的同日差為 +2.84 個百分點，區間 −0.30 至 +5.09。前輪營收條件不等同於獲利。這裡僅檢查單季 EPS 正負，無法代表訂單前景。</p>
+<p>另測大盤前一天自 20 日最高收盤回落至少 5%，個股也在回檔，今天收紅站上昨日最高但不高於前 12 週高點。近期個股前一天跌幅小於大盤者 866 筆，持有 20 日平均 −2.03%，跌幅不小於大盤者 3,375 筆 −0.99%。這個跌幅用各自的最高收盤計算，並未比對兩者在同一個波段低點是否守住。此版本不支持把抗跌幅度單獨當進場依據。</p>
+<h2 id="p5">如何繼續驗證</h2>
+<p>下次先把直播當日能看到的資料記下，等新片出來才補結果。以下順序能避免從漲停回顧倒推推薦時間。</p>
+<ol>
+<li><strong>先分清說的是誰。</strong> 指數、個股、軟體盤前股、會員持股分列。記錄匿名、揭牌、回述交易、首次可跟隨開盤，不能回填。</li>
+<li><strong>先畫圖左邊。</strong> 保存週期、前一個波段低點、壓力線出自哪一天，取最高最低或開收盤。線畫不出來就保留未知。</li>
+<li><strong>再看圖右邊。</strong> 分欄記錄盤中守低、收回前低、穿越壓力、收盤站穩及接下來一根有無續強。跌破、失敗反彈和後續沒再提到的股票也要保留。</li>
+<li><strong>核對量、籌碼和營運。</strong> 量縮要分辨是否鎖價，個股外資與融資分列，大盤去槓桿另記。獲利、訂單及出貨以訊號日前能取得的紀錄為限。</li>
+</ol>
+<h2 id="p6">資料與重算</h2>
+<ul>
+<li>價量與營收採工作區 <code>.local/lin_v2</code> 既有還原行情，法人、融資、指數與單季 EPS 讀取本機 PostgreSQL 唯讀資料。主檔九類共 946 檔，其中 935 檔出現在行情矩陣。排除傳產、金融與生技，不用 2026 年事後建立的 AI 名單。主檔為現行分類，仍有存續與分類變動偏差。</li>
+<li>門檻為近 20 個市場交易日平均成交額至少新台幣 2,000 萬元。要求營收時採最新單月年增為正且近三個月合計年增至少 20%，上月營收自次月 16 日起才採用，缺漏排除。缺公司實際發布時刻。EPS 採兩季前，2016Q3 至 2026Q1 的季資料可測到 2026Q3，之後停用。指數少 2026/08/18，涉及該日的 20 日窗口略過，沒有補值。</li>
+<li>同股持有期間略過後續進場。收盤判斷，下一交易日開盤進，跳過無成交或一價日，出場遇不可賣則順延。買賣滑價各 0.1%，另扣來回 0.6%。週線模型停利停損各 20%，最長 60 日，同日觸及二者先算停損，跳空按開盤。其他固定期模型從進場開盤起算 5 或 20 個交易日到開盤出，沒有其他出場條件。依 2024 年分界分段保留完整持有窗口。2026 年為部分年度，量縮回檔最後一筆訊號為 11/19。</li>
+<li>勝率為已結束交易淨報酬大於零的比例。單筆等權不等於資產組合報酬，不能用單筆最差值代替整體最大回撤。季度重抽只反映樣本內波動，未校正探索多種假說與重複使用近期樣本。資料不含真實會員交易紀錄。</li>
+<li>外資用 <code>inst_trades.foreign_net</code>，不另加外資自營。投信用 <code>trust_net</code>。五個交易日加總，須五筆完整。融資用 <code>margin_trading.margin_balance</code> 與五個交易日前比較。1 表示條件成立，0 表示不成立，x 缺值。市場融資額用 <code>market_margin.margin_amt_k</code> 的 TWSE 欄位，單位千元。上市資料可分別至證交所的<a href="https://www.twse.com.tw/zh/indices/taiex/mi-5min-hist.html">加權指數</a>、<a href="https://www.twse.com.tw/zh/trading/foreign/t86.html">法人買賣超</a>及<a href="https://www.twse.com.tw/zh/trading/margin/mi-margn.html">信用交易</a>查詢。表內歷史數字採本機快照及影片，並未逐筆向交易所重新驗證。</li>
+<li>從 <code>stockselect/backend</code> 執行以下指令。研究目錄保留<a href="lin_barek_twse.csv">指數</a>、<a href="lin_barek_chips.csv">週線及個案籌碼</a>、<a href="lin_barek_pull_chips.csv">回檔籌碼</a>、<a href="lin_barek_eps.csv">逐季 EPS 正負</a>、<a href="lin_barek_profit.csv">獲利對照</a>及<a href="lin_barek_profit_paired.csv">同日差</a>。EPS 每個字元依時間順序代表一季。大檔中間結果存於 <code>.local/lin_v2/barek</code>。</li>
+</ul>
+<pre><code class="language-powershell">python research_lin_barek.py
+python research_lin_barek_summary.py
+python research_lin_barek_pullback.py
+python research_lin_barek_level.py
+python research_lin_barek_location.py
+python research_lin_barek_profit.py
+python research_lin_barek_html.py  # 選用，需 markdown-it-py
+python -m unittest discover -s tests -p &quot;*lin*.py&quot;
+</code></pre>
+</main></html>

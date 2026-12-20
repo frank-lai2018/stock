@@ -16,6 +16,8 @@ CHANNEL = "UCEPmOaQYeo9x2whf6zUeaTA"
 FEED = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}"
 TZ = timezone(timedelta(hours=8))
 ALIASES = {"中華資": "7765", "世芯": "3661", "萊德光電": "7717"}
+# 12/15 的 14:30 字卡明列 6697，23:35 分時圖亦顯示東捷資訊。其他場次保留原名解析。
+EPISODE_ALIASES = {("zFIHwoGrQM8", "東捷"): "6697"}
 
 
 class Episode(BaseModel):
@@ -135,7 +137,7 @@ def resolve(shows, names):
         stocks = set()
         unknown = []
         for tag in s.tags:
-            sid = tag if tag in names else by_name.get(tag)
+            sid = EPISODE_ALIASES.get((s.video, tag), tag if tag in names else by_name.get(tag))
             if sid in names:
                 stocks.add(sid)
             else:

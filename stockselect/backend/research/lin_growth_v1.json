@@ -1,0 +1,2134 @@
+{
+  "comparison": {
+    "retest_weekly": {
+      "n": 1174,
+      "wins": 642,
+      "rate": 54.68,
+      "ci": [
+        51.83,
+        57.51
+      ],
+      "mean": -0.608,
+      "median": 11.288,
+      "pf": 0.912,
+      "worst": -33.088,
+      "dates": 116,
+      "stocks": 739,
+      "skipped": 5,
+      "censored": 157,
+      "pending": 0
+    },
+    "retest_sector": {
+      "n": 590,
+      "wins": 308,
+      "rate": 52.2,
+      "ci": [
+        48.17,
+        56.21
+      ],
+      "mean": -1.349,
+      "median": 11.288,
+      "pf": 0.818,
+      "worst": -33.088,
+      "dates": 89,
+      "stocks": 457,
+      "skipped": 2,
+      "censored": 71,
+      "pending": 0
+    },
+    "retest_sales": {
+      "n": 399,
+      "wins": 217,
+      "rate": 54.39,
+      "ci": [
+        49.48,
+        59.21
+      ],
+      "mean": -0.789,
+      "median": 11.288,
+      "pf": 0.889,
+      "worst": -27.106,
+      "dates": 90,
+      "stocks": 302,
+      "skipped": 3,
+      "censored": 108,
+      "pending": 0
+    },
+    "retest_both": {
+      "n": 194,
+      "wins": 99,
+      "rate": 51.03,
+      "ci": [
+        44.05,
+        57.98
+      ],
+      "mean": -1.677,
+      "median": 11.288,
+      "pf": 0.781,
+      "worst": -24.473,
+      "dates": 64,
+      "stocks": 168,
+      "skipped": 2,
+      "censored": 52,
+      "pending": 0
+    },
+    "breakout_weekly": {
+      "n": 5622,
+      "wins": 3166,
+      "rate": 56.31,
+      "ci": [
+        55.01,
+        57.61
+      ],
+      "mean": 0.228,
+      "median": 11.288,
+      "pf": 1.037,
+      "worst": -51.383,
+      "dates": 105,
+      "stocks": 1367,
+      "skipped": 38,
+      "censored": 402,
+      "pending": 1
+    },
+    "breakout_sector": {
+      "n": 3582,
+      "wins": 1978,
+      "rate": 55.22,
+      "ci": [
+        53.59,
+        56.84
+      ],
+      "mean": -0.044,
+      "median": 11.288,
+      "pf": 0.993,
+      "worst": -26.645,
+      "dates": 93,
+      "stocks": 1180,
+      "skipped": 28,
+      "censored": 165,
+      "pending": 1
+    },
+    "breakout_sales": {
+      "n": 1904,
+      "wins": 1092,
+      "rate": 57.35,
+      "ci": [
+        55.12,
+        59.56
+      ],
+      "mean": 0.403,
+      "median": 11.288,
+      "pf": 1.064,
+      "worst": -33.126,
+      "dates": 105,
+      "stocks": 736,
+      "skipped": 17,
+      "censored": 221,
+      "pending": 0
+    },
+    "breakout_both": {
+      "n": 1177,
+      "wins": 644,
+      "rate": 54.72,
+      "ci": [
+        51.86,
+        57.54
+      ],
+      "mean": -0.309,
+      "median": 11.288,
+      "pf": 0.954,
+      "worst": -26.645,
+      "dates": 88,
+      "stocks": 573,
+      "skipped": 10,
+      "censored": 96,
+      "pending": 0
+    }
+  },
+  "yearly": {
+    "2024": {
+      "n": 510,
+      "wins": 272,
+      "rate": 53.33,
+      "ci": [
+        48.99,
+        57.62
+      ],
+      "mean": -0.663,
+      "median": 11.288,
+      "pf": 0.903,
+      "worst": -26.645,
+      "dates": 39,
+      "stocks": 311,
+      "skipped": 4,
+      "censored": 0,
+      "pending": 0
+    },
+    "2025": {
+      "n": 307,
+      "wins": 199,
+      "rate": 64.82,
+      "ci": [
+        59.33,
+        69.95
+      ],
+      "mean": 2.357,
+      "median": 11.288,
+      "pf": 1.466,
+      "worst": -20.849,
+      "dates": 27,
+      "stocks": 182,
+      "skipped": 3,
+      "censored": 0,
+      "pending": 0
+    },
+    "2026": {
+      "n": 360,
+      "wins": 173,
+      "rate": 48.06,
+      "ci": [
+        42.94,
+        53.21
+      ],
+      "mean": -2.083,
+      "median": -3.706,
+      "pf": 0.733,
+      "worst": -22.929,
+      "dates": 22,
+      "stocks": 258,
+      "skipped": 3,
+      "censored": 96,
+      "pending": 0
+    }
+  },
+  "quarter_ci": [
+    46.94,
+    61.57
+  ],
+  "as_of": "2026-12-18",
+  "split": "2024-01-01",
+  "locked": [
+    "breakout",
+    0.5,
+    20,
+    "60d_12_15"
+  ],
+  "training_choice": [
+    "breakout",
+    0.5,
+    20,
+    "60d_12_15"
+  ],
+  "training_grid": [
+    {
+      "config": [
+        "retest",
+        0.5,
+        10,
+        "5d"
+      ],
+      "positive_years": 2,
+      "n": 493,
+      "wins": 206,
+      "rate": 41.78,
+      "ci": [
+        37.51,
+        46.19
+      ],
+      "mean": -0.361,
+      "median": -1.182,
+      "pf": 0.883,
+      "worst": -25.392,
+      "dates": 157,
+      "stocks": 366,
+      "skipped": 0,
+      "censored": 0,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        20,
+        "5d"
+      ],
+      "positive_years": 2,
+      "n": 390,
+      "wins": 160,
+      "rate": 41.03,
+      "ci": [
+        36.25,
+        45.97
+      ],
+      "mean": -0.349,
+      "median": -1.163,
+      "pf": 0.89,
+      "worst": -25.392,
+      "dates": 142,
+      "stocks": 304,
+      "skipped": 0,
+      "censored": 0,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        10,
+        "5d"
+      ],
+      "positive_years": 2,
+      "n": 425,
+      "wins": 170,
+      "rate": 40.0,
+      "ci": [
+        35.45,
+        44.73
+      ],
+      "mean": -0.648,
+      "median": -1.501,
+      "pf": 0.8,
+      "worst": -25.392,
+      "dates": 144,
+      "stocks": 326,
+      "skipped": 0,
+      "censored": 0,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        20,
+        "5d"
+      ],
+      "positive_years": 2,
+      "n": 337,
+      "wins": 132,
+      "rate": 39.17,
+      "ci": [
+        34.11,
+        44.47
+      ],
+      "mean": -0.637,
+      "median": -1.449,
+      "pf": 0.81,
+      "worst": -25.392,
+      "dates": 129,
+      "stocks": 274,
+      "skipped": 0,
+      "censored": 0,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        10,
+        "5d"
+      ],
+      "positive_years": 1,
+      "n": 3366,
+      "wins": 1349,
+      "rate": 40.08,
+      "ci": [
+        38.43,
+        41.74
+      ],
+      "mean": -0.342,
+      "median": -1.356,
+      "pf": 0.889,
+      "worst": -28.501,
+      "dates": 258,
+      "stocks": 1063,
+      "skipped": 13,
+      "censored": 8,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        20,
+        "5d"
+      ],
+      "positive_years": 1,
+      "n": 2251,
+      "wins": 937,
+      "rate": 41.63,
+      "ci": [
+        39.61,
+        43.67
+      ],
+      "mean": -0.241,
+      "median": -1.299,
+      "pf": 0.925,
+      "worst": -28.501,
+      "dates": 247,
+      "stocks": 872,
+      "skipped": 8,
+      "censored": 7,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        10,
+        "5d"
+      ],
+      "positive_years": 1,
+      "n": 2874,
+      "wins": 1131,
+      "rate": 39.35,
+      "ci": [
+        37.58,
+        41.15
+      ],
+      "mean": -0.52,
+      "median": -1.466,
+      "pf": 0.836,
+      "worst": -28.501,
+      "dates": 257,
+      "stocks": 1005,
+      "skipped": 13,
+      "censored": 8,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        20,
+        "5d"
+      ],
+      "positive_years": 1,
+      "n": 1932,
+      "wins": 797,
+      "rate": 41.25,
+      "ci": [
+        39.08,
+        43.46
+      ],
+      "mean": -0.372,
+      "median": -1.374,
+      "pf": 0.886,
+      "worst": -28.501,
+      "dates": 246,
+      "stocks": 807,
+      "skipped": 7,
+      "censored": 7,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        10,
+        "20d"
+      ],
+      "positive_years": 4,
+      "n": 483,
+      "wins": 201,
+      "rate": 41.61,
+      "ci": [
+        37.3,
+        46.06
+      ],
+      "mean": 1.2,
+      "median": -2.27,
+      "pf": 1.209,
+      "worst": -47.278,
+      "dates": 155,
+      "stocks": 364,
+      "skipped": 0,
+      "censored": 6,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        20,
+        "20d"
+      ],
+      "positive_years": 5,
+      "n": 383,
+      "wins": 159,
+      "rate": 41.51,
+      "ci": [
+        36.69,
+        46.51
+      ],
+      "mean": 1.349,
+      "median": -2.527,
+      "pf": 1.224,
+      "worst": -47.278,
+      "dates": 140,
+      "stocks": 301,
+      "skipped": 0,
+      "censored": 4,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        10,
+        "20d"
+      ],
+      "positive_years": 4,
+      "n": 415,
+      "wins": 171,
+      "rate": 41.2,
+      "ci": [
+        36.57,
+        46.0
+      ],
+      "mean": 0.679,
+      "median": -2.527,
+      "pf": 1.116,
+      "worst": -47.278,
+      "dates": 142,
+      "stocks": 323,
+      "skipped": 0,
+      "censored": 6,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        20,
+        "20d"
+      ],
+      "positive_years": 4,
+      "n": 330,
+      "wins": 135,
+      "rate": 40.91,
+      "ci": [
+        35.74,
+        46.29
+      ],
+      "mean": 0.665,
+      "median": -2.765,
+      "pf": 1.108,
+      "worst": -47.278,
+      "dates": 127,
+      "stocks": 271,
+      "skipped": 0,
+      "censored": 4,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        10,
+        "20d"
+      ],
+      "positive_years": 5,
+      "n": 2774,
+      "wins": 1195,
+      "rate": 43.08,
+      "ci": [
+        41.25,
+        44.93
+      ],
+      "mean": 0.972,
+      "median": -1.891,
+      "pf": 1.192,
+      "worst": -59.128,
+      "dates": 250,
+      "stocks": 1053,
+      "skipped": 11,
+      "censored": 50,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        20,
+        "20d"
+      ],
+      "positive_years": 5,
+      "n": 1862,
+      "wins": 811,
+      "rate": 43.56,
+      "ci": [
+        41.32,
+        45.82
+      ],
+      "mean": 1.053,
+      "median": -2.001,
+      "pf": 1.196,
+      "worst": -59.128,
+      "dates": 239,
+      "stocks": 864,
+      "skipped": 6,
+      "censored": 39,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        10,
+        "20d"
+      ],
+      "positive_years": 4,
+      "n": 2420,
+      "wins": 1038,
+      "rate": 42.89,
+      "ci": [
+        40.93,
+        44.87
+      ],
+      "mean": 0.557,
+      "median": -1.931,
+      "pf": 1.108,
+      "worst": -59.128,
+      "dates": 250,
+      "stocks": 997,
+      "skipped": 11,
+      "censored": 33,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        20,
+        "20d"
+      ],
+      "positive_years": 4,
+      "n": 1623,
+      "wins": 701,
+      "rate": 43.19,
+      "ci": [
+        40.8,
+        45.61
+      ],
+      "mean": 0.591,
+      "median": -2.052,
+      "pf": 1.108,
+      "worst": -59.128,
+      "dates": 239,
+      "stocks": 800,
+      "skipped": 5,
+      "censored": 25,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        10,
+        "60d"
+      ],
+      "positive_years": 5,
+      "n": 461,
+      "wins": 222,
+      "rate": 48.16,
+      "ci": [
+        43.63,
+        52.71
+      ],
+      "mean": 5.437,
+      "median": -0.8,
+      "pf": 1.704,
+      "worst": -46.685,
+      "dates": 149,
+      "stocks": 358,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        20,
+        "60d"
+      ],
+      "positive_years": 4,
+      "n": 364,
+      "wins": 170,
+      "rate": 46.7,
+      "ci": [
+        41.64,
+        51.84
+      ],
+      "mean": 4.57,
+      "median": -1.834,
+      "pf": 1.57,
+      "worst": -46.685,
+      "dates": 133,
+      "stocks": 295,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        10,
+        "60d"
+      ],
+      "positive_years": 4,
+      "n": 399,
+      "wins": 187,
+      "rate": 46.87,
+      "ci": [
+        42.02,
+        51.77
+      ],
+      "mean": 4.138,
+      "median": -1.85,
+      "pf": 1.531,
+      "worst": -46.685,
+      "dates": 135,
+      "stocks": 317,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        20,
+        "60d"
+      ],
+      "positive_years": 5,
+      "n": 316,
+      "wins": 143,
+      "rate": 45.25,
+      "ci": [
+        39.85,
+        50.77
+      ],
+      "mean": 3.408,
+      "median": -2.188,
+      "pf": 1.422,
+      "worst": -46.685,
+      "dates": 120,
+      "stocks": 265,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        10,
+        "60d"
+      ],
+      "positive_years": 5,
+      "n": 2308,
+      "wins": 1079,
+      "rate": 46.75,
+      "ci": [
+        44.72,
+        48.79
+      ],
+      "mean": 3.816,
+      "median": -1.4,
+      "pf": 1.528,
+      "worst": -63.871,
+      "dates": 240,
+      "stocks": 1043,
+      "skipped": 11,
+      "censored": 174,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        20,
+        "60d"
+      ],
+      "positive_years": 5,
+      "n": 1564,
+      "wins": 737,
+      "rate": 47.12,
+      "ci": [
+        44.66,
+        49.6
+      ],
+      "mean": 3.978,
+      "median": -1.52,
+      "pf": 1.516,
+      "worst": -63.871,
+      "dates": 225,
+      "stocks": 851,
+      "skipped": 6,
+      "censored": 137,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        10,
+        "60d"
+      ],
+      "positive_years": 4,
+      "n": 2067,
+      "wins": 936,
+      "rate": 45.28,
+      "ci": [
+        43.15,
+        47.44
+      ],
+      "mean": 2.678,
+      "median": -2.163,
+      "pf": 1.357,
+      "worst": -48.3,
+      "dates": 239,
+      "stocks": 989,
+      "skipped": 11,
+      "censored": 130,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        20,
+        "60d"
+      ],
+      "positive_years": 5,
+      "n": 1395,
+      "wins": 636,
+      "rate": 45.59,
+      "ci": [
+        42.99,
+        48.21
+      ],
+      "mean": 2.817,
+      "median": -2.437,
+      "pf": 1.351,
+      "worst": -48.3,
+      "dates": 225,
+      "stocks": 791,
+      "skipped": 5,
+      "censored": 105,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        10,
+        "20d_8_8"
+      ],
+      "positive_years": 2,
+      "n": 486,
+      "wins": 238,
+      "rate": 48.97,
+      "ci": [
+        44.55,
+        53.41
+      ],
+      "mean": -0.638,
+      "median": -1.065,
+      "pf": 0.848,
+      "worst": -13.568,
+      "dates": 155,
+      "stocks": 364,
+      "skipped": 0,
+      "censored": 6,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        20,
+        "20d_8_8"
+      ],
+      "positive_years": 2,
+      "n": 385,
+      "wins": 185,
+      "rate": 48.05,
+      "ci": [
+        43.11,
+        53.04
+      ],
+      "mean": -0.766,
+      "median": -1.56,
+      "pf": 0.82,
+      "worst": -13.568,
+      "dates": 140,
+      "stocks": 301,
+      "skipped": 0,
+      "censored": 4,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        10,
+        "20d_8_8"
+      ],
+      "positive_years": 2,
+      "n": 418,
+      "wins": 199,
+      "rate": 47.61,
+      "ci": [
+        42.86,
+        52.4
+      ],
+      "mean": -0.886,
+      "median": -2.454,
+      "pf": 0.795,
+      "worst": -13.381,
+      "dates": 142,
+      "stocks": 323,
+      "skipped": 0,
+      "censored": 6,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        20,
+        "20d_8_8"
+      ],
+      "positive_years": 1,
+      "n": 332,
+      "wins": 157,
+      "rate": 47.29,
+      "ci": [
+        41.98,
+        52.66
+      ],
+      "mean": -0.931,
+      "median": -2.609,
+      "pf": 0.786,
+      "worst": -13.381,
+      "dates": 127,
+      "stocks": 271,
+      "skipped": 0,
+      "censored": 4,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        10,
+        "20d_8_8"
+      ],
+      "positive_years": 2,
+      "n": 3602,
+      "wins": 1724,
+      "rate": 47.86,
+      "ci": [
+        46.23,
+        49.5
+      ],
+      "mean": -0.61,
+      "median": -1.23,
+      "pf": 0.848,
+      "worst": -21.941,
+      "dates": 253,
+      "stocks": 1053,
+      "skipped": 14,
+      "censored": 62,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        20,
+        "20d_8_8"
+      ],
+      "positive_years": 2,
+      "n": 2469,
+      "wins": 1209,
+      "rate": 48.97,
+      "ci": [
+        47.0,
+        50.94
+      ],
+      "mean": -0.486,
+      "median": -0.8,
+      "pf": 0.88,
+      "worst": -21.941,
+      "dates": 243,
+      "stocks": 864,
+      "skipped": 8,
+      "censored": 45,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        10,
+        "20d_8_8"
+      ],
+      "positive_years": 0,
+      "n": 3089,
+      "wins": 1466,
+      "rate": 47.46,
+      "ci": [
+        45.7,
+        49.22
+      ],
+      "mean": -0.71,
+      "median": -1.58,
+      "pf": 0.826,
+      "worst": -21.941,
+      "dates": 252,
+      "stocks": 997,
+      "skipped": 13,
+      "censored": 39,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        20,
+        "20d_8_8"
+      ],
+      "positive_years": 1,
+      "n": 2123,
+      "wins": 1025,
+      "rate": 48.28,
+      "ci": [
+        46.16,
+        50.41
+      ],
+      "mean": -0.588,
+      "median": -1.363,
+      "pf": 0.857,
+      "worst": -21.941,
+      "dates": 242,
+      "stocks": 800,
+      "skipped": 7,
+      "censored": 30,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        10,
+        "20d_6_8"
+      ],
+      "positive_years": 3,
+      "n": 486,
+      "wins": 277,
+      "rate": 57.0,
+      "ci": [
+        52.56,
+        61.33
+      ],
+      "mean": -0.486,
+      "median": 5.294,
+      "pf": 0.864,
+      "worst": -13.381,
+      "dates": 155,
+      "stocks": 364,
+      "skipped": 0,
+      "censored": 6,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        20,
+        "20d_6_8"
+      ],
+      "positive_years": 3,
+      "n": 385,
+      "wins": 220,
+      "rate": 57.14,
+      "ci": [
+        52.15,
+        61.99
+      ],
+      "mean": -0.423,
+      "median": 5.294,
+      "pf": 0.881,
+      "worst": -13.381,
+      "dates": 140,
+      "stocks": 301,
+      "skipped": 0,
+      "censored": 4,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        10,
+        "20d_6_8"
+      ],
+      "positive_years": 2,
+      "n": 418,
+      "wins": 227,
+      "rate": 54.31,
+      "ci": [
+        49.51,
+        59.02
+      ],
+      "mean": -0.878,
+      "median": 5.294,
+      "pf": 0.771,
+      "worst": -13.381,
+      "dates": 142,
+      "stocks": 323,
+      "skipped": 0,
+      "censored": 6,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        20,
+        "20d_6_8"
+      ],
+      "positive_years": 2,
+      "n": 332,
+      "wins": 181,
+      "rate": 54.52,
+      "ci": [
+        49.14,
+        59.79
+      ],
+      "mean": -0.816,
+      "median": 5.294,
+      "pf": 0.785,
+      "worst": -13.381,
+      "dates": 127,
+      "stocks": 271,
+      "skipped": 0,
+      "censored": 4,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        10,
+        "20d_6_8"
+      ],
+      "positive_years": 1,
+      "n": 3708,
+      "wins": 1988,
+      "rate": 53.61,
+      "ci": [
+        52.01,
+        55.21
+      ],
+      "mean": -0.711,
+      "median": 5.294,
+      "pf": 0.801,
+      "worst": -20.76,
+      "dates": 253,
+      "stocks": 1053,
+      "skipped": 14,
+      "censored": 61,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        20,
+        "20d_6_8"
+      ],
+      "positive_years": 1,
+      "n": 2537,
+      "wins": 1396,
+      "rate": 55.03,
+      "ci": [
+        53.08,
+        56.95
+      ],
+      "mean": -0.599,
+      "median": 5.294,
+      "pf": 0.832,
+      "worst": -20.76,
+      "dates": 243,
+      "stocks": 864,
+      "skipped": 8,
+      "censored": 44,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        10,
+        "20d_6_8"
+      ],
+      "positive_years": 0,
+      "n": 3179,
+      "wins": 1689,
+      "rate": 53.13,
+      "ci": [
+        51.39,
+        54.86
+      ],
+      "mean": -0.816,
+      "median": 3.807,
+      "pf": 0.776,
+      "worst": -20.76,
+      "dates": 252,
+      "stocks": 997,
+      "skipped": 13,
+      "censored": 38,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        20,
+        "20d_6_8"
+      ],
+      "positive_years": 0,
+      "n": 2182,
+      "wins": 1185,
+      "rate": 54.31,
+      "ci": [
+        52.21,
+        56.39
+      ],
+      "mean": -0.713,
+      "median": 5.294,
+      "pf": 0.804,
+      "worst": -20.76,
+      "dates": 242,
+      "stocks": 800,
+      "skipped": 7,
+      "censored": 29,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        10,
+        "60d_12_8"
+      ],
+      "positive_years": 4,
+      "n": 479,
+      "wins": 207,
+      "rate": 43.22,
+      "ci": [
+        38.85,
+        47.69
+      ],
+      "mean": -0.042,
+      "median": -8.692,
+      "pf": 0.992,
+      "worst": -16.278,
+      "dates": 152,
+      "stocks": 358,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        20,
+        "60d_12_8"
+      ],
+      "positive_years": 4,
+      "n": 379,
+      "wins": 161,
+      "rate": 42.48,
+      "ci": [
+        37.6,
+        47.51
+      ],
+      "mean": -0.236,
+      "median": -8.692,
+      "pf": 0.954,
+      "worst": -16.278,
+      "dates": 137,
+      "stocks": 295,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        10,
+        "60d_12_8"
+      ],
+      "positive_years": 3,
+      "n": 411,
+      "wins": 171,
+      "rate": 41.61,
+      "ci": [
+        36.94,
+        46.43
+      ],
+      "mean": -0.332,
+      "median": -8.692,
+      "pf": 0.935,
+      "worst": -16.278,
+      "dates": 139,
+      "stocks": 317,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        20,
+        "60d_12_8"
+      ],
+      "positive_years": 4,
+      "n": 326,
+      "wins": 134,
+      "rate": 41.1,
+      "ci": [
+        35.9,
+        46.52
+      ],
+      "mean": -0.479,
+      "median": -8.692,
+      "pf": 0.908,
+      "worst": -16.278,
+      "dates": 124,
+      "stocks": 265,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        10,
+        "60d_12_8"
+      ],
+      "positive_years": 3,
+      "n": 3262,
+      "wins": 1424,
+      "rate": 43.65,
+      "ci": [
+        41.96,
+        45.36
+      ],
+      "mean": -0.028,
+      "median": -8.692,
+      "pf": 0.994,
+      "worst": -21.941,
+      "dates": 246,
+      "stocks": 1043,
+      "skipped": 13,
+      "censored": 188,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        20,
+        "60d_12_8"
+      ],
+      "positive_years": 5,
+      "n": 2237,
+      "wins": 984,
+      "rate": 43.99,
+      "ci": [
+        41.94,
+        46.05
+      ],
+      "mean": 0.114,
+      "median": -8.692,
+      "pf": 1.023,
+      "worst": -21.941,
+      "dates": 235,
+      "stocks": 851,
+      "skipped": 8,
+      "censored": 147,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        10,
+        "60d_12_8"
+      ],
+      "positive_years": 3,
+      "n": 2825,
+      "wins": 1215,
+      "rate": 43.01,
+      "ci": [
+        41.19,
+        44.84
+      ],
+      "mean": -0.17,
+      "median": -8.692,
+      "pf": 0.966,
+      "worst": -21.941,
+      "dates": 245,
+      "stocks": 989,
+      "skipped": 13,
+      "censored": 140,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        20,
+        "60d_12_8"
+      ],
+      "positive_years": 5,
+      "n": 1939,
+      "wins": 844,
+      "rate": 43.53,
+      "ci": [
+        41.34,
+        45.75
+      ],
+      "mean": -0.008,
+      "median": -8.692,
+      "pf": 0.998,
+      "worst": -21.941,
+      "dates": 234,
+      "stocks": 791,
+      "skipped": 7,
+      "censored": 112,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        10,
+        "60d_12_15"
+      ],
+      "positive_years": 3,
+      "n": 479,
+      "wins": 275,
+      "rate": 57.41,
+      "ci": [
+        52.94,
+        61.76
+      ],
+      "mean": 0.278,
+      "median": 11.288,
+      "pf": 1.045,
+      "worst": -28.687,
+      "dates": 152,
+      "stocks": 358,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        20,
+        "60d_12_15"
+      ],
+      "positive_years": 4,
+      "n": 379,
+      "wins": 213,
+      "rate": 56.2,
+      "ci": [
+        51.17,
+        61.11
+      ],
+      "mean": -0.048,
+      "median": 11.288,
+      "pf": 0.993,
+      "worst": -28.687,
+      "dates": 137,
+      "stocks": 295,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        10,
+        "60d_12_15"
+      ],
+      "positive_years": 3,
+      "n": 411,
+      "wins": 230,
+      "rate": 55.96,
+      "ci": [
+        51.13,
+        60.68
+      ],
+      "mean": -0.074,
+      "median": 11.288,
+      "pf": 0.988,
+      "worst": -28.687,
+      "dates": 139,
+      "stocks": 317,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        20,
+        "60d_12_15"
+      ],
+      "positive_years": 3,
+      "n": 326,
+      "wins": 178,
+      "rate": 54.6,
+      "ci": [
+        49.17,
+        59.92
+      ],
+      "mean": -0.455,
+      "median": 11.288,
+      "pf": 0.932,
+      "worst": -28.687,
+      "dates": 124,
+      "stocks": 265,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        10,
+        "60d_12_15"
+      ],
+      "positive_years": 5,
+      "n": 3187,
+      "wins": 1828,
+      "rate": 57.36,
+      "ci": [
+        55.63,
+        59.07
+      ],
+      "mean": 0.662,
+      "median": 11.288,
+      "pf": 1.117,
+      "worst": -29.358,
+      "dates": 246,
+      "stocks": 1043,
+      "skipped": 13,
+      "censored": 188,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        20,
+        "60d_12_15"
+      ],
+      "positive_years": 5,
+      "n": 2181,
+      "wins": 1268,
+      "rate": 58.14,
+      "ci": [
+        56.06,
+        60.19
+      ],
+      "mean": 0.78,
+      "median": 11.288,
+      "pf": 1.135,
+      "worst": -29.358,
+      "dates": 235,
+      "stocks": 851,
+      "skipped": 8,
+      "censored": 147,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        10,
+        "60d_12_15"
+      ],
+      "positive_years": 5,
+      "n": 2762,
+      "wins": 1569,
+      "rate": 56.81,
+      "ci": [
+        54.95,
+        58.64
+      ],
+      "mean": 0.458,
+      "median": 11.288,
+      "pf": 1.079,
+      "worst": -29.358,
+      "dates": 245,
+      "stocks": 989,
+      "skipped": 13,
+      "censored": 140,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        20,
+        "60d_12_15"
+      ],
+      "positive_years": 5,
+      "n": 1890,
+      "wins": 1092,
+      "rate": 57.78,
+      "ci": [
+        55.54,
+        59.99
+      ],
+      "mean": 0.572,
+      "median": 11.288,
+      "pf": 1.096,
+      "worst": -29.358,
+      "dates": 234,
+      "stocks": 791,
+      "skipped": 7,
+      "censored": 112,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        10,
+        "60d_15_20"
+      ],
+      "positive_years": 4,
+      "n": 477,
+      "wins": 268,
+      "rate": 56.18,
+      "ci": [
+        51.7,
+        60.57
+      ],
+      "mean": 0.492,
+      "median": 14.285,
+      "pf": 1.069,
+      "worst": -28.687,
+      "dates": 152,
+      "stocks": 358,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        20,
+        "60d_15_20"
+      ],
+      "positive_years": 4,
+      "n": 378,
+      "wins": 211,
+      "rate": 55.82,
+      "ci": [
+        50.78,
+        60.74
+      ],
+      "mean": 0.423,
+      "median": 14.285,
+      "pf": 1.059,
+      "worst": -28.687,
+      "dates": 136,
+      "stocks": 295,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        10,
+        "60d_15_20"
+      ],
+      "positive_years": 4,
+      "n": 409,
+      "wins": 225,
+      "rate": 55.01,
+      "ci": [
+        50.17,
+        59.76
+      ],
+      "mean": 0.175,
+      "median": 6.583,
+      "pf": 1.024,
+      "worst": -28.687,
+      "dates": 138,
+      "stocks": 317,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        20,
+        "60d_15_20"
+      ],
+      "positive_years": 4,
+      "n": 325,
+      "wins": 178,
+      "rate": 54.77,
+      "ci": [
+        49.33,
+        60.09
+      ],
+      "mean": 0.115,
+      "median": 6.583,
+      "pf": 1.016,
+      "worst": -28.687,
+      "dates": 123,
+      "stocks": 265,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        10,
+        "60d_15_20"
+      ],
+      "positive_years": 4,
+      "n": 3009,
+      "wins": 1698,
+      "rate": 56.43,
+      "ci": [
+        54.65,
+        58.19
+      ],
+      "mean": 1.071,
+      "median": 7.201,
+      "pf": 1.166,
+      "worst": -39.624,
+      "dates": 245,
+      "stocks": 1043,
+      "skipped": 13,
+      "censored": 187,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        20,
+        "60d_15_20"
+      ],
+      "positive_years": 4,
+      "n": 2063,
+      "wins": 1192,
+      "rate": 57.78,
+      "ci": [
+        55.64,
+        59.89
+      ],
+      "mean": 1.205,
+      "median": 14.285,
+      "pf": 1.18,
+      "worst": -39.624,
+      "dates": 233,
+      "stocks": 851,
+      "skipped": 8,
+      "censored": 147,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        10,
+        "60d_15_20"
+      ],
+      "positive_years": 4,
+      "n": 2618,
+      "wins": 1455,
+      "rate": 55.58,
+      "ci": [
+        53.67,
+        57.47
+      ],
+      "mean": 0.753,
+      "median": 5.683,
+      "pf": 1.114,
+      "worst": -39.624,
+      "dates": 244,
+      "stocks": 989,
+      "skipped": 13,
+      "censored": 139,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        20,
+        "60d_15_20"
+      ],
+      "positive_years": 4,
+      "n": 1792,
+      "wins": 1024,
+      "rate": 57.14,
+      "ci": [
+        54.84,
+        59.42
+      ],
+      "mean": 0.875,
+      "median": 14.285,
+      "pf": 1.126,
+      "worst": -39.624,
+      "dates": 232,
+      "stocks": 791,
+      "skipped": 7,
+      "censored": 112,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        10,
+        "60d_20_20"
+      ],
+      "positive_years": 3,
+      "n": 473,
+      "wins": 244,
+      "rate": 51.59,
+      "ci": [
+        47.09,
+        56.06
+      ],
+      "mean": 1.052,
+      "median": 1.172,
+      "pf": 1.136,
+      "worst": -28.687,
+      "dates": 151,
+      "stocks": 358,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.5,
+        20,
+        "60d_20_20"
+      ],
+      "positive_years": 4,
+      "n": 374,
+      "wins": 191,
+      "rate": 51.07,
+      "ci": [
+        46.02,
+        56.1
+      ],
+      "mean": 0.992,
+      "median": 1.069,
+      "pf": 1.128,
+      "worst": -28.687,
+      "dates": 135,
+      "stocks": 295,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        10,
+        "60d_20_20"
+      ],
+      "positive_years": 3,
+      "n": 405,
+      "wins": 205,
+      "rate": 50.62,
+      "ci": [
+        45.77,
+        55.46
+      ],
+      "mean": 0.688,
+      "median": 0.734,
+      "pf": 1.088,
+      "worst": -28.687,
+      "dates": 137,
+      "stocks": 317,
+      "skipped": 0,
+      "censored": 13,
+      "pending": 0
+    },
+    {
+      "config": [
+        "retest",
+        0.6666666666666666,
+        20,
+        "60d_20_20"
+      ],
+      "positive_years": 4,
+      "n": 321,
+      "wins": 161,
+      "rate": 50.16,
+      "ci": [
+        44.72,
+        55.59
+      ],
+      "mean": 0.566,
+      "median": 0.1,
+      "pf": 1.072,
+      "worst": -28.687,
+      "dates": 122,
+      "stocks": 265,
+      "skipped": 0,
+      "censored": 10,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        10,
+        "60d_20_20"
+      ],
+      "positive_years": 4,
+      "n": 2827,
+      "wins": 1452,
+      "rate": 51.36,
+      "ci": [
+        49.52,
+        53.2
+      ],
+      "mean": 1.357,
+      "median": 0.793,
+      "pf": 1.193,
+      "worst": -39.624,
+      "dates": 243,
+      "stocks": 1043,
+      "skipped": 12,
+      "censored": 187,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.5,
+        20,
+        "60d_20_20"
+      ],
+      "positive_years": 4,
+      "n": 1943,
+      "wins": 1013,
+      "rate": 52.14,
+      "ci": [
+        49.91,
+        54.35
+      ],
+      "mean": 1.405,
+      "median": 1.548,
+      "pf": 1.19,
+      "worst": -39.624,
+      "dates": 229,
+      "stocks": 851,
+      "skipped": 7,
+      "censored": 147,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        10,
+        "60d_20_20"
+      ],
+      "positive_years": 4,
+      "n": 2473,
+      "wins": 1241,
+      "rate": 50.18,
+      "ci": [
+        48.21,
+        52.15
+      ],
+      "mean": 0.91,
+      "median": 0.05,
+      "pf": 1.126,
+      "worst": -39.624,
+      "dates": 243,
+      "stocks": 989,
+      "skipped": 12,
+      "censored": 139,
+      "pending": 0
+    },
+    {
+      "config": [
+        "breakout",
+        0.6666666666666666,
+        20,
+        "60d_20_20"
+      ],
+      "positive_years": 4,
+      "n": 1692,
+      "wins": 862,
+      "rate": 50.95,
+      "ci": [
+        48.56,
+        53.32
+      ],
+      "mean": 0.877,
+      "median": 0.773,
+      "pf": 1.114,
+      "worst": -39.624,
+      "dates": 229,
+      "stocks": 791,
+      "skipped": 6,
+      "censored": 112,
+      "pending": 0
+    }
+  ],
+  "sensitivity": {
+    "5d": {
+      "n": 1249,
+      "wins": 489,
+      "rate": 39.15,
+      "ci": [
+        36.48,
+        41.89
+      ],
+      "mean": -0.902,
+      "median": -1.873,
+      "pf": 0.78,
+      "worst": -36.686,
+      "dates": 97,
+      "stocks": 599,
+      "skipped": 9,
+      "censored": 15,
+      "pending": 0
+    },
+    "20d": {
+      "n": 1028,
+      "wins": 435,
+      "rate": 42.32,
+      "ci": [
+        39.33,
+        45.36
+      ],
+      "mean": 0.308,
+      "median": -2.707,
+      "pf": 1.044,
+      "worst": -46.911,
+      "dates": 90,
+      "stocks": 598,
+      "skipped": 7,
+      "censored": 18,
+      "pending": 0
+    },
+    "60d": {
+      "n": 848,
+      "wins": 379,
+      "rate": 44.69,
+      "ci": [
+        41.38,
+        48.06
+      ],
+      "mean": 6.025,
+      "median": -3.618,
+      "pf": 1.625,
+      "worst": -55.29,
+      "dates": 83,
+      "stocks": 573,
+      "skipped": 7,
+      "censored": 88,
+      "pending": 0
+    },
+    "60d_12_8": {
+      "n": 1201,
+      "wins": 486,
+      "rate": 40.47,
+      "ci": [
+        37.72,
+        43.27
+      ],
+      "mean": -0.589,
+      "median": -8.692,
+      "pf": 0.889,
+      "worst": -26.645,
+      "dates": 87,
+      "stocks": 573,
+      "skipped": 10,
+      "censored": 97,
+      "pending": 0
+    },
+    "60d_20_20": {
+      "n": 1035,
+      "wins": 528,
+      "rate": 51.01,
+      "ci": [
+        47.97,
+        54.05
+      ],
+      "mean": 0.86,
+      "median": 1.339,
+      "pf": 1.102,
+      "worst": -28.437,
+      "dates": 86,
+      "stocks": 573,
+      "skipped": 10,
+      "censored": 93,
+      "pending": 0
+    },
+    "lag": {
+      "n": 1042,
+      "wins": 594,
+      "rate": 57.01,
+      "ci": [
+        53.98,
+        59.98
+      ],
+      "mean": 0.268,
+      "median": 11.288,
+      "pf": 1.042,
+      "worst": -25.495,
+      "dates": 89,
+      "stocks": 509,
+      "skipped": 6,
+      "censored": 82,
+      "pending": 0
+    }
+  }
+}

@@ -1,0 +1,487 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥的大盤開關與破底翻：最後兩塊拼圖與收斂規則</title><style>
+    *{box-sizing:border-box}html{scroll-padding-top:72px}body{margin:0;background:#fafaf7;color:#192f36;font:17px/1.85 system-ui,"Microsoft JhengHei",sans-serif}
+    main{max-width:1010px;margin:auto;padding:20px 4% 90px}nav{display:flex;position:sticky;top:0;background:#143b41;gap:22px;justify-content:safe center;overflow:auto;padding:12px 18px;white-space:nowrap;z-index:2}
+    nav a{font-size:15px;color:#fbfffa;text-decoration:none}a{color:#096660;text-underline-offset:4px}a:hover{text-decoration:underline}
+    h1{font-size:clamp(27px,4vw,40px);line-height:1.4;letter-spacing:.01em}h1+p,small{color:#526568;font-size:14px}h2{font-size:25px;border-top:2px solid #1c5757;padding-top:24px;margin-top:52px;line-height:1.5}
+    h3{margin-top:30px;font-size:20px}strong,h3{color:#0c5753}figure{margin:15px 0;padding:20px;background:white;border:1px solid #d6e3df;border-radius:9px}
+    figcaption{font-weight:700}svg{width:100%;font-size:15px}table{width:100%;border-collapse:collapse;background:white;font-size:15px;line-height:1.65;min-width:665px}
+    th{background:#deece9;color:#0f4747;white-space:nowrap;text-align:left}td,th{padding:10px 12px;border-bottom:1px solid #dce4e0;vertical-align:top}
+    td:first-child{min-width:110px}tr:hover{background:#f0f6f3}.wide,pre{overflow:auto;margin:22px 0}pre{padding:20px;background:#e6efed;font-size:14px}
+    li{margin:.5em 0}code{overflow-wrap:anywhere}blockquote{margin:18px 0;padding:4px 18px;border-left:4px solid #9cc3bd;background:#f1f6f4}
+    @media(max-width:650px){body{font-size:16px}figure{padding:8px;overflow:auto}svg{min-width:650px}}
+    @media print{nav{display:none}body{background:white;font-size:11pt}h2,h3{break-after:avoid}figure,tr{break-inside:avoid}.wide{overflow:visible}table{font-size:9pt;min-width:0}td,th{padding:4px}}
+    </style><nav><a href="#p0">結論</a><a href="#p1">原片說法</a><a href="#p2">破底翻與週線</a><a href="#p3">大盤總開關</a><a href="#p4">順勢季線</a><a href="#p5">最終雙引擎</a><a href="#p6">限制與重算</a></nav><main><h1>強哥的大盤開關與破底翻：最後兩塊拼圖的回測與收斂規則</h1>
+<p>2026 年 12 月 20 日・資料截至 12 月 18 日收盤・研究用，未修改正式選股策略，也不是投資建議</p>
+<blockquote>
+<p><strong>後續更新（第七輪）：</strong> 把本篇的兩套規則放進有持股上限的模擬帳戶後，2017–2026 年化 13.3%，跑輸直接持有 0050 的 21.3%；引擎一的逐筆勝率在帳戶裡不成立，已降級為觀察名單。詳見 <a href="lin_portfolio_20261220.md">帳戶層級模擬</a>。</p>
+</blockquote>
+<p>本篇補齊前五輪研究留下的最後兩塊空白：<strong>第一，個股「破底翻」與「週線雙底」能不能把力旺、信昌電、萊德光電這類買點機械化並產生超額報酬？第二，大盤自身的「年線方向、融資去槓桿、止跌收漲」能不能當總開關，擋掉 2015 股災、2022 上半年與 2026 年 8 月那種系統性連跌？</strong> 股票池、滑價稅費（單邊 0.1%、來回 0.6%）與三期切分（2012–16、2017–23、2024–26）均與前輪一致。</p>
+<h2 id="p0">結論</h2>
+<ol>
+<li><strong>「破底翻」不能寫成機械抄底規則；「右腳不低於左腳」才是右側底部的保護網。</strong> 程式可抓出力旺、萊德光電與立端在 11 月跌破前低後迅速站回的「破底翻」，但放到 2012–2026 全體科技股回測，即使大盤回檔逾一成，「破底站回前低」與「破底翻＋站上下降趨勢線」三個時期的 60 日超額報酬<strong>全數為負（−3.41 至 −0.80）</strong>，再加營收或籌碼也頂多打平（只有 2017–23「站上趨勢線＋20 日融資減與外資買」為 +0.04，其餘五格仍為負）。沒有主觀訂單與護城河判斷時，在頸線下買破底翻多半買到空頭死貓跳。</li>
+<li><strong>把 W 底改搬到「週線」也沒有比較好。</strong> 週線右腳確認要等兩根完整週 K，在大盤急跌段反應太慢，2017 年後兩個時期的週線趨勢線訊號超額報酬分別為 −3.98 與 −5.37，不如日線 3 根確認。</li>
+<li><strong>「大盤年線向上」與「全市場融資減幅」不適合當抄底開關。</strong> 240 日年線落後半年：空頭剛開始時（2018/10 初跌、2026/08）年線還向上，擋不住虧損；等到真正跌透的大底（2015/09、2018/11、2022/10），年線早已下彎，反而把十年內勝率最高的大底全部擋掉。而大盤回檔逾一成時，全市場科技股融資幾乎都已自高點減少逾 5%，再硬追「近 20 日大盤融資急減」反而會買在斷頭連殺途中。</li>
+<li><strong>真正跨三期有效的大盤開關，是「大盤自身止跌收漲（不接大盤當日還在下跌的刀）」。</strong> 在「大盤回檔逾一成＋右腳不破左腳＋站上下降趨勢線」之上，只要多要求「等權科技指數當日收漲」（或「大盤 10 日低點已過至少 2 天且當日收漲」）：
+<ul>
+<li>2015 年股災勝率由 <strong>46.2% 升至 78.6%</strong>（大盤下跌日搶進的 12 筆輸了 11 筆，勝率僅 8.3%）；</li>
+<li>2026 年 8 月勝率由 <strong>46.7% 升至 83.3%</strong>（大盤下跌日搶進的 9 筆勝率僅 22.2%）；</li>
+<li>三期 <code>±20%</code> 停利停損勝率全面站上七成（<strong>72.6%、70.4%、71.8%</strong>，平均淨報酬 <strong>+8.09%、+5.30%、+8.14%</strong>），60 日固定持有的同日選股超額亦三期皆正（<strong>+1.62、+0.64、+3.03</strong>）。</li>
+<li><strong>大盤收黑日出現的訊號：寧可跳過，不要改等。</strong> 改等 5 個交易日內第一個大盤收漲日、且期間未跌破右腳才進場，三期 <code>±20%</code> 勝率為 70.3%、60.0%、63.0%，仍低於收漲日當天出現的訊號；60 日同日選股超額只剩 +1.03、+0.80、−0.14（幾乎等於買整個科技股池），2015 股災與 2026/08 兩段延後進場仍分別只有 40.0% 與 33.3% 勝率。改等 3 日或 10 日結果幾乎相同。</li>
+</ul>
+</li>
+<li><strong>順勢「AI 硬體週線突破」加上「加權指數站上季線」後，與逆勢規則剛好形成雙引擎分工。</strong> 逾九成的週線突破發生在大盤未跌逾一成的順勢期，加權季線濾網在 2017–23 與 2024–26 分別把單筆均報酬推升至 +2.58% 與 +5.12%；大盤跌逾一成且止跌翻紅時，則切換至右側底部趨勢線規則。</li>
+</ol>
+<h2 id="p1">直播原片的大盤與破底翻說法</h2>
+<p>對照九場直播轉錄稿，強哥談大盤多空與破底個案時有四段具體論述，本輪逐一拆成可回測的條件：</p>
+<ul>
+<li><strong>年線方向判多空：</strong> <a href="https://www.youtube.com/watch?v=huHxIloi7RE&amp;t=1318s">12/02 21:58</a> 與 <a href="https://www.youtube.com/watch?v=zFIHwoGrQM8&amp;t=1078s">12/15 17:58</a> 指出「空頭的定義均線要全部反轉向下，年線都向上，哪裡在走空？」並說明若年線反轉下滑，反彈碰到壓力就會回撤，策略完全不同。</li>
+<li><strong>大盤融資去槓桿：</strong> <a href="https://www.youtube.com/watch?v=k2d8q2Evv4A&amp;t=792s">11/16 13:12</a> 與 <a href="https://www.youtube.com/watch?v=zFIHwoGrQM8&amp;t=748s">12/15 12:28</a> 強調反彈時若融資又增加、缺乏連續大幅去槓桿，主力不會護盤；要等融資清洗乾淨加上止跌訊號。</li>
+<li><strong>大盤止跌不必等站回舊頸線：</strong> <a href="https://www.youtube.com/watch?v=YvuayfR25sc&amp;t=484s">12/09 08:04</a> 看大盤拉回後小 K 守住前一日低點；<a href="https://www.youtube.com/watch?v=UPd3CZxLGiU&amp;t=748s">12/16 12:28</a> 明言大盤尚未站回 39,384 舊頸線，因此盤面輪動，要在轉折止跌處先布局形態比大盤強的個股。</li>
+<li><strong>刻意打壓後的破底翻：</strong> <a href="https://www.youtube.com/watch?v=huHxIloi7RE&amp;t=1782s">12/02 29:42</a> 展示匿名 6XXX（次日揭牌信昌電）稱「刻意打壓完，收盤收在頸線之上、剛突破下降趨勢線」；力旺、萊德光電與立端也都在 11 月出現跌破前低後迅速拉回的走勢。</li>
+</ul>
+<h2 id="p2">檢驗一：破底翻與週線雙底能補齊買點嗎？</h2><figure><figcaption>大盤回檔逾一成時：右腳不破前低 vs 破底翻 vs 週線 W 底（60 日超額報酬，百分點）</figcaption><svg role="img" aria-label="右腳不破前低加站上趨勢線三期超額皆正，破底翻在頸線下進場三期超額皆負" viewBox="0 0 890 320"><circle cx="216" cy="16" r="6" fill="#0c7c6e"/><text x="228" y="21" fill="#192f36">右腳不破前低（三期正超額）</text><circle cx="450" cy="16" r="6" fill="#e05d25"/><text x="462" y="21" fill="#192f36">破底翻（三期全數落後同日全買）</text><text x="198" y="97.6" text-anchor="end" fill="#192f36" font-weight="700">日線：右腳不破左腳＋趨勢線</text><text x="198" y="142.8" text-anchor="end" fill="#192f36" font-weight="700">日線：再加大盤當日止跌收漲</text><text x="198" y="188.0" text-anchor="end" fill="#192f36">破底翻：跌破後站回前低</text><text x="198" y="233.2" text-anchor="end" fill="#192f36" font-weight="700">破底翻：站回前低＋站上趨勢線</text><text x="198" y="278.4" text-anchor="end" fill="#192f36">週線 W 底：站上週線趨勢線</text><text x="321.3" y="56.0" text-anchor="middle" fill="#192f36" font-weight="700">2012-16</text><path stroke="#e3e8e6" d="M246.5 68 V288"/><text x="246.5" y="308" text-anchor="middle" fill="#526568" font-size="13">-5%</text><path stroke="#8e9d99" stroke-dasharray="4 4" d="M308.9 68 V288"/><text x="308.9" y="308" text-anchor="middle" fill="#526568" font-size="13">0%</text><path stroke="#e3e8e6" d="M371.2 68 V288"/><text x="371.2" y="308" text-anchor="middle" fill="#526568" font-size="13">+5%</text><path stroke="#257de0" stroke-width="3" opacity="0.78" d="M308.9 92.6 H326.1"/><circle cx="326.1" cy="92.6" r="6" fill="#257de0" stroke="white" stroke-width="2"><title>2012-16 日線：右腳不破左腳＋趨勢線：60 日超額 +1.38%，勝率 69.9%，123 筆</title></circle><text x="335.1" y="97.6" text-anchor="start" fill="#192f36" font-size="13">+1.38</text><path stroke="#0c7c6e" stroke-width="3" opacity="0.78" d="M308.9 137.8 H329.1"/><circle cx="329.1" cy="137.8" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2012-16 日線：再加大盤當日止跌收漲：60 日超額 +1.62%，勝率 73.5%，83 筆</title></circle><text x="338.1" y="142.8" text-anchor="start" fill="#192f36" font-size="13">+1.62</text><path stroke="#e05d25" stroke-width="3" opacity="0.78" d="M308.9 183.0 H276.3"/><circle cx="276.3" cy="183.0" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2012-16 破底翻：跌破後站回前低：60 日超額 -2.61%，勝率 64.4%，348 筆</title></circle><text x="267.3" y="188.0" text-anchor="end" fill="#192f36" font-size="13">−2.61</text><path stroke="#e05d25" stroke-width="3" opacity="0.78" d="M308.9 228.2 H266.3"/><circle cx="266.3" cy="228.2" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2012-16 破底翻：站回前低＋站上趨勢線：60 日超額 -3.41%，勝率 65.5%，171 筆</title></circle><text x="257.3" y="233.2" text-anchor="end" fill="#192f36" font-size="13">−3.41</text><path stroke="#8a8a8a" stroke-width="3" opacity="0.78" d="M308.9 273.4 H399.6"/><circle cx="399.6" cy="273.4" r="6" fill="#8a8a8a" stroke="white" stroke-width="2"><title>2012-16 週線 W 底：站上週線趨勢線：60 日超額 +7.27%，勝率 78.3%，23 筆</title></circle><text x="408.6" y="278.4" text-anchor="start" fill="#192f36" font-size="13">+7.27</text><text x="544.0" y="56.0" text-anchor="middle" fill="#192f36" font-weight="700">2017-23</text><path stroke="#e3e8e6" d="M469.1 68 V288"/><text x="469.1" y="308" text-anchor="middle" fill="#526568" font-size="13">-5%</text><path stroke="#8e9d99" stroke-dasharray="4 4" d="M531.5 68 V288"/><text x="531.5" y="308" text-anchor="middle" fill="#526568" font-size="13">0%</text><path stroke="#e3e8e6" d="M593.9 68 V288"/><text x="593.9" y="308" text-anchor="middle" fill="#526568" font-size="13">+5%</text><path stroke="#257de0" stroke-width="3" opacity="0.78" d="M531.5 92.6 H543.3"/><circle cx="543.3" cy="92.6" r="6" fill="#257de0" stroke="white" stroke-width="2"><title>2017-23 日線：右腳不破左腳＋趨勢線：60 日超額 +0.94%，勝率 67.6%，148 筆</title></circle><text x="552.3" y="97.6" text-anchor="start" fill="#192f36" font-size="13">+0.94</text><path stroke="#0c7c6e" stroke-width="3" opacity="0.78" d="M531.5 137.8 H539.5"/><circle cx="539.5" cy="137.8" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2017-23 日線：再加大盤當日止跌收漲：60 日超額 +0.64%，勝率 69.6%，115 筆</title></circle><text x="548.5" y="142.8" text-anchor="start" fill="#192f36" font-size="13">+0.64</text><path stroke="#e05d25" stroke-width="3" opacity="0.78" d="M531.5 183.0 H521.5"/><circle cx="521.5" cy="183.0" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2017-23 破底翻：跌破後站回前低：60 日超額 -0.80%，勝率 55.2%，614 筆</title></circle><text x="512.5" y="188.0" text-anchor="end" fill="#192f36" font-size="13">−0.80</text><path stroke="#e05d25" stroke-width="3" opacity="0.78" d="M531.5 228.2 H517.3"/><circle cx="517.3" cy="228.2" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2017-23 破底翻：站回前低＋站上趨勢線：60 日超額 -1.14%，勝率 58.6%，203 筆</title></circle><text x="508.3" y="233.2" text-anchor="end" fill="#192f36" font-size="13">−1.14</text><path stroke="#8a8a8a" stroke-width="3" opacity="0.78" d="M531.5 273.4 H481.9"/><circle cx="481.9" cy="273.4" r="6" fill="#8a8a8a" stroke="white" stroke-width="2"><title>2017-23 週線 W 底：站上週線趨勢線：60 日超額 -3.98%，勝率 48.7%，39 筆</title></circle><text x="472.9" y="278.4" text-anchor="end" fill="#192f36" font-size="13">−3.98</text><text x="766.7" y="56.0" text-anchor="middle" fill="#192f36" font-weight="700">2024-26</text><path stroke="#e3e8e6" d="M691.8 68 V288"/><text x="691.8" y="308" text-anchor="middle" fill="#526568" font-size="13">-5%</text><path stroke="#8e9d99" stroke-dasharray="4 4" d="M754.2 68 V288"/><text x="754.2" y="308" text-anchor="middle" fill="#526568" font-size="13">0%</text><path stroke="#e3e8e6" d="M816.6 68 V288"/><text x="816.6" y="308" text-anchor="middle" fill="#526568" font-size="13">+5%</text><path stroke="#257de0" stroke-width="3" opacity="0.78" d="M754.2 92.6 H765.3"/><circle cx="765.3" cy="92.6" r="6" fill="#257de0" stroke="white" stroke-width="2"><title>2024-26 日線：右腳不破左腳＋趨勢線：60 日超額 +0.89%，勝率 59.6%，104 筆</title></circle><text x="774.3" y="97.6" text-anchor="start" fill="#192f36" font-size="13">+0.89</text><path stroke="#0c7c6e" stroke-width="3" opacity="0.78" d="M754.2 137.8 H792.0"/><circle cx="792.0" cy="137.8" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2024-26 日線：再加大盤當日止跌收漲：60 日超額 +3.03%，勝率 64.8%，71 筆</title></circle><text x="801.0" y="142.8" text-anchor="start" fill="#192f36" font-size="13">+3.03</text><path stroke="#e05d25" stroke-width="3" opacity="0.78" d="M754.2 183.0 H712.3"/><circle cx="712.3" cy="183.0" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2024-26 破底翻：跌破後站回前低：60 日超額 -3.36%，勝率 53.4%，251 筆</title></circle><text x="703.3" y="188.0" text-anchor="end" fill="#192f36" font-size="13">−3.36</text><path stroke="#e05d25" stroke-width="3" opacity="0.78" d="M754.2 228.2 H695.9"/><circle cx="695.9" cy="228.2" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2024-26 破底翻：站回前低＋站上趨勢線：60 日超額 -4.67%，勝率 35.0%，40 筆</title></circle><text x="686.9" y="233.2" text-anchor="end" fill="#192f36" font-size="13">−4.67</text><path stroke="#8a8a8a" stroke-width="3" opacity="0.78" d="M754.2 273.4 H687.2"/><circle cx="687.2" cy="273.4" r="6" fill="#8a8a8a" stroke="white" stroke-width="2"><title>2024-26 週線 W 底：站上週線趨勢線：60 日超額 -5.37%，勝率 47.8%，23 筆</title></circle><text x="678.2" y="278.4" text-anchor="end" fill="#192f36" font-size="13">−5.37</text></svg><small>虛線 0% 代表與同一天買進全部流動科技股打平。同樣站上下降趨勢線，只要右腳曾跌破左腳（破底翻），三個時期的超額報酬全部翻負。</small></figure>
+<p>為了與前輪「右腳不低於左腳」公平比較，破底翻（Spring）採用完全相同的左腳前提（60 日新低、前段跌幅 ≥ 20%、隨後反彈 ≥ 8% 形成頸線高點 <code>N</code>），差別只在右腳：<strong>股價跌破左腳 <code>L1</code> 達 0.5%～15% 後，於 20 個交易日內重新收盤站回 <code>L1</code> 之上</strong>（全部只用訊號日以前 K 棒）。</p>
+<p>這套定義能自動抓出 11–12 月直播提及的三檔破底翻個案（明細見 <a href="lin_regime/spring_cases.csv">spring_cases.csv</a>）：</p>
+<ul>
+<li><strong>力旺（3529）：</strong> 11/06 左腳 1,825、11/13 反彈高點 2,425，11/23 破底至 1,705（−6.6%）並當日收 1,895 站回前低，11/30 站上下降趨勢線，12/04 收 2,595 突破頸線。</li>
+<li><strong>萊德光電-KY（7717）：</strong> 7/30 左腳 327.5、10/06 高點 651，11/06 破底至 315（−3.8%），11/09 收 355.5 站回前低，12/01 突破高點。</li>
+<li><strong>立端（6245）：</strong> 11/06 左腳 75.9、11/13 高點 93.9，11/23 破底至 70.0（−7.8%），11/24 收 79.2 站回前低，12/03 站上趨勢線、12/04 突破高點。</li>
+<li><em>(註：信昌電 7/30 低點 140.7 並非 60 日新低——其前 60 日最低為 95.2——因此屬於上漲中段 M 頭跌破再站回，而非低位階破底翻。)</em></li>
+</ul>
+<p>然而，把這套「破底翻」與「週線級別 W 底（左 4 週、右 2 週確認，右腳不低於左腳）」放到 2012–2026 全體科技股，限定在<strong>大盤回檔逾一成</strong>時進場並持有 60 日，與前輪日線「右腳不低於左腳」對照如下（完整數據見 <a href="lin_regime/spring_summary.csv">spring_summary.csv</a> 與 <a href="lin_regime/weekly_w_summary.csv">weekly_w_summary.csv</a>）：</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>大盤回檔逾一成時的形態訊號（持有 60 日）</th>
+<th style="text-align:right">2012–16 勝率／超額（筆數）</th>
+<th style="text-align:right">2017–23 勝率／超額（筆數）</th>
+<th style="text-align:right">2024–26 勝率／超額（筆數）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>日線：右腳不低於左腳＋站上趨勢線</strong></td>
+<td style="text-align:right"><strong>69.9%／+1.38（123）</strong></td>
+<td style="text-align:right"><strong>67.6%／+0.94（148）</strong></td>
+<td style="text-align:right"><strong>59.6%／+0.89（104）</strong></td>
+</tr>
+<tr>
+<td>破底翻：跌破後站回前低（頸線下）</td>
+<td style="text-align:right">64.4%／−2.61（348）</td>
+<td style="text-align:right">55.2%／−0.80（614）</td>
+<td style="text-align:right">53.4%／−3.36（251）</td>
+</tr>
+<tr>
+<td>破底翻：站回前低＋站上下降趨勢線</td>
+<td style="text-align:right">65.5%／−3.41（171）</td>
+<td style="text-align:right">58.6%／−1.14（203）</td>
+<td style="text-align:right">35.0%／−4.67（40）</td>
+</tr>
+<tr>
+<td>破底翻＋站上趨勢線＋20日融資減與外資買</td>
+<td style="text-align:right">65.2%／−1.13（69）</td>
+<td style="text-align:right">59.6%／+0.04（99）</td>
+<td style="text-align:right">15.4%／−11.07（13）</td>
+</tr>
+<tr>
+<td>破底翻：後續突破上方頸線高點 N</td>
+<td style="text-align:right">68.0%／−1.76（75）</td>
+<td style="text-align:right">78.3%／+4.79（69）</td>
+<td style="text-align:right">57.9%／+7.22（19）</td>
+</tr>
+<tr>
+<td>週線 W 底：右腳確認（右腳不破左腳）</td>
+<td style="text-align:right">75.0%／−1.21（144）</td>
+<td style="text-align:right">68.6%／−1.58（287）</td>
+<td style="text-align:right">43.0%／+1.51（244）</td>
+</tr>
+<tr>
+<td>週線 W 底：站上週線下降趨勢線</td>
+<td style="text-align:right">78.3%／+7.27（23）</td>
+<td style="text-align:right">48.7%／−3.98（39）</td>
+<td style="text-align:right">47.8%／−5.37（23）</td>
+</tr>
+</tbody>
+</table></div>
+<p>這張表給出兩個非常明確的結論：</p>
+<ol>
+<li><strong>「前低未破」是機械策略區分強弱的關鍵分水嶺。</strong> 同樣在大盤回檔逾一成時站上下降趨勢線，右腳守住左腳的股票三期皆贏同日全買（+1.38、+0.94、+0.89）；右腳曾跌破左腳再拉回的股票三期皆輸（−3.41、−1.14、−4.67），加上營收成長仍三期皆負，加上波段融資清洗也只在 2017–23 勉強打平（+0.04）。只有等它真正突破上方頸線高點 <code>N</code>（如力旺 12/04 過 2,425）後，近兩期才有正超額，但樣本極少且早期仍為負。</li>
+<li><strong>週線 W 底在急跌段太慢。</strong> 週線右腳確認需等兩週收完，進場時大盤往往已反彈一段。「站上週線趨勢線」2017 年後兩期超額皆負（−3.98、−5.37）；「右腳確認」只有 2024–26 為 +1.51，但勝率僅 43.0%，前兩期也都是負的。兩者都不宜取代日線規則。</li>
+</ol>
+<h2 id="p3">檢驗二：大盤總開關能否擋掉空頭延續段？</h2><figure><figcaption>各回檔段落勝率拆解：大盤當日止跌收漲 vs 大盤當日仍在下跌（±20% 停利停損，最長 60 日）</figcaption><svg role="img" aria-label="2015股災與2026年8月在大盤下跌日搶進的勝率僅8%與22%，等大盤當日止跌收漲則升至79%與83%" viewBox="0 0 890 390"><circle cx="146" cy="18" r="6" fill="#e05d25"/><text x="158" y="23" fill="#192f36">大盤當日仍在下跌時搶進</text><circle cx="370" cy="18" r="6" fill="#0c7c6e"/><text x="382" y="23" fill="#192f36">等大盤當日止跌收漲才進</text><path stroke="#e3e8e6" d="M140.0 50 V358"/><text x="140.0" y="378" text-anchor="middle" fill="#526568" font-size="13">0%</text><path stroke="#e3e8e6" d="M302.5 50 V358"/><text x="302.5" y="378" text-anchor="middle" fill="#526568" font-size="13">25%</text><path stroke="#8e9d99" stroke-dasharray="4 4" d="M465.0 50 V358"/><text x="465.0" y="378" text-anchor="middle" fill="#526568" font-size="13">50%</text><path stroke="#e3e8e6" d="M627.5 50 V358"/><text x="627.5" y="378" text-anchor="middle" fill="#526568" font-size="13">75%</text><path stroke="#e3e8e6" d="M790.0 50 V358"/><text x="790.0" y="378" text-anchor="middle" fill="#526568" font-size="13">100%</text><text x="128" y="73.3" text-anchor="end" fill="#192f36">2012/01</text><path stroke="#c9d1ce" stroke-width="2.2" d="M790.0 68.3 H681.4"/><circle cx="790.0" cy="68.3" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2012/01 大盤下跌日進場：勝率 100.0%（均報酬 +19.4%），3 筆</title></circle><circle cx="681.4" cy="68.3" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2012/01 大盤止跌收漲日進場：勝率 83.3%（均報酬 +15.7%），6 筆</title></circle><text x="670.4" y="73.3" text-anchor="end" fill="#0c7c6e" font-size="13" font-weight="700">83%</text><text x="801.0" y="73.3" text-anchor="start" fill="#e05d25" font-size="13">100%</text><text x="128" y="98.0" text-anchor="end" fill="#192f36">2012/10–11</text><path stroke="#c9d1ce" stroke-width="2.2" d="M790.0 93.0 H546.2"/><circle cx="790.0" cy="93.0" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2012/10–11 大盤下跌日進場：勝率 100.0%（均報酬 +15.5%），5 筆</title></circle><circle cx="546.2" cy="93.0" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2012/10–11 大盤止跌收漲日進場：勝率 62.5%（均報酬 +7.3%），16 筆</title></circle><text x="535.2" y="98.0" text-anchor="end" fill="#0c7c6e" font-size="13" font-weight="700">62%</text><text x="801.0" y="98.0" text-anchor="start" fill="#e05d25" font-size="13">100%</text><text x="128" y="122.7" text-anchor="end" fill="#192f36">2014/10–11</text><path stroke="#c9d1ce" stroke-width="2.2" d="M681.4 117.7 H686.0"/><circle cx="681.4" cy="117.7" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2014/10–11 大盤下跌日進場：勝率 83.3%（均報酬 +9.0%），12 筆</title></circle><circle cx="686.0" cy="117.7" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2014/10–11 大盤止跌收漲日進場：勝率 84.0%（均報酬 +9.0%），25 筆</title></circle><text x="697.0" y="122.7" text-anchor="start" fill="#0c7c6e" font-size="13" font-weight="700">84%</text><text x="128" y="147.3" text-anchor="end" fill="#192f36" font-weight="700">2015/07–10</text><path stroke="#c9d1ce" stroke-width="2.2" d="M193.9 142.3 H650.9"/><circle cx="193.9" cy="142.3" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2015/07–10 大盤下跌日進場：勝率 8.3%（均報酬 -14.9%），12 筆</title></circle><circle cx="650.9" cy="142.3" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2015/07–10 大盤止跌收漲日進場：勝率 78.6%（均報酬 +8.7%），14 筆</title></circle><text x="661.9" y="147.3" text-anchor="start" fill="#0c7c6e" font-size="13" font-weight="700">79%</text><text x="182.9" y="147.3" text-anchor="end" fill="#e05d25" font-size="13">8%</text><text x="128" y="172.0" text-anchor="end" fill="#192f36">2016/01</text><path stroke="#c9d1ce" stroke-width="2.2" d="M627.5 167.0 H546.2"/><circle cx="627.5" cy="167.0" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2016/01 大盤下跌日進場：勝率 75.0%（均報酬 +13.0%），4 筆</title></circle><circle cx="546.2" cy="167.0" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2016/01 大盤止跌收漲日進場：勝率 62.5%（均報酬 +9.5%），8 筆</title></circle><text x="535.2" y="172.0" text-anchor="end" fill="#0c7c6e" font-size="13" font-weight="700">62%</text><text x="638.5" y="172.0" text-anchor="start" fill="#e05d25" font-size="13">75%</text><text x="128" y="196.7" text-anchor="end" fill="#192f36">2018/09–12</text><path stroke="#c9d1ce" stroke-width="2.2" d="M573.5 191.7 H656.1"/><circle cx="573.5" cy="191.7" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2018/09–12 大盤下跌日進場：勝率 66.7%（均報酬 +5.8%），6 筆</title></circle><circle cx="656.1" cy="191.7" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2018/09–12 大盤止跌收漲日進場：勝率 79.4%（均報酬 +6.4%），34 筆</title></circle><text x="667.1" y="196.7" text-anchor="start" fill="#0c7c6e" font-size="13" font-weight="700">79%</text><text x="562.5" y="196.7" text-anchor="end" fill="#e05d25" font-size="13">67%</text><text x="128" y="221.3" text-anchor="end" fill="#192f36">2021/09–10</text><path stroke="#c9d1ce" stroke-width="2.2" d="M573.5 216.3 H609.3"/><circle cx="573.5" cy="216.3" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2021/09–10 大盤下跌日進場：勝率 66.7%（均報酬 +7.9%），6 筆</title></circle><circle cx="609.3" cy="216.3" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2021/09–10 大盤止跌收漲日進場：勝率 72.2%（均報酬 +8.8%），18 筆</title></circle><text x="620.3" y="221.3" text-anchor="start" fill="#0c7c6e" font-size="13" font-weight="700">72%</text><text x="562.5" y="221.3" text-anchor="end" fill="#e05d25" font-size="13">67%</text><text x="128" y="246.0" text-anchor="end" fill="#192f36" font-weight="700">2022/04–05</text><path stroke="#c9d1ce" stroke-width="2.2" d="M140.0 241.0 H511.2"/><circle cx="140.0" cy="241.0" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2022/04–05 大盤下跌日進場：勝率 0.0%（均報酬 -20.7%），2 筆</title></circle><circle cx="511.2" cy="241.0" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2022/04–05 大盤止跌收漲日進場：勝率 57.1%（均報酬 -0.9%），7 筆</title></circle><text x="522.2" y="246.0" text-anchor="start" fill="#0c7c6e" font-size="13" font-weight="700">57%</text><text x="129.0" y="246.0" text-anchor="end" fill="#e05d25" font-size="13">0%</text><text x="128" y="270.7" text-anchor="end" fill="#192f36">2022/06–08</text><path stroke="#c9d1ce" stroke-width="2.2" d="M627.5 265.7 H465.0"/><circle cx="627.5" cy="265.7" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2022/06–08 大盤下跌日進場：勝率 75.0%（均報酬 +5.0%），8 筆</title></circle><circle cx="465.0" cy="265.7" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2022/06–08 大盤止跌收漲日進場：勝率 50.0%（均報酬 -0.5%），14 筆</title></circle><text x="454.0" y="270.7" text-anchor="end" fill="#0c7c6e" font-size="13" font-weight="700">50%</text><text x="638.5" y="270.7" text-anchor="start" fill="#e05d25" font-size="13">75%</text><text x="128" y="295.3" text-anchor="end" fill="#192f36">2022/09–11</text><path stroke="#c9d1ce" stroke-width="2.2" d="M790.0 290.3 H669.8"/><circle cx="790.0" cy="290.3" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2022/09–11 大盤下跌日進場：勝率 100.0%（均報酬 +9.3%），4 筆</title></circle><circle cx="669.8" cy="290.3" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2022/09–11 大盤止跌收漲日進場：勝率 81.5%（均報酬 +8.9%），27 筆</title></circle><text x="658.8" y="295.3" text-anchor="end" fill="#0c7c6e" font-size="13" font-weight="700">82%</text><text x="801.0" y="295.3" text-anchor="start" fill="#e05d25" font-size="13">100%</text><text x="128" y="320.0" text-anchor="end" fill="#192f36">2025/05–06</text><path stroke="#c9d1ce" stroke-width="2.2" d="M592.4 315.0 H555.3"/><circle cx="592.4" cy="315.0" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2025/05–06 大盤下跌日進場：勝率 69.6%（均報酬 +8.1%），23 筆</title></circle><circle cx="555.3" cy="315.0" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2025/05–06 大盤止跌收漲日進場：勝率 63.9%（均報酬 +7.1%），36 筆</title></circle><text x="544.3" y="320.0" text-anchor="end" fill="#0c7c6e" font-size="13" font-weight="700">64%</text><text x="603.4" y="320.0" text-anchor="start" fill="#e05d25" font-size="13">70%</text><text x="128" y="344.7" text-anchor="end" fill="#192f36" font-weight="700">2026/08</text><path stroke="#c9d1ce" stroke-width="2.2" d="M284.3 339.7 H681.4"/><circle cx="284.3" cy="339.7" r="6" fill="#e05d25" stroke="white" stroke-width="2"><title>2026/08 大盤下跌日進場：勝率 22.2%（均報酬 -14.1%），9 筆</title></circle><circle cx="681.4" cy="339.7" r="6" fill="#0c7c6e" stroke="white" stroke-width="2"><title>2026/08 大盤止跌收漲日進場：勝率 83.3%（均報酬 +11.6%），6 筆</title></circle><text x="692.4" y="344.7" text-anchor="start" fill="#0c7c6e" font-size="13" font-weight="700">83%</text><text x="273.3" y="344.7" text-anchor="end" fill="#e05d25" font-size="13">22%</text></svg><small>列出 9 筆以上且同時含兩類交易日的回檔段（2024/09 全數 26 筆皆為大盤止跌收漲日、勝率 80.8%）。游標移到圓點可看筆數與平均淨報酬。</small></figure>
+<p>接著固定「大盤回檔逾一成＋日線右腳不低於左腳＋站上下降趨勢線」，比較訊號當天的各種大盤狀態。全市場融資採用前後皆有資料的同批科技股日變動率累乘，消除單日快照缺漏造成的跳動（詳細區間見 <a href="lin_regime/regime_switches.csv">regime_switches.csv</a>）：</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>大盤開關（疊加於大盤回檔逾一成）</th>
+<th>2012–16 勝率／淨報酬（超額）</th>
+<th>2017–23 勝率／淨報酬（超額）</th>
+<th>2024–26 勝率／淨報酬（超額）</th>
+<th>±20% 停利停損三期勝率（均報酬）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原規則（不加額外開關）</td>
+<td>69.9%／+9.17%（+1.38）</td>
+<td>67.6%／+7.15%（+0.94）</td>
+<td>59.6%／+7.10%（+0.89）</td>
+<td>69.6%（+6.9）、67.8%（+4.5）、66.3%（+6.0）</td>
+</tr>
+<tr>
+<td><strong>大盤當日止跌收漲</strong></td>
+<td><strong>73.5%／+10.46%（+1.62）</strong></td>
+<td><strong>69.6%／+7.89%（+0.64）</strong></td>
+<td><strong>64.8%／+9.84%（+3.03）</strong></td>
+<td><strong>72.6%（+8.1）、70.4%（+5.3）、71.8%（+8.1）</strong></td>
+</tr>
+<tr>
+<td>大盤當日仍在下跌</td>
+<td>65.9%／+7.68%（+1.49）</td>
+<td>62.9%／+5.61%（+1.90）</td>
+<td>52.6%／+4.28%（−2.39）</td>
+<td>65.9%（+5.4）、60.0%（+2.0）、57.9%（+2.4）</td>
+</tr>
+<tr>
+<td><strong>大盤10日低已過≥2天＋收漲</strong></td>
+<td><strong>72.8%／+10.85%（+1.79）</strong></td>
+<td><strong>73.3%／+9.31%（+0.10）</strong></td>
+<td><strong>65.2%／+10.55%（+2.68）</strong></td>
+<td><strong>72.8%（+8.2）、75.2%（+6.7）、71.2%（+8.0）</strong></td>
+</tr>
+<tr>
+<td>大盤站上 10 日均線</td>
+<td>75.3%／+11.43%（+1.79）</td>
+<td>77.4%／+10.62%（+1.62）</td>
+<td>62.5%／+12.47%（−0.70）</td>
+<td>78.1%（+9.8）、78.3%（+7.4）、66.1%（+7.3）</td>
+</tr>
+<tr>
+<td>加權指數年線向上</td>
+<td>72.4%／+5.65%（−1.80）</td>
+<td>52.7%／+3.55%（−1.03）</td>
+<td>64.8%／+8.21%（+1.91）</td>
+<td>75.9%（+7.4）、50.0%（+0.1）、72.5%（+7.4）</td>
+</tr>
+<tr>
+<td>加權指數年線下彎</td>
+<td>67.7%／+12.31%（+4.22）</td>
+<td>76.3%／+9.28%（+2.11）</td>
+<td>38.1%／+1.31%（−8.63）</td>
+<td>64.2%（+6.4）、78.5%（+7.2）、38.1%（+0.2）</td>
+</tr>
+<tr>
+<td>全市場融資自高點減 ≥ 5%</td>
+<td>60.7%／+8.11%（+1.94）</td>
+<td>67.6%／+7.07%（+0.78）</td>
+<td>59.6%／+7.10%（+0.89）</td>
+<td>59.6%（+3.9）、67.8%（+4.5）、66.3%（+6.0）</td>
+</tr>
+<tr>
+<td>全市場融資近 20 日急減 ≥ 3%</td>
+<td>64.6%／+10.08%（+0.50）</td>
+<td>65.7%／+6.33%（+1.79）</td>
+<td>26.3%／−9.05%（−4.49）</td>
+<td>65.3%（+7.6）、64.8%（+3.4）、36.8%（−6.1）</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>註：擇時開關會改變進場日期，因此主要看「實際淨報酬與勝率」是否提升，再檢查「同日選股超額」是否維持正值。</em></p>
+<h3>為什麼「大盤止跌收漲」有效，而「年線向上」與「大盤融資急減」失靈？</h3>
+<p>把各回檔段落拆開（<code>±20%</code> 停利停損、最長 60 日，完整 15 段見 <a href="lin_regime/regime_episodes.csv">regime_episodes.csv</a>），原因一目了然：</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>回檔段落</th>
+<th>原規則（筆數／勝率／均報酬）</th>
+<th>大盤當日止跌收漲</th>
+<th>大盤當日仍在下跌</th>
+<th>收黑日訊號改等 5 日內收漲日</th>
+<th>加權年線向上保留筆數（勝率）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2014/10–11</td>
+<td>37 筆／83.8%／+9.0%</td>
+<td>25 筆／84.0%／+9.0%</td>
+<td>12 筆／83.3%／+9.0%</td>
+<td>10 筆／70.0%／+7.8%</td>
+<td>37 筆（83.8%）</td>
+</tr>
+<tr>
+<td><strong>2015/07–10 股災</strong></td>
+<td><strong>26 筆／46.2%／−2.2%</strong></td>
+<td><strong>14 筆／78.6%／+8.7%</strong></td>
+<td><strong>12 筆／8.3%／−14.9%</strong></td>
+<td><strong>10 筆／40.0%／−8.0%</strong></td>
+<td>0 筆（整段錯過後期反彈）</td>
+</tr>
+<tr>
+<td>2018/09–12 貿易戰</td>
+<td>40 筆／77.5%／+6.3%</td>
+<td>34 筆／79.4%／+6.4%</td>
+<td>6 筆／66.7%／+5.8%</td>
+<td>5 筆／60.0%／+0.2%</td>
+<td><strong>僅初跌 10 筆（勝率 20.0%）</strong></td>
+</tr>
+<tr>
+<td>2021/09–10</td>
+<td>24 筆／70.8%／+8.6%</td>
+<td>18 筆／72.2%／+8.8%</td>
+<td>6 筆／66.7%／+7.9%</td>
+<td>7 筆／71.4%／+7.5%</td>
+<td>24 筆（70.8%）</td>
+</tr>
+<tr>
+<td><strong>2022/04–05 空頭初跌</strong></td>
+<td><strong>9 筆／44.4%／−5.3%</strong></td>
+<td><strong>7 筆／57.1%／−0.9%</strong></td>
+<td><strong>2 筆／0.0%／−20.7%</strong></td>
+<td>1 筆／0.0%／−20.7%</td>
+<td>1 筆（0.0%）</td>
+</tr>
+<tr>
+<td>2022/06–08 空頭中段</td>
+<td>22 筆／59.1%／+1.5%</td>
+<td>14 筆／50.0%／−0.5%</td>
+<td>8 筆／75.0%／+5.0%</td>
+<td>6 筆／50.0%／+1.5%</td>
+<td>0 筆</td>
+</tr>
+<tr>
+<td><strong>2022/09–11 國安大底</strong></td>
+<td><strong>31 筆／83.9%／+8.9%</strong></td>
+<td><strong>27 筆／81.5%／+8.9%</strong></td>
+<td>4 筆／100.0%／+9.3%</td>
+<td>4 筆／100.0%／+9.1%</td>
+<td><strong>0 筆（年線下彎全數錯過）</strong></td>
+</tr>
+<tr>
+<td>2024/09 急跌 V 轉</td>
+<td>26 筆／80.8%／+8.9%</td>
+<td><strong>26 筆／80.8%／+8.9%</strong></td>
+<td>0 筆</td>
+<td>—</td>
+<td>26 筆（80.8%）</td>
+</tr>
+<tr>
+<td>2025/05–06</td>
+<td>59 筆／66.1%／+7.5%</td>
+<td>36 筆／63.9%／+7.1%</td>
+<td>23 筆／69.6%／+8.1%</td>
+<td>20 筆／75.0%／+10.1%</td>
+<td>38 筆（81.6%）</td>
+</tr>
+<tr>
+<td><strong>2026/08 急跌段</strong></td>
+<td><strong>15 筆／46.7%／−3.8%</strong></td>
+<td><strong>6 筆／83.3%／+11.6%</strong></td>
+<td><strong>9 筆／22.2%／−14.1%</strong></td>
+<td><strong>6 筆／33.3%／−8.2%</strong></td>
+<td><strong>15 筆全留（勝率僅 46.7%）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><strong>大盤下跌日搶逆勢突破，在股災段幾乎全敗：</strong> 2015 年股災與 2026 年 8 月之所以把原規則勝率拖到五成以下，是因為有將近一半的個股訊號出現在「大盤當天還在殺盤收黑」的日子（分別為 12 筆勝率 8.3%、9 筆勝率 22.2%）。只要等大盤指數當天止跌翻紅（或近兩日不再創 10 日新低且收紅），這兩段的勝率立刻回到 <strong>78.6%</strong> 與 <strong>83.3%</strong>，而且完全不會像 10 日均線那樣漏掉 2024/09 的急跌 V 轉（26 筆全數保留）。</li>
+<li><strong>年線（240 日線）落後太久，剛好反指標：</strong> 2018 年 10 月初跌與 2026 年 8 月急跌時，年線都還向上，留下的卻是勝率 20.0% 與 46.7% 的初跌虧損；等到 2018 年 11–12 月與 2022 年 9–11 月真正落底大漲時，年線已經下彎，若拿年線當開關反而錯過最肥美的大底。</li>
+<li><strong>全市場融資減幅已被「大盤回檔逾一成」吸收：</strong> 2017 年後符合條件的 252 筆訊號（2017–23 的 148 筆、2024–26 的 104 筆），訊號當天全市場科技融資餘額 100% 都已自 60 日高點減少逾 5%（2026/12/18 也已自高點大減 27.0%），因此單加「融資減 ≥ 5%」沒有額外鑑別力；若要求「近 20 日融資還在急殺 ≥ 3%」，則會買在融資斷頭尚未止血的階段。</li>
+</ol>
+<h3>收黑日出現的訊號：該等收漲日，還是直接跳過？</h3>
+<p>「大盤當日收漲」會擋掉三期 23%～33% 的訊號。實務上的疑問是：大盤收黑那天出現的訊號，能不能改等之後第一個大盤收漲日再進場？本輪把這類訊號改成「<strong>5 個交易日內第一個大盤收漲日收盤後、隔日開盤進場；等待期間個股最低價跌破右腳即放棄</strong>」，期間依原訊號日切分，和當天就進場比較同一批訊號（<code>±20%</code> 停利停損、最長 60 日；明細見 <a href="lin_regime/regime_defer.csv">regime_defer.csv</a>）：</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>做法（大盤回檔逾一成＋右腳不破左腳＋站上趨勢線）</th>
+<th style="text-align:right">2012–16 勝率／均報酬（筆數）</th>
+<th style="text-align:right">2017–23 勝率／均報酬（筆數）</th>
+<th style="text-align:right">2024–26 勝率／均報酬（筆數）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>收漲日當天出現的訊號（隔日開盤進）</strong></td>
+<td style="text-align:right"><strong>72.6%／+8.1%（84）</strong></td>
+<td style="text-align:right"><strong>70.4%／+5.3%（115）</strong></td>
+<td style="text-align:right"><strong>71.8%／+8.1%（71）</strong></td>
+</tr>
+<tr>
+<td>收黑日訊號當天就進</td>
+<td style="text-align:right">65.9%／+5.4%（44）</td>
+<td style="text-align:right">60.0%／+2.0%（35）</td>
+<td style="text-align:right">57.9%／+2.4%（38）</td>
+</tr>
+<tr>
+<td>收黑日訊號改等 5 日內收漲日</td>
+<td style="text-align:right">70.3%／+7.0%（37）</td>
+<td style="text-align:right">60.0%／+1.8%（30）</td>
+<td style="text-align:right">63.0%／+4.8%（27）</td>
+</tr>
+<tr>
+<td>全部訊號都等收漲日（第一列＋第三列，同檔持有中不重複進場）</td>
+<td style="text-align:right">71.2%／+7.6%（118）</td>
+<td style="text-align:right">68.1%／+4.6%（144）</td>
+<td style="text-align:right">69.5%／+7.3%（95）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>收黑日訊號平均只需等 1.3～1.6 天就有收漲日，能成交的比例為 84.4%、86.1%、62.7%，其餘在等待期跌破右腳或 5 日內沒有收漲日。</li>
+<li>延後能減少損失，卻沒有變成好交易：三期勝率與均報酬都低於收漲日當天的訊號，60 日固定持有的同日選股超額只剩 +1.03、+0.80、−0.14，2017–23 則完全沒有改善。2015 股災延後進場的 10 筆勝率 40.0%（均 −8.0%），2026/08 的 6 筆勝率 33.3%（均 −8.2%），仍是虧損段。</li>
+<li>把等待上限改成 3 日或 10 日，結果幾乎不變，因此不是參數選得剛好。延後交易的平均淨報酬仍為正，若不受資金與部位上限限制，等待確實能多賺一些；但這批交易的選股優勢趨近於零、且股災段仍虧損，研究版規則預設<strong>直接跳過</strong>。</li>
+</ul>
+<h2 id="p4">檢驗三：順勢規則的大盤季線開關與雙引擎收斂</h2>
+<p>最後檢查第三輪建立的順勢規則「<strong>AI 硬體核心 9 題材＋週四突破 12 週高點＋營收成長</strong>（停利停損各 20%、最長 60 日）」加上大盤濾網的效果（見 <a href="lin_regime/ai_regime_summary.csv">ai_regime_summary.csv</a>）：</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>順勢週線突破的大盤條件</th>
+<th style="text-align:right">2012–16 勝率／均報酬（筆數）</th>
+<th style="text-align:right">2017–23 勝率／均報酬（筆數）</th>
+<th style="text-align:right">2024–26 勝率／均報酬（筆數）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>無大盤濾網</td>
+<td style="text-align:right">57.6%／+4.22%（297）</td>
+<td style="text-align:right">54.2%／+1.93%（491）</td>
+<td style="text-align:right">61.8%／+4.86%（440）</td>
+</tr>
+<tr>
+<td>大盤回檔未逾一成（與逆勢規則互斥）</td>
+<td style="text-align:right">57.0%／+3.98%（284）</td>
+<td style="text-align:right">54.5%／+2.16%（475）</td>
+<td style="text-align:right">61.2%／+4.71%（410）</td>
+</tr>
+<tr>
+<td><strong>加權指數站上季線（60 日線）</strong></td>
+<td style="text-align:right"><strong>58.2%／+4.22%（256）</strong></td>
+<td style="text-align:right"><strong>55.3%／+2.58%（416）</strong></td>
+<td style="text-align:right"><strong>62.6%／+5.12%（422）</strong></td>
+</tr>
+<tr>
+<td>加權指數年線向上</td>
+<td style="text-align:right">57.3%／+4.31%（253）</td>
+<td style="text-align:right">52.2%／+1.40%（356）</td>
+<td style="text-align:right">59.8%／+4.09%（415）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>加權指數站上季線</strong>在三個時期都維持或提高了順勢突破的勝率與單筆平均淨報酬（+4.22%、+2.58%、+5.12%），比年線向上更靈敏。</li>
+<li>更重要的是，順勢週線突破有 <strong>93%～97% 的交易自然發生在「大盤回檔未逾一成」的日子</strong>（三期為 284／297、475／491、410／440），而右側底部趨勢線規則本身就限定「大盤回檔逾一成」才進場——兩套規則在時間上幾乎不重疊，正好構成強哥「順勢做主流創高、急跌止跌做右側底底高」的完整雙引擎。</li>
+</ul>
+<h2 id="p5">六輪研究收斂後的最終雙引擎規則（研究版）</h2>
+<p>綜合六輪實證，所有經跨期（2012–16、2017–23、2024–26）驗證有效的條件已收斂為以下兩套互補規則：</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>引擎一：急跌止跌「右側底部趨勢線」</th>
+<th>引擎二：順勢行情「AI 硬體週線突破」</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>大盤開關</strong></td>
+<td>等權科技指數距 60 日高點<strong>回檔 ≥ 10%</strong>，且<strong>當日大盤收漲</strong>（更穩健版：10 日低點已過 ≥ 2 天＋當日收漲）；<strong>收黑日出現的訊號直接跳過，不改等</strong></td>
+<td>加權指數<strong>站上 60 日季線</strong>（或大盤回檔未逾一成）</td>
+</tr>
+<tr>
+<td><strong>股票池</strong></td>
+<td>電子科技 9 大類普通股，20 日均成交額 ≥ 2,000 萬元</td>
+<td>AI 硬體核心 9 大題材（排除傳產、軟體資服、顯示卡），20 日均額 ≥ 2,000 萬元</td>
+</tr>
+<tr>
+<td><strong>形態／基本面</strong></td>
+<td>左腳 60 日新低（前段跌 ≥ 20%）、頸線高 ≥ 8%、<strong>右腳不低於左腳</strong>（左 10 右 3 確認）、<strong>收盤站上下降趨勢線且在頸線下</strong>（絕不放寬成破底翻）</td>
+<td><strong>週四收盤</strong>突破前 12 完整曆週最高價、週線收紅、站上 50 日線；近三月營收年增 ≥ 20% 且單月年增 &gt; 0%</td>
+</tr>
+<tr>
+<td><strong>排序觀察欄</strong></td>
+<td>優先看「近 5 日外資買超 ＋ 近 20 日波段融資減少」（不卡近 5 日融資減）</td>
+<td>核心／受惠種子股優先（不卡官方 L1 產業排名前 50%）</td>
+</tr>
+<tr>
+<td><strong>進出場基準</strong></td>
+<td>隔日開盤買；持有 60 日或 <strong>±20% 停利停損（最長 60 日）</strong>，不設右腳窄停損</td>
+<td>隔日（週五）開盤買；<strong>±20% 停利停損（最長 60 日）</strong></td>
+</tr>
+<tr>
+<td><strong>三期實測（±20%）</strong></td>
+<td>勝率 <strong>72.6%、70.4%、71.8%</strong>（均報酬 +8.1%、+5.3%、+8.1%）</td>
+<td>勝率 <strong>58.2%、55.3%、62.6%</strong>（均報酬 +4.2%、+2.6%、+5.1%）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>對照 2026/12/18 最新盤況：</strong> 等權科技指數距 60 日高點 −27.2%（回檔逾一成）、全市場科技融資自高點已減 27.0%，加權指數仍在季線之下，所以<strong>引擎二休息</strong>。等權科技指數的 10 日低點在 <strong>12/15</strong>，12/16、12/17 連兩日收漲，<strong>12/18 又收黑 −0.7%</strong>——引擎一的開關在 12/16 只有基本版成立（低點後第 1 天）、12/17 基本版與穩健版都成立，<strong>12/18 兩版皆不成立</strong>。把前篇的 6 檔依「站上下降趨勢線」當天的大盤狀態重新分類：</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>股票</th>
+<th>站上趨勢線日</th>
+<th>當日等權科技指數</th>
+<th>大盤當日收漲</th>
+<th>10 日低已過 ≥ 2 天＋收漲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>至上 8112</td>
+<td>12/03</td>
+<td>收漲</td>
+<td>符合</td>
+<td>符合</td>
+</tr>
+<tr>
+<td>豪勉 6218</td>
+<td>12/17</td>
+<td>收漲（低點後第 2 天）</td>
+<td>符合</td>
+<td>符合</td>
+</tr>
+<tr>
+<td>聯強 2347</td>
+<td>12/16</td>
+<td>收漲（低點後第 1 天）</td>
+<td>符合</td>
+<td>不符合</td>
+</tr>
+<tr>
+<td>義隆 2458</td>
+<td>12/16</td>
+<td>收漲（低點後第 1 天）</td>
+<td>符合</td>
+<td>不符合</td>
+</tr>
+<tr>
+<td>嘉澤 3533</td>
+<td>12/18</td>
+<td><strong>收黑</strong></td>
+<td>不符合</td>
+<td>不符合</td>
+</tr>
+<tr>
+<td>牧德 3563</td>
+<td>12/18</td>
+<td><strong>收黑</strong></td>
+<td>不符合</td>
+<td>不符合</td>
+</tr>
+</tbody>
+</table></div>
+<p>回測規則是訊號日收盤後判斷、隔日開盤進場，所以至上、豪勉、聯強、義隆的理論進場日（12/04、12/18、12/17、12/17 開盤）都已過去；嘉澤與牧德的訊號出現在大盤收黑日，依上一節的延後測試應<strong>跳過</strong>，不在 12/21 開盤進場。<strong>這是研究規則的套用結果，不是買進建議。</strong></p>
+<h2 id="p6">限制與重算</h2>
+<ul>
+<li>價格為還原價，主檔與 AI 題材含長期存續偏誤；回測每筆等權，未計帳戶總部位上限，不代表強哥本人或會員績效。</li>
+<li>2024 年後的大盤急跌且止跌段落僅 3 段，儘管「大盤止跌收漲」在三個年代與關鍵股災段方向完全一致，單一時期的區間仍寬；收黑日延後進場在 2024–26 只涵蓋 2 段。</li>
+<li>「大盤」指本研究股票池的等權科技指數，不是加權指數；收漲／收黑以當日收盤與前一日比較，不設漲跌幅門檻。</li>
+</ul>
+<pre><code class="language-text">cd stock_screener_starter/stockselect/backend
+python research_lin_regime.py               # 產生大盤開關、收黑日延後、破底翻、週線雙底與順勢季線 CSV
+python research_lin_regime_html.py          # 產生含兩張 SVG 圖表的離線報告
+python -m unittest discover -s tests -p &quot;test_research_lin_*.py&quot;
+</code></pre>
+</main></html>
