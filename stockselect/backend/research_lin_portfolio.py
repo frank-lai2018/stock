@@ -110,9 +110,11 @@ def engine_mask(c, engines):
     return mask
 
 
-def run_account(c, paths, T, slots, rng, mode="random", engines=("E1", "E2"), t0=0):
+def run_account(c, paths, T, slots, rng, mode="random", engines=("E1", "E2"), t0=0, *, e1_cap=None):
     """逐日模擬單一帳戶。c 為 trade_paths 的表；回傳每日權益（起始 1.0）與成交紀錄。"""
     use = np.flatnonzero(engine_mask(c, engines))
+    limited = (c.engine.to_numpy() == "E1") if e1_cap is not None else None
+    e1_held = 0
     entry, exit_, j, prio = (c[k].to_numpy() for k in ("entry", "exit", "j", "prio"))
     by_entry = {}
     for ci in use:
@@ -133,6 +135,10 @@ def run_account(c, paths, T, slots, rng, mode="random", engines=("E1", "E2"), t0
                     break
                 if j[ci] in held:
                     continue
+                if limited is not None and limited[ci]:
+                    if e1_held >= e1_cap:
+                        continue
+                    e1_held += 1
                 alloc = min(slot, cash)
                 cash -= alloc
                 pos.append((ci, alloc))
@@ -143,6 +149,8 @@ def run_account(c, paths, T, slots, rng, mode="random", engines=("E1", "E2"), t0
             v = alloc * paths[ci][t - entry[ci]]
             if exit_[ci] == t:
                 cash += v
+                if limited is not None and limited[ci]:
+                    e1_held -= 1
                 held.discard(j[ci])
             else:
                 value += v

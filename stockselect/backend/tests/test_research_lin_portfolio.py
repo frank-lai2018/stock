@@ -64,6 +64,20 @@ class TestAccount(unittest.TestCase):
         _, fills = run(rows, slots=5, engines=("E1r", "E2"))
         self.assertEqual(sorted(ci for ci, _, _ in fills), [0, 2])
 
+    def test_e1_cap_reserves_slots_for_e2_and_releases_after_exit_day(self):
+        rows = [
+            ("E1", 0, 3, 1, 3, [1.0, 1.0, 1.0]),   # 第 1 天買進第 1 檔 E1，第 3 天收盤出場
+            ("E1", 1, 2, 1, 4, [1.0] * 4),         # 同日第 2 檔 E1 因上限 1 檔被跳過
+            ("E2", 2, 0, 1, 4, [1.0] * 4),         # 同日 E2 仍可使用剩餘空位與資金
+            ("E1", 3, 3, 3, 5, [1.0] * 3),         # 第 3 天開盤舊 E1 尚未出場，仍受上限阻擋
+            ("E1", 4, 3, 4, 5, [1.0] * 2),         # 第 4 天開盤額度釋出，可再買 E1
+        ]
+        c, paths = table(rows)
+        _, fills = pf.run_account(c, paths, 7, 3, np.random.default_rng(0), "rank", e1_cap=1)
+        self.assertEqual([(ci, t) for ci, t, _ in fills], [(0, 1), (2, 1), (4, 4)])
+        _, only_e2 = pf.run_account(c, paths, 7, 3, np.random.default_rng(0), "rank", e1_cap=0)
+        self.assertEqual([(ci, t) for ci, t, _ in only_e2], [(2, 1)])
+
     def test_seg_metrics(self):
         dates = pd.bdate_range("2020-01-01", periods=5)
         eq = np.array([1.0, 1.2, 0.9, 1.0, 1.1])
