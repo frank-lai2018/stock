@@ -4,10 +4,15 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
-from fastapi import HTTPException
+
+try:
+    from fastapi import HTTPException
+    from app.routers import lin_screener as api
+except ModuleNotFoundError:
+    HTTPException = None
+    api = None
 
 from app import lin_screener as sc
-from app.routers import lin_screener as api
 
 
 class ScreenerTests(unittest.TestCase):
@@ -66,11 +71,36 @@ class ScreenerTests(unittest.TestCase):
             with self.subTest(day=day), self.assertRaises(ValueError):
                 self.run_scan(day)
 
+    @unittest.skipIf(api is None, "fastapi is not installed in this Python environment")
     def test_http_errors_are_actionable(self):
         for error, status in ((FileNotFoundError(), 503), (ValueError("日期沒有行情"), 422)):
             with patch.object(sc, "report", side_effect=error), self.assertRaises(HTTPException) as caught:
                 api.overview()
             self.assertEqual(caught.exception.status_code, status)
+
+    def test_round11_dual_ma60_bear_exit_indicator_and_version(self):
+        # Rising TAIEX & rising tech stock -> above MA60, bear_exit is False
+        rising = pd.DataFrame(np.linspace(80., 140., 360)[:, None], index=self.dates, columns=["2330"])
+        self.b = pd.concat({k: (rising if k != "amt" else pd.DataFrame(3e7, index=self.dates, columns=["2330"]))
+                            for k in ("o", "h", "l", "c", "amt", "vol")}, axis=1)
+        up_res = self.run_scan("2026-12-17")
+        self.assertEqual(up_res["version"], "lin-round11-v1")
+        self.assertTrue(up_res["market"]["above_ma60"])
+        self.assertTrue(up_res["market"]["eq_above_ma60"])
+        self.assertFalse(up_res["market"]["bear_exit"])
+        self.assertEqual(up_res["strategies"][1]["state"], "運作中")
+
+        # Falling TAIEX & falling tech stock -> both below MA60, bear_exit is True on both Thu and Fri
+        falling = pd.DataFrame(np.linspace(140., 80., 360)[:, None], index=self.dates, columns=["2330"])
+        self.b = pd.concat({k: (falling if k != "amt" else pd.DataFrame(3e7, index=self.dates, columns=["2330"]))
+                            for k in ("o", "h", "l", "c", "amt", "vol")}, axis=1)
+        down_tw = pd.Series(np.linspace(500., 200., 360), index=self.dates)
+        thu_res = self.run_scan("2026-12-17", tw=down_tw)
+        self.assertTrue(thu_res["market"]["bear_exit"])
+        self.assertIn("雙破季線觸發清倉", thu_res["strategies"][1]["state"])
+        fri_res = self.run_scan("2026-12-18", tw=down_tw)
+        self.assertTrue(fri_res["market"]["bear_exit"])
+        self.assertIn("雙破季線觸發清倉", fri_res["strategies"][1]["state"])
 
     def test_shared_ai_detector_is_thursday_only(self):
         # Guard in the actual shared implementation, before theme or sales loading.

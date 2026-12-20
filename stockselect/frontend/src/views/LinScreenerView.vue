@@ -45,7 +45,7 @@ onMounted(() => load())
 
 <template>
   <main class="lin-screen" v-loading="busy">
-    <header><div><h1>強哥雙策略選股</h1><p>第七輪固定規則 · 右側底部觀察與 AI 硬體週線突破</p></div>
+    <header><div><h1>強哥雙策略選股</h1><p>第十一輪收斂規則 · AI 硬體週線突破（雙破季線清倉＋15% 移動停利）與右側底部觀察</p></div>
       <router-link to="/lin-streams">查看直播研究</router-link>
     </header>
     <div class="toolbar">
@@ -60,8 +60,9 @@ onMounted(() => load())
       <el-alert v-for="w in data.warnings" :key="w" :title="w" type="warning" :closable="false" />
       <div class="market">
         <div><span>科技指數距 60 日高點</span><strong>{{ pct(data.market.drawdown_pct) }}</strong></div>
-        <div><span>科技指數當日</span><strong>{{ data.market.eq_up ? '收漲' : '未收漲' }}</strong></div>
+        <div><span>科技指數當日／季線</span><strong>{{ data.market.eq_up ? '收漲' : '未收漲' }} · {{ data.market.eq_above_ma60 ? '季線上' : '季線下' }}</strong></div>
         <div><span>加權站上季線</span><strong>{{ data.market.above_ma60 == null ? '資料不足' : data.market.above_ma60 ? '是' : '否' }}</strong></div>
+        <div :class="{ 'bear-alert': data.market.bear_exit }"><span>空頭清倉防線（雙破季線）</span><strong>{{ data.market.bear_exit == null ? '資料不足' : data.market.bear_exit ? '觸發清倉' : '安全續抱' }}</strong></div>
       </div>
       <div class="strategies">
         <button v-for="s in data.strategies" :key="s.id" type="button" :aria-pressed="engine === s.id" @click="engine = s.id">
@@ -105,14 +106,16 @@ h1 { margin: 0; font-size: 28px; } h2 { font-size: 19px; }
 p, .meta { color: #596a7e; line-height: 1.7; }
 input { padding: 8px; border: 1px solid #ccd4df; border-radius: 5px; font: inherit; }
 .market, .strategies { display: grid; gap: 16px; margin: 24px 0; }
-.market { grid-template-columns: repeat(3, 1fr); }
+.market { grid-template-columns: repeat(4, 1fr); }
 .market > div { padding: 18px; background: #f1f5f9; border-radius: 10px; }
-.market span, .market strong { display: block; } .market strong { font-size: 24px; margin-top: 10px; }
+.market > div.bear-alert { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.market span, .market strong { display: block; } .market strong { font-size: 22px; margin-top: 10px; }
 .strategies { grid-template-columns: repeat(2, 1fr); }
 .strategies button { text-align: left; border: 2px solid #dce4ee; border-radius: 12px; padding: 20px; background: white; cursor: pointer; color: inherit; font: inherit; }
 .strategies button[aria-pressed=true] { border-color: #2563eb; background: #eff6ff; }
 section { margin: 24px 0; padding: 20px; border: 1px solid #dce4ee; border-radius: 12px; background: white; }
 .toolbar { margin-bottom: 16px; } li { margin: 8px 0; line-height: 1.6; }
 :deep(.el-alert) { margin: 10px 0; }
+@media (max-width: 960px) { .market { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 650px) { .lin-screen { padding: 12px; } .market, .strategies { grid-template-columns: 1fr; } }
 </style>

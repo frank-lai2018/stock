@@ -61,6 +61,22 @@ class TestForwardOutcome(unittest.TestCase):
         # 回測模擬器在持有期未滿時一律設限，前瞻對帳不行
         self.assertEqual(g.simulate(arrays, 9, 0, fw.RULE, len(c))[0], "censored")
 
+    def test_e2_trail15_and_dual_ma60_bear_exit_work_without_lookahead(self):
+        # 訊號日 i=0 -> entry_i=1 (open=100)。先漲至 180 (+80%)，第 4 日收 150 (回落 16.7% >= 15%) -> 第 5 日開盤出場。
+        c = np.array([100.0, 110.0, 145.0, 180.0, 150.0, 148.0, 140.0])
+        b = bars(c)
+        arrays, close = g.market_arrays(b), b.c.to_numpy()
+        got = fw.forward_outcome(arrays, close, 0, 0, rule=fw.E2_RULE, trail=fw.E2_TRAIL)
+        self.assertEqual((got["status"], got["reason"], got["exit_i"]), ("closed", "trail_exit", 5))
+        open5 = float(b.o.iloc[5, 0])
+        buy1 = float(b.o.iloc[1, 0]) * 1.001
+        self.assertAlmostEqual(got["net"], 100 * (open5 * .999 / buy1 - 1 - .006), places=9)
+
+        # 若第 2 日收盤即觸發雙破季線 (bear_exit[2]=True)，應於第 3 日開盤提早以 bear_exit 清倉
+        bear = np.array([False, False, True, False, False, False, False])
+        got_bear = fw.forward_outcome(arrays, close, 0, 0, rule=fw.E2_RULE, bear_exit=bear, trail=fw.E2_TRAIL)
+        self.assertEqual((got_bear["status"], got_bear["reason"], got_bear["exit_i"]), ("closed", "bear_exit", 3))
+
 
 class TestRegistration(unittest.TestCase):
     def test_genuine_only_before_next_open_and_without_later_bars(self):

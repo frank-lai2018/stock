@@ -6,7 +6,9 @@
 - 引擎一（急跌右側底部）：等權科技指數距 60 日高點回檔 >= 10% 時，個股「右腳不破左腳＋收盤站上下降趨勢線且在頸線下」。
   當日大盤收漲列「買進」，收黑列「跳過」（第六輪：跳過優於改等收漲日）；跳過者照樣對帳，用來驗證跳過規則本身。
 - 引擎二（順勢 AI 硬體週線突破）：只在週四收盤後判斷，加權指數站上季線列「買進」，否則列「跳過」。
-- 對帳一律為訊號日隔日開盤買、±20% 停利停損、最長 60 個交易日，成本與跌停處理同回測。
+- 對帳一律為訊號日隔日開盤買，成本與跌停處理同回測：
+  - 引擎二（第十一輪收斂主力 `T_trail15`）：初始 −20% 硬停損、收盤自買進後高點回落 15% 隔日開盤移動停利、加權與等權科技雙破 60 日季線隔日開盤清倉（因季線下跳過之對照列不套用雙破季線清倉，以檢驗跳過規則）。
+  - 引擎一（觀察名單）：維持 ±20% 停利停損、最長 60 個交易日。
 - 只有「訊號日之後的行情尚未存在、且在隔個平日 09:00 前」登錄的列才算前瞻樣本（genuine）；其餘標為補登。
 
 研究用，不是投資建議；不下單、不發通知。
@@ -41,6 +43,8 @@ TZ = ZoneInfo("Asia/Taipei")
 BAR_START = "2024-06-01"      # W 底需 60 日新低＋兩腳 120 根＋右腳後 120 根，約 300 根即足夠
 SALES_START = "2023-01-01"    # 三個月營收年增需回看 15 個月
 RULE = g.EXITS["60d_20_20"]
+E2_RULE = (None, None, 0.20)
+E2_TRAIL = 0.15
 PULLBACK = -0.10
 
 META_COLS = ["signal_day", "recorded_at", "data_last_day", "genuine"]
@@ -202,37 +206,69 @@ def scan(asof=None, folder=FWD, now=None):
 
 # ---------- 對帳 ----------
 
-def forward_outcome(arrays, close, i, j, rule=RULE):
-    """與 g.simulate 相同的進出場與成本，但不因持有期未滿而設限：已觸發即結案，其餘回傳持有中帳面報酬。"""
+def forward_outcome(arrays, close, i, j, rule=RULE, *, bear_exit=None, trail=None):
+    """與回測相同的進出場與成本，但不因持有期未滿而設限：已觸發即結案，其餘回傳持有中帳面報酬。
+
+    預設 rule=RULE (60d, ±20%) 供引擎一與歷史基準使用；引擎二傳入 rule=E2_RULE, bear_exit, trail=0.15，
+    收盤觸發移動停利或大盤雙破季線清倉皆於隔一交易日開盤執行，遇跌停鎖死或停牌順延至首個可賣出開盤。
+    """
     o, h, l, enter, sell = arrays
     horizon, gain, loss = rule
     T = len(o)
-    first, due = i + 1, i + 1 + horizon
+    first = i + 1
+    due = (first + horizon) if horizon is not None else None
     if first >= T:
         return dict(status="pending")
     if not enter[first, j]:
         return dict(status="untradable", entry_i=first)
-    buy = o[first, j] * 1.001
+    buy_raw = o[first, j]
+    buy = buy_raw * 1.001
     stop = buy * (1 - loss) if loss else None
     target = buy * (1 + gain) if gain else None
-    delayed = False
-    for k in range(first if loss else due, T):
+    delayed_stop = False
+    delayed_bear = False
+    delayed_trail = False
+    peak = buy_raw
+    prev_trail_hit = False
+    start_k = first if (loss or bear_exit is not None or trail is not None) else due
+    for k in range(start_k, T):
+        bear_due = delayed_bear or (bear_exit is not None and k > first and bool(bear_exit[k - 1]))
+        trail_due = delayed_trail or prev_trail_hit
+        time_due = (due is not None) and (k >= due)
         if not sell[k, j]:
             if stop and l[k, j] <= stop:
-                delayed = True
+                delayed_stop = True
+            if bear_due:
+                delayed_bear = True
+            if trail_due:
+                delayed_trail = True
+            if trail is not None:
+                ck = close[k, j]
+                if ck > peak:
+                    peak = ck
+                prev_trail_hit = bool(ck <= peak * (1.0 - trail))
             continue
         op = o[k, j]
-        if delayed or k >= due:
-            price, reason = op, "delayed_stop" if delayed else "time"
-        elif op <= stop:
+        if delayed_stop or time_due:
+            price, reason = op, "delayed_stop" if delayed_stop else "time"
+        elif bear_due:
+            price, reason = op, "bear_exit"
+        elif trail_due:
+            price, reason = op, "trail_exit"
+        elif stop and op <= stop:
             price, reason = op, "gap_stop"
-        elif op >= target:
+        elif target and op >= target:
             price, reason = op, "gap_target"
-        elif l[k, j] <= stop:
+        elif stop and l[k, j] <= stop:
             price, reason = stop, "stop"
-        elif h[k, j] >= target:
+        elif target and h[k, j] >= target:
             price, reason = target, "target"
         else:
+            if trail is not None:
+                ck = close[k, j]
+                if ck > peak:
+                    peak = ck
+                prev_trail_hit = bool(ck <= peak * (1.0 - trail))
             continue
         return dict(status="closed", entry_i=first, buy=buy, exit_i=k, reason=reason,
                     net=100 * (price * .999 / buy - 1 - .006))
@@ -241,13 +277,22 @@ def forward_outcome(arrays, close, i, j, rule=RULE):
                 mark=100 * (close[last, j] * .999 / buy - 1 - .006))
 
 
+def dual_below_ma60(b, s, twse=None):
+    """回傳無前視的「加權與等權科技同日收在各自 60 日季線下」布林陣列；加權指數尚未更新之日期不誤觸發。"""
+    tw_s = twse if twse is not None else rg.load_twse()
+    mt = rg.market_regime_table(b, s, tw_s)
+    valid_tw = (b.c.index <= tw_s.index.max()) if len(tw_s) else np.zeros(len(b.c), dtype=bool)
+    return (~mt.tw_above60 & ~mt.eq_above60).to_numpy() & valid_tw
+
+
 def evaluate(folder=FWD):
     if not LOG.exists():
         return None
-    b, _ = data.load("new", cache=folder / "neck")
+    b, s = data.load("new", cache=folder / "neck")
     log = pd.read_csv(LOG, dtype={"stock": str, "signal_day": str})
     arrays = g.market_arrays(b)
     close = b.c.ffill().to_numpy()
+    bear_arr = dual_below_ma60(b, s)
     dates, ids = b.c.index, b.c.columns
     res = []
     for r in log.itertuples(index=False):
@@ -255,7 +300,15 @@ def evaluate(folder=FWD):
         if day not in dates or r.stock not in ids:
             res.append(dict(status="no_data"))
             continue
-        res.append(forward_outcome(arrays, close, dates.get_loc(day), ids.get_loc(r.stock)))
+        di, sj = dates.get_loc(day), ids.get_loc(r.stock)
+        if r.engine == "E2":
+            res.append(forward_outcome(
+                arrays, close, di, sj, rule=E2_RULE,
+                bear_exit=bear_arr if r.action == "buy" else None,
+                trail=E2_TRAIL,
+            ))
+        else:
+            res.append(forward_outcome(arrays, close, di, sj))
     res = pd.DataFrame(res, columns=["status", "entry_i", "buy", "exit_i", "reason", "net", "held", "mark"])
     res = res.rename(columns={"reason": "exit_reason"})          # 與登錄時的跳過原因 reason 區隔
     to_day = lambda x: dates[int(x)].date().isoformat() if pd.notna(x) else ""
@@ -288,7 +341,8 @@ def summary(ev):
 ACTION = {"buy": "列入", "skip": "跳過"}
 STATUS = {"pending": "待隔日開盤", "open": "持有中", "closed": "已出場", "untradable": "隔日無法成交", "no_data": "無資料"}
 EXIT = {"target": "停利", "stop": "停損", "gap_target": "跳空停利", "gap_stop": "跳空停損",
-        "delayed_stop": "跌停鎖死後停損", "time": "持有期滿"}
+        "delayed_stop": "跌停鎖死後停損", "time": "持有期滿",
+        "trail_exit": "高點回落15%停利", "bear_exit": "雙破季線清倉"}
 ENGINE = {"E1": "引擎一 右側底部", "E2": "引擎二 AI 週線突破"}
 E1_TEXT = {"on": "**開啟**（回檔逾一成且大盤收漲）", "paused_down_day": "暫停（回檔逾一成但大盤收黑，當日訊號跳過）",
            "off_no_pullback": "關閉（大盤未回檔逾一成）"}
@@ -332,7 +386,7 @@ def write_latest(mrow, today, ev):
                 shape = "核心／受惠種子股" if r.seed else "題材成分股"
             lines.append(f"| {ENGINE[r.engine]} | {r.name} {r.stock} | {act} | {r.close:,.2f} | {shape} | "
                          f"{fmt(r.yoy3, 0, True, '%')} | {fmt(r.f5_lots, 0, True, ' 張')} | {yes(r.fm20) if r.engine == 'E1' else '—'} |")
-    lines += ["", "## 對帳（隔日開盤買、±20% 停利停損、最長 60 日，含成本）", ""]
+    lines += ["", "## 對帳（隔日開盤買；引擎二採雙破季線清倉＋高點回落 15% 停利＋−20% 停損，引擎一維持 ±20%／60 日，含成本）", ""]
     if ev is None or ev.empty:
         lines.append("尚無紀錄。")
     else:
@@ -348,8 +402,8 @@ def write_latest(mrow, today, ev):
             st = STATUS.get(r.status, r.status) + (f"（{EXIT.get(r.exit_reason, r.exit_reason)}）" if r.status == "closed" else "")
             lines.append(f"| {r.signal_day} | {r.engine} | {r.name} {r.stock} | {ACTION[r.action]} | {st} | "
                          f"{r.entry_day or '—'} | {r.exit_day or '—'} | {fmt(ret, 2, True, '%')} |")
-    lines += ["", "第七輪帳戶模擬顯示引擎一的訊號在有限資金下表現不佳，目前只作觀察名單，「列入」不代表建議配置資金。", "",
-              "「跳過」的訊號照樣對帳，用來檢驗跳過規則；只有前瞻樣本才拿來評估規則。價格為還原價，日後除權息可能使價位數字與登錄時不同，但報酬不受影響。", ""]
+    lines += ["", "帳戶回測至第十一輪收斂：引擎二（AI 硬體週線突破）採用「雙破季線清倉＋高點回落 15% 移動停利＋−20% 硬停損」作為主力模擬追蹤；引擎一（右側底部）只作觀察名單，「列入」不代表建議配置資金。", "",
+              "「跳過」的訊號照樣對帳（引擎二因季線下跳過之對照列不套用雙破季線清倉，以檢驗跳過規則本身的效果）；只有前瞻樣本才拿來評估規則。價格為還原價，日後除權息可能使價位數字與登錄時不同，但報酬不受影響。", ""]
     LATEST.parent.mkdir(parents=True, exist_ok=True)
     LATEST.write_text("\n".join(lines), encoding="utf-8")
 

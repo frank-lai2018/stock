@@ -1,4 +1,4 @@
-"""CLI for the two Round 7 screeners. Refresh only when explicitly requested."""
+"""CLI for the Round 11 screeners (E2 upgraded to T_trail15). Refresh only when requested."""
 import argparse
 import contextlib
 import json
