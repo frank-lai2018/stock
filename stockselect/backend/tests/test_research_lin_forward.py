@@ -148,5 +148,20 @@ class TestEngineOne(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
 
+class TestRefreshConnection(unittest.TestCase):
+    def test_nightly_dsn_overrides_env_file(self):
+        from unittest.mock import patch
+        from app import db
+        seen = []
+        with TemporaryDirectory() as folder, patch.object(db, "DATABASE_URL", "original"), \
+                patch.object(g, "extract", side_effect=lambda *a: seen.append(db.DATABASE_URL)), \
+                patch.object(fw.data, "prepare_bars"), patch.object(fw.data, "prepare_chips"):
+            env = Path(folder) / ".env"
+            env.write_text("", encoding="utf-8")
+            fw.refresh(env_file=env, folder=Path(folder), dsn="postgresql://nightly")
+            fw.refresh(folder=Path(folder))
+        self.assertEqual(seen, ["postgresql://nightly", "postgresql://nightly"])
+
+
 if __name__ == "__main__":
     unittest.main()

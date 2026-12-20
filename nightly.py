@@ -54,6 +54,10 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   decision   refresh 成功後保存今日決策中心候選、結算到期觀察，累積分數校準資料。
   line       完整夜間更新完成後，分別推播型態突破、強哥圖卡研究版＋趨勢持有60日日報。
              必要工作失敗改發更新告警；歷史補跑、單一工作與休市不發正常日報。
+  lin_forward LINE 通知之後跑 stockselect/backend/research_lin_forward.py daily（強哥雙策略第十一輪，約 1 分鐘）：
+               唯讀重建 .local/lin_forward 快取（/lin-screener 網頁讀這份）、登錄當日名單、對帳 15% 移動停利／
+               雙破季線清倉，寫 research/lin_forward/。daily 失敗就略過（不用不完整行情登錄 append-only 紀錄）。
+               研究用，不發 LINE；手動補跑：python nightly.py --only lin_forward
 
 防重複：quarterly / dividend 是 FinMind 逐檔的重工作，用狀態檔 nightly_state.json 記錄
         「本季/本週已完成」，跨夜自動不重跑（daily / revenue 便宜則照排程窗口每晚跑）。
@@ -97,6 +101,7 @@ RENKO = os.path.join(BACKTEST_DIR, "renko_etl.py")            # 磚形圖狀態�
 WAVE_COST = os.path.join(BACKTEST_DIR, "wave_cost_etl.py")    # 全市場波段成本線（投信/外資 FIFO + 突破 VWAP）
 DECISION_CAPTURE = os.path.join(BACKTEST_DIR, "capture_daily_decisions.py")
 LINE_NOTIFY = os.path.join(BACKTEST_DIR, "notify_daily_decision.py")
+LIN_FORWARD = os.path.join(BACKTEST_DIR, "research_lin_forward.py")   # 強哥雙策略快取＋前瞻登錄對帳
 HOLDERS_RAW = r"H:\data\Holders"           # 集保週快照封存（往後自建歷史）
 
 
@@ -122,7 +127,8 @@ def save_state(state):
 JOBS = ["backfill", "daily", "broker_inbox", "market_activity", "main_cost", "broker_rankings",
         "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
-        "renko", "wave_cost", "backtest", "walkforward"]   # --only / --skip 可指定的工作名
+        "renko", "wave_cost", "backtest", "walkforward", "lin_forward"]   # --only / --skip 可指定的工作名
+POST_NOTIFY = ("main_cost", "broker_rankings", "lin_forward")   # 決策與 LINE 通知之後才跑，不拖延日報
 BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
 
 HEAVY_DAY = {"capreduction": 6, "dividend": 6}   # 6=週日（季報已改走 opendata，不再是重工作）
@@ -320,6 +326,7 @@ def plan_jobs(d, state, only, skip=()):
     jobs.append(("walkforward", "週日滾動驗證（重工作；成功後本週略過）", run, {"label": wl}))
     jobs.append(("main_cost", "決策與通知後更新候選、自選及追蹤股的主力成本", only in (None, "main_cost"), {}))
     jobs.append(("broker_rankings", "決策與通知後更新候選與自選股當日 Top15 分點（隔日沖／官股檢查）", only in (None, "broker_rankings"), {}))
+    jobs.append(("lin_forward", "決策與通知後更新強哥雙策略快取、前瞻登錄與對帳（daily 失敗則略過）", only in (None, "lin_forward"), {}))
 
     if skip:            # --skip 最後統一蓋掉，語意單純：不管排程怎麼判，指定的就是不跑
         jobs = [(j, "--skip 指定略過" if j in skip else why, run and j not in skip, e)
@@ -413,6 +420,8 @@ def build_cmd(job, d, dsn, extra):
         return [sys.executable, os.path.join(HERE, "fetch_broker_rankings.py"), "--candidates", "--save-db", "--dsn", dsn]
     if job == "broker_inbox":
         return [sys.executable, os.path.join(HERE, "import_broker_flow.py"), "--scan-inbox", "--dsn", dsn]
+    if job == "lin_forward":
+        return [sys.executable, LIN_FORWARD, "daily", "--dsn", dsn]   # cwd=BACKTEST_DIR：快取路徑相對於後端
     di = d.isoformat()
     if job == "market_activity":
         return [sys.executable, os.path.join(HERE, "update_market_activity.py"), "--end", di, "--dsn", dsn]
@@ -453,6 +462,11 @@ def build_cmd(job, d, dsn, extra):
         return [backend_python if os.path.isfile(backend_python) else sys.executable,
                 WALK_FORWARD, "--walk-forward-only", "--dsn", dsn]
     raise ValueError(job)
+
+
+def lin_forward_ready(results):
+    """強哥前瞻紀錄是 append-only：當晚 daily 有跑卻失敗時，行情可能不完整，不可拿來登錄。"""
+    return all(ok for job, ok in results if job == "daily")
 
 
 def clean_dsn(dsn):
@@ -548,7 +562,7 @@ def main():
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     if skip - set(JOBS):
         raise SystemExit(f"--skip 有無效工作名：{sorted(skip - set(JOBS))}；可選：{JOBS}")
-    if args.only in ("main_cost", "broker_rankings", "broker_inbox"):
+    if args.only in (*POST_NOTIFY, "broker_inbox"):
         args.skip_refresh = True
     notify = not (args.only or args.skip_refresh or args.skip_line or skip & {"daily", "quarterly", "revenue"})
 
@@ -582,7 +596,7 @@ def main():
         print("\n開始執行：")
         results = []
         for job, extra in to_run:
-            if job in ("main_cost", "broker_rankings"):
+            if job in POST_NOTIFY:
                 continue  # 需要當日決策掃描，並避免延遲原本的 LINE 通知
             print(f"\n----- {job} -----")
             try:
@@ -631,6 +645,18 @@ def main():
                 print("候選股 Top15 分點更新失敗", type(exc).__name__)
                 rc = 1
             results.append(("broker_rankings", rc == 0))
+
+        if any(job == "lin_forward" for job, _ in to_run):
+            print("\n----- lin_forward -----")
+            if not lin_forward_ready(results):
+                print("    daily 失敗，略過強哥雙策略：不用不完整的行情登錄前瞻紀錄（明晚或手動 --only lin_forward 補）")
+            else:
+                try:
+                    rc = run_cmd(build_cmd("lin_forward", d, args.dsn, {}), cwd=BACKTEST_DIR)
+                except Exception as exc:
+                    print("強哥雙策略更新失敗", type(exc).__name__)
+                    rc = 1
+                results.append(("lin_forward", rc == 0))
 
         print("\n=== nightly 完成 ===")
         for job, ok in results:

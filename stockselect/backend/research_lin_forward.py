@@ -14,6 +14,7 @@
 研究用，不是投資建議；不下單、不發通知。
 
     python research_lin_forward.py daily --env-file <backend/.env>   # 更新資料、登錄當日名單、對帳
+    （每晚 nightly.py 的 lin_forward 工作會自動以 daily --dsn 執行，平常不用手動跑）
     python research_lin_forward.py scan [--asof YYYY-MM-DD]           # 只用現有快取登錄與對帳
     python research_lin_forward.py evaluate                           # 只對帳
 """
@@ -66,13 +67,14 @@ def queries():
     }
 
 
-def refresh(env_file=None, folder=FWD):
-    """自資料庫抽出近期行情與營收（唯讀），重建前瞻快取與籌碼矩陣。"""
-    if env_file:
-        from dotenv import load_dotenv
+def refresh(env_file=None, folder=FWD, dsn=None):
+    """自資料庫抽出近期行情與營收（唯讀），重建前瞻快取與籌碼矩陣。dsn（nightly 傳入）優先於 env_file。"""
+    if env_file or dsn:
         from app import db
-        load_dotenv(env_file, override=False)
-        db.DATABASE_URL = os.environ.get("DATABASE_URL", "")   # app.db 在 import 時已複製設定，需同步
+        if env_file:
+            from dotenv import load_dotenv
+            load_dotenv(env_file, override=False)
+        db.DATABASE_URL = dsn or os.environ.get("DATABASE_URL", "")   # app.db 在 import 時已複製設定，需同步
     g.extract(folder, queries())
     cache = folder / "neck"
     data.prepare_bars(sources=[("new", folder)], cache=cache, sector_dir=folder)
@@ -412,12 +414,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="強哥雙引擎研究規則前瞻追蹤（研究用）")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("daily", "refresh"):
-        sub.add_parser(name).add_argument("--env-file", help="含 DATABASE_URL 的 .env 路徑")
+        p = sub.add_parser(name)
+        p.add_argument("--env-file", help="含 DATABASE_URL 的 .env 路徑")
+        p.add_argument("--dsn", help="PostgreSQL 連線字串（nightly 傳入；優先於 --env-file）")
     sub.add_parser("scan").add_argument("--asof", help="補登用；預設為快取最後一個交易日")
     sub.add_parser("evaluate")
     args = ap.parse_args(argv)
     if args.cmd in ("daily", "refresh"):
-        refresh(args.env_file)
+        refresh(args.env_file, dsn=args.dsn)
     if args.cmd in ("daily", "scan"):
         mrow, today = scan(getattr(args, "asof", None))
         write_latest(mrow, today, evaluate())

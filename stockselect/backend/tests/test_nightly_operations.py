@@ -25,6 +25,22 @@ class NightlyOperationsTest(unittest.TestCase):
         self.assertFalse(should_run(date(2026,10,25),{"walkforward":"2026W43"}))
         self.assertTrue(should_run(date(2026,10,27),only="walkforward"))
 
+    def test_lin_forward_runs_every_night_after_notification(self):
+        plan={job[0]:job[2] for job in nightly.plan_jobs(date(2026,12,21),{},None)}
+        self.assertTrue(plan["lin_forward"])
+        self.assertIn("lin_forward",nightly.POST_NOTIFY)
+        self.assertFalse(next(job[2] for job in nightly.plan_jobs(date(2026,12,21),{},"etfhold") if job[0]=="lin_forward"))
+        self.assertFalse(next(job[2] for job in nightly.plan_jobs(date(2026,12,21),{},None,{"lin_forward"}) if job[0]=="lin_forward"))
+        command=nightly.build_cmd("lin_forward",date(2026,12,21),"test-dsn",{})
+        self.assertEqual(Path(command[1]).name,"research_lin_forward.py")
+        self.assertEqual(command[2],"daily")
+        self.assertEqual(command[command.index("--dsn")+1],"test-dsn")
+
+    def test_lin_forward_skips_after_failed_daily_update(self):
+        self.assertTrue(nightly.lin_forward_ready([("daily",True),("theme",False)]))
+        self.assertTrue(nightly.lin_forward_ready([]))  # --only lin_forward 手動補跑
+        self.assertFalse(nightly.lin_forward_ready([("backfill",True),("daily",False)]))
+
     def test_temporary_market_closure_does_not_report_a_missing_daily_run(self):
         self.assertEqual(pipeline_health.expected_day(datetime(2026,10,24,15),date(2026,10,22)),date(2026,10,22))
 
