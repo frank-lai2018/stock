@@ -110,12 +110,13 @@ test('summarizeWatchlistControls counts active filters and hidden column toggles
 test('navConfig builds accurate group counts, descriptions, and active group matching', () => {
   assert.equal(DIRECT_NAV_LINKS.length, 2)
   const groupsNoLin = buildNavGroups({ hasLinStreams: false })
-  assert.deepEqual(groupsNoLin.map((g) => countGroupItems(g)), [3, 11, 4])
+  assert.deepEqual(groupsNoLin.map((g) => countGroupItems(g)), [3, 12, 4])
 
   const groupsWithLin = buildNavGroups({ hasLinStreams: true })
-  assert.deepEqual(groupsWithLin.map((g) => countGroupItems(g)), [4, 11, 4])
+  assert.deepEqual(groupsWithLin.map((g) => countGroupItems(g)), [4, 12, 4])
   assert.equal(findActiveGroupKey(groupsWithLin, '/themes'), 'market')
   assert.equal(findActiveGroupKey(groupsWithLin, '/screener'), 'screen')
+  assert.equal(findActiveGroupKey(groupsWithLin, '/lin-screener'), 'screen')
   assert.equal(findActiveGroupKey(groupsWithLin, '/portfolio'), 'trade')
   assert.equal(findActiveGroupKey(groupsWithLin, '/'), null)
 
@@ -133,6 +134,7 @@ const PHASE2_SFC_FILES = [
   '../src/App.vue',
   '../src/components/FilterPanel.vue',
   '../src/views/ScreenerView.vue',
+  '../src/views/LinScreenerView.vue',
   '../src/views/ThemeView.vue',
   '../src/views/UsThemeView.vue',
   '../src/views/TradeReviewView.vue',

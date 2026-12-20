@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({ baseURL: '/api', withCredentials: true })
+export const getLinScreener = (asof) => api.get('/lin-screener', { params: { asof }, timeout: 120000 }).then(r => r.data)
 export const getBrokerFlowStatus = () => api.get('/broker-flow/status').then(r => r.data)
 export const importBrokerFlowCSV = (body) => api.post('/broker-flow/import', body).then(r => r.data)
 export const scanBrokerInbox = () => api.post('/broker-flow/scan-inbox', {}, { timeout: 60000 }).then(r => r.data)

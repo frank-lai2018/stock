@@ -9,6 +9,7 @@ const router = createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/login', name: 'login', component: () => import('../views/LoginView.vue'), meta: { guestOnly: true } },
     { path: '/lin-streams', name: 'lin-streams', component: () => import('../views/LinStreamsView.vue') },
+    { path: '/lin-screener', name: 'lin-screener', component: () => import('../views/LinScreenerView.vue') },
     { path: '/daily-decision', name: 'daily-decision', component: () => import('../views/DailyDecisionView.vue') },
     { path: '/screener', name: 'screener', component: () => import('../views/ScreenerView.vue') },
     { path: '/themes', name: 'themes', component: () => import('../views/ThemeView.vue') },

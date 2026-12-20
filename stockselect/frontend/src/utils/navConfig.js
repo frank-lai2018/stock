@@ -40,6 +40,7 @@ export function buildNavGroups({ hasLinStreams = false } = {}) {
           title: '條件選股',
           items: [
             { path: '/screener', icon: '🎛️', label: '多因子選股器', desc: '動能、財報、估值、籌碼與磚形圖自訂篩選' },
+            { path: '/lin-screener', icon: '🔎', label: '強哥雙策略', desc: '右側底部觀察、AI 硬體週線突破與訊號匯出' },
             { path: '/growth', icon: '📈', label: '財報成長', desc: '月營收與季度 EPS 成長動能排行' },
             { path: '/patterns', icon: '🕯️', label: '型態選股', desc: '單日與多日陰陽線 K 棒型態掃描' },
           ],

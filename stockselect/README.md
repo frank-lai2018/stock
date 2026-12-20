@@ -24,6 +24,10 @@
 .\.venv\Scripts\python.exe research_lin_streams.py scan 2026-12-02 2026-12-07 2026-12-08 --output .local/stream-study.csv
 ```
 
+### 強哥雙策略選股工具
+
+「選股與型態 → 強哥雙策略」（`/lin-screener`）提供第七輪固定規則的右側底部觀察與 AI 硬體週線突破，支援歷史日期、最近週四、符合／跳過原因、個股連結與 CSV 匯出。API 為 `/api/lin-screener`，CLI 為 `backend/lin_screen.py`。資料更新及操作詳見[使用說明](backend/LIN_SCREEN.md)。
+
 ## 1. 目標
 
 把「散在各表的台股資料」變成一套**可互動選股**的網頁工具：

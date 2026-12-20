@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:8000',   // dev 期把 /api 轉到 FastAPI
+      '/api': process.env.STOCKSELECT_API_PROXY || 'http://localhost:8000',
     },
   },
 })

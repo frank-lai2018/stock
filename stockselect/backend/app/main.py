@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import CORS_ORIGINS
-from .routers import lin_streams
+from .routers import lin_streams, lin_screener
 from .routers import broker_flow
 from .routers import active_etf, agent, auth, decision, drawings, drill, market, patterns, portfolio, screen, stock, themes, watchlist, weekly, strategy_lab
 
@@ -22,6 +22,7 @@ app.include_router(active_etf.router)
 app.include_router(agent.router)
 app.include_router(strategy_lab.router)
 app.include_router(lin_streams.router)
+app.include_router(lin_screener.router)
 app.include_router(decision.router)
 app.include_router(broker_flow.router)
 app.include_router(drawings.router)
