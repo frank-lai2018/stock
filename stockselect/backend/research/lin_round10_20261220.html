@@ -1,0 +1,468 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>強哥研究第十輪｜AI 突破策略的大盤空頭避險</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#193537;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1060px;margin:auto;padding:42px 5% 72px;background:#fff;border-top:7px solid #126363}
+h1,h2{line-height:1.4;letter-spacing:-.02em}h1{font-size:clamp(25px,3.8vw,35px)}h2{font-size:23px;margin:38px 0 10px}
+strong,a{color:#005e61}p{margin:12px 0}section{margin:22px 0}label{display:inline-block;margin:5px 6px 10px 0;padding:6px 12px;background:#e8f1ef;border-radius:5px;cursor:pointer}
+input{position:absolute;opacity:0}input:checked+label{background:#085758;color:white}input:focus-visible+label{outline:3px solid #d89b2d}
+.panel{display:none}.scroll,.panel{overflow-x:auto;margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 11px;text-align:right;border-bottom:1px solid #dae3e1}th:first-child,td:first-child{text-align:left}
+thead{background:#edf3f2;color:#395859}tr:hover{background:#f6f9f9}.panel td{min-width:110px}
+.bar{background:linear-gradient(to right,var(--c) var(--w),transparent var(--w));padding:1px 4px;font-weight:600}
+.gain{--c:#b9e1d6}.loss{--c:#f5d7c1}
+code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92em}
+@media print{body{background:white}main{padding:0}tr,section{break-inside:avoid}label{display:none}table{font-size:11px}}
+#p0:checked~.view0{display:block}#p1:checked~.view1{display:block}#p2:checked~.view2{display:block}#p3:checked~.view3{display:block}</style><main><h1>強哥選股第十輪｜雙指數確認空頭即撤退，顯著拉高報酬並壓低回檔</h1>
+<p>2026 年 12 月 20 日 · 行情截至 12 月 18 日 · 研究用模擬帳戶</p>
+<p><strong>8 個空頭避險方案中有 3 個通過<a href="lin_round10/design.md">事先寫下的全部四項判準</a>，是第八輪建立配對帳戶基準以來首次過關。</strong> 在單用原九大 AI 硬體題材突破（E2，持股上限 10 檔、共用 200 組候選排序）之上，效果最好的是**「加權指數與等權科技指數雙破 60 日季線，隔日開盤清倉」（<code>X_dual60</code>）**：2017–26 年化由基準的 <strong>16.37% 升至 19.26%</strong>（配對年化差中位數 <strong>+2.87 個百分點</strong>，200 組排序有 199 組勝出），最大回檔由 <strong>−28.52% 收斂至 −24.79%</strong>（改善 4.11 個百分點，比 0050 的 −33.96% 淺 9.16 個百分點），夏普值由 0.90 升至 <strong>1.10</strong>（高於 0050 的 1.04）。</p>
+<p>更嚴謹的低換手版本**「加權破季線且等權科技回檔滿一成清倉」（<code>X_dd10</code>）<strong>與進場端</strong>「加權與等權科技同步站上季線才買」（<code>E_eq60</code>）**也雙雙通過判準（2017–26 年化分別為 <strong>18.92%</strong> 與 <strong>17.74%</strong>）。相反地，只看慢速均線的「站上年線才買」（<code>E_ma240</code>）與「季線走揚才買」（<code>E_ma60_up</code>）因錯失空翻多第一波主升段，全段配對年化反而大減 3.96 與 4.47 個百分點；「單看加權一破季線就全砍」（<code>X_ma60</code>）則因多頭中段洗盤過多而原地踏步（−0.08 個百分點）。<strong>關鍵不在單一指數均線，而在「加權＋等權科技雙重確認全面轉空」。</strong> 本輪尚未改動正式選股工具。</p>
+<section aria-label="分期帳戶比較"><h2>各時期的報酬、回檔與夏普值互動比較</h2><p>切換期間檢視進場禁買與轉空清倉方案的表現（色帶滿格為 50%，🟢 標示通過全部四項事先判準）。</p><input type="radio" name="period" id="p0" checked><label for="p0">2017-26</label><input type="radio" name="period" id="p1" ><label for="p1">2024-26</label><input type="radio" name="period" id="p2" ><label for="p2">2017-23</label><input type="radio" name="period" id="p3" ><label for="p3">2012-16</label><div class="panel view0"><table><thead><tr><th>2017-26</th><th>年化報酬</th><th>最大回檔</th><th>配對年化差</th><th>夏普值</th></tr></thead><tbody><tr><th scope="row">0050 含息對照</th><td><div class="bar gain" style="--w:42.581%">21.29%</div></td><td><div class="bar loss" style="--w:67.914%">-33.96%</div></td><td>—</td><td>1.04</td></tr><tr><th scope="row">原九大硬體基準（加權 > 季線買）</th><td><div class="bar gain" style="--w:32.750%">16.37%</div></td><td><div class="bar loss" style="--w:57.044%">-28.52%</div></td><td>—</td><td>0.90</td></tr><tr><th scope="row">🟢 雙破季線清倉（X_dual60）</th><td><div class="bar gain" style="--w:38.514%">19.26%</div></td><td><div class="bar loss" style="--w:49.589%">-24.79%</div></td><td>+2.87%</td><td>1.10</td></tr><tr><th scope="row">🟢 破季線＋科技跌一成清倉（X_dd10）</th><td><div class="bar gain" style="--w:37.835%">18.92%</div></td><td><div class="bar loss" style="--w:50.779%">-25.39%</div></td><td>+2.31%</td><td>1.06</td></tr><tr><th scope="row">🟢 雙指數站上季線才買（E_eq60）</th><td><div class="bar gain" style="--w:35.475%">17.74%</div></td><td><div class="bar loss" style="--w:52.283%">-26.14%</div></td><td>+1.25%</td><td>0.98</td></tr><tr><th scope="row">加權單破季線清倉（X_ma60）</th><td><div class="bar gain" style="--w:32.690%">16.34%</div></td><td><div class="bar loss" style="--w:50.425%">-25.21%</div></td><td>-0.08%</td><td>0.99</td></tr><tr><th scope="row">加權連 2 日破季線清倉（X_ma60_2d）</th><td><div class="bar gain" style="--w:29.933%">14.97%</div></td><td><div class="bar loss" style="--w:44.749%">-22.37%</div></td><td>-1.51%</td><td>0.90</td></tr><tr><th scope="row">電子股廣度過半才買（E_breadth50）</th><td><div class="bar gain" style="--w:31.488%">15.74%</div></td><td><div class="bar loss" style="--w:60.326%">-30.16%</div></td><td>-0.83%</td><td>0.90</td></tr><tr><th scope="row">站上 240 日年線才買（E_ma240）</th><td><div class="bar gain" style="--w:25.398%">12.70%</div></td><td><div class="bar loss" style="--w:54.779%">-27.39%</div></td><td>-3.96%</td><td>0.76</td></tr><tr><th scope="row">60 日季線走揚才買（E_ma60_up）</th><td><div class="bar gain" style="--w:24.266%">12.13%</div></td><td><div class="bar loss" style="--w:55.938%">-27.97%</div></td><td>-4.47%</td><td>0.74</td></tr></tbody></table></div><div class="panel view1"><table><thead><tr><th>2024-26</th><th>年化報酬</th><th>最大回檔</th><th>配對年化差</th><th>夏普值</th></tr></thead><tbody><tr><th scope="row">0050 含息對照</th><td><div class="bar gain" style="--w:84.467%">42.23%</div></td><td><div class="bar loss" style="--w:55.021%">-27.51%</div></td><td>—</td><td>1.41</td></tr><tr><th scope="row">原九大硬體基準（加權 > 季線買）</th><td><div class="bar gain" style="--w:55.556%">27.78%</div></td><td><div class="bar loss" style="--w:50.746%">-25.37%</div></td><td>—</td><td>1.14</td></tr><tr><th scope="row">🟢 雙破季線清倉（X_dual60）</th><td><div class="bar gain" style="--w:73.482%">36.74%</div></td><td><div class="bar loss" style="--w:41.281%">-20.64%</div></td><td>+8.91%</td><td>1.48</td></tr><tr><th scope="row">🟢 破季線＋科技跌一成清倉（X_dd10）</th><td><div class="bar gain" style="--w:67.188%">33.59%</div></td><td><div class="bar loss" style="--w:41.255%">-20.63%</div></td><td>+6.00%</td><td>1.38</td></tr><tr><th scope="row">🟢 雙指數站上季線才買（E_eq60）</th><td><div class="bar gain" style="--w:59.542%">29.77%</div></td><td><div class="bar loss" style="--w:46.720%">-23.36%</div></td><td>+2.10%</td><td>1.24</td></tr><tr><th scope="row">加權單破季線清倉（X_ma60）</th><td><div class="bar gain" style="--w:59.842%">29.92%</div></td><td><div class="bar loss" style="--w:39.693%">-19.85%</div></td><td>+2.43%</td><td>1.30</td></tr><tr><th scope="row">加權連 2 日破季線清倉（X_ma60_2d）</th><td><div class="bar gain" style="--w:68.004%">34.00%</div></td><td><div class="bar loss" style="--w:36.515%">-18.26%</div></td><td>+5.44%</td><td>1.40</td></tr><tr><th scope="row">電子股廣度過半才買（E_breadth50）</th><td><div class="bar gain" style="--w:47.557%">23.78%</div></td><td><div class="bar loss" style="--w:59.935%">-29.97%</div></td><td>-4.13%</td><td>1.06</td></tr><tr><th scope="row">站上 240 日年線才買（E_ma240）</th><td><div class="bar gain" style="--w:36.031%">18.02%</div></td><td><div class="bar loss" style="--w:50.952%">-25.48%</div></td><td>-9.86%</td><td>0.82</td></tr><tr><th scope="row">60 日季線走揚才買（E_ma60_up）</th><td><div class="bar gain" style="--w:36.864%">18.43%</div></td><td><div class="bar loss" style="--w:55.938%">-27.97%</div></td><td>-9.05%</td><td>0.83</td></tr></tbody></table></div><div class="panel view2"><table><thead><tr><th>2017-23</th><th>年化報酬</th><th>最大回檔</th><th>配對年化差</th><th>夏普值</th></tr></thead><tbody><tr><th scope="row">0050 含息對照</th><td><div class="bar gain" style="--w:26.715%">13.36%</div></td><td><div class="bar loss" style="--w:67.914%">-33.96%</div></td><td>—</td><td>0.84</td></tr><tr><th scope="row">原九大硬體基準（加權 > 季線買）</th><td><div class="bar gain" style="--w:23.852%">11.93%</div></td><td><div class="bar loss" style="--w:56.495%">-28.25%</div></td><td>—</td><td>0.78</td></tr><tr><th scope="row">🟢 雙破季線清倉（X_dual60）</th><td><div class="bar gain" style="--w:25.335%">12.67%</div></td><td><div class="bar loss" style="--w:48.843%">-24.42%</div></td><td>+0.68%</td><td>0.90</td></tr><tr><th scope="row">🟢 破季線＋科技跌一成清倉（X_dd10）</th><td><div class="bar gain" style="--w:25.958%">12.98%</div></td><td><div class="bar loss" style="--w:50.473%">-25.24%</div></td><td>+1.00%</td><td>0.89</td></tr><tr><th scope="row">🟢 雙指數站上季線才買（E_eq60）</th><td><div class="bar gain" style="--w:25.417%">12.71%</div></td><td><div class="bar loss" style="--w:51.923%">-25.96%</div></td><td>+0.81%</td><td>0.84</td></tr><tr><th scope="row">加權單破季線清倉（X_ma60）</th><td><div class="bar gain" style="--w:21.995%">11.00%</div></td><td><div class="bar loss" style="--w:50.425%">-25.21%</div></td><td>-0.97%</td><td>0.82</td></tr><tr><th scope="row">加權連 2 日破季線清倉（X_ma60_2d）</th><td><div class="bar gain" style="--w:15.919%">7.96%</div></td><td><div class="bar loss" style="--w:44.577%">-22.29%</div></td><td>-4.01%</td><td>0.61</td></tr><tr><th scope="row">電子股廣度過半才買（E_breadth50）</th><td><div class="bar gain" style="--w:24.759%">12.38%</div></td><td><div class="bar loss" style="--w:52.122%">-26.06%</div></td><td>+0.47%</td><td>0.82</td></tr><tr><th scope="row">站上 240 日年線才買（E_ma240）</th><td><div class="bar gain" style="--w:20.559%">10.28%</div></td><td><div class="bar loss" style="--w:50.961%">-25.48%</div></td><td>-1.69%</td><td>0.74</td></tr><tr><th scope="row">60 日季線走揚才買（E_ma60_up）</th><td><div class="bar gain" style="--w:18.532%">9.27%</div></td><td><div class="bar loss" style="--w:41.801%">-20.90%</div></td><td>-2.62%</td><td>0.69</td></tr></tbody></table></div><div class="panel view3"><table><thead><tr><th>2012-16</th><th>年化報酬</th><th>最大回檔</th><th>配對年化差</th><th>夏普值</th></tr></thead><tbody><tr><th scope="row">0050 含息對照</th><td><div class="bar gain" style="--w:20.661%">10.33%</div></td><td><div class="bar loss" style="--w:41.924%">-20.96%</div></td><td>—</td><td>0.77</td></tr><tr><th scope="row">原九大硬體基準（加權 > 季線買）</th><td><div class="bar gain" style="--w:21.200%">10.60%</div></td><td><div class="bar loss" style="--w:28.477%">-14.24%</div></td><td>—</td><td>0.84</td></tr><tr><th scope="row">🟢 雙破季線清倉（X_dual60）</th><td><div class="bar gain" style="--w:18.895%">9.45%</div></td><td><div class="bar loss" style="--w:30.782%">-15.39%</div></td><td>-1.33%</td><td>0.84</td></tr><tr><th scope="row">🟢 破季線＋科技跌一成清倉（X_dd10）</th><td><div class="bar gain" style="--w:17.396%">8.70%</div></td><td><div class="bar loss" style="--w:29.067%">-14.53%</div></td><td>-1.90%</td><td>0.74</td></tr><tr><th scope="row">🟢 雙指數站上季線才買（E_eq60）</th><td><div class="bar gain" style="--w:18.878%">9.44%</div></td><td><div class="bar loss" style="--w:26.399%">-13.20%</div></td><td>-1.19%</td><td>0.82</td></tr><tr><th scope="row">加權單破季線清倉（X_ma60）</th><td><div class="bar gain" style="--w:9.382%">4.69%</div></td><td><div class="bar loss" style="--w:30.306%">-15.15%</div></td><td>-5.99%</td><td>0.51</td></tr><tr><th scope="row">加權連 2 日破季線清倉（X_ma60_2d）</th><td><div class="bar gain" style="--w:12.998%">6.50%</div></td><td><div class="bar loss" style="--w:27.611%">-13.81%</div></td><td>-4.08%</td><td>0.66</td></tr><tr><th scope="row">電子股廣度過半才買（E_breadth50）</th><td><div class="bar gain" style="--w:20.432%">10.22%</div></td><td><div class="bar loss" style="--w:28.226%">-14.11%</div></td><td>-0.42%</td><td>0.84</td></tr><tr><th scope="row">站上 240 日年線才買（E_ma240）</th><td><div class="bar gain" style="--w:19.726%">9.86%</div></td><td><div class="bar loss" style="--w:28.477%">-14.24%</div></td><td>-0.74%</td><td>0.85</td></tr><tr><th scope="row">60 日季線走揚才買（E_ma60_up）</th><td><div class="bar gain" style="--w:15.073%">7.54%</div></td><td><div class="bar loss" style="--w:25.385%">-12.69%</div></td><td>-3.09%</td><td>0.71</td></tr></tbody></table></div></section><h2>兩條獨立的空頭避險研究線</h2>
+<p>基準 <code>core</code> 為第九輪同一套原九大 AI 硬體週線突破：週四收盤加權指數站上 60 日季線（<code>tw_above60</code>）時隔日開盤進場，停利停損各 20%、最長 60 個交易日。本輪分成兩條獨立研究線，共用第九輪同組候選同分亂數（基準逐日權益與第九輪完全一致）：</p>
+<ul>
+<li><strong>研究線 A：嚴格空頭禁買（只過濾新倉，既有持股出場不變）</strong>
+<ul>
+<li><strong><code>E_ma60_up</code> 季線走揚</strong>：加權站上 60 日季線，且季線高於 20 個交易日前。</li>
+<li><strong><code>E_ma240</code> 站上年線</strong>：加權同時站上 60 日季線與 240 日年線。</li>
+<li><strong><code>E_eq60</code> 等權科技同步站上季線</strong>：加權與等權科技指數同時站上各自 60 日季線（排除權值股獨撐、多數電子股已走空的拉積背離盤）。</li>
+<li><strong><code>E_breadth50</code> 過半電子股站上季線</strong>：加權站上季線，且達 20 日均額 2,000 萬的電子科技股逾 50% 收在自身 60 日均線之上。</li>
+</ul>
+</li>
+<li><strong>研究線 B：大盤轉空提早出場（進場維持原 <code>tw_above60</code>，持倉遇空頭訊號清倉）</strong>。持股期間任一交易日收盤觸發條件，隔日開盤按市價賣出（含單邊 0.1% 滑價與來回 0.6% 稅費；遇跌停鎖死順延至首個可賣出開盤）：
+<ul>
+<li><strong><code>X_ma60</code> 加權破季線出場</strong>：加權收盤跌破 60 日季線。</li>
+<li><strong><code>X_ma60_2d</code> 加權連 2 日破季線出場</strong>：加權連續 2 個交易日收在 60 日季線下。</li>
+<li><strong><code>X_dual60</code> 加權與等權科技雙破季線出場</strong>：加權與等權科技指數同日收在各自 60 日季線下。</li>
+<li><strong><code>X_dd10</code> 加權破季線且科技回檔滿一成出場</strong>：加權收在 60 日季線下，且等權科技指數距 60 日高點回檔至少 10%。</li>
+</ul>
+</li>
+</ul>
+<p>依事先判準，各方案須同時滿足：<strong>2017–26 配對年化差中位數 &gt; 0、2017–26 最大回檔差中位數 ≥ 0（回檔不加深），且 2017–23、2024–26 兩段配對年化差中位數皆 ≥ 0</strong>。兩條研究線不事後拼合參數。</p>
+<h2>持股上限 10 檔的帳戶比較</h2>
+<p>前四欄為各期年化報酬中位數；「最大回檔」、「夏普」、「平均持股」與配對差皆為 2017–26 中位數。「勝出比例」為 200 組排序中 2017–26 年化勝過基準的比例。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">夏普</th>
+<th style="text-align:right">平均持股</th>
+<th style="text-align:right">全段配對差</th>
+<th style="text-align:right">勝出比例</th>
+<th style="text-align:center">判準</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0050 含息</td>
+<td style="text-align:right">10.33%</td>
+<td style="text-align:right">13.36%</td>
+<td style="text-align:right">42.23%</td>
+<td style="text-align:right">21.29%</td>
+<td style="text-align:right">−33.96%</td>
+<td style="text-align:right">1.04</td>
+<td style="text-align:right">100.0%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:center">—</td>
+</tr>
+<tr>
+<td><code>core</code> 原九大硬體基準</td>
+<td style="text-align:right">10.60%</td>
+<td style="text-align:right">11.93%</td>
+<td style="text-align:right">27.78%</td>
+<td style="text-align:right">16.37%</td>
+<td style="text-align:right">−28.52%</td>
+<td style="text-align:right">0.90</td>
+<td style="text-align:right">55.9%</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:center">基準</td>
+</tr>
+<tr>
+<td><strong><code>E_eq60</code> 雙指數站上季線才買</strong></td>
+<td style="text-align:right">9.44%</td>
+<td style="text-align:right"><strong>12.71%</strong></td>
+<td style="text-align:right"><strong>29.77%</strong></td>
+<td style="text-align:right"><strong>17.74%</strong></td>
+<td style="text-align:right"><strong>−26.14%</strong></td>
+<td style="text-align:right"><strong>0.98</strong></td>
+<td style="text-align:right">53.5%</td>
+<td style="text-align:right"><strong>+1.25%</strong></td>
+<td style="text-align:right"><strong>81.5%</strong></td>
+<td style="text-align:center"><strong>通過</strong></td>
+</tr>
+<tr>
+<td><code>E_breadth50</code> 廣度過半才買</td>
+<td style="text-align:right">10.22%</td>
+<td style="text-align:right">12.38%</td>
+<td style="text-align:right">23.78%</td>
+<td style="text-align:right">15.74%</td>
+<td style="text-align:right">−30.16%</td>
+<td style="text-align:right">0.90</td>
+<td style="text-align:right">52.5%</td>
+<td style="text-align:right">−0.83%</td>
+<td style="text-align:right">28.0%</td>
+<td style="text-align:center">未過</td>
+</tr>
+<tr>
+<td><code>E_ma240</code> 站上年線才買</td>
+<td style="text-align:right">9.86%</td>
+<td style="text-align:right">10.28%</td>
+<td style="text-align:right">18.02%</td>
+<td style="text-align:right">12.70%</td>
+<td style="text-align:right">−27.39%</td>
+<td style="text-align:right">0.76</td>
+<td style="text-align:right">47.7%</td>
+<td style="text-align:right">−3.96%</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:center">未過</td>
+</tr>
+<tr>
+<td><code>E_ma60_up</code> 季線走揚才買</td>
+<td style="text-align:right">7.54%</td>
+<td style="text-align:right">9.27%</td>
+<td style="text-align:right">18.43%</td>
+<td style="text-align:right">12.13%</td>
+<td style="text-align:right">−27.97%</td>
+<td style="text-align:right">0.74</td>
+<td style="text-align:right">47.6%</td>
+<td style="text-align:right">−4.47%</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:center">未過</td>
+</tr>
+<tr>
+<td><strong><code>X_dual60</code> 雙破季線清倉</strong></td>
+<td style="text-align:right">9.45%</td>
+<td style="text-align:right"><strong>12.67%</strong></td>
+<td style="text-align:right"><strong>36.74%</strong></td>
+<td style="text-align:right"><strong>19.26%</strong></td>
+<td style="text-align:right"><strong>−24.79%</strong></td>
+<td style="text-align:right"><strong>1.10</strong></td>
+<td style="text-align:right"><strong>46.5%</strong></td>
+<td style="text-align:right"><strong>+2.87%</strong></td>
+<td style="text-align:right"><strong>99.5%</strong></td>
+<td style="text-align:center"><strong>通過</strong></td>
+</tr>
+<tr>
+<td><strong><code>X_dd10</code> 破季線＋科技跌一成清倉</strong></td>
+<td style="text-align:right">8.70%</td>
+<td style="text-align:right"><strong>12.98%</strong></td>
+<td style="text-align:right"><strong>33.59%</strong></td>
+<td style="text-align:right"><strong>18.92%</strong></td>
+<td style="text-align:right"><strong>−25.39%</strong></td>
+<td style="text-align:right"><strong>1.06</strong></td>
+<td style="text-align:right"><strong>50.8%</strong></td>
+<td style="text-align:right"><strong>+2.31%</strong></td>
+<td style="text-align:right"><strong>99.5%</strong></td>
+<td style="text-align:center"><strong>通過</strong></td>
+</tr>
+<tr>
+<td><code>X_ma60</code> 加權破季線即清倉</td>
+<td style="text-align:right">4.69%</td>
+<td style="text-align:right">11.00%</td>
+<td style="text-align:right">29.92%</td>
+<td style="text-align:right">16.34%</td>
+<td style="text-align:right">−25.21%</td>
+<td style="text-align:right">0.99</td>
+<td style="text-align:right">42.2%</td>
+<td style="text-align:right">−0.08%</td>
+<td style="text-align:right">47.5%</td>
+<td style="text-align:center">未過</td>
+</tr>
+<tr>
+<td><code>X_ma60_2d</code> 連 2 日破季線清倉</td>
+<td style="text-align:right">6.50%</td>
+<td style="text-align:right">7.96%</td>
+<td style="text-align:right">34.00%</td>
+<td style="text-align:right">14.97%</td>
+<td style="text-align:right">−22.37%</td>
+<td style="text-align:right">0.90</td>
+<td style="text-align:right">44.0%</td>
+<td style="text-align:right">−1.51%</td>
+<td style="text-align:right">12.5%</td>
+<td style="text-align:center">未過</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>重要風險揭露（2012–16 盤整期代價）</strong>：三個通過判準的方案在 2017–23 與 2024–26 兩段皆正成長，但在 2012–16 低波動箱型震盪期，年化皆低於基準 1.19 至 1.90 個百分點。原因是在窄幅盤整年，指數跌破季線後常迅速拉回，提早出場會付出摩擦成本；到了 2017–26 波動放大、單邊空頭與 V 轉劇烈的環境，空頭撤退的保護效益遠大於洗盤成本。此外，本輪歷史資料已參與前九輪研究，仍需未來前瞻樣本驗證。</p>
+<h2>空頭減虧與多頭保留：逐年報酬拆解</h2>
+<p>表內為 2017–2026 各曆年總報酬中位數（2026 年截至 12 月 18 日）。2018、2022、2026 為基準策略的三個虧損年度。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>年度</th>
+<th style="text-align:right">0050 含息</th>
+<th style="text-align:right"><code>core</code> 基準</th>
+<th style="text-align:right"><code>E_eq60</code> 雙站季線買</th>
+<th style="text-align:right"><code>E_ma240</code> 年線買</th>
+<th style="text-align:right"><code>X_ma60</code> 單破季線砍</th>
+<th style="text-align:right"><code>X_dual60</code> 雙破季線砍</th>
+<th style="text-align:right"><code>X_dd10</code> 破季線＋跌一成砍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2017</td>
+<td style="text-align:right">+18.14%</td>
+<td style="text-align:right">+35.98%</td>
+<td style="text-align:right">+35.98%</td>
+<td style="text-align:right">+24.95%</td>
+<td style="text-align:right">+18.88%</td>
+<td style="text-align:right">+25.82%</td>
+<td style="text-align:right"><strong>+35.98%</strong></td>
+</tr>
+<tr>
+<td><strong>2018（空頭）</strong></td>
+<td style="text-align:right">−4.94%</td>
+<td style="text-align:right"><strong>−22.10%</strong></td>
+<td style="text-align:right"><strong>−16.63%</strong></td>
+<td style="text-align:right">−22.10%</td>
+<td style="text-align:right">−10.92%</td>
+<td style="text-align:right"><strong>−15.74%</strong></td>
+<td style="text-align:right"><strong>−20.77%</strong></td>
+</tr>
+<tr>
+<td>2019</td>
+<td style="text-align:right">+33.52%</td>
+<td style="text-align:right">+29.33%</td>
+<td style="text-align:right">+26.69%</td>
+<td style="text-align:right">+17.05%</td>
+<td style="text-align:right">+16.02%</td>
+<td style="text-align:right">+26.63%</td>
+<td style="text-align:right">+27.44%</td>
+</tr>
+<tr>
+<td>2020（含疫情急跌）</td>
+<td style="text-align:right">+31.14%</td>
+<td style="text-align:right">+3.21%</td>
+<td style="text-align:right">+4.90%</td>
+<td style="text-align:right">+7.48%</td>
+<td style="text-align:right">+6.92%</td>
+<td style="text-align:right"><strong>+6.93%</strong></td>
+<td style="text-align:right"><strong>+5.44%</strong></td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align:right">+21.92%</td>
+<td style="text-align:right">+25.13%</td>
+<td style="text-align:right">+21.87%</td>
+<td style="text-align:right">+25.32%</td>
+<td style="text-align:right">+28.48%</td>
+<td style="text-align:right">+25.77%</td>
+<td style="text-align:right">+23.24%</td>
+</tr>
+<tr>
+<td><strong>2022（空頭）</strong></td>
+<td style="text-align:right">−21.37%</td>
+<td style="text-align:right"><strong>−24.64%</strong></td>
+<td style="text-align:right"><strong>−23.75%</strong></td>
+<td style="text-align:right">−11.35%</td>
+<td style="text-align:right">−23.46%</td>
+<td style="text-align:right"><strong>−20.87%</strong></td>
+<td style="text-align:right"><strong>−21.26%</strong></td>
+</tr>
+<tr>
+<td>2023（空翻多）</td>
+<td style="text-align:right">+27.52%</td>
+<td style="text-align:right">+65.91%</td>
+<td style="text-align:right"><strong>+65.91%</strong></td>
+<td style="text-align:right">+45.23%</td>
+<td style="text-align:right">+62.26%</td>
+<td style="text-align:right">+61.99%</td>
+<td style="text-align:right"><strong>+67.04%</strong></td>
+</tr>
+<tr>
+<td>2024（含 8 月股災）</td>
+<td style="text-align:right">+48.64%</td>
+<td style="text-align:right">+36.83%</td>
+<td style="text-align:right">+29.73%</td>
+<td style="text-align:right">+36.83%</td>
+<td style="text-align:right">+16.70%</td>
+<td style="text-align:right"><strong>+44.00%</strong></td>
+<td style="text-align:right"><strong>+46.95%</strong></td>
+</tr>
+<tr>
+<td>2025（含 4 月急跌）</td>
+<td style="text-align:right">+36.87%</td>
+<td style="text-align:right">+62.49%</td>
+<td style="text-align:right"><strong>+66.35%</strong></td>
+<td style="text-align:right">+29.74%</td>
+<td style="text-align:right">+68.39%</td>
+<td style="text-align:right"><strong>+68.39%</strong></td>
+<td style="text-align:right"><strong>+63.05%</strong></td>
+</tr>
+<tr>
+<td><strong>2026（下半年轉空）</strong></td>
+<td style="text-align:right">+39.98%</td>
+<td style="text-align:right"><strong>−6.42%</strong></td>
+<td style="text-align:right"><strong>+1.42%</strong></td>
+<td style="text-align:right">−6.52%</td>
+<td style="text-align:right">+10.78%</td>
+<td style="text-align:right"><strong>+3.67%</strong></td>
+<td style="text-align:right"><strong>−1.50%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>這張逐年表清楚解釋了三件事：</p>
+<ol>
+<li>
+<p><strong>為什麼「多頭末端買進後轉空撤退」（<code>X_dual60</code>、<code>X_dd10</code>）效果最強？</strong>
+基準策略在 2018、2022 與 2026 下半年出現大額虧損，往往不是因為「空頭底部還在買」，而是<strong>在多頭高檔（加權仍在季線上）買滿 10 檔後，大盤急轉直下進入空頭，舊規則卻一路抱到個股跌滿 −20% 停損</strong>。加上雙指數轉空清倉後：</p>
+<ul>
+<li><strong>直接砍斷股災長尾虧損</strong>：2020/01/31 疫情崩盤前夕（每筆少虧 5.99 個百分點）、2024/07/29 八月股災前夕（<code>X_dual60</code> 出場均損 −6.34%，原規則抱到 −16.70%，<strong>每筆少虧 10.36 個百分點</strong>；<code>X_dd10</code> 於 7/30 出場少虧 6.10 個百分點）、2026/11/02 科技股急殺初期（出場 −13.10% 對原規則 −22.17%，<strong>每筆少虧 9.08 個百分點</strong>）。</li>
+<li><strong>釋出卡死的空位與資金，接回下一波真主流</strong>：原規則在修正段常有未達 −20% 停損的弱勢股卡住位置長達 60 日；轉空清倉把資金收回現金（<code>X_dual60</code> 全段平均持股水位降至 46.5%），一旦大盤重新站回季線（如 2024 年 9 月、2025 年 5 月），帳戶立刻有滿手現金與 10 個空位買進新一批突破領頭羊，使 2024 與 2025 兩年報酬反較基準高出 7.17 與 5.90 個百分點。</li>
+</ul>
+</li>
+<li>
+<p><strong>為什麼「年線以上才買（<code>E_ma240</code>）」與「季線走揚才買（<code>E_ma60_up</code>）」嚴重落後？</strong>
+慢速均線有明顯的時間落後：2018 年多翻空初期年線仍在上方（<code>E_ma240</code> 當年照虧 −22.10%）；但當空頭結束、大盤 V 轉剛站回季線時（如 2023 年初與 2025 年 5 月），加權指數仍在 240 日年線下方、60 日季線也因扣抵高值尚未翻揚。逐筆明細顯示，<code>E_ma240</code> 在 2024–26 擋掉的 58 筆完整交易<strong>勝率高達 93.1%、平均每筆 +16.79%</strong>（2025 全年報酬從 +62.49% 腰斬至 +29.74%）；<code>E_ma60_up</code> 擋掉的 88 筆勝率亦達 83.0%、平均 +13.29%。用慢速均線擋空頭，代價是把空翻多最肥的第一波起漲點全部擋掉。</p>
+</li>
+<li>
+<p><strong>為什麼必須「加權＋等權科技」雙指數確認？</strong>
+單看加權跌破季線就清倉（<code>X_ma60</code>），在 2017–26 有高達 <strong>47.0%</strong> 的成交部位被大盤出場截斷，2017、2019、2024 多頭中段的短暫破線反覆把強勢股洗掉。加上等權科技指數雙重確認後，<code>X_dual60</code> 的大盤出場比例降至 <strong>33.1%</strong>，<code>X_dd10</code> 更降至 <strong>18.7%</strong>——權值股單獨震盪時不動如山，只有當權值與整體電子股同步破線（「買什麼都會跌」的全面轉空）才果斷退場。同理，進場端 <code>E_eq60</code> 擋掉了 2017–26 共 28 個「加權在季線上、等權科技已在季線下」的背離訊號日（該批被擋訊號日的日等權報酬為 <strong>−0.66%</strong>，其中 2017–23 為 <strong>−3.47%</strong>），也成功讓 2026 年由 −6.42% 轉為 +1.42%。</p>
+</li>
+</ol>
+<h2>逐筆候選影響與出場結構（2017–26）</h2>
+<p>逐筆統計涵蓋 2017–26 期內可完整觀察 60 日視窗的 1,273 筆原九大硬體突破候選。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案／子集</th>
+<th style="text-align:right">筆數（訊號日）</th>
+<th style="text-align:right">勝率</th>
+<th style="text-align:right">單筆均報酬</th>
+<th style="text-align:right">日等權均報酬</th>
+<th style="text-align:right">大盤清倉筆數</th>
+<th style="text-align:right">個股停損筆數</th>
+<th style="text-align:right">個股停利筆數</th>
+<th style="text-align:right">期滿出場筆數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core</code> 基準全部</td>
+<td style="text-align:right">1,273（253 日）</td>
+<td style="text-align:right">60.9%</td>
+<td style="text-align:right">+4.54%</td>
+<td style="text-align:right">+4.08%</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">301</td>
+<td style="text-align:right">659</td>
+<td style="text-align:right">313</td>
+</tr>
+<tr>
+<td><code>E_eq60</code> 保留／擋下</td>
+<td style="text-align:right">1,175（225 日）／98（28 日）</td>
+<td style="text-align:right">60.7%／63.3%</td>
+<td style="text-align:right">+4.50%／+5.02%</td>
+<td style="text-align:right"><strong>+4.66%／−0.66%</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">273／28</td>
+<td style="text-align:right">600／59</td>
+<td style="text-align:right">302／11</td>
+</tr>
+<tr>
+<td><code>E_ma240</code> 保留／擋下</td>
+<td style="text-align:right">1,117（226 日）／156（27 日）</td>
+<td style="text-align:right">59.1%／73.7%</td>
+<td style="text-align:right">+3.92%／<strong>+8.97%</strong></td>
+<td style="text-align:right">+3.55%／<strong>+8.50%</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">284／17</td>
+<td style="text-align:right">572／87</td>
+<td style="text-align:right">261／52</td>
+</tr>
+<tr>
+<td><code>E_ma60_up</code> 保留／擋下</td>
+<td style="text-align:right">1,056（216 日）／217（37 日）</td>
+<td style="text-align:right">58.5%／72.4%</td>
+<td style="text-align:right">+3.70%／<strong>+8.61%</strong></td>
+<td style="text-align:right">+3.68%／<strong>+6.39%</strong></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">273／28</td>
+<td style="text-align:right">529／130</td>
+<td style="text-align:right">254／59</td>
+</tr>
+<tr>
+<td><code>X_dual60</code> 雙破季線清倉</td>
+<td style="text-align:right">1,273（253 日）</td>
+<td style="text-align:right">57.1%</td>
+<td style="text-align:right">+4.45%</td>
+<td style="text-align:right">+3.76%</td>
+<td style="text-align:right"><strong>381</strong></td>
+<td style="text-align:right"><strong>165</strong></td>
+<td style="text-align:right">574</td>
+<td style="text-align:right">153</td>
+</tr>
+<tr>
+<td><code>X_dd10</code> 破季線＋跌一成</td>
+<td style="text-align:right">1,273（253 日）</td>
+<td style="text-align:right">58.7%</td>
+<td style="text-align:right"><strong>+4.72%</strong></td>
+<td style="text-align:right"><strong>+4.27%</strong></td>
+<td style="text-align:right"><strong>225</strong></td>
+<td style="text-align:right"><strong>189</strong></td>
+<td style="text-align:right">629</td>
+<td style="text-align:right">230</td>
+</tr>
+<tr>
+<td><code>X_ma60</code> 加權單破季線</td>
+<td style="text-align:right">1,273（253 日）</td>
+<td style="text-align:right">55.4%</td>
+<td style="text-align:right">+4.07%</td>
+<td style="text-align:right">+3.40%</td>
+<td style="text-align:right"><strong>497</strong></td>
+<td style="text-align:right"><strong>143</strong></td>
+<td style="text-align:right">524</td>
+<td style="text-align:right">109</td>
+</tr>
+</tbody>
+</table></div>
+<p>注：<code>E_eq60</code> 被擋下的 98 筆看似單筆平均 +5.02%，但高度集中在少數多頭反彈大日，若先求同日平均再將 28 個訊號日等權，日均報酬實為 <strong>−0.66%</strong>（保留的 225 日則由 +4.08% 升至 <strong>+4.66%</strong>），這也是帳戶在 10 檔上限下年化提升 1.25 個百分點的原因。<code>X_dd10</code> 則把吃滿 −20% 個股停損的筆數從 301 筆砍到 189 筆，單筆與日等權均報酬同步超越基準。</p>
+<h2>研究定位與下一步建議</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>空頭避險規則</th>
+<th style="text-align:right">2017–26 年化／回檔</th>
+<th>目前研究定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>X_dual60</code> 加權與等權科技雙破季線清倉</strong></td>
+<td style="text-align:right"><strong>19.26%／−24.79%</strong></td>
+<td>🟢 <strong>首選風控候選</strong>（報酬最高、回檔最淺、夏普 1.10）</td>
+</tr>
+<tr>
+<td><strong><code>X_dd10</code> 加權破季線＋科技回檔滿一成清倉</strong></td>
+<td style="text-align:right"><strong>18.92%／−25.39%</strong></td>
+<td>🟢 <strong>低換手穩健候選</strong>（僅 18.7% 部位觸發清倉，2017–23 最強）</td>
+</tr>
+<tr>
+<td><strong><code>E_eq60</code> 加權與等權科技雙站上季線才買</strong></td>
+<td style="text-align:right"><strong>17.74%／−26.14%</strong></td>
+<td>🟢 <strong>有效進場濾網</strong>（擋掉權值獨撐背離盤）</td>
+</tr>
+<tr>
+<td><code>X_ma60</code> / <code>X_ma60_2d</code> / <code>E_breadth50</code></td>
+<td style="text-align:right">14.97%～16.34%</td>
+<td>🔴 不採用（洗盤過多或近三年退步）</td>
+</tr>
+<tr>
+<td><code>E_ma240</code> / <code>E_ma60_up</code></td>
+<td style="text-align:right">12.13%～12.70%</td>
+<td>🔴 不採用（嚴重錯失空翻多第一波主升段）</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><strong>是否套入正式選股工具與前瞻追蹤</strong>：依事先不拼合原則，本輪兩條線獨立呈現。若下一輪（第十一輪）要做收斂驗證，最自然的一步是單獨檢驗 <strong><code>E_eq60</code> 進場 ＋ <code>X_dual60</code>（或 <code>X_dd10</code>）出場</strong> 的單一成對組合是否比單用出場更穩，以及在已有大盤轉空清倉保護下，能否**放寬 +20% 固定停利上限（改用移動停利）**去追上 0050 的 21.29% 年化。</li>
+<li><strong>重算指令</strong>：在 <code>stockselect/backend</code> 執行 <code>python -X utf8 research_lin_round10.py</code>，再執行 <code>python -X utf8 research_lin_round10_html.py</code>。</li>
+</ol>
+<p><a href="lin_round10/design.md">事先研究設計</a> · <a href="lin_round10/accounts.csv">帳戶明細</a> · <a href="lin_round10/verdict.csv">判準結果</a> · <a href="lin_round10/annual.csv">逐年結果</a> · <a href="lin_round10/trades.csv">逐筆診斷</a> · <a href="lin_round10/paired.csv">配對結果</a> · <a href="lin_round10/benchmark.csv">0050 基準</a></p>
+</main></html>
