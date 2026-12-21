@@ -380,7 +380,8 @@ def write_latest(mrow, today, ev):
         lines += ["| 引擎 | 股票 | 動作 | 收盤 | 左腳→右腳／頸線（距頸線） | 三月營收年增 | 外資五日 | 20 日融資減＋外資買 |",
                   "|---|---|---|---:|---|---:|---:|---|"]
         for r in today.itertuples(index=False):
-            act = ACTION[r.action] + (f"（{r.reason}）" if r.reason else "")
+            reason = r.reason if isinstance(r.reason, str) else ""      # blank reasons read back from CSV as NaN
+            act = ACTION[r.action] + (f"（{reason}）" if reason else "")
             if r.engine == "E1":
                 act += "" if r.action == "skip" else ("・穩健版亦符合" if r.robust_ok else "・穩健版不符")
                 shape = f"{r.L1:,.2f}→{r.L2:,.2f}／{r.neck:,.2f}（{fmt(r.to_neck_pct, 1, True, '%')}）"

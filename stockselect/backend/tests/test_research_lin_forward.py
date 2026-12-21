@@ -148,6 +148,26 @@ class TestEngineOne(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
 
+class TestLatestReport(unittest.TestCase):
+    def test_blank_reason_read_back_as_nan_is_not_printed(self):
+        from unittest.mock import patch
+        mrow = dict(signal_day="2026-12-21", recorded_at="2026-12-21T21:46:54+08:00", genuine=True, mkt_dd_pct=-25.2,
+                    eq_chg_pct=2.7, eq_low10_day="2026-12-15", eq_age2_up=True, tw_above60=False, tw=39520.69,
+                    twse_last="2026-12-21", m_dd60_pct=-26.4, engine1="on", engine2="not_thursday")
+        today = pd.DataFrame([dict(engine="E1", stock="2308", name="台達電", action="buy", reason=np.nan, robust_ok=True,
+                                   L1=864.0, L2=870.0, neck=1305.0, to_neck_pct=-14.9, close=1110.0, yoy3=29.0,
+                                   f5_lots=5391.0, fm20=True, seed=False),
+                              dict(engine="E1", stock="2327", name="國巨", action="skip", reason="大盤收黑", robust_ok=True,
+                                   L1=288.5, L2=301.0, neck=416.0, to_neck_pct=-14.7, close=355.0, yoy3=49.0,
+                                   f5_lots=9880.0, fm20=True, seed=False)])
+        with TemporaryDirectory() as folder, patch.object(fw, "LATEST", Path(folder) / "latest.md"):
+            fw.write_latest(mrow, today, None)
+            text = fw.LATEST.read_text(encoding="utf-8")
+        self.assertNotIn("nan", text)
+        self.assertIn("| 列入・穩健版亦符合 |", text)
+        self.assertIn("跳過（大盤收黑）", text)
+
+
 class TestRefreshConnection(unittest.TestCase):
     def test_nightly_dsn_overrides_env_file(self):
         from unittest.mock import patch
