@@ -1,0 +1,8 @@
+﻿variant,title,week_passed,day_passed,all_gain_pos,adopt
+P_ctrl,進場前控盤排序,False,False,False,False
+F_ctrl,進場前控盤過濾,False,False,True,False
+E_mid3,三日未守半汰弱,False,False,True,False
+E_weak5,五日破半量弱汰弱,False,False,True,False
+S_only2,只做二次發動,False,False,False,False
+S_reclaim,連兩收破＋二次買回,False,False,False,False
+S_mid3_re,三日未守半＋二次買回,False,False,True,False

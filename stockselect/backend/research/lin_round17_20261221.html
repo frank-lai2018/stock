@@ -1,0 +1,434 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究第十七輪｜試單、回測加碼與 K 棒停損</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#173347;font:16px/1.8 'Microsoft JhengHei',sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:clamp(16px,5vw,62px);border-top:7px solid #126961}
+h1{line-height:1.35;margin:0;letter-spacing:.02em;font-size:clamp(25px,4vw,39px)}
+h1+p,a{color:#09675f}h1+p+p{background:#e8f4f1;padding:18px 22px;border-left:4px solid #126961}
+h2{margin:2em 0 .5em;border-top:1px solid #c4d3d7;padding-top:1em;font-size:1.28em}
+div{overflow:auto}table{border-collapse:collapse;width:100%;font:14px/1.6 'Microsoft JhengHei',sans-serif;
+font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:8px 11px;border-bottom:1px solid #e1eaee}
+th{background:#173347;color:white}td:first-child,th:first-child{text-align:left;position:sticky;left:0}
+td:first-child{background:white;font-weight:bold}tr:nth-child(even) td{background:#f4f8fa}
+td.pos{color:#006961}td.neg{color:#a23826}tbody tr:hover td{background:#fcf2d9}
+@media print{main{padding:0}body{font-size:12px}table{font-size:10px}td,th{padding:3px}h2{break-after:avoid}tr{break-inside:avoid}}
+
+aside{background:#f3f7f7;border-radius:10px;padding:18px}header{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+header b{margin-right:auto}select{padding:5px;background:white;color:#134c4f;border:1px solid #94b7b6;border-radius:5px}
+article{display:grid;grid-template-columns:minmax(100px,24%) 1fr 65px;align-items:center;gap:6px;font-size:14px;padding:3px}
+article i{position:relative;height:22px}article em,article b{position:absolute;top:3px;height:16px}
+article em{width:1px;background:#9fafba;top:-3px;height:28px}article strong{text-align:right;font-variant-numeric:tabular-nums}
+@media print{aside{display:none}}
+</style><main><h1>突破先買三成，等回測再加碼值得嗎？</h1>
+<p><strong>強哥研究第十七輪　｜　2012 年至 2026 年 12 月 18 日　｜　各方案 200 組排序</strong></p>
+<p>維持原有週線策略。2017 年以來，三段加碼搭配突破 K 低點停損，年化從 23.75% 降到 6.59%，最大回檔從 -24.32% 縮到 -10.42%。平均投入從 52.55% 降至 17.49%，大部分資金留在現金。單獨加入 K 棒停損，年化降到 18.91%，最大回檔反而加深至 -27.55%。</p>
+<aside><header><b>比較六種配置</b>
+    <select aria-label="訊號來源" id="pool"><option value="week">AI 週線</option><option value="day">電子股日線</option></select>
+    <select aria-label="期間" id="period"><option value="2017-26">2017-26</option><option value="2012-16">2012-16</option><option value="2017-23">2017-23</option><option value="2024-26">2024-26</option></select>
+    <select aria-label="指標" id="metric"><option value="1">年化報酬</option><option value="2">最大回檔</option><option value="3">平均投入</option></select></header>
+    <section aria-live="polite"></section><small>長條以零為起點，負數向左。各視圖按當頁數值調整刻度。</small>
+    <script>
+    const data={"week2012-16": [["一次到位", 8.95, -15.63, 41.55], ["只買三成", 2.79, -4.89, 13.07], ["三段加碼", 2.91, -6.38, 14.93], ["一次到位＋K 停損", 8.74, -14.19, 39.36], ["只買三成＋K 停損", 2.74, -4.48, 12.45], ["三段加碼＋K 停損", 3.08, -5.97, 14.63]], "day2012-16": [["一次到位", 3.31, -26.76, 63.59], ["只買三成", 1.14, -9.15, 20.08], ["三段加碼", 0.97, -8.81, 20.76], ["一次到位＋K 停損", -4.46, -37.49, 61.27], ["只買三成＋K 停損", -1.33, -13.6, 19.53], ["三段加碼＋K 停損", -1.52, -13.88, 20.0]], "week2017-23": [["一次到位", 16.87, -19.28, 49.77], ["只買三成", 5.25, -6.44, 15.98], ["三段加碼", 4.73, -7.83, 17.99], ["一次到位＋K 停損", 11.83, -22.86, 44.15], ["只買三成＋K 停損", 3.71, -8.1, 14.15], ["三段加碼＋K 停損", 3.12, -9.42, 15.4]], "day2017-23": [["一次到位", 11.24, -40.86, 68.97], ["只買三成", 4.22, -14.36, 22.25], ["三段加碼", 4.25, -15.4, 23.06], ["一次到位＋K 停損", 10.74, -43.76, 66.89], ["只買三成＋K 停損", 4.14, -16.02, 21.95], ["三段加碼＋K 停損", 3.98, -17.28, 22.68]], "week2024-26": [["一次到位", 41.53, -24.32, 59.08], ["只買三成", 12.83, -8.63, 19.5], ["三段加碼", 18.25, -9.16, 24.23], ["一次到位＋K 停損", 37.39, -27.47, 56.71], ["只買三成＋K 停損", 12.03, -9.61, 18.74], ["三段加碼＋K 停損", 15.17, -10.03, 22.49]], "day2024-26": [["一次到位", 42.82, -35.68, 74.85], ["只買三成", 15.08, -12.64, 25.33], ["三段加碼", 15.72, -12.44, 26.18], ["一次到位＋K 停損", 38.71, -36.67, 72.67], ["只買三成＋K 停損", 14.24, -13.14, 24.9], ["三段加碼＋K 停損", 14.57, -13.03, 25.64]], "week2017-26": [["一次到位", 23.75, -24.32, 52.55], ["只買三成", 7.45, -8.63, 17.02], ["三段加碼", 8.59, -9.16, 19.86], ["一次到位＋K 停損", 18.91, -27.55, 47.86], ["只買三成＋K 停損", 6.12, -9.79, 15.51], ["三段加碼＋K 停損", 6.59, -10.42, 17.49]], "day2017-26": [["一次到位", 19.45, -41.25, 70.71], ["只買三成", 7.36, -14.61, 23.16], ["三段加碼", 7.6, -15.44, 23.98], ["一次到位＋K 停損", 18.36, -44.08, 68.6], ["只買三成＋K 停損", 7.2, -16.25, 22.83], ["三段加碼＋K 停損", 7.17, -17.42, 23.56]]};
+    const get=id=>document.getElementById(id).value;
+    function plot() {
+      const rows=data[get('pool')+get('period')], k=Number(get('metric'));
+      const max=Math.max(...rows.map(r=>Math.abs(r[k])),1);
+      const side=k===2?98:rows.some(r=>r[k]<0)?50:2;
+      document.querySelector('aside section').innerHTML=rows.map(r=>{
+        const width=Math.abs(r[k])/max*(side===50?48:96);
+        const left=r[k]<0?side-width:side;
+        const color=r[k]<0?'#aa442b':'#147767';
+        return '<article><span>'+r[0]+'</span><i><em style="left:'+side+'%"></em><b style="left:'+left+'%;width:'+width+'%;background:'+color+'"></b></i><strong>'+r[k].toFixed(2)+'%</strong></article>';
+      }).join('');
+    }
+    document.querySelectorAll('aside select').forEach(el=>el.onchange=plot);
+    plot();
+    </script></aside><h2>01　週線策略的六種配置</h2>
+<p>每檔預算是進場前一日帳戶權益的一成。「三段加碼」用這筆預算的 30% 試單、30% 在縮量回測後買入、40% 在再度帶量突破後買入。沒有等到的部分保留現金。以下均為 2017–26 年各指標跨排序的中位數。</p>
+<div><table>
+<thead>
+<tr>
+<th>配置</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">夏普</th>
+<th style="text-align:right">平均投入</th>
+<th style="text-align:right">首筆</th>
+<th style="text-align:right">回測加碼</th>
+<th style="text-align:right">再突破加碼</th>
+<th style="text-align:right">停損</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一次到位</td>
+<td style="text-align:right">23.75%</td>
+<td style="text-align:right">-24.32%</td>
+<td style="text-align:right">1.17</td>
+<td style="text-align:right">52.55%</td>
+<td style="text-align:right">347.5</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>只買三成</td>
+<td style="text-align:right">7.45%</td>
+<td style="text-align:right">-8.63%</td>
+<td style="text-align:right">1.13</td>
+<td style="text-align:right">17.02%</td>
+<td style="text-align:right">350</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>三段加碼</td>
+<td style="text-align:right">8.59%</td>
+<td style="text-align:right">-9.16%</td>
+<td style="text-align:right">1.10</td>
+<td style="text-align:right">19.86%</td>
+<td style="text-align:right">350</td>
+<td style="text-align:right">59</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>一次到位＋K 停損</td>
+<td style="text-align:right">18.91%</td>
+<td style="text-align:right">-27.55%</td>
+<td style="text-align:right">0.99</td>
+<td style="text-align:right">47.86%</td>
+<td style="text-align:right">411</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">156</td>
+</tr>
+<tr>
+<td>只買三成＋K 停損</td>
+<td style="text-align:right">6.12%</td>
+<td style="text-align:right">-9.79%</td>
+<td style="text-align:right">0.95</td>
+<td style="text-align:right">15.51%</td>
+<td style="text-align:right">419</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">159</td>
+</tr>
+<tr>
+<td>三段加碼＋K 停損</td>
+<td style="text-align:right">6.59%</td>
+<td style="text-align:right">-10.42%</td>
+<td style="text-align:right">0.90</td>
+<td style="text-align:right">17.49%</td>
+<td style="text-align:right">419</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">159</td>
+</tr>
+</tbody>
+</table></div>
+<p>現行規則一次買足單檔預算，最多持有十檔。加入 K 停損的分批方案中，首筆有 419 次，等到回測加碼 60 次，能買滿最後四成只有 6 次。計數為各欄中位數，半筆是中間兩組取平均。期末未出的部位計入淨值，停損欄只計觸價與延後停損，未含大盤與移動停利出場。</p>
+<h2>02　分開衡量加碼和停損</h2>
+<p>下表每列用相同排序逐組相減後取中位數。四個期間列年化差，回檔差與勝出比例列 2017–26 全期。差額單位是百分點，回檔差為正代表跌幅較小。勝出比例指年化較高的排序占比。</p>
+<div><table>
+<thead>
+<tr>
+<th>前方案減後方案</th>
+<th style="text-align:right">2012-16</th>
+<th style="text-align:right">2017-23</th>
+<th style="text-align:right">2024-26</th>
+<th style="text-align:right">2017-26</th>
+<th style="text-align:right">回檔差</th>
+<th style="text-align:right">勝出比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>三段加碼＋K 停損 對 一次到位</td>
+<td style="text-align:right">-5.88</td>
+<td style="text-align:right">-13.82</td>
+<td style="text-align:right">-26.22</td>
+<td style="text-align:right">-17.22</td>
+<td style="text-align:right">+13.95</td>
+<td style="text-align:right">0%</td>
+</tr>
+<tr>
+<td>一次到位＋K 停損 對 一次到位</td>
+<td style="text-align:right">-0.16</td>
+<td style="text-align:right">-5.10</td>
+<td style="text-align:right">-3.69</td>
+<td style="text-align:right">-4.89</td>
+<td style="text-align:right">-3.33</td>
+<td style="text-align:right">0%</td>
+</tr>
+<tr>
+<td>三段加碼＋K 停損 對 三段加碼</td>
+<td style="text-align:right">+0.17</td>
+<td style="text-align:right">-1.65</td>
+<td style="text-align:right">-3.03</td>
+<td style="text-align:right">-2.10</td>
+<td style="text-align:right">-1.22</td>
+<td style="text-align:right">0%</td>
+</tr>
+<tr>
+<td>三段加碼 對 只買三成</td>
+<td style="text-align:right">+0.09</td>
+<td style="text-align:right">-0.50</td>
+<td style="text-align:right">+5.19</td>
+<td style="text-align:right">+1.11</td>
+<td style="text-align:right">-0.82</td>
+<td style="text-align:right">100%</td>
+</tr>
+<tr>
+<td>三段加碼＋K 停損 對 只買三成＋K 停損</td>
+<td style="text-align:right">+0.27</td>
+<td style="text-align:right">-0.63</td>
+<td style="text-align:right">+3.06</td>
+<td style="text-align:right">+0.40</td>
+<td style="text-align:right">-0.43</td>
+<td style="text-align:right">99%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>加碼的優勢集中在近期。</strong> 不加 K 停損時，分批比永遠只買三成的全期年化高，但 2017–23 落後。與一次到位比較，分批讓許多一路上漲、沒有回測的部位始終只有三成。</p>
+<p><strong>停損更近也可能增加帳戶回檔。</strong> 只更動停損的週線帳戶，停損次數由 3 增至 156。較快出場釋放了空位，後續持股及再進場機會也會改變。</p>
+<h2>03　控制資金投入後，分批還有優勢嗎？</h2>
+<p>以下是看到主結果後追加的週線對照。把單檔預算的 35% 在首次突破買入，此後不加碼。選擇 35% 是為了接近分批組實際投入比例，兩組風險仍有差距。</p>
+<div><table>
+<thead>
+<tr>
+<th>對照組</th>
+<th style="text-align:right">平均投入</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">分批年化差</th>
+<th style="text-align:right">分批勝出比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定 35%</td>
+<td style="text-align:right">19.74%</td>
+<td style="text-align:right">8.65%</td>
+<td style="text-align:right">-9.95%</td>
+<td style="text-align:right">-0.09</td>
+<td style="text-align:right">35.5%</td>
+</tr>
+<tr>
+<td>固定 35%＋K 停損</td>
+<td style="text-align:right">17.99%</td>
+<td style="text-align:right">7.08%</td>
+<td style="text-align:right">-11.27%</td>
+<td style="text-align:right">-0.56</td>
+<td style="text-align:right">9%</td>
+</tr>
+</tbody>
+</table></div>
+<p>不用 K 停損時，分批的平均投入 19.86%，固定 35% 的平均投入 19.74%，兩者年化相近。加入 K 停損後，分批年化低於同樣用 K 停損的固定 35% 組。沒有看到穩定的加碼優勢。</p>
+<h2>04　提前停損，少賠還是錯過反彈？</h2>
+<p>事後檢查兩種停損都能進場的全部候選，逐筆比較同一買價的最終淨報酬。只看 K 停損提早至少一個交易日賣出的情形。差額為 K 停損減原規則，單位為百分點。候選未套用帳戶名額限制，各筆等權。</p>
+<div><table>
+<thead>
+<tr>
+<th>訊號</th>
+<th style="text-align:right">共同候選</th>
+<th style="text-align:right">提早出場</th>
+<th style="text-align:right">提早較好</th>
+<th style="text-align:right">中位差</th>
+<th style="text-align:right">平均差</th>
+<th style="text-align:right">原規則最終獲利筆數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">1306</td>
+<td style="text-align:right">540</td>
+<td style="text-align:right">52.6%</td>
+<td style="text-align:right">+0.49</td>
+<td style="text-align:right">-5.25</td>
+<td style="text-align:right">120</td>
+</tr>
+<tr>
+<td>電子股日線</td>
+<td style="text-align:right">6714</td>
+<td style="text-align:right">3731</td>
+<td style="text-align:right">65.0%</td>
+<td style="text-align:right">+2.27</td>
+<td style="text-align:right">-1.44</td>
+<td style="text-align:right">569</td>
+</tr>
+</tbody>
+</table></div>
+<p>週線提前出場的樣本中，52.6% 的結果較好，但平均報酬由 -3.34% 變成 -8.59%。原規則續抱至出場仍能獲利的有 120 筆。這是事後分組，不代表當時可以辨識哪些股票會反彈。</p>
+<h2>05　換成第十六輪的日線突破</h2>
+<div><table>
+<thead>
+<tr>
+<th>配置</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">夏普</th>
+<th style="text-align:right">平均投入</th>
+<th style="text-align:right">首筆</th>
+<th style="text-align:right">回測加碼</th>
+<th style="text-align:right">再突破加碼</th>
+<th style="text-align:right">停損</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一次到位</td>
+<td style="text-align:right">19.45%</td>
+<td style="text-align:right">-41.25%</td>
+<td style="text-align:right">0.86</td>
+<td style="text-align:right">70.71%</td>
+<td style="text-align:right">732</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td>只買三成</td>
+<td style="text-align:right">7.36%</td>
+<td style="text-align:right">-14.61%</td>
+<td style="text-align:right">0.91</td>
+<td style="text-align:right">23.16%</td>
+<td style="text-align:right">732</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td>三段加碼</td>
+<td style="text-align:right">7.60%</td>
+<td style="text-align:right">-15.44%</td>
+<td style="text-align:right">0.91</td>
+<td style="text-align:right">23.98%</td>
+<td style="text-align:right">732</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td>一次到位＋K 停損</td>
+<td style="text-align:right">18.36%</td>
+<td style="text-align:right">-44.08%</td>
+<td style="text-align:right">0.82</td>
+<td style="text-align:right">68.60%</td>
+<td style="text-align:right">996</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">460.5</td>
+</tr>
+<tr>
+<td>只買三成＋K 停損</td>
+<td style="text-align:right">7.20%</td>
+<td style="text-align:right">-16.25%</td>
+<td style="text-align:right">0.88</td>
+<td style="text-align:right">22.83%</td>
+<td style="text-align:right">1012</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">468</td>
+</tr>
+<tr>
+<td>三段加碼＋K 停損</td>
+<td style="text-align:right">7.17%</td>
+<td style="text-align:right">-17.42%</td>
+<td style="text-align:right">0.85</td>
+<td style="text-align:right">23.56%</td>
+<td style="text-align:right">1012</td>
+<td style="text-align:right">31</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">468</td>
+</tr>
+</tbody>
+</table></div>
+<p>日線採長紅過前 60 日高、量比至少 1.5，沿用 20 日冷卻。排除大盤與等權電子股同時跌破季線的訊號。這裡使用十檔帳戶、移動停利及市場出場，不沿用第十六輪固定持有 20 日的結算方式。</p>
+<h2>06　不同時期的年化報酬</h2>
+<div><table>
+<thead>
+<tr>
+<th>策略</th>
+<th style="text-align:right">2012-16</th>
+<th style="text-align:right">2017-23</th>
+<th style="text-align:right">2024-26</th>
+<th style="text-align:right">2017-26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 週線・一次到位</td>
+<td style="text-align:right">8.95%</td>
+<td style="text-align:right">16.87%</td>
+<td style="text-align:right">41.53%</td>
+<td style="text-align:right">23.75%</td>
+</tr>
+<tr>
+<td>AI 週線・三段加碼</td>
+<td style="text-align:right">2.91%</td>
+<td style="text-align:right">4.73%</td>
+<td style="text-align:right">18.25%</td>
+<td style="text-align:right">8.59%</td>
+</tr>
+<tr>
+<td>AI 週線・一次到位＋K 停損</td>
+<td style="text-align:right">8.74%</td>
+<td style="text-align:right">11.83%</td>
+<td style="text-align:right">37.39%</td>
+<td style="text-align:right">18.91%</td>
+</tr>
+<tr>
+<td>AI 週線・三段加碼＋K 停損</td>
+<td style="text-align:right">3.08%</td>
+<td style="text-align:right">3.12%</td>
+<td style="text-align:right">15.17%</td>
+<td style="text-align:right">6.59%</td>
+</tr>
+<tr>
+<td>電子股日線・一次到位</td>
+<td style="text-align:right">3.31%</td>
+<td style="text-align:right">11.24%</td>
+<td style="text-align:right">42.82%</td>
+<td style="text-align:right">19.45%</td>
+</tr>
+<tr>
+<td>電子股日線・三段加碼</td>
+<td style="text-align:right">0.97%</td>
+<td style="text-align:right">4.25%</td>
+<td style="text-align:right">15.72%</td>
+<td style="text-align:right">7.60%</td>
+</tr>
+<tr>
+<td>電子股日線・一次到位＋K 停損</td>
+<td style="text-align:right">-4.46%</td>
+<td style="text-align:right">10.74%</td>
+<td style="text-align:right">38.71%</td>
+<td style="text-align:right">18.36%</td>
+</tr>
+<tr>
+<td>電子股日線・三段加碼＋K 停損</td>
+<td style="text-align:right">-1.52%</td>
+<td style="text-align:right">3.98%</td>
+<td style="text-align:right">14.57%</td>
+<td style="text-align:right">7.17%</td>
+</tr>
+<tr>
+<td>0050 含息</td>
+<td style="text-align:right">10.33%</td>
+<td style="text-align:right">13.36%</td>
+<td style="text-align:right">42.23%</td>
+<td style="text-align:right">21.29%</td>
+</tr>
+</tbody>
+</table></div>
+<p>2017–26 是連續模擬，另拆出 2017–23 與 2024–26 兩段。2012–16 為獨立帳戶。0050 使用第十二輪相同含息資料，作為被動比較，並未扣交易成本。</p>
+<h2>方法、判準與限制</h2>
+<ul>
+<li>週線沿用現行九大 AI 候選。週四收盤確認，突破 K 的低點與高點只看該週已發生的交易日。日線用突破日高低點。首次回測須在十日內，低點距原前高不超過 2%、收盤守住，量比不高於 0.8。再突破須在第十五日內，收紅過突破 K 最高點且量比至少 1.2。每次確認後次交易日開盤買入。</li>
+<li>原停損設在首次買價下方 20%。K 停損取原停損與突破 K 低點較高者，觸價即出。首次開盤已失守不買，持有中跳空失守按開盤出。共同採最高收盤回落 15% 或雙破季線次日開盤出場。加碼不重設高點。</li>
+<li>來回稅費 0.6%，單邊滑價 0.1%。每日估值預扣成本。當日賣出資金和空位次日才可使用。沿用原模型由全日行情排除一價買進、鎖跌停延後賣出，不能完整重現開盤時的可成交性。允許加碼當天盤中觸價賣出，未模擬整張、排隊或帳戶當沖限制。</li>
+<li>兩組各自以一次到位、原停損為對照。全期配對年化須提高、最大回檔不得加深，兩段年化均不得退步。完整方案還須在週線勝過三成試單加 K 停損。兩組均未達標。200 種排序只反映同日選股順序的不確定性，歷史 AI 名單與同一批行情反覆使用的偏差仍在。</li>
+<li><a href="lin_round17/design.md">研究設計</a> · <a href="lin_round17/accounts.csv">各期結果</a> · <a href="lin_round17/paired.csv">配對比較</a> · <a href="lin_round17/seeds.csv">各組排序</a> · <a href="lin_round17/ledger_seed0.csv">首組成交紀錄</a> · <a href="lin_round17/early_exit.csv">提早出場</a> · <a href="lin_round17/fixed35.csv">固定部位</a> · <a href="lin_round17/verdict.csv">判定</a></li>
+</ul>
+</main></html>

@@ -1,0 +1,16 @@
+﻿kind,code,adequate,direction_ok,passed
+signal,A,True,False,False
+signal,B,True,False,False
+signal,C,True,False,False
+signal,D,True,False,False
+signal,E,False,False,False
+signal,F,True,False,False
+volume,A,False,False,False
+volume,B,True,False,False
+volume,C,True,False,False
+volume,D,True,True,False
+volume,E,False,False,False
+volume,F,True,False,False
+wait,D,True,False,False
+wait,R,True,False,False
+sequence,PDR,False,False,False

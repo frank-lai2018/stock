@@ -1,0 +1,1052 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究第十九輪｜攻擊 K 棒、控盤整理與二次發動</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#173347;font:16px/1.8 'Microsoft JhengHei',sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:clamp(16px,5vw,62px);border-top:7px solid #126961}
+h1{line-height:1.35;margin:0;letter-spacing:.02em;font-size:clamp(25px,4vw,39px)}
+h1+p,a{color:#09675f}h1+p+p{background:#e8f4f1;padding:18px 22px;border-left:4px solid #126961}
+h2{margin:2em 0 .5em;border-top:1px solid #c4d3d7;padding-top:1em;font-size:1.28em}
+div{overflow:auto}table{border-collapse:collapse;width:100%;font:14px/1.6 'Microsoft JhengHei',sans-serif;
+font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:8px 11px;border-bottom:1px solid #e1eaee}
+th{background:#173347;color:white}td:first-child,th:first-child{text-align:left;position:sticky;left:0}
+td:first-child{background:white;font-weight:bold}tr:nth-child(even) td{background:#f4f8fa}
+td.pos{color:#006961}td.neg{color:#a23826}tbody tr:hover td{background:#fcf2d9}
+@media print{main{padding:0}body{font-size:12px}table{font-size:10px}td,th{padding:3px}h2{break-after:avoid}tr{break-inside:avoid}}
+
+aside.box{background:#f3f8f7;border-radius:8px;padding:16px 18px;margin:20px 0}
+aside.box h3{margin:0 0 10px;font-size:1.06em;color:#0e4f49}
+aside.box nav{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+aside.box select{padding:5px 8px;background:white;border:1px solid #7c9d9a;border-radius:4px;color:#154944}
+.bar-row{display:grid;grid-template-columns:minmax(180px,34%) 1fr 78px;align-items:center;gap:8px;font-size:13.5px;padding:3px 0}
+.bar-row i{position:relative;height:20px;background:#e6efef;border-radius:3px}
+.bar-row em{position:absolute;top:-2px;height:24px;width:1px;background:#8ea6b0}
+.bar-row b{position:absolute;top:3px;height:14px;border-radius:2px}
+.bar-row strong{text-align:right;font-variant-numeric:tabular-nums}
+aside.box>small{display:block;margin-top:8px;color:#4f6670}
+h3{margin-top:26px}
+@media print{aside.box{display:none}}
+</style><main><h1>攻擊 K 棒後的控盤整理與二次發動，能幫我們抓到大波段嗎？</h1>
+<p><strong>強哥研究第十九輪　｜　2012 年至 2026 年 12 月 18 日　｜　三股票池 × 八種帳戶 × 200 組排序</strong></p>
+<p>把突破後觀察期內「已經發生的漲跌」與確認後「未來報酬」嚴格拆開後，<strong>突破後三天或五天守住長紅一半，並未提高確認後 20 日的平均相對報酬，但確實與更高的續抱大波段率（單筆淨賺 ≥50%）伴隨出現。</strong> 十項事件檢驗中，僅電子股日線「大盤下跌日仍守攻擊 K 中點」通過三期一致門檻（校正 t = +2.59）。把控盤或假跌破當成提早換股條件，即使加上「二次發動買回」，年化仍落後原策略；但若把<strong>進場前已知的攻擊與控盤品質</strong>用在<strong>不使用 AI 題材名單的全電子週線池</strong>，2017–26 年化從 19.52% 升至 <strong>22.48%</strong>（超越 0050 的 21.29%，94% 排序勝出）。因兩主池未同時過關，<strong>現行正式策略維持不變。</strong></p>
+<h2>01　為什麼圖形上「守住一半」看起來很強？先拆開前期漲跌與未來報酬</h2>
+<p>許多事後圖例會從突破隔日開盤起算總報酬，但「三天守住攻擊 K 一半」要到第三天收盤才揭曉。下表以 2012–26 年 AI 週線候選為例，將<strong>確認前已發生的漲跌</strong>與<strong>確認次日開盤才起算的未來 20 日相對報酬</strong>、以及**自確認次日開盤起算的 <code>T_trail15</code> 大波段率（淨報酬 ≥50%）**拆開並列。相對報酬與差額單位為百分點。</p>
+<div><table>
+<thead>
+<tr>
+<th>假設（AI 週線）</th>
+<th style="text-align:right">符合筆數</th>
+<th style="text-align:right">確認前已漲跌</th>
+<th style="text-align:right">未來20日相對</th>
+<th style="text-align:right">對照差距</th>
+<th style="text-align:right">差額校正 t</th>
+<th style="text-align:right">未來≥50%波段（差）</th>
+<th style="text-align:right">三期方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>三日守住攻擊K一半</td>
+<td style="text-align:right">1,155</td>
+<td class="pos" style="text-align:right">+3.00%</td>
+<td class="pos" style="text-align:right">+2.23</td>
+<td class="neg" style="text-align:right">-0.00</td>
+<td class="neg" style="text-align:right">-0.00</td>
+<td style="text-align:right">7.8%（+2.6）</td>
+<td style="text-align:right">方向不一</td>
+</tr>
+<tr>
+<td>五日守住攻擊K一半</td>
+<td style="text-align:right">1,010</td>
+<td class="pos" style="text-align:right">+4.54%</td>
+<td class="pos" style="text-align:right">+1.93</td>
+<td class="neg" style="text-align:right">-0.75</td>
+<td class="neg" style="text-align:right">-0.75</td>
+<td style="text-align:right">8.1%（+3.1）</td>
+<td style="text-align:right">方向不一</td>
+</tr>
+<tr>
+<td>五日漲放量跌縮量</td>
+<td style="text-align:right">971</td>
+<td class="pos" style="text-align:right">+3.28%</td>
+<td class="pos" style="text-align:right">+2.06</td>
+<td class="pos" style="text-align:right">+0.14</td>
+<td class="pos" style="text-align:right">+0.16</td>
+<td style="text-align:right">7.5%（+1.4）</td>
+<td style="text-align:right">方向不一</td>
+</tr>
+<tr>
+<td>五日碎步墊高蓄勢</td>
+<td style="text-align:right">529</td>
+<td class="pos" style="text-align:right">+4.66%</td>
+<td class="pos" style="text-align:right">+1.65</td>
+<td class="neg" style="text-align:right">-0.18</td>
+<td class="neg" style="text-align:right">-0.18</td>
+<td style="text-align:right">7.8%（+1.4）</td>
+<td style="text-align:right">方向不一</td>
+</tr>
+<tr>
+<td>大盤下跌日仍守攻擊K</td>
+<td style="text-align:right">704</td>
+<td class="pos" style="text-align:right">+7.23%</td>
+<td class="pos" style="text-align:right">+2.31</td>
+<td class="neg" style="text-align:right">-0.26</td>
+<td class="neg" style="text-align:right">-0.27</td>
+<td style="text-align:right">9.9%（+5.2）</td>
+<td style="text-align:right">方向不一</td>
+</tr>
+<tr>
+<td>五日強控盤（≥2項）</td>
+<td style="text-align:right">855</td>
+<td class="pos" style="text-align:right">+4.83%</td>
+<td class="pos" style="text-align:right">+2.02</td>
+<td class="neg" style="text-align:right">-0.02</td>
+<td class="neg" style="text-align:right">-0.02</td>
+<td style="text-align:right">7.9%（+2.2）</td>
+<td style="text-align:right">方向不一</td>
+</tr>
+<tr>
+<td>守線控盤二次發動</td>
+<td style="text-align:right">401</td>
+<td class="pos" style="text-align:right">+7.93%</td>
+<td class="pos" style="text-align:right">+2.08</td>
+<td class="neg" style="text-align:right">-0.47</td>
+<td class="neg" style="text-align:right">-0.54</td>
+<td style="text-align:right">10.4%（+3.5）</td>
+<td style="text-align:right">方向不一</td>
+</tr>
+<tr>
+<td>洗盤假跌破二次發動</td>
+<td style="text-align:right">219</td>
+<td class="pos" style="text-align:right">+7.47%</td>
+<td class="pos" style="text-align:right">+2.21</td>
+<td class="neg" style="text-align:right">-0.34</td>
+<td class="neg" style="text-align:right">-0.26</td>
+<td style="text-align:right">2.9%（-4.0）</td>
+<td style="text-align:right">方向不一</td>
+</tr>
+<tr>
+<td>進場前控盤品質（≥2項）</td>
+<td style="text-align:right">1,443</td>
+<td class="pos" style="text-align:right">+0.00%</td>
+<td class="pos" style="text-align:right">+2.71</td>
+<td class="pos" style="text-align:right">+1.64</td>
+<td class="pos" style="text-align:right">+1.43</td>
+<td style="text-align:right">7.0%（+0.6）</td>
+<td style="text-align:right">三段皆正</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>前期機械差距遠大於未來平均差距</strong>：三日守半組在確認前已平均上漲 +3.00%，未守半組則已下跌 −3.73%（相差 6.73 個百分點）；但從第四日開盤往後看 20 日，兩組相對電子股表現幾乎相同（+2.23 與 +2.24 個百分點）。若在第三日收盤砍掉未守半持股，等於先實現 −3.73% 的拉回，卻錯過跌深組隨後的短期反彈。</li>
+<li><strong>尾端大波段確實集中在抗跌與守線組</strong>：雖然 20 日平均差距不顯著，但從確認後重新起算，大盤下跌日仍守住中點者（<code>RS</code>）出現 ≥50% 大波段的比率達 <strong>9.85%</strong>，是失守組（4.62%）的兩倍以上；**守線控盤二次發動（<code>C2</code>）<strong>的 ≥50% 大波段率達 <strong>10.43%</strong>，而</strong>曾跌破低點或收破中點的洗盤假跌破二次發動（<code>F2</code>）**僅 <strong>2.86%</strong>。</li>
+</ul>
+<aside class="box"><h3>互動檢視一：十項控盤與二次發動假設（前期漲跌 vs 未來預測力）</h3><nav><label>股票池 <select id="ev_pool"><option value="week">AI 週線</option><option value="day">電子股日線</option><option value="all">全電子週線（無題材名單）</option></select></label><label>期間 <select id="ev_per"><option value="2012-26">2012-26 全期</option><option value="2012-16">2012-16</option><option value="2017-23">2017-23</option><option value="2024-26">2024-26</option></select></label><label>指標 <select id="ev_col"><option value="3">確認後20日相對報酬差（百分點）</option><option value="4">未來≥50%大波段率差（百分點）</option><option value="2">確認前已發生漲跌（%）</option></select></label></nav><div id="ev_bars" aria-live="polite"></div><small>確認後報酬一律從觀察期結束次日開盤起算，避免混入確認前漲幅。</small></aside><h2>02　跨股票池三期事件檢驗：只有「大盤下跌仍守攻擊 K」通過門檻</h2>
+<p>事件通過判準要求 2012–16、2017–23、2024–26 三段相對報酬差皆為正、每段至少 20 個事件日，且全期 Newey–West 校正 t ≥ 2.5。</p>
+<div><table>
+<thead>
+<tr>
+<th>股票池</th>
+<th style="text-align:right">檢驗項目</th>
+<th style="text-align:right">2012-16</th>
+<th style="text-align:right">2017-23</th>
+<th style="text-align:right">2024-26</th>
+<th style="text-align:right">全期差</th>
+<th style="text-align:right">校正 t</th>
+<th style="text-align:right">≥50%波段差</th>
+<th style="text-align:right">判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">三日守住攻擊K一半</td>
+<td class="pos" style="text-align:right">+1.17</td>
+<td class="neg" style="text-align:right">-0.52</td>
+<td class="neg" style="text-align:right">-0.26</td>
+<td class="neg" style="text-align:right">-0.00</td>
+<td class="neg" style="text-align:right">-0.00</td>
+<td class="pos" style="text-align:right">+2.59</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">五日漲放量跌縮量</td>
+<td class="pos" style="text-align:right">+0.78</td>
+<td class="neg" style="text-align:right">-2.49</td>
+<td class="pos" style="text-align:right">+3.28</td>
+<td class="pos" style="text-align:right">+0.14</td>
+<td class="pos" style="text-align:right">+0.16</td>
+<td class="pos" style="text-align:right">+1.42</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">五日碎步墊高蓄勢</td>
+<td class="pos" style="text-align:right">+0.01</td>
+<td class="pos" style="text-align:right">+0.49</td>
+<td class="neg" style="text-align:right">-1.58</td>
+<td class="neg" style="text-align:right">-0.18</td>
+<td class="neg" style="text-align:right">-0.18</td>
+<td class="pos" style="text-align:right">+1.43</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">大盤下跌日仍守攻擊K</td>
+<td class="pos" style="text-align:right">+1.11</td>
+<td class="pos" style="text-align:right">+0.32</td>
+<td class="neg" style="text-align:right">-2.48</td>
+<td class="neg" style="text-align:right">-0.26</td>
+<td class="neg" style="text-align:right">-0.27</td>
+<td class="pos" style="text-align:right">+5.23</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">守線控盤二次發動</td>
+<td class="neg" style="text-align:right">-0.64</td>
+<td class="neg" style="text-align:right">-0.82</td>
+<td class="neg" style="text-align:right">-0.76</td>
+<td class="neg" style="text-align:right">-0.47</td>
+<td class="neg" style="text-align:right">-0.54</td>
+<td class="pos" style="text-align:right">+3.53</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">洗盤假跌破二次發動</td>
+<td class="neg" style="text-align:right">-0.03</td>
+<td class="neg" style="text-align:right">-0.42</td>
+<td class="neg" style="text-align:right">-1.11</td>
+<td class="neg" style="text-align:right">-0.34</td>
+<td class="neg" style="text-align:right">-0.26</td>
+<td class="neg" style="text-align:right">-4.05</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">進場前控盤品質（≥2項）</td>
+<td class="pos" style="text-align:right">+0.68</td>
+<td class="pos" style="text-align:right">+0.81</td>
+<td class="pos" style="text-align:right">+4.09</td>
+<td class="pos" style="text-align:right">+1.64</td>
+<td class="pos" style="text-align:right">+1.43</td>
+<td class="pos" style="text-align:right">+0.57</td>
+<td style="text-align:right">三段皆正</td>
+</tr>
+<tr>
+<td>電子股日線</td>
+<td style="text-align:right">三日守住攻擊K一半</td>
+<td class="pos" style="text-align:right">+0.45</td>
+<td class="pos" style="text-align:right">+0.32</td>
+<td class="pos" style="text-align:right">+0.90</td>
+<td class="pos" style="text-align:right">+0.44</td>
+<td class="pos" style="text-align:right">+0.97</td>
+<td class="pos" style="text-align:right">+0.79</td>
+<td style="text-align:right">三段皆正</td>
+</tr>
+<tr>
+<td>電子股日線</td>
+<td style="text-align:right">五日漲放量跌縮量</td>
+<td class="neg" style="text-align:right">-1.10</td>
+<td class="pos" style="text-align:right">+0.86</td>
+<td class="pos" style="text-align:right">+0.05</td>
+<td class="pos" style="text-align:right">+0.11</td>
+<td class="pos" style="text-align:right">+0.26</td>
+<td class="pos" style="text-align:right">+0.89</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>電子股日線</td>
+<td style="text-align:right">五日碎步墊高蓄勢</td>
+<td class="pos" style="text-align:right">+1.45</td>
+<td class="neg" style="text-align:right">-0.05</td>
+<td class="pos" style="text-align:right">+0.50</td>
+<td class="pos" style="text-align:right">+0.48</td>
+<td class="pos" style="text-align:right">+0.95</td>
+<td class="neg" style="text-align:right">-0.29</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>電子股日線</td>
+<td style="text-align:right">大盤下跌日仍守攻擊K</td>
+<td class="pos" style="text-align:right">+0.66</td>
+<td class="pos" style="text-align:right">+0.44</td>
+<td class="pos" style="text-align:right">+3.38</td>
+<td class="pos" style="text-align:right">+1.23</td>
+<td class="pos" style="text-align:right">+2.59</td>
+<td class="pos" style="text-align:right">+1.31</td>
+<td style="text-align:right">通過（t≥2.5）</td>
+</tr>
+<tr>
+<td>電子股日線</td>
+<td style="text-align:right">守線控盤二次發動</td>
+<td class="pos" style="text-align:right">+0.20</td>
+<td class="neg" style="text-align:right">-0.08</td>
+<td class="neg" style="text-align:right">-0.25</td>
+<td class="neg" style="text-align:right">-0.03</td>
+<td class="neg" style="text-align:right">-0.05</td>
+<td class="neg" style="text-align:right">-0.00</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>電子股日線</td>
+<td style="text-align:right">洗盤假跌破二次發動</td>
+<td class="pos" style="text-align:right">+0.40</td>
+<td class="pos" style="text-align:right">+0.32</td>
+<td class="neg" style="text-align:right">-0.46</td>
+<td class="pos" style="text-align:right">+0.16</td>
+<td class="pos" style="text-align:right">+0.28</td>
+<td class="neg" style="text-align:right">-0.27</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>電子股日線</td>
+<td style="text-align:right">進場前控盤品質（≥2項）</td>
+<td class="pos" style="text-align:right">+0.48</td>
+<td class="pos" style="text-align:right">+2.73</td>
+<td class="pos" style="text-align:right">+5.62</td>
+<td class="pos" style="text-align:right">+3.57</td>
+<td class="pos" style="text-align:right">+2.43</td>
+<td class="pos" style="text-align:right">+2.73</td>
+<td style="text-align:right">三段皆正</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">三日守住攻擊K一半</td>
+<td class="pos" style="text-align:right">+2.12</td>
+<td class="pos" style="text-align:right">+0.37</td>
+<td class="neg" style="text-align:right">-1.49</td>
+<td class="pos" style="text-align:right">+0.38</td>
+<td class="pos" style="text-align:right">+0.54</td>
+<td class="pos" style="text-align:right">+1.34</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">五日漲放量跌縮量</td>
+<td class="neg" style="text-align:right">-0.74</td>
+<td class="pos" style="text-align:right">+0.86</td>
+<td class="pos" style="text-align:right">+1.73</td>
+<td class="pos" style="text-align:right">+0.63</td>
+<td class="pos" style="text-align:right">+1.08</td>
+<td class="pos" style="text-align:right">+0.13</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">五日碎步墊高蓄勢</td>
+<td class="pos" style="text-align:right">+1.14</td>
+<td class="pos" style="text-align:right">+1.36</td>
+<td class="neg" style="text-align:right">-0.70</td>
+<td class="pos" style="text-align:right">+0.77</td>
+<td class="pos" style="text-align:right">+1.21</td>
+<td class="pos" style="text-align:right">+0.94</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">大盤下跌日仍守攻擊K</td>
+<td class="pos" style="text-align:right">+1.28</td>
+<td class="pos" style="text-align:right">+1.41</td>
+<td class="pos" style="text-align:right">+0.63</td>
+<td class="pos" style="text-align:right">+1.18</td>
+<td class="pos" style="text-align:right">+2.10</td>
+<td class="pos" style="text-align:right">+2.37</td>
+<td style="text-align:right">三段皆正</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">守線控盤二次發動</td>
+<td class="pos" style="text-align:right">+0.23</td>
+<td class="neg" style="text-align:right">-0.69</td>
+<td class="pos" style="text-align:right">+0.52</td>
+<td class="neg" style="text-align:right">-0.11</td>
+<td class="neg" style="text-align:right">-0.18</td>
+<td class="pos" style="text-align:right">+1.68</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">洗盤假跌破二次發動</td>
+<td class="pos" style="text-align:right">+0.05</td>
+<td class="neg" style="text-align:right">-2.17</td>
+<td class="neg" style="text-align:right">-0.98</td>
+<td class="neg" style="text-align:right">-1.19</td>
+<td class="neg" style="text-align:right">-1.52</td>
+<td class="neg" style="text-align:right">-2.54</td>
+<td style="text-align:right">未過</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">進場前控盤品質（≥2項）</td>
+<td class="pos" style="text-align:right">+1.29</td>
+<td class="neg" style="text-align:right">-0.43</td>
+<td class="pos" style="text-align:right">+2.39</td>
+<td class="pos" style="text-align:right">+0.79</td>
+<td class="pos" style="text-align:right">+0.88</td>
+<td class="pos" style="text-align:right">+0.93</td>
+<td style="text-align:right">未過</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>大盤下跌日的壓力測試最有效</strong>：在電子股日線突破池，<code>RS</code> 三段皆正（全期 +1.23 個百分點，校正 t = +2.59，通過 2.5 門檻但未達 3.0 嚴格門檻）；在無題材偏誤的全電子週線池，<code>RS</code> 同樣三段皆正（全期 +1.18 個百分點，t = +2.10，≥50% 大波段率高出 2.37 個百分點）。相較第十三輪「大盤破頸線時買抗跌股」未過關，這裡的關鍵差異在於<strong>先有帶量突破攻擊 K，再看大盤回檔時是否拒跌</strong>。</li>
+<li><strong>單純量價比（<code>VQ</code>）與碎步小 K（<code>SC</code>）跨期不穩</strong>：兩者在部分時期正、部分時期負，校正 t 均未達顯著門檻，支持第十三輪觀察到直播中對量能與小 K 解讀前後不一的現象。</li>
+<li><strong>進場前品質（<code>Q2</code>）方向一致但未過 t 門檻</strong>：在 AI 週線與電子日線三段差額皆為正（日線全期 +3.57 個百分點、t = +2.43，僅差 0.07 達 2.5）。</li>
+</ul>
+<h2>03　控盤分數階梯與大波段命中率</h2>
+<p>下表比較「突破後五日控盤綜合分 <code>CTRL</code>（守半＋漲放量跌縮量＋碎步墊高，0～3 分，第 6 日開盤起算）」與「進場前已知品質 <code>Q_score</code>（飽滿帶量攻擊 K＋十日漲放跌縮＋前五日墊高＋二十日抗跌，0～4 分，隔日開盤起算）」在 2012–26 全期的表現。</p>
+<h3>五日控盤分數（確認後起算）</h3>
+<div><table>
+<thead>
+<tr>
+<th>股票池</th>
+<th style="text-align:right">控盤分數</th>
+<th style="text-align:right">筆數</th>
+<th style="text-align:right">前五日已漲跌</th>
+<th style="text-align:right">未來20日相對</th>
+<th style="text-align:right">未來≥30%波段</th>
+<th style="text-align:right">未來≥50%波段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">0 分</td>
+<td style="text-align:right">390</td>
+<td class="neg" style="text-align:right">-5.66%</td>
+<td class="pos" style="text-align:right">+2.44</td>
+<td style="text-align:right">12.6%</td>
+<td style="text-align:right">5.7%</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">1 分</td>
+<td style="text-align:right">478</td>
+<td class="neg" style="text-align:right">-0.13%</td>
+<td class="pos" style="text-align:right">+2.02</td>
+<td style="text-align:right">11.9%</td>
+<td style="text-align:right">5.7%</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">2 分</td>
+<td style="text-align:right">533</td>
+<td class="pos" style="text-align:right">+3.93%</td>
+<td class="pos" style="text-align:right">+2.14</td>
+<td style="text-align:right">13.1%</td>
+<td style="text-align:right">6.6%</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">3 分</td>
+<td style="text-align:right">322</td>
+<td class="pos" style="text-align:right">+6.32%</td>
+<td class="pos" style="text-align:right">+1.80</td>
+<td style="text-align:right">18.1%</td>
+<td style="text-align:right">10.0%</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">0 分</td>
+<td style="text-align:right">1,167</td>
+<td class="neg" style="text-align:right">-6.35%</td>
+<td class="pos" style="text-align:right">+0.76</td>
+<td style="text-align:right">9.6%</td>
+<td style="text-align:right">4.5%</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">1 分</td>
+<td style="text-align:right">1,430</td>
+<td class="neg" style="text-align:right">-0.40%</td>
+<td class="pos" style="text-align:right">+1.44</td>
+<td style="text-align:right">9.3%</td>
+<td style="text-align:right">4.1%</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">2 分</td>
+<td style="text-align:right">1,542</td>
+<td class="pos" style="text-align:right">+4.03%</td>
+<td class="pos" style="text-align:right">+1.71</td>
+<td style="text-align:right">10.6%</td>
+<td style="text-align:right">5.0%</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">3 分</td>
+<td style="text-align:right">812</td>
+<td class="pos" style="text-align:right">+6.39%</td>
+<td class="pos" style="text-align:right">+1.88</td>
+<td style="text-align:right">12.7%</td>
+<td style="text-align:right">6.5%</td>
+</tr>
+</tbody>
+</table></div>
+<h3>進場前攻擊與控盤品質（不延遲進場）</h3>
+<div><table>
+<thead>
+<tr>
+<th>股票池</th>
+<th style="text-align:right">進場前分數</th>
+<th style="text-align:right">筆數</th>
+<th style="text-align:right">20日毛報酬</th>
+<th style="text-align:right">20日相對報酬</th>
+<th style="text-align:right">≥30%波段</th>
+<th style="text-align:right">≥50%波段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">0 分</td>
+<td style="text-align:right">34</td>
+<td class="neg" style="text-align:right">-2.84%</td>
+<td class="neg" style="text-align:right">-1.55</td>
+<td style="text-align:right">5.9%</td>
+<td style="text-align:right">5.9%</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">1 分</td>
+<td style="text-align:right">246</td>
+<td style="text-align:right">2.45%</td>
+<td class="pos" style="text-align:right">+1.21</td>
+<td style="text-align:right">13.0%</td>
+<td style="text-align:right">6.5%</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">2 分</td>
+<td style="text-align:right">518</td>
+<td style="text-align:right">3.09%</td>
+<td class="pos" style="text-align:right">+2.13</td>
+<td style="text-align:right">13.3%</td>
+<td style="text-align:right">8.3%</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">3 分</td>
+<td style="text-align:right">643</td>
+<td style="text-align:right">3.75%</td>
+<td class="pos" style="text-align:right">+2.57</td>
+<td style="text-align:right">13.4%</td>
+<td style="text-align:right">5.8%</td>
+</tr>
+<tr>
+<td>AI 週線</td>
+<td style="text-align:right">4 分</td>
+<td style="text-align:right">282</td>
+<td style="text-align:right">5.18%</td>
+<td class="pos" style="text-align:right">+4.36</td>
+<td style="text-align:right">13.1%</td>
+<td style="text-align:right">7.4%</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">0 分</td>
+<td style="text-align:right">86</td>
+<td style="text-align:right">0.27%</td>
+<td class="pos" style="text-align:right">+0.15</td>
+<td style="text-align:right">8.1%</td>
+<td style="text-align:right">4.7%</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">1 分</td>
+<td style="text-align:right">620</td>
+<td style="text-align:right">2.54%</td>
+<td class="pos" style="text-align:right">+1.34</td>
+<td style="text-align:right">9.2%</td>
+<td style="text-align:right">4.5%</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">2 分</td>
+<td style="text-align:right">1,449</td>
+<td style="text-align:right">2.73%</td>
+<td class="pos" style="text-align:right">+1.51</td>
+<td style="text-align:right">10.9%</td>
+<td style="text-align:right">5.7%</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">3 分</td>
+<td style="text-align:right">1,891</td>
+<td style="text-align:right">3.58%</td>
+<td class="pos" style="text-align:right">+2.42</td>
+<td style="text-align:right">10.8%</td>
+<td style="text-align:right">4.8%</td>
+</tr>
+<tr>
+<td>全電子週線（無題材名單）</td>
+<td style="text-align:right">4 分</td>
+<td style="text-align:right">908</td>
+<td style="text-align:right">3.81%</td>
+<td class="pos" style="text-align:right">+2.74</td>
+<td style="text-align:right">11.2%</td>
+<td style="text-align:right">6.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>進場前品質完全不引用突破後的價格，因此沒有前期漲幅干擾：在 AI 週線與全電子週線池，<code>Q_score</code> 從 0 分到 4 分，20 日相對報酬呈現單調遞增（AI 週線由 −1.55 升至 +4.36 個百分點；全電子週線由 +0.15 升至 +2.74 個百分點）。</p>
+<h2>04　放進十檔帳戶：提早汰弱或等二次發動划算嗎？</h2>
+<p>承接第十七、十八輪完全相同的十檔上限、單格一成、稅費滑價與 200 組固定排序種子。以下為 2017–26 年跨排序中位數。</p>
+<h3>AI 週線帳戶（2017–26）</h3>
+<div><table>
+<thead>
+<tr>
+<th>配置</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">夏普</th>
+<th style="text-align:right">平均投入</th>
+<th style="text-align:right">總買進</th>
+<th style="text-align:right">提早出場</th>
+<th style="text-align:right">二次買回</th>
+<th style="text-align:right">≥50%筆數</th>
+<th style="text-align:right">配對年化差</th>
+<th style="text-align:right">勝出率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>現行基準</td>
+<td style="text-align:right">23.75%</td>
+<td class="neg" style="text-align:right">-24.32%</td>
+<td style="text-align:right">1.17</td>
+<td style="text-align:right">52.5%</td>
+<td style="text-align:right">347.5</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>進場前控盤排序</td>
+<td style="text-align:right">23.70%</td>
+<td class="neg" style="text-align:right">-26.30%</td>
+<td style="text-align:right">1.17</td>
+<td style="text-align:right">52.2%</td>
+<td style="text-align:right">349</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">23</td>
+<td class="neg" style="text-align:right">-0.10</td>
+<td style="text-align:right">47%</td>
+</tr>
+<tr>
+<td>進場前控盤過濾</td>
+<td style="text-align:right">23.53%</td>
+<td class="neg" style="text-align:right">-23.61%</td>
+<td style="text-align:right">1.20</td>
+<td style="text-align:right">51.1%</td>
+<td style="text-align:right">331</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">23</td>
+<td class="neg" style="text-align:right">-0.09</td>
+<td style="text-align:right">46%</td>
+</tr>
+<tr>
+<td>三日未守半汰弱</td>
+<td style="text-align:right">21.89%</td>
+<td class="neg" style="text-align:right">-27.69%</td>
+<td style="text-align:right">1.11</td>
+<td style="text-align:right">50.8%</td>
+<td style="text-align:right">396</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">22</td>
+<td class="neg" style="text-align:right">-1.83</td>
+<td style="text-align:right">6%</td>
+</tr>
+<tr>
+<td>五日破半量弱汰弱</td>
+<td style="text-align:right">23.43%</td>
+<td class="neg" style="text-align:right">-21.97%</td>
+<td style="text-align:right">1.17</td>
+<td style="text-align:right">51.3%</td>
+<td style="text-align:right">371</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">22</td>
+<td class="neg" style="text-align:right">-0.21</td>
+<td style="text-align:right">43%</td>
+</tr>
+<tr>
+<td>只做二次發動</td>
+<td style="text-align:right">14.22%</td>
+<td class="neg" style="text-align:right">-27.46%</td>
+<td style="text-align:right">0.90</td>
+<td style="text-align:right">36.3%</td>
+<td style="text-align:right">230</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">230</td>
+<td style="text-align:right">19</td>
+<td class="neg" style="text-align:right">-9.50</td>
+<td style="text-align:right">0%</td>
+</tr>
+<tr>
+<td>連兩收破＋二次買回</td>
+<td style="text-align:right">20.55%</td>
+<td class="neg" style="text-align:right">-23.90%</td>
+<td style="text-align:right">1.04</td>
+<td style="text-align:right">50.6%</td>
+<td style="text-align:right">383</td>
+<td style="text-align:right">59</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">21</td>
+<td class="neg" style="text-align:right">-3.12</td>
+<td style="text-align:right">0%</td>
+</tr>
+<tr>
+<td>三日未守半＋二次買回</td>
+<td style="text-align:right">22.64%</td>
+<td class="neg" style="text-align:right">-24.18%</td>
+<td style="text-align:right">1.14</td>
+<td style="text-align:right">51.6%</td>
+<td style="text-align:right">399</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">22</td>
+<td class="neg" style="text-align:right">-1.11</td>
+<td style="text-align:right">16%</td>
+</tr>
+</tbody>
+</table></div>
+<h3>電子股日線帳戶（2017–26）</h3>
+<div><table>
+<thead>
+<tr>
+<th>配置</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">夏普</th>
+<th style="text-align:right">平均投入</th>
+<th style="text-align:right">總買進</th>
+<th style="text-align:right">提早出場</th>
+<th style="text-align:right">二次買回</th>
+<th style="text-align:right">≥50%筆數</th>
+<th style="text-align:right">配對年化差</th>
+<th style="text-align:right">勝出率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>現行基準</td>
+<td style="text-align:right">19.45%</td>
+<td class="neg" style="text-align:right">-41.25%</td>
+<td style="text-align:right">0.86</td>
+<td style="text-align:right">70.7%</td>
+<td style="text-align:right">732</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>進場前控盤排序</td>
+<td style="text-align:right">19.43%</td>
+<td class="neg" style="text-align:right">-38.40%</td>
+<td style="text-align:right">0.86</td>
+<td style="text-align:right">70.8%</td>
+<td style="text-align:right">720</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">41</td>
+<td class="neg" style="text-align:right">-0.39</td>
+<td style="text-align:right">45%</td>
+</tr>
+<tr>
+<td>進場前控盤過濾</td>
+<td style="text-align:right">19.83%</td>
+<td class="neg" style="text-align:right">-41.47%</td>
+<td style="text-align:right">0.87</td>
+<td style="text-align:right">70.6%</td>
+<td style="text-align:right">727</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">42</td>
+<td class="pos" style="text-align:right">+0.17</td>
+<td style="text-align:right">62%</td>
+</tr>
+<tr>
+<td>三日未守半汰弱</td>
+<td style="text-align:right">17.43%</td>
+<td class="neg" style="text-align:right">-44.98%</td>
+<td style="text-align:right">0.78</td>
+<td style="text-align:right">69.8%</td>
+<td style="text-align:right">897</td>
+<td style="text-align:right">210.5</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">41</td>
+<td class="neg" style="text-align:right">-2.01</td>
+<td style="text-align:right">27%</td>
+</tr>
+<tr>
+<td>五日破半量弱汰弱</td>
+<td style="text-align:right">19.79%</td>
+<td class="neg" style="text-align:right">-39.24%</td>
+<td style="text-align:right">0.86</td>
+<td style="text-align:right">70.3%</td>
+<td style="text-align:right">834</td>
+<td style="text-align:right">123</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">43</td>
+<td class="pos" style="text-align:right">+0.06</td>
+<td style="text-align:right">52%</td>
+</tr>
+<tr>
+<td>只做二次發動</td>
+<td style="text-align:right">9.58%</td>
+<td class="neg" style="text-align:right">-32.81%</td>
+<td style="text-align:right">0.54</td>
+<td style="text-align:right">59.6%</td>
+<td style="text-align:right">509</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">509</td>
+<td style="text-align:right">28</td>
+<td class="neg" style="text-align:right">-10.32</td>
+<td style="text-align:right">0%</td>
+</tr>
+<tr>
+<td>連兩收破＋二次買回</td>
+<td style="text-align:right">19.27%</td>
+<td class="neg" style="text-align:right">-42.13%</td>
+<td style="text-align:right">0.85</td>
+<td style="text-align:right">70.3%</td>
+<td style="text-align:right">829</td>
+<td style="text-align:right">152</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">40</td>
+<td class="neg" style="text-align:right">-0.55</td>
+<td style="text-align:right">42%</td>
+</tr>
+<tr>
+<td>三日未守半＋二次買回</td>
+<td style="text-align:right">17.83%</td>
+<td class="neg" style="text-align:right">-44.68%</td>
+<td style="text-align:right">0.79</td>
+<td style="text-align:right">69.9%</td>
+<td style="text-align:right">894</td>
+<td style="text-align:right">200</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">41</td>
+<td class="neg" style="text-align:right">-1.32</td>
+<td style="text-align:right">31%</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><strong>空手等二次發動（<code>S_only2</code>）嚴重流失報酬</strong>：AI 週線年化由 23.75% 跌至 14.22%（落後 9.50 個百分點），日線由 19.45% 跌至 9.58%。約三分之二的突破不會在 20 日內給出標準「整理後帶量紅 K 再過高」訊號，且觸發二次發動的股票在確認前平均已先漲 7%～8%。</li>
+<li><strong>「破線先走、二次發動買回」能修補提早停損，但仍追不上原策略</strong>：</li>
+</ol>
+<div><table>
+<thead>
+<tr>
+<th>買回修補比較</th>
+<th style="text-align:right">2012-16</th>
+<th style="text-align:right">2017-23</th>
+<th style="text-align:right">2024-26</th>
+<th style="text-align:right">2017-26</th>
+<th style="text-align:right">回檔差</th>
+<th style="text-align:right">勝出率</th>
+<th style="text-align:right">對原基準差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 週線：連兩收破＋買回 對 單純連兩收破（第十八輪）</td>
+<td class="neg" style="text-align:right">-0.00</td>
+<td class="pos" style="text-align:right">+0.10</td>
+<td class="pos" style="text-align:right">+0.76</td>
+<td class="pos" style="text-align:right">+0.31</td>
+<td class="neg" style="text-align:right">-0.00</td>
+<td style="text-align:right">84%</td>
+<td class="neg" style="text-align:right">-3.12</td>
+</tr>
+<tr>
+<td>電子日線：連兩收破＋買回 對 單純連兩收破（第十八輪）</td>
+<td class="neg" style="text-align:right">-0.13</td>
+<td class="neg" style="text-align:right">-0.05</td>
+<td class="pos" style="text-align:right">+1.72</td>
+<td class="pos" style="text-align:right">+0.38</td>
+<td class="pos" style="text-align:right">+0.33</td>
+<td style="text-align:right">60%</td>
+<td class="neg" style="text-align:right">-0.55</td>
+</tr>
+<tr>
+<td>AI 週線：三日未守半＋買回 對 單純三日未守半</td>
+<td class="pos" style="text-align:right">+0.07</td>
+<td class="pos" style="text-align:right">+1.08</td>
+<td class="neg" style="text-align:right">-0.29</td>
+<td class="pos" style="text-align:right">+0.74</td>
+<td class="pos" style="text-align:right">+3.18</td>
+<td style="text-align:right">83%</td>
+<td class="neg" style="text-align:right">-1.11</td>
+</tr>
+<tr>
+<td>電子日線：三日未守半＋買回 對 單純三日未守半</td>
+<td class="neg" style="text-align:right">-1.12</td>
+<td class="pos" style="text-align:right">+0.97</td>
+<td class="neg" style="text-align:right">-0.36</td>
+<td class="pos" style="text-align:right">+0.60</td>
+<td class="pos" style="text-align:right">+0.53</td>
+<td style="text-align:right">64%</td>
+<td class="neg" style="text-align:right">-1.32</td>
+</tr>
+</tbody>
+</table></div>
+<p>與第十八輪單純「連兩收跌破就賣」（<code>WD</code> 年化 20.29%）相比，加上 20 日內二次發動買回（<code>S_reclaim</code> 年化 20.55%）在 2017–26 配對提升 +0.31 個百分點（84% 排序勝出，2024–26 勝出率達 96%）；三日未守半加上買回（<code>S_mid3_re</code>）也比單純三日汰弱提升 +0.74 個百分點、回檔縮小 3.18 個百分點。然而，257 次連兩收跌破中僅 24 次在 20 日內帶量創高買回（帳戶中位數僅買回 6 次），多數被洗掉的股票需要更久時間築底，加上賣低買高的價差與雙重交易成本，整體仍落後原策略 3.12 個百分點。</p>
+<aside class="box"><h3>互動檢視二：三股票池 × 八種帳戶模擬（200 組排序中位數）</h3><nav><label>股票池 <select id="ac_pool"><option value="week">AI 週線</option><option value="day">電子股日線</option><option value="all">全電子週線（無題材名單）</option></select></label><label>區間 <select id="ac_seg"><option value="2017-26">2017-26 全期</option><option value="2012-16">2012-16</option><option value="2017-23">2017-23</option><option value="2024-26">2024-26</option></select></label><label>指標 <select id="ac_col"><option value="1">年化報酬 %</option><option value="3">配對年化差（百分點）</option><option value="2">最大回檔 %</option><option value="4">回檔改善差（正＝較淺）</option><option value="5">單筆≥50%大波段成交數</option></select></label></nav><div id="ac_bars" aria-live="polite"></div><small>綠青色代表正向或優於基準，磚紅色代表負向或低於基準。</small><script>const EV={"week_2012-26": [["三日守住攻擊K一半", 1155, 3.0, -0.0, 2.59, -0.0], ["五日守住攻擊K一半", 1010, 4.54, -0.75, 3.06, -0.75], ["五日漲放量跌縮量", 971, 3.28, 0.14, 1.42, 0.16], ["五日碎步墊高蓄勢", 529, 4.66, -0.18, 1.43, -0.18], ["大盤下跌日仍守攻擊K", 704, 7.23, -0.26, 5.23, -0.27], ["五日強控盤（≥2項）", 855, 4.83, -0.02, 2.18, -0.02], ["守線控盤二次發動", 401, 7.93, -0.47, 3.53, -0.54], ["洗盤假跌破二次發動", 219, 7.47, -0.34, -4.05, -0.26], ["二次發動（全部）", 620, 7.76, -0.48, 0.89, -0.6], ["進場前控盤品質（≥2項）", 1443, 0.0, 1.64, 0.57, 1.43]], "week_2012-16": [["三日守住攻擊K一半", 294, 2.28, 1.17, 2.22, 0.77], ["五日守住攻擊K一半", 254, 3.75, 0.51, 1.24, 0.4], ["五日漲放量跌縮量", 250, 3.12, 0.78, 1.61, 0.47], ["五日碎步墊高蓄勢", 147, 3.09, 0.01, -0.23, 0.01], ["大盤下跌日仍守攻擊K", 181, 6.04, 1.11, 3.77, 0.93], ["五日強控盤（≥2項）", 225, 4.06, 1.29, 2.22, 0.96], ["守線控盤二次發動", 124, 6.4, -0.64, 0.86, -0.45], ["洗盤假跌破二次發動", 53, 5.79, -0.03, -0.88, -0.02], ["二次發動（全部）", 177, 6.22, -0.23, 0.35, -0.2], ["進場前控盤品質（≥2項）", 361, 0.0, 0.68, -1.41, 0.37]], "week_2017-23": [["三日守住攻擊K一半", 400, 2.97, -0.52, 1.67, -0.42], ["五日守住攻擊K一半", 349, 4.33, -0.78, 2.68, -0.6], ["五日漲放量跌縮量", 342, 3.4, -2.49, 1.68, -1.94], ["五日碎步墊高蓄勢", 175, 4.71, 0.49, 1.93, 0.36], ["大盤下跌日仍守攻擊K", 239, 7.14, 0.32, 4.19, 0.24], ["五日強控盤（≥2項）", 296, 4.67, -1.0, 2.32, -0.72], ["守線控盤二次發動", 137, 8.63, -0.82, 4.12, -0.64], ["洗盤假跌破二次發動", 87, 7.65, -0.42, -4.83, -0.22], ["二次發動（全部）", 224, 8.25, -0.79, 0.67, -0.76], ["進場前控盤品質（≥2項）", 523, 0.0, 0.81, -1.53, 0.41]], "week_2024-26": [["三日守住攻擊K一半", 461, 3.49, -0.26, 3.76, -0.12], ["五日守住攻擊K一半", 407, 5.21, -1.73, 4.42, -0.69], ["五日漲放量跌縮量", 379, 3.28, 3.28, 1.47, 2.17], ["五日碎步墊高蓄勢", 207, 5.73, -1.58, 2.38, -0.7], ["大盤下跌日仍守攻擊K", 284, 8.06, -2.48, 7.06, -1.05], ["五日強控盤（≥2項）", 334, 5.49, 0.23, 2.43, 0.1], ["守線控盤二次發動", 140, 8.6, -0.76, 6.09, -0.41], ["洗盤假跌破二次發動", 79, 8.38, -1.11, -4.71, -0.4], ["二次發動（全部）", 219, 8.52, -1.04, 2.24, -0.56], ["進場前控盤品質（≥2項）", 559, 0.0, 4.09, 3.97, 2.09]], "day_2012-26": [["三日守住攻擊K一半", 5272, 3.68, 0.44, 0.79, 0.97], ["五日守住攻擊K一半", 4433, 5.44, 0.68, 1.28, 1.54], ["五日漲放量跌縮量", 5046, 2.46, 0.11, 0.89, 0.26], ["五日碎步墊高蓄勢", 1754, 5.4, 0.48, -0.29, 0.95], ["大盤下跌日仍守攻擊K", 3315, 7.56, 1.23, 1.31, 2.59], ["五日強控盤（≥2項）", 3800, 5.4, 0.04, 0.63, 0.09], ["守線控盤二次發動", 1229, 7.31, -0.03, -0.0, -0.05], ["洗盤假跌破二次發動", 1326, 7.23, 0.16, -0.27, 0.28], ["二次發動（全部）", 2555, 7.27, -0.11, -0.14, -0.27], ["進場前控盤品質（≥2項）", 8507, 0.0, 3.57, 2.73, 2.43]], "day_2012-16": [["三日守住攻擊K一半", 1271, 2.53, 0.45, 0.64, 0.73], ["五日守住攻擊K一半", 1075, 4.05, 0.71, 1.32, 1.15], ["五日漲放量跌縮量", 1184, 2.05, -1.1, -0.03, -1.75], ["五日碎步墊高蓄勢", 590, 3.97, 1.45, 0.66, 2.26], ["大盤下跌日仍守攻擊K", 808, 5.63, 0.66, 2.14, 0.96], ["五日強控盤（≥2項）", 971, 4.04, -0.41, 0.64, -0.61], ["守線控盤二次發動", 336, 5.4, 0.2, -0.1, 0.27], ["洗盤假跌破二次發動", 258, 5.52, 0.4, 0.58, 0.44], ["二次發動（全部）", 594, 5.45, 0.18, 0.19, 0.3], ["進場前控盤品質（≥2項）", 1909, 0.0, 0.48, 2.3, 0.16]], "day_2017-23": [["三日守住攻擊K一半", 2483, 3.63, 0.32, 0.74, 0.51], ["五日守住攻擊K一半", 2074, 5.26, 0.28, 0.72, 0.46], ["五日漲放量跌縮量", 2383, 2.41, 0.86, 1.02, 1.44], ["五日碎步墊高蓄勢", 793, 5.29, -0.05, -0.62, -0.08], ["大盤下跌日仍守攻擊K", 1545, 7.26, 0.44, 1.07, 0.71], ["五日強控盤（≥2項）", 1790, 5.31, -0.22, 0.33, -0.32], ["守線控盤二次發動", 560, 7.44, -0.08, -0.03, -0.11], ["洗盤假跌破二次發動", 616, 7.13, 0.32, -0.08, 0.41], ["二次發動（全部）", 1176, 7.28, -0.05, -0.06, -0.09], ["進場前控盤品質（≥2項）", 4053, 0.0, 2.73, 2.06, 1.76]], "day_2024-26": [["三日守住攻擊K一半", 1518, 4.73, 0.9, 1.57, 0.76], ["五日守住攻擊K一半", 1284, 6.89, 1.56, 2.47, 1.36], ["五日漲放量跌縮量", 1479, 2.88, 0.05, 1.58, 0.05], ["五日碎步墊高蓄勢", 371, 7.9, 0.5, 1.22, 0.35], ["大盤下跌日仍守攻擊K", 962, 9.65, 3.38, 1.31, 2.78], ["五日強控盤（≥2項）", 1039, 6.82, 1.05, 1.75, 0.97], ["守線控盤二次發動", 333, 9.02, -0.25, 0.62, -0.18], ["洗盤假跌破二次發動", 452, 8.35, -0.46, -1.44, -0.39], ["二次發動（全部）", 785, 8.63, -0.58, -0.54, -0.64], ["進場前控盤品質（≥2項）", 2545, 0.0, 5.62, 4.84, 2.05]], "all_2012-26": [["三日守住攻擊K一半", 3260, 2.97, 0.38, 1.34, 0.54], ["五日守住攻擊K一半", 2831, 4.6, 0.48, 1.87, 0.73], ["五日漲放量跌縮量", 2794, 3.0, 0.63, 0.13, 1.08], ["五日碎步墊高蓄勢", 1325, 4.57, 0.77, 0.94, 1.21], ["大盤下跌日仍守攻擊K", 1934, 7.58, 1.18, 2.37, 2.1], ["五日強控盤（≥2項）", 2354, 4.85, 0.82, 1.25, 1.45], ["守線控盤二次發動", 1077, 8.41, -0.11, 1.68, -0.18], ["洗盤假跌破二次發動", 637, 7.88, -1.19, -2.54, -1.52], ["二次發動（全部）", 1714, 8.22, -0.42, 0.12, -0.85], ["進場前控盤品質（≥2項）", 4248, 0.0, 0.79, 0.93, 0.88]], "all_2012-16": [["三日守住攻擊K一半", 930, 2.38, 2.12, 1.71, 2.58], ["五日守住攻擊K一半", 801, 3.66, 0.97, 1.35, 1.31], ["五日漲放量跌縮量", 813, 2.56, -0.74, 0.76, -0.73], ["五日碎步墊高蓄勢", 468, 3.15, 1.14, 0.26, 1.43], ["大盤下跌日仍守攻擊K", 567, 5.98, 1.28, 2.15, 1.67], ["五日強控盤（≥2項）", 720, 3.84, 0.98, 1.79, 1.12], ["守線控盤二次發動", 367, 6.7, 0.23, 0.72, 0.3], ["洗盤假跌破二次發動", 186, 6.01, 0.05, -0.96, 0.05], ["二次發動（全部）", 553, 6.47, 0.3, 0.16, 0.44], ["進場前控盤品質（≥2項）", 1251, 0.0, 1.29, 1.0, 1.17]], "all_2017-23": [["三日守住攻擊K一半", 1386, 3.12, 0.37, 0.15, 0.4], ["五日守住攻擊K一半", 1216, 4.9, 1.1, 0.99, 1.19], ["五日漲放量跌縮量", 1178, 3.42, 0.86, -0.61, 1.02], ["五日碎步墊高蓄勢", 517, 5.34, 1.36, 0.04, 1.35], ["大盤下跌日仍守攻擊K", 830, 8.07, 1.41, 1.24, 1.63], ["五日強控盤（≥2項）", 983, 5.22, 0.4, 0.29, 0.51], ["守線控盤二次發動", 452, 9.43, -0.69, 1.09, -0.68], ["洗盤假跌破二次發動", 275, 8.27, -2.17, -2.75, -1.75], ["二次發動（全部）", 727, 8.99, -1.38, -0.36, -1.75], ["進場前控盤品質（≥2項）", 1771, 0.0, -0.43, -0.33, -0.28]], "all_2024-26": [["三日守住攻擊K一半", 944, 3.32, -1.49, 2.87, -0.8], ["五日守住攻擊K一半", 814, 5.09, -1.13, 3.84, -0.65], ["五日漲放量跌縮量", 803, 2.81, 1.73, 0.93, 1.4], ["五日碎步墊高蓄勢", 340, 5.37, -0.7, 3.98, -0.49], ["大盤下跌日仍守攻擊K", 537, 8.51, 0.63, 4.66, 0.49], ["五日強控盤（≥2項）", 651, 5.42, 1.4, 2.69, 1.01], ["守線控盤二次發動", 258, 9.1, 0.52, 4.65, 0.45], ["洗盤假跌破二次發動", 176, 9.26, -0.98, -3.64, -0.6], ["二次發動（全部）", 434, 9.17, 0.38, 1.34, 0.38], ["進場前控盤品質（≥2項）", 1226, 0.0, 2.39, 3.24, 1.49]]},AC={"week_2012-16": [["現行基準", 8.95, -15.63, 0.0, 0.0, 5.0], ["進場前控盤排序", 9.31, -15.38, 0.34, 0.26, 4.0], ["進場前控盤過濾", 10.21, -16.46, 1.44, -0.89, 4.0], ["三日未守半汰弱", 7.77, -13.38, -1.13, 2.25, 5.0], ["五日破半量弱汰弱", 7.69, -16.97, -1.3, -1.35, 5.0], ["只做二次發動", 2.5, -11.72, -6.33, 3.88, 3.0], ["連兩收破＋二次買回", 9.18, -12.61, 0.11, 2.96, 5.0], ["三日未守半＋二次買回", 7.73, -13.65, -1.13, 1.88, 4.0]], "week_2017-23": [["現行基準", 16.87, -19.28, 0.0, 0.0, 10.0], ["進場前控盤排序", 16.49, -19.95, -0.46, -0.71, 10.0], ["進場前控盤過濾", 16.72, -20.23, -0.21, -0.88, 9.0], ["三日未守半汰弱", 11.89, -27.69, -4.98, -7.78, 8.0], ["五日破半量弱汰弱", 15.03, -21.2, -1.76, -1.51, 9.0], ["只做二次發動", 6.13, -27.46, -10.64, -8.12, 7.0], ["連兩收破＋二次買回", 12.74, -21.1, -4.17, -1.86, 8.0], ["三日未守半＋二次買回", 12.91, -23.92, -3.87, -4.48, 8.0]], "week_2024-26": [["現行基準", 41.53, -24.32, 0.0, 0.0, 13.0], ["進場前控盤排序", 42.48, -26.3, 0.68, -2.16, 13.0], ["進場前控盤過濾", 41.54, -23.61, 0.12, 0.62, 14.0], ["三日未守半汰弱", 49.08, -21.83, 7.57, 1.6, 14.0], ["五日破半量弱汰弱", 45.67, -21.23, 4.3, 2.12, 13.0], ["只做二次發動", 35.22, -18.14, -6.31, 6.19, 12.0], ["連兩收破＋二次買回", 41.43, -23.57, -0.52, 0.28, 13.0], ["三日未守半＋二次買回", 48.76, -22.11, 7.09, 1.43, 14.0]], "week_2017-26": [["現行基準", 23.75, -24.32, 0.0, 0.0, 23.0], ["進場前控盤排序", 23.7, -26.3, -0.1, -2.15, 23.0], ["進場前控盤過濾", 23.53, -23.61, -0.09, 0.64, 23.0], ["三日未守半汰弱", 21.89, -27.69, -1.83, -3.55, 22.0], ["五日破半量弱汰弱", 23.43, -21.97, -0.21, 1.53, 22.0], ["只做二次發動", 14.22, -27.46, -9.5, -3.12, 19.0], ["連兩收破＋二次買回", 20.55, -23.9, -3.12, 0.27, 21.0], ["三日未守半＋二次買回", 22.64, -24.18, -1.11, -0.09, 22.0]], "day_2012-16": [["現行基準", 3.31, -26.76, 0.0, 0.0, 5.0], ["進場前控盤排序", 3.16, -26.31, -0.24, 0.39, 5.0], ["進場前控盤過濾", 3.31, -26.76, 0.0, 0.0, 5.0], ["三日未守半汰弱", 2.84, -23.64, -0.57, 2.68, 5.0], ["五日破半量弱汰弱", 3.97, -26.54, 0.5, -0.1, 5.0], ["只做二次發動", -4.38, -26.83, -7.59, -0.24, 2.0], ["連兩收破＋二次買回", 4.56, -31.31, 0.92, -4.73, 6.0], ["三日未守半＋二次買回", 1.79, -26.15, -1.67, 0.38, 4.0]], "day_2017-23": [["現行基準", 11.24, -40.86, 0.0, 0.0, 23.0], ["進場前控盤排序", 10.57, -38.13, -0.22, 2.36, 23.0], ["進場前控盤過濾", 11.06, -41.25, -0.03, 0.0, 23.0], ["三日未守半汰弱", 10.27, -44.98, -0.9, -4.23, 23.0], ["五日破半量弱汰弱", 10.27, -38.29, -0.47, 1.99, 22.0], ["只做二次發動", 3.46, -29.07, -7.09, 12.02, 12.0], ["連兩收破＋二次買回", 10.37, -41.68, -0.56, -1.12, 20.0], ["三日未守半＋二次買回", 11.48, -44.31, 0.43, -3.35, 23.0]], "day_2024-26": [["現行基準", 42.82, -35.68, 0.0, 0.0, 19.0], ["進場前控盤排序", 42.72, -35.2, -0.59, 0.79, 19.0], ["進場前控盤過濾", 43.43, -34.86, 0.73, 0.72, 19.0], ["三日未守半汰弱", 37.39, -35.72, -5.43, -0.08, 18.0], ["五日破半量弱汰弱", 45.61, -36.51, 2.89, -0.62, 21.0], ["只做二次發動", 24.35, -32.73, -17.35, 3.49, 15.0], ["連兩收破＋二次買回", 41.67, -36.88, -0.6, -1.15, 20.0], ["三日未守半＋二次買回", 36.87, -39.12, -6.12, -3.07, 18.0]], "day_2017-26": [["現行基準", 19.45, -41.25, 0.0, 0.0, 42.0], ["進場前控盤排序", 19.43, -38.4, -0.39, 2.63, 41.0], ["進場前控盤過濾", 19.83, -41.47, 0.17, 0.0, 42.0], ["三日未守半汰弱", 17.43, -44.98, -2.01, -3.59, 41.0], ["五日破半量弱汰弱", 19.79, -39.24, 0.06, 1.55, 43.0], ["只做二次發動", 9.58, -32.81, -10.32, 8.66, 28.0], ["連兩收破＋二次買回", 19.27, -42.13, -0.55, -1.07, 40.0], ["三日未守半＋二次買回", 17.83, -44.68, -1.32, -3.35, 41.0]], "all_2012-16": [["現行基準", 7.78, -15.91, 0.0, 0.0, 6.0], ["進場前控盤排序", 8.98, -17.82, 1.35, -1.89, 6.0], ["進場前控盤過濾", 9.37, -15.1, 1.54, 0.76, 7.0], ["三日未守半汰弱", 8.89, -15.45, 1.33, 0.3, 7.0], ["五日破半量弱汰弱", 7.11, -16.3, -0.69, -0.38, 6.0], ["只做二次發動", 2.27, -17.93, -5.54, -2.01, 4.0], ["連兩收破＋二次買回", 6.54, -16.6, -1.34, -0.67, 6.0], ["三日未守半＋二次買回", 10.22, -16.19, 2.59, -0.79, 8.0]], "all_2017-23": [["現行基準", 16.96, -25.81, 0.0, 0.0, 16.0], ["進場前控盤排序", 15.01, -29.05, -1.33, -3.17, 17.0], ["進場前控盤過濾", 20.36, -26.33, 3.63, -0.87, 18.0], ["三日未守半汰弱", 18.02, -28.92, 1.13, -3.2, 18.0], ["五日破半量弱汰弱", 16.38, -27.18, 0.05, -0.98, 16.0], ["只做二次發動", 10.1, -24.38, -6.48, 1.53, 11.0], ["連兩收破＋二次買回", 15.7, -28.7, -1.16, -2.62, 16.0], ["三日未守半＋二次買回", 17.26, -29.01, 0.44, -3.43, 18.0]], "all_2024-26": [["現行基準", 26.67, -27.5, 0.0, 0.0, 11.0], ["進場前控盤排序", 27.74, -29.36, 1.95, -1.55, 10.0], ["進場前控盤過濾", 28.35, -25.84, 1.66, 1.7, 11.0], ["三日未守半汰弱", 30.92, -29.04, 4.05, -1.51, 13.0], ["五日破半量弱汰弱", 27.93, -26.97, 2.24, 0.34, 12.0], ["只做二次發動", 27.0, -24.32, -0.3, 3.12, 11.0], ["連兩收破＋二次買回", 27.88, -28.26, 1.86, -0.54, 11.0], ["三日未守半＋二次買回", 31.58, -28.34, 4.96, -1.08, 13.0]], "all_2017-26": [["現行基準", 19.52, -28.44, 0.0, 0.0, 27.0], ["進場前控盤排序", 18.52, -30.18, -0.66, -1.56, 27.0], ["進場前控盤過濾", 22.48, -28.15, 3.08, 0.33, 29.0], ["三日未守半汰弱", 21.32, -30.8, 2.13, -2.22, 31.0], ["五日破半量弱汰弱", 20.22, -29.09, 0.58, -0.12, 28.0], ["只做二次發動", 14.94, -24.98, -4.48, 3.57, 22.0], ["連兩收破＋二次買回", 19.38, -30.07, -0.08, -1.33, 27.0], ["三日未守半＋二次買回", 21.61, -30.68, 1.73, -1.94, 31.0]]};
+const el=id=>document.getElementById(id);
+function renderBars(target, rows, idx, unit, showT){
+  const vals=rows.map(r=>r[idx]);
+  const max=Math.max(...vals.map(v=>Math.abs(v)),1);
+  const hasNeg=vals.some(v=>v<0), hasPos=vals.some(v=>v>0);
+  const zero=hasNeg&&hasPos?50:(hasNeg?96:4);
+  const span=hasNeg&&hasPos?46:92;
+  target.innerHTML=rows.map(r=>{
+    const v=r[idx], w=Math.abs(v)/max*span, left=v<0?zero-w:zero;
+    const col=v<0?'#aa442b':'#117769';
+    const extra=showT?' <small style="color:#526975">(t='+(r[5]>=0?'+':'')+r[5].toFixed(2)+', n='+r[1]+')</small>':'';
+    const txt=(v>0&&idx!==1&&idx!==5?'+':'')+v.toFixed(idx===5?1:2)+unit;
+    return '<div class="bar-row"><span>'+r[0]+extra+'</span><i><em style="left:'+zero+'%"></em>'
+      +'<b style="left:'+left+'%;width:'+w+'%;background:'+col+'"></b></i>'
+      +'<strong style="color:'+col+'">'+txt+'</strong></div>';
+  }).join('');
+}
+function drawEv(){
+  const rows=EV[el('ev_pool').value+'_'+el('ev_per').value], c=Number(el('ev_col').value);
+  renderBars(el('ev_bars'), rows, c, c===2?'%':'', c===3);
+}
+function drawAc(){
+  const rows=AC[el('ac_pool').value+'_'+el('ac_seg').value], c=Number(el('ac_col').value);
+  const unit=(c===1||c===2)?'%':'';
+  renderBars(el('ac_bars'), rows, c, unit, false);
+}
+['ev_pool','ev_per','ev_col'].forEach(k=>el(k).onchange=drawEv);
+['ac_pool','ac_seg','ac_col'].forEach(k=>el(k).onchange=drawAc);
+drawEv();drawAc();
+</script></aside><h2>05　重要旁證：拿掉 AI 題材名單後，進場前控盤過濾大幅改善全電子週線策略</h2>
+<p>第十二輪曾指出，現行 AI 週線策略受惠於事後歸納的九大 AI 硬體名單；若改用<strong>全部電子股週線突破且不設優先序（<code>all</code>）</strong>，2017–26 年化為 19.52%，落後 0050 含息（21.29%）。下表檢驗本輪八種方案在無題材名單全電子週線池的表現：</p>
+<div><table>
+<thead>
+<tr>
+<th>全電子週線方案</th>
+<th style="text-align:right">2012-16</th>
+<th style="text-align:right">2017-23</th>
+<th style="text-align:right">2024-26</th>
+<th style="text-align:right">2017-26</th>
+<th style="text-align:right">2017-26回檔</th>
+<th style="text-align:right">夏普</th>
+<th style="text-align:right">配對年化差</th>
+<th style="text-align:right">勝出率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>現行基準</td>
+<td style="text-align:right">7.78%</td>
+<td style="text-align:right">16.96%</td>
+<td style="text-align:right">26.67%</td>
+<td style="text-align:right">19.52%</td>
+<td class="neg" style="text-align:right">-28.44%</td>
+<td style="text-align:right">0.95</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>進場前控盤排序</td>
+<td style="text-align:right">8.98%</td>
+<td style="text-align:right">15.01%</td>
+<td style="text-align:right">27.74%</td>
+<td style="text-align:right">18.52%</td>
+<td class="neg" style="text-align:right">-30.18%</td>
+<td style="text-align:right">0.91</td>
+<td class="neg" style="text-align:right">-0.66</td>
+<td style="text-align:right">46%</td>
+</tr>
+<tr>
+<td>進場前控盤過濾</td>
+<td style="text-align:right">9.37%</td>
+<td style="text-align:right">20.36%</td>
+<td style="text-align:right">28.35%</td>
+<td style="text-align:right">22.48%</td>
+<td class="neg" style="text-align:right">-28.15%</td>
+<td style="text-align:right">1.08</td>
+<td class="pos" style="text-align:right">+3.08</td>
+<td style="text-align:right">94%</td>
+</tr>
+<tr>
+<td>三日未守半汰弱</td>
+<td style="text-align:right">8.89%</td>
+<td style="text-align:right">18.02%</td>
+<td style="text-align:right">30.92%</td>
+<td style="text-align:right">21.32%</td>
+<td class="neg" style="text-align:right">-30.80%</td>
+<td style="text-align:right">1.01</td>
+<td class="pos" style="text-align:right">+2.13</td>
+<td style="text-align:right">80%</td>
+</tr>
+<tr>
+<td>五日破半量弱汰弱</td>
+<td style="text-align:right">7.11%</td>
+<td style="text-align:right">16.38%</td>
+<td style="text-align:right">27.93%</td>
+<td style="text-align:right">20.22%</td>
+<td class="neg" style="text-align:right">-29.09%</td>
+<td style="text-align:right">0.98</td>
+<td class="pos" style="text-align:right">+0.58</td>
+<td style="text-align:right">60%</td>
+</tr>
+<tr>
+<td>只做二次發動</td>
+<td style="text-align:right">2.27%</td>
+<td style="text-align:right">10.10%</td>
+<td style="text-align:right">27.00%</td>
+<td style="text-align:right">14.94%</td>
+<td class="neg" style="text-align:right">-24.98%</td>
+<td style="text-align:right">0.82</td>
+<td class="neg" style="text-align:right">-4.48</td>
+<td style="text-align:right">12%</td>
+</tr>
+<tr>
+<td>連兩收破＋二次買回</td>
+<td style="text-align:right">6.54%</td>
+<td style="text-align:right">15.70%</td>
+<td style="text-align:right">27.88%</td>
+<td style="text-align:right">19.38%</td>
+<td class="neg" style="text-align:right">-30.07%</td>
+<td style="text-align:right">0.94</td>
+<td class="neg" style="text-align:right">-0.08</td>
+<td style="text-align:right">48%</td>
+</tr>
+<tr>
+<td>三日未守半＋二次買回</td>
+<td style="text-align:right">10.22%</td>
+<td style="text-align:right">17.26%</td>
+<td style="text-align:right">31.58%</td>
+<td style="text-align:right">21.61%</td>
+<td class="neg" style="text-align:right">-30.68%</td>
+<td style="text-align:right">1.01</td>
+<td class="pos" style="text-align:right">+1.73</td>
+<td style="text-align:right">77%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>F_ctrl</code>（進場前攻擊與控盤品質 ≥ 2 分才買）是本輪唯一通過單池升級判準的帳戶方案</strong>：在無題材偏誤的全電子週線池，剔除約 16.5% 品質僅 0～1 分的勉強突破後，2012–16（+1.54）、2017–23（+3.63）、2024–26（+1.66）與 2017–26 全期（<strong>+3.08 個百分點</strong>）年化全面提升，2017–26 年化達 <strong>22.48%</strong>（超越 0050 的 21.29%），最大回檔略改善至 -28.15%，夏普由 0.95 升至 1.08，200 組排序中有 <strong>94%</strong> 勝過原基準。</li>
+<li>為何在 AI 週線池沒有同樣效果？因為 AI 九大題材與種子股優先序已事先篩掉大量冷門弱勢突破，且平均資金投入僅約 52%，再過濾會略微降低資金使用率（年化 −0.09 個百分點，但回檔改善 0.64 個百分點、夏普升至 1.20）。依事先判準（兩主池須同時過關），<strong>正式選股工具維持不變</strong>，建議將 <code>Q_score</code>（進場前攻擊與控盤品質分）與突破後大盤下跌日抗跌（<code>RS</code>）列為前瞻觀察指標。</li>
+</ul>
+<h2>方法、檔案與限制</h2>
+<ul>
+<li><a href="lin_round19/design.md">事前研究設計</a> 於計算前固定所有門檻，參考<a href="lin_round13/rules_catalog.md">第十三輪直播規則目錄</a>與本機語音辨識片段。觀察天數（3、5、20 日）、量比（0.8、1.2）與小實體（2.5%）皆為研究假設，並非強哥固定下單參數。</li>
+<li>所有事件報酬嚴格自確認日之<strong>次一交易日開盤</strong>起算，絕不回填觀察期漲跌；週線攻擊 K 棒僅取當週截至週四已知高低開收，不引用週五資料。雙組比較採用日曆時間 Bartlett 核心 Newey–West HAC t 檢定（20 日持有落後 19 日）。</li>
+<li>帳戶模擬完全承接第十二、十七、十八輪快取與成本（單邊滑價 0.1%、來回稅費 0.6%、十檔上限、200 組固定排序），各池 <code>base</code> 與第十八輪 <code>D</code> 防線皆通過跨輪逐筆一致性檢驗。歷史電子股池具存續偏誤，同一批資料經多輪探索，新發現須累積未來前瞻樣本驗證。</li>
+<li><a href="lin_round19/events_summary.csv">事件統計</a> · <a href="lin_round19/contrasts.csv">對照差額</a> · <a href="lin_round19/event_verdict.csv">事件判定</a> · <a href="lin_round19/diagnostics_sub.csv">子類診斷</a> · <a href="lin_round19/accounts.csv">帳戶彙整</a> · <a href="lin_round19/account_verdict.csv">帳戶判定</a> · <a href="lin_round19/buyback_paired.csv">買回配對</a> · <a href="lin_round19/adopt.csv">採用檢查</a> · <a href="lin_round19/coverage.csv">候選涵蓋</a> · <a href="lin_round19/week_episodes.csv">週線逐筆特徵</a> · <a href="lin_round19/seeds.csv">200組明細</a></li>
+</ul>
+</main></html>

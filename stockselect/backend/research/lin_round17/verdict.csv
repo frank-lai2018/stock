@@ -1,0 +1,11 @@
+﻿pool,variant,full_ok,split_ok,passed
+day,full_K,False,False,False
+day,probe,False,False,False
+day,probe_K,False,False,False
+day,staged,False,False,False
+day,staged_K,False,False,False
+week,full_K,False,False,False
+week,probe,False,False,False
+week,probe_K,False,False,False
+week,staged,False,False,False
+week,staged_K,False,False,False
