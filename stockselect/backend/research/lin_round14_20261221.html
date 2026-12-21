@@ -1,0 +1,264 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>強哥研究第十四輪｜不追高帳戶檢驗</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#193537;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:42px 5% 72px;background:#fff;border-top:7px solid #126363}
+h1,h2{line-height:1.4;letter-spacing:-.02em}h1{font-size:clamp(25px,3.8vw,35px)}h2{font-size:23px;margin:38px 0 10px}
+strong,a{color:#005e61}p{margin:12px 0}section{margin:22px 0}label{display:inline-block;margin:5px 6px 10px 0;padding:6px 12px;background:#e8f1ef;border-radius:5px;cursor:pointer}
+input{position:absolute;opacity:0}input:checked+label{background:#085758;color:white}input:focus-visible+label{outline:3px solid #d89b2d}
+.panel{display:none}.scroll,.panel{overflow-x:auto;margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 11px;text-align:right;border-bottom:1px solid #dae3e1}th:first-child,td:first-child{text-align:left}
+thead{background:#edf3f2;color:#395859}tr:hover{background:#f6f9f9}.panel td{min-width:105px}
+.bar{background:linear-gradient(to right,var(--c) var(--w),transparent var(--w));padding:1px 4px;font-weight:600}
+.gain{--c:#b9e1d6}.loss{--c:#f5d7c1}
+code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92em}
+@media print{body{background:white}main{padding:0}tr,section{break-inside:avoid}label{display:none}table{font-size:11px}}
+#p0:checked~.view0{display:block}#p1:checked~.view1{display:block}#p2:checked~.view2{display:block}#p3:checked~.view3{display:block}
+.crits{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.crit{padding:12px 14px;border-radius:6px;border-left:6px solid}.crit b{display:block}.crit span{font-weight:700;font-size:20px}
+.crit small{display:block;line-height:1.5;color:#395859}.ok{background:#e6f4ee;border-color:#2c8a63}.no{background:#fbeee6;border-color:#c0612b}
+</style><main><h1>強哥選股第十四輪｜「不追高」放進帳戶：硬性排除傷報酬，改成乖離小先買只差一點過關</h1>
+<p>2026 年 12 月 21 日 · 行情截至 12 月 18 日 · 研究用模擬帳戶</p>
+<p><strong>第十三輪唯一通過的「不追高」放進帳戶模擬後，依<a href="lin_round14/design.md">事先判準</a>不建議改正式規則。</strong> 直接排除乖離大的突破，回檔雖然變淺，年化報酬卻少 1～6 個百分點，因為被排除的訊號約占四成，裡面有不少後來的大波段。比較溫和的做法 <code>P_ext</code> 不排除任何訊號，只在空位不夠時先買乖離小的。這個做法在 2017–26 年化 <strong>25.32%</strong>（現行 23.75%），最大回檔 <strong>−21.49%</strong>（現行 −24.32%），200 組排序中 87% 勝過現行。但 2017–23 年化差中位數為 −0.14 個百分點，沒有達到「兩段都不退步」的門檻，報酬改善幾乎全部來自 2024–26。</p>
+<p>換句話說，「乖離小先買」穩定降低的是<strong>回檔</strong>：九大 AI 與全部電子股兩個股票池都淺約 3 個百分點。<strong>報酬</strong>則只在最近這段 AI 主升段變好，跟第十二輪看到的問題一樣。</p>
+<section aria-label="判準結果"><div class="crits"><div class="crit no"><b>X25 排除乖離 > 25%</b><span>不採用</span><small>依事先判準</small></div><div class="crit no"><b>P_ext 同日乖離小者先買</b><span>不採用</span><small>依事先判準</small></div></div></section><h2>研究設計</h2>
+<p>沿用第十二輪的候選與帳戶規則：週線突破進場，雙破季線清倉、−20% 硬停損、高點回落 15% 出場，持股上限 10 檔，200 組固定排序。乖離 = 訊號日收盤 ÷ 50 日均線 − 1。</p>
+<ul>
+<li><code>X20</code>、<code>X25</code>、<code>X30</code>：排除乖離超過 20%、25%、30% 的訊號。2017–26 九大 AI 的 1,313 筆候選中，分別排除 795、569、389 筆。</li>
+<li><code>P_ext</code>：不排除，同一天、同一優先序內改成乖離小的先買（原本是隨機）。</li>
+<li>另在全部電子股（不用題材名單與優先序）跑 <code>all_X25</code>、<code>all_P</code>，作為穩健檢查。</li>
+</ul>
+<p>自我檢查：<code>base</code> 與 <code>all_base</code> 的帳戶結果與第十二輪 <code>T_trail15</code>、<code>all_T15</code> 逐位一致。</p>
+<h2>帳戶結果</h2>
+<p>各期年化中位數；最大回檔、夏普與 Calmar 比為 2017–26；「對現行差」為同排序配對年化差中位數（2017–23／2024–26／全段）。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">夏普</th>
+<th style="text-align:right">Calmar</th>
+<th>對現行差</th>
+<th style="text-align:right">勝出比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0050 含息</td>
+<td style="text-align:right">10.33%</td>
+<td style="text-align:right">13.36%</td>
+<td style="text-align:right">42.23%</td>
+<td style="text-align:right">21.29%</td>
+<td style="text-align:right">−33.96%</td>
+<td style="text-align:right">1.04</td>
+<td style="text-align:right">0.63</td>
+<td>—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td><strong>現行 <code>T_trail15</code></strong></td>
+<td style="text-align:right">8.95%</td>
+<td style="text-align:right">16.87%</td>
+<td style="text-align:right">41.53%</td>
+<td style="text-align:right">23.75%</td>
+<td style="text-align:right">−24.32%</td>
+<td style="text-align:right">1.17</td>
+<td style="text-align:right">0.97</td>
+<td>基準</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td><code>P_ext</code> 乖離小先買</td>
+<td style="text-align:right">8.37%</td>
+<td style="text-align:right">16.80%</td>
+<td style="text-align:right"><strong>47.93%</strong></td>
+<td style="text-align:right"><strong>25.32%</strong></td>
+<td style="text-align:right"><strong>−21.49%</strong></td>
+<td style="text-align:right"><strong>1.25</strong></td>
+<td style="text-align:right"><strong>1.18</strong></td>
+<td>−0.14／+6.37／+1.55</td>
+<td style="text-align:right">87.0%</td>
+</tr>
+<tr>
+<td><code>X30</code> 排除 &gt; 30%</td>
+<td style="text-align:right">8.26%</td>
+<td style="text-align:right">13.26%</td>
+<td style="text-align:right">48.74%</td>
+<td style="text-align:right">22.87%</td>
+<td style="text-align:right">−18.51%</td>
+<td style="text-align:right">1.21</td>
+<td style="text-align:right">1.22</td>
+<td>−3.61／+6.48／−0.97</td>
+<td style="text-align:right">22.5%</td>
+</tr>
+<tr>
+<td><code>X25</code> 排除 &gt; 25%</td>
+<td style="text-align:right">8.55%</td>
+<td style="text-align:right">8.88%</td>
+<td style="text-align:right">45.31%</td>
+<td style="text-align:right">18.66%</td>
+<td style="text-align:right">−21.52%</td>
+<td style="text-align:right">1.08</td>
+<td style="text-align:right">0.87</td>
+<td>−7.95／+3.95／−5.09</td>
+<td style="text-align:right">0.0%</td>
+</tr>
+<tr>
+<td><code>X20</code> 排除 &gt; 20%</td>
+<td style="text-align:right">8.11%</td>
+<td style="text-align:right">10.32%</td>
+<td style="text-align:right">37.00%</td>
+<td style="text-align:right">17.70%</td>
+<td style="text-align:right">−16.46%</td>
+<td style="text-align:right">1.15</td>
+<td style="text-align:right">1.08</td>
+<td>−6.52／−4.67／−6.03</td>
+<td style="text-align:right">0.0%</td>
+</tr>
+<tr>
+<td>全部電子股現行</td>
+<td style="text-align:right">7.78%</td>
+<td style="text-align:right">16.96%</td>
+<td style="text-align:right">26.67%</td>
+<td style="text-align:right">19.52%</td>
+<td style="text-align:right">−28.44%</td>
+<td style="text-align:right">0.95</td>
+<td style="text-align:right">0.67</td>
+<td>基準</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>全部電子股乖離小先買</td>
+<td style="text-align:right">7.66%</td>
+<td style="text-align:right">16.81%</td>
+<td style="text-align:right">29.33%</td>
+<td style="text-align:right">20.47%</td>
+<td style="text-align:right">−24.65%</td>
+<td style="text-align:right">1.08</td>
+<td style="text-align:right">0.83</td>
+<td>−0.20／+2.85／+0.96</td>
+<td style="text-align:right">66.0%</td>
+</tr>
+<tr>
+<td>全部電子股排除 &gt; 25%</td>
+<td style="text-align:right">7.74%</td>
+<td style="text-align:right">8.89%</td>
+<td style="text-align:right">33.23%</td>
+<td style="text-align:right">15.51%</td>
+<td style="text-align:right">−27.80%</td>
+<td style="text-align:right">0.89</td>
+<td style="text-align:right">0.57</td>
+<td>−8.07／+7.09／−4.02</td>
+<td style="text-align:right">17.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判準結果：兩個做法都未通過。</strong></p>
+<ul>
+<li>硬性排除：<code>X25</code> 在 2017–23 少 7.95 個百分點，全段少 5.09 個百分點；鄰近門檻 20%、30% 也都是負的。</li>
+<li><code>P_ext</code>：全段與 2024–26 都改善、回檔也不加深，唯一沒過的是 2017–23 差 −0.14 個百分點（勝出比例 45%）。全部電子股版本同樣是全段 +0.96、2017–23 −0.20。依事先寫定的規則，不改正式規則。</li>
+</ul>
+<h2>為什麼硬性排除不行</h2>
+<p>第十三輪逐筆看，乖離大的突破大賠比例較高；但同一組裡也有最多的大波段，例如 2017–23 淨賺超過 50% 的交易，乖離最大三分之一有 30 筆，最小三分之一只有 15 筆。帳戶報酬又高度依賴少數倍數股（第十二輪：前 5 檔貢獻近六成獲利），排除四成訊號等於把這些機會一起丟掉。乖離小先買只在空位不夠時改變順序，大波段多半仍買得到，所以報酬沒有受傷，回檔還變淺。</p>
+<h2>逐年對照（年報酬中位數）</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>年度</th>
+<th style="text-align:right">0050</th>
+<th style="text-align:right">現行</th>
+<th style="text-align:right">乖離小先買</th>
+<th style="text-align:right">排除 &gt; 30%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2017</td>
+<td style="text-align:right">+18.1%</td>
+<td style="text-align:right">+27.7%</td>
+<td style="text-align:right">+25.7%</td>
+<td style="text-align:right">+32.3%</td>
+</tr>
+<tr>
+<td>2018</td>
+<td style="text-align:right">−4.9%</td>
+<td style="text-align:right">−14.1%</td>
+<td style="text-align:right">−14.1%</td>
+<td style="text-align:right">−13.9%</td>
+</tr>
+<tr>
+<td>2019</td>
+<td style="text-align:right">+33.5%</td>
+<td style="text-align:right">+30.7%</td>
+<td style="text-align:right">+34.7%</td>
+<td style="text-align:right">+11.3%</td>
+</tr>
+<tr>
+<td>2020</td>
+<td style="text-align:right">+31.1%</td>
+<td style="text-align:right">+15.8%</td>
+<td style="text-align:right">+16.3%</td>
+<td style="text-align:right">+11.3%</td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align:right">+21.9%</td>
+<td style="text-align:right">+37.2%</td>
+<td style="text-align:right">+31.2%</td>
+<td style="text-align:right">+32.1%</td>
+</tr>
+<tr>
+<td>2022</td>
+<td style="text-align:right">−21.4%</td>
+<td style="text-align:right">−16.3%</td>
+<td style="text-align:right">−16.1%</td>
+<td style="text-align:right">−14.2%</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align:right">+27.5%</td>
+<td style="text-align:right">+57.0%</td>
+<td style="text-align:right">+59.2%</td>
+<td style="text-align:right">+47.5%</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align:right">+48.6%</td>
+<td style="text-align:right">+41.7%</td>
+<td style="text-align:right">+44.0%</td>
+<td style="text-align:right">+29.3%</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align:right">+36.9%</td>
+<td style="text-align:right">+66.8%</td>
+<td style="text-align:right">+71.3%</td>
+<td style="text-align:right">+76.4%</td>
+</tr>
+<tr>
+<td>2026</td>
+<td style="text-align:right">+40.0%</td>
+<td style="text-align:right">+19.0%</td>
+<td style="text-align:right">+29.7%</td>
+<td style="text-align:right">+43.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>乖離小先買在 2019、2023–2026 較好，在 2017、2021 較差，沒有固定方向；2026 年的差距最大。</p>
+<h2>結論與建議</h2>
+<ol>
+<li><strong>選股工具維持現行規則。</strong> 依事先判準，兩種「不追高」做法都沒有過關。</li>
+<li><strong>乖離可以當成參考資訊</strong>：同一週符合條件的股票超過空位時，乖離較小的那幾檔在歷史上回檔較淺。這不是正式規則，報酬改善主要來自最近兩年，不保證延續。</li>
+<li>若之後想改用 <code>P_ext</code>，比較好的方式是先在前瞻追蹤中同時記錄兩種排序的結果，累積樣本後再決定，而不是根據這次的回測直接改。</li>
+</ol>
+<h2>研究限制</h2>
+<ul>
+<li>乖離門檻取自第十三輪的三等份切點，屬樣本內資訊；所有期間都已參與前十三輪研究。</li>
+<li>研究資料只含目前仍上市櫃的電子股，有存續偏誤。</li>
+</ul>
+<p>在 <code>stockselect/backend</code> 執行 <code>python -X utf8 research_lin_round14.py</code>，再執行 <code>python -X utf8 research_lin_round14_html.py</code> 即可重現。</p>
+<p><a href="lin_round14/design.md">事先研究設計</a> · <a href="lin_round14/criteria.csv">判準結果</a> · <a href="lin_round14/verdict.csv">各方案判定</a> · <a href="lin_round14/accounts.csv">帳戶明細</a> · <a href="lin_round14/annual.csv">逐年結果</a> · <a href="lin_round14/excluded.csv">排除筆數</a></p>
+</main></html>

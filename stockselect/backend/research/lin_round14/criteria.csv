@@ -1,0 +1,3 @@
+﻿rule,passed
+X25 排除乖離 > 25%,False
+P_ext 同日乖離小者先買,False

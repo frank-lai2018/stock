@@ -151,10 +151,15 @@ def variant_data(bundle, variant, drops):
 def simulate(task):
     key, variant, drops = task
     bundle = pd.read_pickle(CACHE / (key + ".pkl"))
-    dates, T, t0 = bundle["dates"], bundle["T"], bundle["t0"]
     sub, paths, rand_len, keep_prio = variant_data(bundle, variant, drops)
-    rand_idx = sub["r9_idx"].to_numpy()
     rank = sub["prio"].to_numpy().astype(float) if keep_prio else np.zeros(len(sub))
+    return account_runs(key, variant, bundle, sub, paths, rand_len, rank)
+
+
+def account_runs(key, variant, bundle, sub, paths, rand_len, rank):
+    """200 seeded accounts for one candidate table. Priority = rank + U(0,1) keyed by the r9_idx column."""
+    dates, T, t0 = bundle["dates"], bundle["T"], bundle["t0"]
+    rand_idx = sub["r9_idx"].to_numpy()
     starts, exits = sub["entry"].to_numpy(), sub["exit"].to_numpy()
     closed, ret, hold = sub["closed"].to_numpy(), sub["ret"].to_numpy(), sub["hold_days"].to_numpy()
     spans = [(seg, *dates.searchsorted([pd.Timestamp(a), pd.Timestamp(z)]), a, z)
