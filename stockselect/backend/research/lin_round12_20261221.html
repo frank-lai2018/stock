@@ -1,0 +1,328 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>強哥研究第十二輪｜T_trail15 穩健性檢驗</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#193537;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:42px 5% 72px;background:#fff;border-top:7px solid #126363}
+h1,h2{line-height:1.4;letter-spacing:-.02em}h1{font-size:clamp(25px,3.8vw,35px)}h2{font-size:23px;margin:38px 0 10px}
+strong,a{color:#005e61}p{margin:12px 0}section{margin:22px 0}label{display:inline-block;margin:5px 6px 10px 0;padding:6px 12px;background:#e8f1ef;border-radius:5px;cursor:pointer}
+input{position:absolute;opacity:0}input:checked+label{background:#085758;color:white}input:focus-visible+label{outline:3px solid #d89b2d}
+.panel{display:none}.scroll,.panel{overflow-x:auto;margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 11px;text-align:right;border-bottom:1px solid #dae3e1}th:first-child,td:first-child{text-align:left}
+thead{background:#edf3f2;color:#395859}tr:hover{background:#f6f9f9}.panel td{min-width:105px}
+.bar{background:linear-gradient(to right,var(--c) var(--w),transparent var(--w));padding:1px 4px;font-weight:600}
+.gain{--c:#b9e1d6}.loss{--c:#f5d7c1}
+code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92em}
+@media print{body{background:white}main{padding:0}tr,section{break-inside:avoid}label{display:none}table{font-size:11px}}
+#p0:checked~.view0{display:block}#p1:checked~.view1{display:block}#p2:checked~.view2{display:block}#p3:checked~.view3{display:block}
+.crits{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.crit{padding:12px 14px;border-radius:6px;border-left:6px solid}.crit b{display:block}.crit span{font-weight:700;font-size:20px}
+.crit small{display:block;line-height:1.5;color:#395859}.ok{background:#e6f4ee;border-color:#2c8a63}.no{background:#fbeee6;border-color:#c0612b}
+</style><main><h1>強哥選股第十二輪｜T_trail15 穩健性檢驗：出場規則站得住，「贏 0050」站不穩</h1>
+<p>2026 年 12 月 21 日 · 行情截至 12 月 18 日 · 研究用模擬帳戶</p>
+<p><strong>四項<a href="lin_round12/design.md">事先訂定的判準</a>只過一項。</strong> 「收盤高點回落 15% 移動停利」相較固定 ±20% 停利的改善，換到九大 AI 題材以外的電子股也成立（判準 B1 通過）。但第十一輪「2017–26 年化 23.75%、贏 0050 含息 21.29%」的結論有兩個前提：一是事後歸納的 AI 題材名單，二是少數幾檔倍數股。拿掉名單、改用全部電子股，年化降到 <strong>19.52%</strong>，不再贏 0050（判準 B2 未過）。剔除單筆報酬最高的 5 檔股票，年化降到 <strong>17.66%</strong>，對固定停利的優勢也幾乎歸零（判準 C 未過）。回落門檻改成 12% 時，2024–26 輸給固定停利（判準 A 未過）。</p>
+<p>規則本身不必改：本輪沒有找到更好的替代方案，<code>T_trail15</code> 仍是測試過的方案中報酬與回檔最平衡的一個。要修正的是期待。比較誠實的說法是：這套策略的回檔明顯比 0050 淺；報酬能不能贏 0050，取決於 AI 硬體行情會不會再出現像聯亞、台光電那樣的倍數股。這一點只能靠前瞻追蹤回答。</p>
+<section aria-label="判準結果"><div class="crits"><div class="crit no"><b>判準 A</b><span>未通過</span><small>鄰近參數 12%、18% 皆勝 X_dual60 且贏 0050</small></div><div class="crit ok"><b>判準 B1</b><span>通過</span><small>非 AI 與全電子股池中 T15 皆勝同池固定停利</small></div><div class="crit no"><b>判準 B2</b><span>未通過</span><small>全電子股池（不用名單與優先序）T15 贏 0050</small></div><div class="crit no"><b>判準 C</b><span>未通過</span><small>剔除前 5、前 10 檔飆股後 T15 仍勝同池固定停利</small></div></div></section><h2>研究設計</h2>
+<p>沿用第十一輪的行情快照、持股上限 10 檔、200 組固定候選排序與成本設定，三條研究線各自對應一個疑慮：</p>
+<ul>
+<li><strong>研究線 A｜參數是不是挑出來的尖峰</strong>：回落門檻改成 10%、12%、18%、25%，與 15%、20% 並列。判準：鄰近的 12% 與 18% 都要勝過 <code>X_dual60</code>（2017–26 配對年化差 &gt; 0，2017–23、2024–26 兩段 ≥ 0），且年化贏 0050。</li>
+<li><strong>研究線 B｜題材名單的事後偏誤</strong>：九大 AI 題材是 2023 年後才成形的歸類。把同一套週線突破進場規則套到研究資料裡全部 935 檔電子科技股，取消核心／受惠優先序，分成「九大 AI 但不用優先序」「AI 以外電子股」「全部電子股」三個股票池，各跑固定停利與 15% 移動停利。</li>
+<li><strong>研究線 C｜是不是靠少數飆股</strong>：依第十一輪 <code>T_trail15</code> 在 2017–26 的單筆最高報酬，剔除前 5 檔（聯亞、家登、台光電、勤誠、旺矽）與前 10 檔（再加貿聯-KY、IET-KY、致茂、亞翔、台達電），重跑兩種出場。</li>
+</ul>
+<p>自我檢查：<code>core</code>、<code>X_dual60</code>、<code>T_trail15</code>、<code>T_trail20</code> 的帳戶結果與第十一輪逐位一致；從全市場訊號重新篩出的九大 AI 候選（1,313＋410 筆），也與第十輪完全一致。</p>
+<h2>研究線 A：15% 不是尖峰，是報酬與回檔之間的折衷點</h2>
+<p>前四欄為各期年化中位數，最大回檔與夏普值為 2017–26；「對 X_dual60」為同排序配對年化差中位數。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">夏普</th>
+<th>對 X_dual60（17–23／24–26／全段）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0050 含息</td>
+<td style="text-align:right">10.33%</td>
+<td style="text-align:right">13.36%</td>
+<td style="text-align:right">42.23%</td>
+<td style="text-align:right">21.29%</td>
+<td style="text-align:right">−33.96%</td>
+<td style="text-align:right">1.04</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>X_dual60</code> 固定 ±20%</td>
+<td style="text-align:right">9.45%</td>
+<td style="text-align:right">12.67%</td>
+<td style="text-align:right">36.74%</td>
+<td style="text-align:right">19.26%</td>
+<td style="text-align:right">−24.79%</td>
+<td style="text-align:right">1.10</td>
+<td>基準</td>
+</tr>
+<tr>
+<td><code>T_trail10</code></td>
+<td style="text-align:right">12.14%</td>
+<td style="text-align:right">11.42%</td>
+<td style="text-align:right">28.48%</td>
+<td style="text-align:right">16.25%</td>
+<td style="text-align:right">−25.35%</td>
+<td style="text-align:right">0.98</td>
+<td>−1.25／−8.07／−2.95</td>
+</tr>
+<tr>
+<td><code>T_trail12</code></td>
+<td style="text-align:right">11.74%</td>
+<td style="text-align:right"><strong>17.74%</strong></td>
+<td style="text-align:right">32.22%</td>
+<td style="text-align:right">22.00%</td>
+<td style="text-align:right"><strong>−22.60%</strong></td>
+<td style="text-align:right"><strong>1.18</strong></td>
+<td>+5.04／<strong>−4.12</strong>／+2.65</td>
+</tr>
+<tr>
+<td><strong><code>T_trail15</code>（現行）</strong></td>
+<td style="text-align:right">8.95%</td>
+<td style="text-align:right">16.87%</td>
+<td style="text-align:right">41.53%</td>
+<td style="text-align:right">23.75%</td>
+<td style="text-align:right">−24.32%</td>
+<td style="text-align:right">1.17</td>
+<td>+4.25／+5.30／+4.43</td>
+</tr>
+<tr>
+<td><code>T_trail18</code></td>
+<td style="text-align:right">7.31%</td>
+<td style="text-align:right">15.57%</td>
+<td style="text-align:right">44.85%</td>
+<td style="text-align:right">23.53%</td>
+<td style="text-align:right">−26.60%</td>
+<td style="text-align:right">1.11</td>
+<td>+2.90／+8.35／+4.22</td>
+</tr>
+<tr>
+<td><code>T_trail20</code></td>
+<td style="text-align:right">8.36%</td>
+<td style="text-align:right">16.09%</td>
+<td style="text-align:right">54.04%</td>
+<td style="text-align:right">26.33%</td>
+<td style="text-align:right">−30.12%</td>
+<td style="text-align:right">1.17</td>
+<td>+3.39／+17.44／+7.01</td>
+</tr>
+<tr>
+<td><code>T_trail25</code></td>
+<td style="text-align:right">8.93%</td>
+<td style="text-align:right">15.45%</td>
+<td style="text-align:right">64.05%</td>
+<td style="text-align:right">28.16%</td>
+<td style="text-align:right">−31.17%</td>
+<td style="text-align:right">1.18</td>
+<td>+2.79／+27.37／+8.78</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判準 A 未通過</strong>：18% 過關，但 12% 在 2024–26 比固定停利少 4.12 個百分點。不過整體曲線很平滑，不是孤立尖峰：12% 到 25% 在 2017–26 全部贏 0050，只有 10% 太緊（單筆持有中位數 15 天，勝率 42.7%）。</p>
+<p>門檻越寬，最大回檔越深（−22.6% → −31.2%），2024–26 的報酬也越高（32% → 64%）。2017–23 則以 12% 最好。換句話說，「最佳門檻」取決於是不是處在 2024–26 這種主升段。15% 是事後看來兩段都不差的折衷點，不代表 15% 有什麼特別之處。</p>
+<h2>研究線 B：移動停利到哪都有效，但贏 0050 要靠 AI 名單</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>股票池（2017–26 有訊號檔數）</th>
+<th>出場</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">夏普</th>
+<th style="text-align:right">移動停利增益（全段）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>九大 AI、原優先序（171）</td>
+<td>固定</td>
+<td style="text-align:right">9.45%</td>
+<td style="text-align:right">12.67%</td>
+<td style="text-align:right">36.74%</td>
+<td style="text-align:right">19.26%</td>
+<td style="text-align:right">−24.79%</td>
+<td style="text-align:right">1.10</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td></td>
+<td>15%</td>
+<td style="text-align:right">8.95%</td>
+<td style="text-align:right">16.87%</td>
+<td style="text-align:right"><strong>41.53%</strong></td>
+<td style="text-align:right"><strong>23.75%</strong></td>
+<td style="text-align:right">−24.32%</td>
+<td style="text-align:right">1.17</td>
+<td style="text-align:right">+4.43</td>
+</tr>
+<tr>
+<td>九大 AI、不用優先序（171）</td>
+<td>固定</td>
+<td style="text-align:right">9.36%</td>
+<td style="text-align:right">13.14%</td>
+<td style="text-align:right">33.62%</td>
+<td style="text-align:right">18.90%</td>
+<td style="text-align:right">−23.97%</td>
+<td style="text-align:right">1.10</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td></td>
+<td>15%</td>
+<td style="text-align:right">9.02%</td>
+<td style="text-align:right">17.77%</td>
+<td style="text-align:right">39.64%</td>
+<td style="text-align:right">23.62%</td>
+<td style="text-align:right">−23.78%</td>
+<td style="text-align:right">1.18</td>
+<td style="text-align:right">+4.87</td>
+</tr>
+<tr>
+<td>AI 以外電子股（500）</td>
+<td>固定</td>
+<td style="text-align:right">4.95%</td>
+<td style="text-align:right">9.05%</td>
+<td style="text-align:right">−3.58%</td>
+<td style="text-align:right">5.02%</td>
+<td style="text-align:right">−34.92%</td>
+<td style="text-align:right">0.37</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td></td>
+<td>15%</td>
+<td style="text-align:right">2.50%</td>
+<td style="text-align:right">12.84%</td>
+<td style="text-align:right">15.66%</td>
+<td style="text-align:right">13.80%</td>
+<td style="text-align:right">−30.63%</td>
+<td style="text-align:right">0.74</td>
+<td style="text-align:right"><strong>+8.71</strong></td>
+</tr>
+<tr>
+<td>全部電子股（671）</td>
+<td>固定</td>
+<td style="text-align:right">8.12%</td>
+<td style="text-align:right">12.79%</td>
+<td style="text-align:right">14.99%</td>
+<td style="text-align:right">13.54%</td>
+<td style="text-align:right">−27.80%</td>
+<td style="text-align:right">0.82</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td></td>
+<td>15%</td>
+<td style="text-align:right">7.78%</td>
+<td style="text-align:right"><strong>16.96%</strong></td>
+<td style="text-align:right">26.67%</td>
+<td style="text-align:right">19.52%</td>
+<td style="text-align:right">−28.44%</td>
+<td style="text-align:right">0.95</td>
+<td style="text-align:right"><strong>+5.63</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判準 B1 通過：15% 移動停利本身是通用的。</strong> AI 以外的電子股用固定 ±20% 停利，2017–26 年化只有 5.02%，換成 15% 移動停利後升到 13.80%；全部電子股也從 13.54% 升到 19.52%。兩組在 2017–23、2024–26 都改善。「讓贏家續抱」的效果不依賴 AI 名單。</p>
+<p><strong>判準 B2 未通過：不用 AI 名單就贏不了 0050。</strong> 全部電子股的 15% 版本年化 19.52%，比 0050 低 1.77 個百分點，夏普 0.95 也低於 0050 的 1.04。最值得注意的是時間分布：</p>
+<ul>
+<li><strong>2017–23</strong>：九大 AI 名單（16.87%）跟全部電子股（16.96%）幾乎一樣，兩者都贏 0050（13.36%）。</li>
+<li><strong>2024–26</strong>：九大 AI 名單 41.53%，全部電子股只有 26.67%。</li>
+</ul>
+<p>也就是說，AI 名單的優勢全部集中在 2024–26，正好是這份名單被歸納出來的那段行情。這和「事後挑名單」的偏誤完全吻合，雖然也可能是 AI 行情確實存在。核心／受惠優先序沒有貢獻：拿掉後年化 23.62%，跟原本 23.75% 幾乎一樣。</p>
+<h2>研究線 C：優勢集中在少數倍數股</h2>
+<p>在 <code>T_trail15</code> 的 2017–26 帳戶裡，獲利最多的 5 檔股票（聯亞、川湖、台光電、亞翔、金像電）貢獻了全部獲利的 <strong>57.9%</strong>，前 10 檔貢獻 <strong>78.5%</strong>。固定停利的 <code>X_dual60</code> 則分別是 33.1% 與 55.2%。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>剔除</th>
+<th>出場</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔</th>
+<th>移動停利增益（17–23／24–26／全段）</th>
+<th style="text-align:right">勝出比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不剔除</td>
+<td>15%</td>
+<td style="text-align:right">16.87%</td>
+<td style="text-align:right">41.53%</td>
+<td style="text-align:right">23.75%</td>
+<td style="text-align:right">−24.32%</td>
+<td>+4.25／+5.30／+4.43</td>
+<td style="text-align:right">99.0%</td>
+</tr>
+<tr>
+<td>前 5 檔</td>
+<td>固定</td>
+<td style="text-align:right">11.28%</td>
+<td style="text-align:right">33.05%</td>
+<td style="text-align:right">17.36%</td>
+<td style="text-align:right">−22.97%</td>
+<td>—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td></td>
+<td>15%</td>
+<td style="text-align:right">13.34%</td>
+<td style="text-align:right">28.66%</td>
+<td style="text-align:right">17.66%</td>
+<td style="text-align:right">−22.27%</td>
+<td>+1.98／−5.04／+0.29</td>
+<td style="text-align:right">56.0%</td>
+</tr>
+<tr>
+<td>前 10 檔</td>
+<td>固定</td>
+<td style="text-align:right">11.19%</td>
+<td style="text-align:right">30.75%</td>
+<td style="text-align:right">16.75%</td>
+<td style="text-align:right">−23.01%</td>
+<td>—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td></td>
+<td>15%</td>
+<td style="text-align:right">14.16%</td>
+<td style="text-align:right">22.99%</td>
+<td style="text-align:right">16.61%</td>
+<td style="text-align:right">−21.89%</td>
+<td>+2.87／−7.80／−0.20</td>
+<td style="text-align:right">44.0%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>判準 C 未通過。</strong> 剔除 5 檔後，15% 移動停利只比固定停利多 0.29 個百分點，剔除 10 檔後反而少 0.20 個百分點。兩種情況都輸 0050。2017–23 的優勢在剔除後仍然存在（+1.98、+2.87），但 2024–26 的優勢完全來自這幾檔倍數股，剔除後反轉為負。</p>
+<p>這是順勢策略「小賠大賺」的本質：勝率 46.0%，靠少數大波段撐起整體報酬（1,313 筆候選中，淨賺超過 50% 的有 99 筆）。剔除條件本身對移動停利不利，因為這些股票正是因為它抱得住才被挑出來。但這也說明，未來如果沒有出現同等級的飆股，帳戶報酬會明顯低於回測。</p>
+<h2>結論與建議</h2>
+<ol>
+<li><strong>出場規則維持 <code>T_trail15</code>，選股工具不改。</strong> 移動停利相對固定 ±20% 的改善在三種股票池都成立，12%～25% 也都有效，15% 落在中間，是合理的折衷。本輪沒有提出新規則，也不建議因為 25% 回測最高就改用它：門檻越寬回檔越深，而且那份高報酬幾乎全來自 2024–26 一段行情。</li>
+<li><strong>修正對報酬的期待。</strong> 第十一輪「贏 0050」這個結論，依賴事後歸納的 AI 名單，以及 5～10 檔倍數股。比較穩健的說法是：最大回檔約 −22%～−28%，比 0050 的 −34% 淺；報酬與 0050 相近或略低，AI 硬體延續主升段時才有機會明顯勝出。</li>
+<li><strong>前瞻追蹤是唯一的裁判。</strong> 每晚的 <code>lin_forward</code> 已在自動登錄。建議日後評估時，以同期 0050 含息報酬作為對照，不要只看策略本身賺多少。</li>
+</ol>
+<h2>研究限制</h2>
+<ul>
+<li>研究資料只含目前仍上市櫃的電子股（935 檔中僅 1 檔在最後 60 個交易日前停止交易），有存續偏誤，所有方案都被高估。股票池越廣，高估可能越多。</li>
+<li>題材名單沒有歷史時點版本，「全部電子股」只能作為完全不用名單的下限對照，無法還原當年真正能用的名單。</li>
+<li>所有期間都已參與前十一輪研究，本輪仍屬樣本內檢驗。</li>
+</ul>
+<p>在 <code>stockselect/backend</code> 執行 <code>python -X utf8 research_lin_round12.py</code>，再執行 <code>python -X utf8 research_lin_round12_html.py</code> 即可重現全部數據與報告。</p>
+<p><a href="lin_round12/design.md">事先研究設計</a> · <a href="lin_round12/criteria.csv">判準結果</a> · <a href="lin_round12/verdict.csv">各方案判定</a> · <a href="lin_round12/accounts.csv">帳戶明細</a> · <a href="lin_round12/annual.csv">逐年結果</a> · <a href="lin_round12/trades.csv">逐筆統計</a> · <a href="lin_round12/contribution.csv">個股貢獻</a> · <a href="lin_round12/drops.json">剔除名單</a> · <a href="lin_round12/universes.csv">股票池檔數</a> · <a href="lin_round12/benchmark.csv">0050 基準</a></p>
+</main></html>

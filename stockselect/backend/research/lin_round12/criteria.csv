@@ -1,0 +1,5 @@
+﻿line,criterion,passed
+A,鄰近參數 12%、18% 皆勝 X_dual60 且贏 0050,False
+B1,非 AI 與全電子股池中 T15 皆勝同池固定停利,True
+B2,全電子股池（不用名單與優先序）T15 贏 0050,False
+C,剔除前 5、前 10 檔飆股後 T15 仍勝同池固定停利,False
