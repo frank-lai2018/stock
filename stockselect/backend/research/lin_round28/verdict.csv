@@ -1,0 +1,15 @@
+﻿variant,passed,robust,failed,gain,beat,risk,periods,opening,exclude5,slots5,slots20,delay21,delay1,through2025
+Monthly,False,False,gain|beat|periods|opening|exclude5|slots5|slots20|delay21|delay1|through2025,False,False,True,False,False,False,False,False,False,False,False
+Sticky,False,False,gain|beat|periods|opening|exclude5|slots5|slots20|delay21|delay1|through2025,False,False,True,False,False,False,False,False,False,False,False
+Restore,False,False,gain|beat|periods|opening|exclude5|slots5|slots20|delay21|through2025,False,False,True,False,False,False,False,False,False,True,False
+Neutral,False,False,gain|beat|periods|opening|exclude5|slots5|slots20|delay21|delay1|through2025,False,False,True,False,False,False,False,False,False,False,False
+Exit,False,False,gain|beat|periods|opening|exclude5|delay21|delay1|through2025,False,False,True,False,False,False,True,True,False,False,False
+Exit2,False,False,gain|beat|periods|opening|exclude5|slots20|delay21|delay1|through2025,False,False,True,False,False,False,True,False,False,False,False
+Slow,False,False,gain|beat|risk|periods|opening|exclude5|slots5|slots20|delay21|delay1,False,False,False,False,False,False,False,False,False,False,True
+Down,False,False,beat|periods|slots20|delay21|delay1,True,False,True,False,True,True,True,False,False,False,True
+Peak,False,False,gain|beat|periods|opening|exclude5|slots20|delay21|delay1|through2025,False,False,True,False,False,False,True,False,False,False,False
+Foreign,False,False,gain|beat|periods|opening|exclude5|slots5|slots20|delay21|delay1|through2025,False,False,True,False,False,False,False,False,False,False,False
+Margin,False,False,gain|beat|risk|periods|opening|exclude5|slots5|slots20|delay21|delay1|through2025,False,False,False,False,False,False,False,False,False,False,False
+Joint,False,False,gain|beat|risk|periods|opening|exclude5|slots5|slots20|delay21|delay1|through2025,False,False,False,False,False,False,False,False,False,False,False
+Fail2,False,False,gain|beat|periods|opening|exclude5|slots20|delay21|delay1|through2025,False,False,True,False,False,False,True,False,False,False,False
+JointExit,False,False,gain|beat|risk|periods|opening|exclude5|slots20|delay21|delay1|through2025,False,False,False,False,False,False,True,False,False,False,False

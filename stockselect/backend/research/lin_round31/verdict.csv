@@ -1,0 +1,5 @@
+﻿variant,passed,robust,failed,gain,beat,risk,periods,opening,exclude5,slots5,slots20,through2025,once
+AddR3B,False,False,gain|beat|risk|periods|opening|exclude5|slots5|slots20|through2025|once,False,False,False,False,False,False,False,False,False,False
+ExitBear,False,False,gain|beat|risk|periods|opening|exclude5|slots5|slots20|through2025|once,False,False,False,False,False,False,False,False,False,False
+ExitBear10,False,False,gain|beat|periods|opening|exclude5|slots5|slots20|through2025|once,False,False,True,False,False,False,False,False,False,False
+MarketBear,False,False,gain|beat|risk|periods|opening|slots20|through2025|once,False,False,False,False,False,True,True,False,False,False

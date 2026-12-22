@@ -1,0 +1,16 @@
+﻿variant,passed,robust,failed,gain,beat,risk,periods,opening,exclude5,slots5,slots20
+Wide10,False,False,periods,True,True,True,False,True,True,True,True
+Tight10,False,False,gain|beat|periods|opening|slots5|slots20,False,False,True,False,False,True,False,False
+Run10,False,False,risk|periods,True,True,False,False,True,True,True,True
+Guard10,False,False,gain|beat|periods|opening|exclude5|slots5,False,False,True,False,False,False,False,True
+Split10,False,False,periods,True,True,True,False,True,True,True,True
+Wide20,False,False,risk|periods,True,True,False,False,True,True,True,True
+Tight20,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+Run20,False,False,risk|periods,True,True,False,False,True,True,True,True
+Guard20,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+Split20,False,False,risk|periods,True,True,False,False,True,True,True,True
+Wide30,False,False,risk,True,True,False,True,True,True,True,True
+Tight30,False,False,gain|beat|periods|opening|slots5|slots20,False,False,True,False,False,True,False,False
+Run30,False,False,risk,True,True,False,True,True,True,True,True
+Guard30,False,False,beat,True,False,True,True,True,True,True,True
+Split30,False,False,risk,True,True,False,True,True,True,True,True

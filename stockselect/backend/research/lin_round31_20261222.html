@@ -1,0 +1,1797 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究 31｜K 線反轉型態</title><style>
+*{box-sizing:border-box}body{margin:0;color:#183338;background:#e9f1ef;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:36px 5% 88px;border-top:6px solid #08685e}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.4}h1+p{color:#536969;font-size:15px}
+h2{font-size:23px;margin:42px 0 16px;padding-top:18px;border-top:1px solid #bccfcc}h3{font-size:19px}
+a,strong{color:#006157}li{margin-bottom:14px}pre,.scroll{overflow:auto}pre{background:#edf3f2;padding:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #dfebe7;text-align:right}th{background:#163c43;color:white}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left}td:first-child{background:white}
+tr:hover td{background:#e0f4ef}aside{padding:16px;background:#f3f7f6}section{display:none;margin-top:14px}
+input{position:absolute;opacity:0}label{display:inline-block;cursor:pointer;margin:3px;padding:6px 12px;border-radius:5px;border:1px solid #8bb2ac;font-size:15px}
+input:checked+label{background:#046359;color:white}input:focus-visible+label{outline:3px solid #dab33b}
+.bar{display:grid;grid-template-columns:50px 1fr 76px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right;color:#17363b}.bar span{height:22px;position:relative;background:linear-gradient(90deg,transparent 49.9%,#95b0aa 50%,transparent 50.1%)}
+.bar b{position:absolute;top:4px;height:14px}
+@media print{main{padding:0}table{font-size:10px}td,th{padding:4px}label,input{display:none}section{display:block}aside{padding:0}}
+#chart0:checked ~ #viewchart0{display:block}#chart1:checked ~ #viewchart1{display:block}#chart2:checked ~ #viewchart2{display:block}#chart3:checked ~ #viewchart3{display:block}#scenarios0:checked ~ #viewscenarios0{display:block}#scenarios1:checked ~ #viewscenarios1{display:block}#scenarios2:checked ~ #viewscenarios2{display:block}#scenarios3:checked ~ #viewscenarios3{display:block}#scenarios4:checked ~ #viewscenarios4{display:block}#scenarios5:checked ~ #viewscenarios5{display:block}#scenarios6:checked ~ #viewscenarios6{display:block}#scenarios7:checked ~ #viewscenarios7{display:block}#scenarios8:checked ~ #viewscenarios8{display:block}#events0:checked ~ #viewevents0{display:block}#events1:checked ~ #viewevents1{display:block}#events2:checked ~ #viewevents2{display:block}
+    .bar{grid-template-columns:56px 1fr 65px}
+    .bar span{background:linear-gradient(90deg,transparent 49.85%,#637d7a 49.85%,#637d7a 50.15%,transparent 50.15%)}
+    aside{margin:22px 0}small{color:#47645f}
+    @media(max-width:540px){main{padding:14px 4%}.bar{grid-template-columns:46px 1fr 55px;gap:6px;font-size:13px}aside{padding:9px}}
+    </style></head><body><main><h1>一紅吃三黑、島狀反轉與空方型態，K 線反轉訊號有用嗎？</h1>
+<p>強哥選股研究・第三十一輪　｜　2026-12-22　｜　電子九業與 0050，快照至 2026-12-18</p>
+<p><strong>不採用。</strong> 強哥常用三種 K 線判斷轉折：一紅吃三黑（王者歸來）、低檔島狀反轉（底部浮現）、兩黑夾一紅（空方型態）。按<a href="lin_round31/design.md">事前設計</a>檢驗 2012–26 年電子股與 0050，三種型態都沒有穩定的預測力。一紅吃三黑之後三個時期反而都比同日其他股票差。把它們放進帳戶，四種用法都讓年化少 2.7 到 7.2 點。</p>
+<h2>一、強哥怎麼說，這輪怎麼量</h2>
+<ul>
+<li><strong>一紅吃三黑（王者歸來）</strong>：2026-12-11 用台積電、聯發科說明「一紅吃三黑、王者歸來，然後就噴出」；10-06 也列出大盤 4/1 的一紅吃三黑。</li>
+<li><strong>低檔島狀反轉</strong>：12-14、12-16 用在大盤，「多頭反攻、底部浮現」。</li>
+<li><strong>兩黑夾一紅、空頭吞噬</strong>：12-07 用在大盤，稱為空方型態。</li>
+</ul>
+<p>本研究的日線定義（收盤後成立）：</p>
+<ul>
+<li><strong>一紅吃三黑</strong>：前三天都是黑 K、收盤逐日走低；當天紅 K 開在前一天收盤以下，收在三根黑 K 的最高開盤價以上，實體吃掉三根黑 K。對照組是同樣連三黑、當天沒有吃掉的情況。</li>
+<li><strong>低檔島狀反轉</strong>：先向下跳空，1 到 10 天後再向上跳空，留下的「島」包含 60 日最低價。對照組是同樣剛創 60 日低後向上跳空、但沒有形成島的情況。</li>
+<li><strong>空方型態</strong>：黑、紅、黑三根，最後一根黑 K 收盤同時跌破第一根黑 K 的收盤與紅 K 的開盤。對照組是黑紅黑但沒有同時跌破。</li>
+<li>個股用 20 日平均成交金額至少 2,000 萬的電子股；同一股票同一型態 20 個交易日內只算第一次。報酬從次日開盤起算，減去同日全部電子股的平均，得到超額報酬。加權指數只有收盤價，大盤 K 棒改用 0050。</li>
+</ul>
+<h2>二、個股：型態之後的表現</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>型態</th>
+<th style="text-align:right">事件</th>
+<th style="text-align:right">事件日</th>
+<th style="text-align:right">5 日超額</th>
+<th style="text-align:right">20 日超額</th>
+<th style="text-align:right">60 日超額</th>
+<th style="text-align:right">事件日 20 日為正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一紅吃三黑</td>
+<td style="text-align:right">920</td>
+<td style="text-align:right">649</td>
+<td style="text-align:right">-0.54</td>
+<td style="text-align:right">-1.21</td>
+<td style="text-align:right">-1.54</td>
+<td style="text-align:right">37.35%</td>
+</tr>
+<tr>
+<td>連三黑但沒被吃（對照）</td>
+<td style="text-align:right">25,496</td>
+<td style="text-align:right">3,294</td>
+<td style="text-align:right">+0.10</td>
+<td style="text-align:right">-0.04</td>
+<td style="text-align:right">+0.19</td>
+<td style="text-align:right">44.33%</td>
+</tr>
+<tr>
+<td>低檔島狀反轉</td>
+<td style="text-align:right">2,422</td>
+<td style="text-align:right">595</td>
+<td style="text-align:right">-0.54</td>
+<td style="text-align:right">-0.30</td>
+<td style="text-align:right">-0.91</td>
+<td style="text-align:right">40.37%</td>
+</tr>
+<tr>
+<td>低檔跳空但非島狀（對照）</td>
+<td style="text-align:right">5,499</td>
+<td style="text-align:right">1,450</td>
+<td style="text-align:right">-0.44</td>
+<td style="text-align:right">-0.35</td>
+<td style="text-align:right">-0.75</td>
+<td style="text-align:right">41.77%</td>
+</tr>
+<tr>
+<td>空方型態（兩黑夾一紅）</td>
+<td style="text-align:right">25,125</td>
+<td style="text-align:right">3,126</td>
+<td style="text-align:right">+0.14</td>
+<td style="text-align:right">+0.09</td>
+<td style="text-align:right">+0.06</td>
+<td style="text-align:right">46.85%</td>
+</tr>
+<tr>
+<td>黑紅黑但沒跌破（對照）</td>
+<td style="text-align:right">22,706</td>
+<td style="text-align:right">3,319</td>
+<td style="text-align:right">-0.05</td>
+<td style="text-align:right">-0.04</td>
+<td style="text-align:right">+0.03</td>
+<td style="text-align:right">45.06%</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>型態</th>
+<th style="text-align:right">20 日 2012–16</th>
+<th style="text-align:right">20 日 2017–23</th>
+<th style="text-align:right">20 日 2024–26</th>
+<th style="text-align:right">減對照 2012–16</th>
+<th style="text-align:right">減對照 2017–23</th>
+<th style="text-align:right">減對照 2024–26</th>
+<th style="text-align:right">判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一紅吃三黑</td>
+<td style="text-align:right">-0.93</td>
+<td style="text-align:right">-0.86</td>
+<td style="text-align:right">-2.07</td>
+<td style="text-align:right">-0.80</td>
+<td style="text-align:right">-0.89</td>
+<td style="text-align:right">-2.00</td>
+<td style="text-align:right">不成立</td>
+</tr>
+<tr>
+<td>低檔島狀反轉</td>
+<td style="text-align:right">-0.12</td>
+<td style="text-align:right">+0.33</td>
+<td style="text-align:right">-0.90</td>
+<td style="text-align:right">-0.14</td>
+<td style="text-align:right">+0.40</td>
+<td style="text-align:right">+0.14</td>
+<td style="text-align:right">不成立</td>
+</tr>
+<tr>
+<td>空方型態（兩黑夾一紅）</td>
+<td style="text-align:right">-0.05</td>
+<td style="text-align:right">+0.23</td>
+<td style="text-align:right">-0.04</td>
+<td style="text-align:right">-0.16</td>
+<td style="text-align:right">+0.32</td>
+<td style="text-align:right">+0.07</td>
+<td style="text-align:right">不成立</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>一紅吃三黑</strong>（920 次）之後 20 日超額三期為 −0.93、−0.86、−2.07，三期都比對照組差，只有 37% 的事件日為正，60 日平均 −1.54。吃掉三根黑 K 的那根紅 K 當天平均就漲了 4.89%（對照組 0.15%），隔天開盤才買，常遇到短線回吐。</li>
+<li><strong>低檔島狀反轉</strong>（2,422 次）三期為 −0.12、+0.33、−0.90，方向不一致；其中 1,390 次（57%）發生在 2020、2025、2026 年的全市場崩跌。</li>
+<li><strong>空方型態</strong>（25,125 次）三期為 −0.05、+0.23、−0.04，全期 +0.09，幾乎等於沒有訊號。這個型態在個股很常見，平均每檔每年出現好幾次。</li>
+</ul>
+<p>一紅吃三黑的分組（營收分組為事前設定，跌深分組為事後檢查）：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>一紅吃三黑分組</th>
+<th style="text-align:right">事件</th>
+<th style="text-align:right">20 日 2012–16</th>
+<th style="text-align:right">20 日 2017–23</th>
+<th style="text-align:right">20 日 2024–26</th>
+<th style="text-align:right">60 日全部</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>營收合格</td>
+<td style="text-align:right">273</td>
+<td style="text-align:right">-0.84</td>
+<td style="text-align:right">-1.29</td>
+<td style="text-align:right">-1.41</td>
+<td style="text-align:right">-0.28</td>
+</tr>
+<tr>
+<td>營收不合格</td>
+<td style="text-align:right">639</td>
+<td style="text-align:right">-0.88</td>
+<td style="text-align:right">-0.65</td>
+<td style="text-align:right">-2.17</td>
+<td style="text-align:right">-2.11</td>
+</tr>
+<tr>
+<td>距 60 日高點跌逾兩成（事後）</td>
+<td style="text-align:right">106</td>
+<td style="text-align:right">+1.18</td>
+<td style="text-align:right">-0.51</td>
+<td style="text-align:right">-2.72</td>
+<td style="text-align:right">-4.33</td>
+</tr>
+<tr>
+<td>其餘（事後）</td>
+<td style="text-align:right">814</td>
+<td style="text-align:right">-1.17</td>
+<td style="text-align:right">-0.90</td>
+<td style="text-align:right">-1.99</td>
+<td style="text-align:right">-1.21</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>營收合格的一紅吃三黑三期仍為 −0.84、−1.29、−1.41。</li>
+<li>事後只看「已從 60 日高點跌逾兩成」的低檔一紅吃三黑（106 次），三期為 +1.18、−0.51、−2.72，也不穩定。</li>
+</ul>
+<p>各時期的個股事件：</p><aside><input id="events0" type="radio" name="events" checked><label for="events0">2012–16</label><input id="events1" type="radio" name="events" ><label for="events1">2017–23</label><input id="events2" type="radio" name="events" ><label for="events2">2024–26</label><section id="viewevents0"><h3>2012–16</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>型態</th>
+<th style="text-align:right">事件</th>
+<th style="text-align:right">事件日</th>
+<th style="text-align:right">5 日超額</th>
+<th style="text-align:right">20 日超額</th>
+<th style="text-align:right">60 日超額</th>
+<th style="text-align:right">事件日 20 日為正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一紅吃三黑</td>
+<td style="text-align:right">283</td>
+<td style="text-align:right">210</td>
+<td style="text-align:right">-0.70</td>
+<td style="text-align:right">-0.93</td>
+<td style="text-align:right">-0.66</td>
+<td style="text-align:right">40.00%</td>
+</tr>
+<tr>
+<td>連三黑但沒被吃（對照）</td>
+<td style="text-align:right">6,437</td>
+<td style="text-align:right">1,070</td>
+<td style="text-align:right">+0.17</td>
+<td style="text-align:right">-0.13</td>
+<td style="text-align:right">+0.01</td>
+<td style="text-align:right">45.33%</td>
+</tr>
+<tr>
+<td>低檔島狀反轉</td>
+<td style="text-align:right">320</td>
+<td style="text-align:right">166</td>
+<td style="text-align:right">-0.41</td>
+<td style="text-align:right">-0.12</td>
+<td style="text-align:right">-0.38</td>
+<td style="text-align:right">47.59%</td>
+</tr>
+<tr>
+<td>低檔跳空但非島狀（對照）</td>
+<td style="text-align:right">1,225</td>
+<td style="text-align:right">449</td>
+<td style="text-align:right">-0.44</td>
+<td style="text-align:right">+0.02</td>
+<td style="text-align:right">-0.74</td>
+<td style="text-align:right">45.66%</td>
+</tr>
+<tr>
+<td>空方型態（兩黑夾一紅）</td>
+<td style="text-align:right">6,093</td>
+<td style="text-align:right">1,027</td>
+<td style="text-align:right">+0.13</td>
+<td style="text-align:right">-0.05</td>
+<td style="text-align:right">-0.15</td>
+<td style="text-align:right">46.25%</td>
+</tr>
+<tr>
+<td>黑紅黑但沒跌破（對照）</td>
+<td style="text-align:right">5,745</td>
+<td style="text-align:right">1,093</td>
+<td style="text-align:right">+0.02</td>
+<td style="text-align:right">+0.11</td>
+<td style="text-align:right">+0.16</td>
+<td style="text-align:right">46.29%</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewevents1"><h3>2017–23</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>型態</th>
+<th style="text-align:right">事件</th>
+<th style="text-align:right">事件日</th>
+<th style="text-align:right">5 日超額</th>
+<th style="text-align:right">20 日超額</th>
+<th style="text-align:right">60 日超額</th>
+<th style="text-align:right">事件日 20 日為正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一紅吃三黑</td>
+<td style="text-align:right">377</td>
+<td style="text-align:right">281</td>
+<td style="text-align:right">-0.57</td>
+<td style="text-align:right">-0.86</td>
+<td style="text-align:right">-1.72</td>
+<td style="text-align:right">39.86%</td>
+</tr>
+<tr>
+<td>連三黑但沒被吃（對照）</td>
+<td style="text-align:right">12,305</td>
+<td style="text-align:right">1,567</td>
+<td style="text-align:right">+0.07</td>
+<td style="text-align:right">+0.03</td>
+<td style="text-align:right">+0.25</td>
+<td style="text-align:right">44.48%</td>
+</tr>
+<tr>
+<td>低檔島狀反轉</td>
+<td style="text-align:right">860</td>
+<td style="text-align:right">264</td>
+<td style="text-align:right">-0.14</td>
+<td style="text-align:right">+0.33</td>
+<td style="text-align:right">-1.00</td>
+<td style="text-align:right">40.91%</td>
+</tr>
+<tr>
+<td>低檔跳空但非島狀（對照）</td>
+<td style="text-align:right">2,420</td>
+<td style="text-align:right">645</td>
+<td style="text-align:right">-0.20</td>
+<td style="text-align:right">-0.07</td>
+<td style="text-align:right">-0.67</td>
+<td style="text-align:right">42.64%</td>
+</tr>
+<tr>
+<td>空方型態（兩黑夾一紅）</td>
+<td style="text-align:right">11,888</td>
+<td style="text-align:right">1,456</td>
+<td style="text-align:right">+0.13</td>
+<td style="text-align:right">+0.23</td>
+<td style="text-align:right">+0.24</td>
+<td style="text-align:right">48.28%</td>
+</tr>
+<tr>
+<td>黑紅黑但沒跌破（對照）</td>
+<td style="text-align:right">10,601</td>
+<td style="text-align:right">1,553</td>
+<td style="text-align:right">-0.05</td>
+<td style="text-align:right">-0.09</td>
+<td style="text-align:right">+0.17</td>
+<td style="text-align:right">44.39%</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewevents2"><h3>2024–26</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>型態</th>
+<th style="text-align:right">事件</th>
+<th style="text-align:right">事件日</th>
+<th style="text-align:right">5 日超額</th>
+<th style="text-align:right">20 日超額</th>
+<th style="text-align:right">60 日超額</th>
+<th style="text-align:right">事件日 20 日為正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一紅吃三黑</td>
+<td style="text-align:right">260</td>
+<td style="text-align:right">158</td>
+<td style="text-align:right">-0.32</td>
+<td style="text-align:right">-2.07</td>
+<td style="text-align:right">-2.31</td>
+<td style="text-align:right">29.30%</td>
+</tr>
+<tr>
+<td>連三黑但沒被吃（對照）</td>
+<td style="text-align:right">6,754</td>
+<td style="text-align:right">657</td>
+<td style="text-align:right">+0.07</td>
+<td style="text-align:right">-0.07</td>
+<td style="text-align:right">+0.24</td>
+<td style="text-align:right">42.30%</td>
+</tr>
+<tr>
+<td>低檔島狀反轉</td>
+<td style="text-align:right">1,242</td>
+<td style="text-align:right">165</td>
+<td style="text-align:right">-0.84</td>
+<td style="text-align:right">-0.90</td>
+<td style="text-align:right">-1.01</td>
+<td style="text-align:right">31.85%</td>
+</tr>
+<tr>
+<td>低檔跳空但非島狀（對照）</td>
+<td style="text-align:right">1,854</td>
+<td style="text-align:right">356</td>
+<td style="text-align:right">-0.77</td>
+<td style="text-align:right">-1.04</td>
+<td style="text-align:right">-0.89</td>
+<td style="text-align:right">35.07%</td>
+</tr>
+<tr>
+<td>空方型態（兩黑夾一紅）</td>
+<td style="text-align:right">7,144</td>
+<td style="text-align:right">643</td>
+<td style="text-align:right">+0.18</td>
+<td style="text-align:right">-0.04</td>
+<td style="text-align:right">-0.07</td>
+<td style="text-align:right">44.52%</td>
+</tr>
+<tr>
+<td>黑紅黑但沒跌破（對照）</td>
+<td style="text-align:right">6,360</td>
+<td style="text-align:right">673</td>
+<td style="text-align:right">-0.12</td>
+<td style="text-align:right">-0.10</td>
+<td style="text-align:right">-0.35</td>
+<td style="text-align:right">44.60%</td>
+</tr>
+</tbody>
+</table></div>
+</section></aside><h2>三、大盤：0050 的 K 線型態</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>0050 型態</th>
+<th style="text-align:right">時期</th>
+<th style="text-align:right">段數</th>
+<th style="text-align:right">20 日超額</th>
+<th style="text-align:right">60 日超額</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低檔島狀反轉</td>
+<td style="text-align:right">2012–16</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">+0.47</td>
+<td style="text-align:right">+2.32</td>
+</tr>
+<tr>
+<td>低檔島狀反轉</td>
+<td style="text-align:right">2017–23</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">-2.45</td>
+<td style="text-align:right">-3.61</td>
+</tr>
+<tr>
+<td>低檔島狀反轉</td>
+<td style="text-align:right">2024–26</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">-2.26</td>
+<td style="text-align:right">+1.46</td>
+</tr>
+<tr>
+<td>空方型態（兩黑夾一紅）</td>
+<td style="text-align:right">2012–16</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">+0.01</td>
+<td style="text-align:right">+0.27</td>
+</tr>
+<tr>
+<td>空方型態（兩黑夾一紅）</td>
+<td style="text-align:right">2017–23</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">+0.08</td>
+<td style="text-align:right">-0.06</td>
+</tr>
+<tr>
+<td>空方型態（兩黑夾一紅）</td>
+<td style="text-align:right">2024–26</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">-0.44</td>
+<td style="text-align:right">-1.00</td>
+</tr>
+<tr>
+<td>一紅吃三黑</td>
+<td style="text-align:right">2012–16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>一紅吃三黑</td>
+<td style="text-align:right">2017–23</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>一紅吃三黑</td>
+<td style="text-align:right">2024–26</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">-10.09</td>
+<td style="text-align:right">-18.45</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>0050 的空方型態 2012 年起共 146 天、68 段，之後 20 日相對同期平均三期為 +0.01、+0.08、−0.44，沒有預警效果。</li>
+<li>低檔島狀反轉 16 段，2017–23、2024–26 年之後 20 日反而比平均差 2.45、2.26 點。</li>
+<li>0050 的一紅吃三黑只出現在 2025-02-21，之後 20 日比平均差 10.09 點（隨後遇到 2025 年 4 月的大跌），樣本只有一次，不能作結論。</li>
+</ul>
+<h2>四、放進帳戶</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+<th style="text-align:right">未過原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">29.14%</td>
+<td style="text-align:right">-27.41%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">470</td>
+<td style="text-align:right">61.32%</td>
+<td style="text-align:right">基準</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">26.47%</td>
+<td style="text-align:right">-27.94%</td>
+<td style="text-align:right">-2.68</td>
+<td style="text-align:right">8.5%</td>
+<td style="text-align:right">-0.65</td>
+<td style="text-align:right">494</td>
+<td style="text-align:right">62.92%</td>
+<td style="text-align:right">全期未領先、勝出不足 75%等</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">21.95%</td>
+<td style="text-align:right">-30.97%</td>
+<td style="text-align:right">-7.17</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-3.99</td>
+<td style="text-align:right">762</td>
+<td style="text-align:right">52.60%</td>
+<td style="text-align:right">全期未領先、勝出不足 75%等</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">24.44%</td>
+<td style="text-align:right">-26.01%</td>
+<td style="text-align:right">-4.71</td>
+<td style="text-align:right">1.0%</td>
+<td style="text-align:right">+1.55</td>
+<td style="text-align:right">547</td>
+<td style="text-align:right">57.44%</td>
+<td style="text-align:right">全期未領先、勝出不足 75%等</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">24.88%</td>
+<td style="text-align:right">-31.98%</td>
+<td style="text-align:right">-4.08</td>
+<td style="text-align:right">1.0%</td>
+<td style="text-align:right">-4.09</td>
+<td style="text-align:right">778</td>
+<td style="text-align:right">49.36%</td>
+<td style="text-align:right">全期未領先、勝出不足 75%等</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">34.80%</td>
+<td style="text-align:right">-26.64%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">420</td>
+<td style="text-align:right">62.94%</td>
+<td style="text-align:right">對照</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">31.99%</td>
+<td style="text-align:right">-27.43%</td>
+<td style="text-align:right">-2.71</td>
+<td style="text-align:right">3.0%</td>
+<td style="text-align:right">-0.78</td>
+<td style="text-align:right">441</td>
+<td style="text-align:right">64.29%</td>
+<td style="text-align:right">相對一次判斷</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">25.16%</td>
+<td style="text-align:right">-31.46%</td>
+<td style="text-align:right">-9.78</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-5.03</td>
+<td style="text-align:right">732</td>
+<td style="text-align:right">53.32%</td>
+<td style="text-align:right">相對一次判斷</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">28.64%</td>
+<td style="text-align:right">-26.04%</td>
+<td style="text-align:right">-6.07</td>
+<td style="text-align:right">1.0%</td>
+<td style="text-align:right">+0.75</td>
+<td style="text-align:right">531</td>
+<td style="text-align:right">57.83%</td>
+<td style="text-align:right">相對一次判斷</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">25.49%</td>
+<td style="text-align:right">-32.32%</td>
+<td style="text-align:right">-9.23</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-5.42</td>
+<td style="text-align:right">755</td>
+<td style="text-align:right">49.87%</td>
+<td style="text-align:right">相對一次判斷</td>
+</tr>
+</tbody>
+</table></div>
+<p>過關條件同前幾輪；另需剔除五檔、五檔與二十檔帳戶、截至 2025 年底、一次判斷帳戶都不落後。沒有方案通過，而且全部明顯變差。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>相對原帳戶</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">截至 2025</th>
+<th style="text-align:right">開盤壓測</th>
+<th style="text-align:right">剔除五檔</th>
+<th style="text-align:right">五檔帳戶</th>
+<th style="text-align:right">二十檔帳戶</th>
+<th style="text-align:right">一次判斷帳戶</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">-2.68</td>
+<td style="text-align:right">-1.29</td>
+<td style="text-align:right">-2.35</td>
+<td style="text-align:right">-3.60</td>
+<td style="text-align:right">-2.44</td>
+<td style="text-align:right">-2.86</td>
+<td style="text-align:right">-2.52</td>
+<td style="text-align:right">-3.67</td>
+<td style="text-align:right">-1.97</td>
+<td style="text-align:right">-2.71</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">-7.17</td>
+<td style="text-align:right">-1.28</td>
+<td style="text-align:right">-5.58</td>
+<td style="text-align:right">-10.53</td>
+<td style="text-align:right">-5.67</td>
+<td style="text-align:right">-9.98</td>
+<td style="text-align:right">-5.20</td>
+<td style="text-align:right">-2.51</td>
+<td style="text-align:right">-4.31</td>
+<td style="text-align:right">-9.78</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">-4.71</td>
+<td style="text-align:right">+0.09</td>
+<td style="text-align:right">-2.41</td>
+<td style="text-align:right">-10.66</td>
+<td style="text-align:right">-3.03</td>
+<td style="text-align:right">-5.03</td>
+<td style="text-align:right">-1.92</td>
+<td style="text-align:right">-0.25</td>
+<td style="text-align:right">-3.44</td>
+<td style="text-align:right">-6.07</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">-4.08</td>
+<td style="text-align:right">-4.49</td>
+<td style="text-align:right">-9.00</td>
+<td style="text-align:right">+9.83</td>
+<td style="text-align:right">-2.74</td>
+<td style="text-align:right">-5.80</td>
+<td style="text-align:right">+0.59</td>
+<td style="text-align:right">+1.19</td>
+<td style="text-align:right">-2.34</td>
+<td style="text-align:right">-9.23</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>加入一紅吃三黑進場</strong>：營收合格、非雙破季線時，次日開盤買進，排在原突破之後。每組帳戶多買約 62 筆，年化少 2.68 點，只有 8.5% 勝出，三期都落後。</li>
+<li><strong>持股出現空方型態就賣</strong>：2017–26 年 2,997 筆突破中有 1,777 筆提早出場。帳戶進場由 470 筆增加到 762 筆，平均投入從 61.32% 降到 52.60%，年化少 7.17 點，最大回檔也從 −27.41% 惡化到 −30.97%。</li>
+<li><strong>獲利一成後才用空方型態出場</strong>：改變 844 筆，回檔改善 1.55 點，但年化少 4.71 點，2024–26 年少 10.66 點，砍掉了主升段。</li>
+<li><strong>0050 空方型態全部出場</strong>：改變 1,821 筆，2024–26 年多 9.83 點（93.5% 勝出），但 2012–16、2017–23 年少 4.49、9.00 點，全期少 4.08 點。</li>
+</ul>
+<h2>五、每年相對原帳戶</h2>
+<aside><input id="chart0" type="radio" name="chart" checked><label for="chart0">加入一紅吃三黑進場</label><input id="chart1" type="radio" name="chart" ><label for="chart1">持股空方型態就賣</label><input id="chart2" type="radio" name="chart" ><label for="chart2">獲利一成後空方型態才賣</label><input id="chart3" type="radio" name="chart" ><label for="chart3">0050 空方型態全部出場</label><section id="viewchart0"><h3>加入一紅吃三黑進場｜每年報酬相對原帳戶</h3><div class="bar"><div>2012</div><span><b style="left:47.83%;width:2.17%;background:#b04b30"></b></span><strong>-1.09</strong></div><div class="bar"><div>2013</div><span><b style="left:50.00%;width:4.25%;background:#047265"></b></span><strong>+2.13</strong></div><div class="bar"><div>2014</div><span><b style="left:45.32%;width:4.68%;background:#b04b30"></b></span><strong>-2.34</strong></div><div class="bar"><div>2015</div><span><b style="left:31.81%;width:18.19%;background:#b04b30"></b></span><strong>-9.09</strong></div><div class="bar"><div>2016</div><span><b style="left:50.00%;width:4.01%;background:#047265"></b></span><strong>+2.00</strong></div><div class="bar"><div>2017</div><span><b style="left:44.34%;width:5.66%;background:#b04b30"></b></span><strong>-2.83</strong></div><div class="bar"><div>2018</div><span><b style="left:46.87%;width:3.13%;background:#b04b30"></b></span><strong>-1.57</strong></div><div class="bar"><div>2019</div><span><b style="left:39.05%;width:10.95%;background:#b04b30"></b></span><strong>-5.47</strong></div><div class="bar"><div>2020</div><span><b style="left:50.00%;width:7.91%;background:#047265"></b></span><strong>+3.96</strong></div><div class="bar"><div>2021</div><span><b style="left:40.39%;width:9.61%;background:#b04b30"></b></span><strong>-4.81</strong></div><div class="bar"><div>2022</div><span><b style="left:47.61%;width:2.39%;background:#b04b30"></b></span><strong>-1.20</strong></div><div class="bar"><div>2023</div><span><b style="left:45.09%;width:4.91%;background:#b04b30"></b></span><strong>-2.46</strong></div><div class="bar"><div>2024</div><span><b style="left:48.31%;width:1.69%;background:#b04b30"></b></span><strong>-0.85</strong></div><div class="bar"><div>2025</div><span><b style="left:41.36%;width:8.64%;background:#b04b30"></b></span><strong>-4.32</strong></div><div class="bar"><div>2026</div><span><b style="left:41.93%;width:8.07%;background:#b04b30"></b></span><strong>-4.03</strong></div><small>200 組配對差中位數，單位為百分點，中線為零，右側代表新規則較好。2012–16 與 2017–26 為兩個獨立帳戶，2026 年只到 12 月 18 日。</small></section><section id="viewchart1"><h3>持股空方型態就賣｜每年報酬相對原帳戶</h3><div class="bar"><div>2012</div><span><b style="left:39.20%;width:10.80%;background:#b04b30"></b></span><strong>-5.40</strong></div><div class="bar"><div>2013</div><span><b style="left:32.54%;width:17.46%;background:#b04b30"></b></span><strong>-8.73</strong></div><div class="bar"><div>2014</div><span><b style="left:50.00%;width:49.00%;background:#047265"></b></span><strong>+27.73</strong></div><div class="bar"><div>2015</div><span><b style="left:10.27%;width:39.73%;background:#b04b30"></b></span><strong>-19.87</strong></div><div class="bar"><div>2016</div><span><b style="left:50.00%;width:7.36%;background:#047265"></b></span><strong>+3.68</strong></div><div class="bar"><div>2017</div><span><b style="left:42.82%;width:7.18%;background:#b04b30"></b></span><strong>-3.59</strong></div><div class="bar"><div>2018</div><span><b style="left:50.00%;width:5.20%;background:#047265"></b></span><strong>+2.60</strong></div><div class="bar"><div>2019</div><span><b style="left:34.98%;width:15.02%;background:#b04b30"></b></span><strong>-7.51</strong></div><div class="bar"><div>2020</div><span><b style="left:49.82%;width:0.18%;background:#b04b30"></b></span><strong>-0.09</strong></div><div class="bar"><div>2021</div><span><b style="left:36.56%;width:13.44%;background:#b04b30"></b></span><strong>-6.72</strong></div><div class="bar"><div>2022</div><span><b style="left:38.10%;width:11.90%;background:#b04b30"></b></span><strong>-5.95</strong></div><div class="bar"><div>2023</div><span><b style="left:12.80%;width:37.20%;background:#b04b30"></b></span><strong>-18.60</strong></div><div class="bar"><div>2024</div><span><b style="left:50.00%;width:23.07%;background:#047265"></b></span><strong>+11.53</strong></div><div class="bar"><div>2025</div><span><b style="left:1.00%;width:49.00%;background:#b04b30"></b></span><strong>-25.69</strong></div><div class="bar"><div>2026</div><span><b style="left:14.78%;width:35.22%;background:#b04b30"></b></span><strong>-17.61</strong></div><small>200 組配對差中位數，單位為百分點，中線為零，右側代表新規則較好。2012–16 與 2017–26 為兩個獨立帳戶，2026 年只到 12 月 18 日。</small></section><section id="viewchart2"><h3>獲利一成後空方型態才賣｜每年報酬相對原帳戶</h3><div class="bar"><div>2012</div><span><b style="left:48.27%;width:1.73%;background:#b04b30"></b></span><strong>-0.87</strong></div><div class="bar"><div>2013</div><span><b style="left:38.45%;width:11.55%;background:#b04b30"></b></span><strong>-5.77</strong></div><div class="bar"><div>2014</div><span><b style="left:50.00%;width:38.10%;background:#047265"></b></span><strong>+19.05</strong></div><div class="bar"><div>2015</div><span><b style="left:28.17%;width:21.83%;background:#b04b30"></b></span><strong>-10.92</strong></div><div class="bar"><div>2016</div><span><b style="left:50.00%;width:0.95%;background:#047265"></b></span><strong>+0.48</strong></div><div class="bar"><div>2017</div><span><b style="left:50.00%;width:16.67%;background:#047265"></b></span><strong>+8.33</strong></div><div class="bar"><div>2018</div><span><b style="left:43.61%;width:6.39%;background:#b04b30"></b></span><strong>-3.20</strong></div><div class="bar"><div>2019</div><span><b style="left:50.00%;width:5.33%;background:#047265"></b></span><strong>+2.67</strong></div><div class="bar"><div>2020</div><span><b style="left:41.39%;width:8.61%;background:#b04b30"></b></span><strong>-4.31</strong></div><div class="bar"><div>2021</div><span><b style="left:24.82%;width:25.18%;background:#b04b30"></b></span><strong>-12.59</strong></div><div class="bar"><div>2022</div><span><b style="left:50.00%;width:4.88%;background:#047265"></b></span><strong>+2.44</strong></div><div class="bar"><div>2023</div><span><b style="left:25.96%;width:24.04%;background:#b04b30"></b></span><strong>-12.02</strong></div><div class="bar"><div>2024</div><span><b style="left:50.00%;width:14.60%;background:#047265"></b></span><strong>+7.30</strong></div><div class="bar"><div>2025</div><span><b style="left:9.33%;width:40.67%;background:#b04b30"></b></span><strong>-20.33</strong></div><div class="bar"><div>2026</div><span><b style="left:12.16%;width:37.84%;background:#b04b30"></b></span><strong>-18.92</strong></div><small>200 組配對差中位數，單位為百分點，中線為零，右側代表新規則較好。2012–16 與 2017–26 為兩個獨立帳戶，2026 年只到 12 月 18 日。</small></section><section id="viewchart3"><h3>0050 空方型態全部出場｜每年報酬相對原帳戶</h3><div class="bar"><div>2012</div><span><b style="left:48.80%;width:1.20%;background:#b04b30"></b></span><strong>-0.60</strong></div><div class="bar"><div>2013</div><span><b style="left:49.36%;width:0.64%;background:#b04b30"></b></span><strong>-0.32</strong></div><div class="bar"><div>2014</div><span><b style="left:50.00%;width:3.99%;background:#047265"></b></span><strong>+1.99</strong></div><div class="bar"><div>2015</div><span><b style="left:11.55%;width:38.45%;background:#b04b30"></b></span><strong>-19.23</strong></div><div class="bar"><div>2016</div><span><b style="left:38.41%;width:11.59%;background:#b04b30"></b></span><strong>-5.79</strong></div><div class="bar"><div>2017</div><span><b style="left:28.77%;width:21.23%;background:#b04b30"></b></span><strong>-10.61</strong></div><div class="bar"><div>2018</div><span><b style="left:50.00%;width:19.17%;background:#047265"></b></span><strong>+9.58</strong></div><div class="bar"><div>2019</div><span><b style="left:40.85%;width:9.15%;background:#b04b30"></b></span><strong>-4.57</strong></div><div class="bar"><div>2020</div><span><b style="left:1.00%;width:49.00%;background:#b04b30"></b></span><strong>-34.78</strong></div><div class="bar"><div>2021</div><span><b style="left:28.00%;width:22.00%;background:#b04b30"></b></span><strong>-11.00</strong></div><div class="bar"><div>2022</div><span><b style="left:35.98%;width:14.02%;background:#b04b30"></b></span><strong>-7.01</strong></div><div class="bar"><div>2023</div><span><b style="left:34.80%;width:15.20%;background:#b04b30"></b></span><strong>-7.60</strong></div><div class="bar"><div>2024</div><span><b style="left:50.00%;width:49.00%;background:#047265"></b></span><strong>+37.15</strong></div><div class="bar"><div>2025</div><span><b style="left:50.00%;width:28.38%;background:#047265"></b></span><strong>+14.19</strong></div><div class="bar"><div>2026</div><span><b style="left:19.55%;width:30.45%;background:#b04b30"></b></span><strong>-15.23</strong></div><small>200 組配對差中位數，單位為百分點，中線為零，右側代表新規則較好。2012–16 與 2017–26 為兩個獨立帳戶，2026 年只到 12 月 18 日。</small></section></aside><h2>六、各情境的完整帳戶</h2>
+<p>各情境列出全部方案。截至 2025 取自 2017–26 連續帳戶，只算到 2025 年底的權益。</p>
+<aside><input id="scenarios0" type="radio" name="scenarios" checked><label for="scenarios0">2017–26</label><input id="scenarios1" type="radio" name="scenarios" ><label for="scenarios1">2012–16</label><input id="scenarios2" type="radio" name="scenarios" ><label for="scenarios2">2017–23</label><input id="scenarios3" type="radio" name="scenarios" ><label for="scenarios3">2024–26</label><input id="scenarios4" type="radio" name="scenarios" ><label for="scenarios4">截至 2025</label><input id="scenarios5" type="radio" name="scenarios" ><label for="scenarios5">開盤壓測</label><input id="scenarios6" type="radio" name="scenarios" ><label for="scenarios6">剔除五檔</label><input id="scenarios7" type="radio" name="scenarios" ><label for="scenarios7">五檔帳戶</label><input id="scenarios8" type="radio" name="scenarios" ><label for="scenarios8">二十檔帳戶</label><section id="viewscenarios0"><h3>2017–26</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+<th style="text-align:right">未過原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">29.14%</td>
+<td style="text-align:right">-27.41%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">470</td>
+<td style="text-align:right">61.32%</td>
+<td style="text-align:right">基準</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">26.47%</td>
+<td style="text-align:right">-27.94%</td>
+<td style="text-align:right">-2.68</td>
+<td style="text-align:right">8.5%</td>
+<td style="text-align:right">-0.65</td>
+<td style="text-align:right">494</td>
+<td style="text-align:right">62.92%</td>
+<td style="text-align:right">全期未領先、勝出不足 75%等</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">21.95%</td>
+<td style="text-align:right">-30.97%</td>
+<td style="text-align:right">-7.17</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-3.99</td>
+<td style="text-align:right">762</td>
+<td style="text-align:right">52.60%</td>
+<td style="text-align:right">全期未領先、勝出不足 75%等</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">24.44%</td>
+<td style="text-align:right">-26.01%</td>
+<td style="text-align:right">-4.71</td>
+<td style="text-align:right">1.0%</td>
+<td style="text-align:right">+1.55</td>
+<td style="text-align:right">547</td>
+<td style="text-align:right">57.44%</td>
+<td style="text-align:right">全期未領先、勝出不足 75%等</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">24.88%</td>
+<td style="text-align:right">-31.98%</td>
+<td style="text-align:right">-4.08</td>
+<td style="text-align:right">1.0%</td>
+<td style="text-align:right">-4.09</td>
+<td style="text-align:right">778</td>
+<td style="text-align:right">49.36%</td>
+<td style="text-align:right">全期未領先、勝出不足 75%等</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">34.80%</td>
+<td style="text-align:right">-26.64%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">420</td>
+<td style="text-align:right">62.94%</td>
+<td style="text-align:right">對照</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">31.99%</td>
+<td style="text-align:right">-27.43%</td>
+<td style="text-align:right">-2.71</td>
+<td style="text-align:right">3.0%</td>
+<td style="text-align:right">-0.78</td>
+<td style="text-align:right">441</td>
+<td style="text-align:right">64.29%</td>
+<td style="text-align:right">相對一次判斷</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">25.16%</td>
+<td style="text-align:right">-31.46%</td>
+<td style="text-align:right">-9.78</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-5.03</td>
+<td style="text-align:right">732</td>
+<td style="text-align:right">53.32%</td>
+<td style="text-align:right">相對一次判斷</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">28.64%</td>
+<td style="text-align:right">-26.04%</td>
+<td style="text-align:right">-6.07</td>
+<td style="text-align:right">1.0%</td>
+<td style="text-align:right">+0.75</td>
+<td style="text-align:right">531</td>
+<td style="text-align:right">57.83%</td>
+<td style="text-align:right">相對一次判斷</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">25.49%</td>
+<td style="text-align:right">-32.32%</td>
+<td style="text-align:right">-9.23</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-5.42</td>
+<td style="text-align:right">755</td>
+<td style="text-align:right">49.87%</td>
+<td style="text-align:right">相對一次判斷</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewscenarios1"><h3>2012–16</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">11.73%</td>
+<td style="text-align:right">-15.74%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">162</td>
+<td style="text-align:right">49.73%</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">10.56%</td>
+<td style="text-align:right">-15.32%</td>
+<td style="text-align:right">-1.29</td>
+<td style="text-align:right">20.5%</td>
+<td style="text-align:right">+0.50</td>
+<td style="text-align:right">176</td>
+<td style="text-align:right">51.80%</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">10.39%</td>
+<td style="text-align:right">-19.99%</td>
+<td style="text-align:right">-1.28</td>
+<td style="text-align:right">25.5%</td>
+<td style="text-align:right">-4.04</td>
+<td style="text-align:right">286</td>
+<td style="text-align:right">43.03%</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">11.79%</td>
+<td style="text-align:right">-17.17%</td>
+<td style="text-align:right">+0.09</td>
+<td style="text-align:right">52.0%</td>
+<td style="text-align:right">-1.38</td>
+<td style="text-align:right">188</td>
+<td style="text-align:right">47.69%</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">7.16%</td>
+<td style="text-align:right">-15.43%</td>
+<td style="text-align:right">-4.49</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">+0.13</td>
+<td style="text-align:right">274</td>
+<td style="text-align:right">41.39%</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">11.50%</td>
+<td style="text-align:right">-15.64%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">154</td>
+<td style="text-align:right">50.80%</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">10.49%</td>
+<td style="text-align:right">-15.27%</td>
+<td style="text-align:right">-0.99</td>
+<td style="text-align:right">17.0%</td>
+<td style="text-align:right">+0.49</td>
+<td style="text-align:right">167</td>
+<td style="text-align:right">52.87%</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">11.57%</td>
+<td style="text-align:right">-20.48%</td>
+<td style="text-align:right">-0.07</td>
+<td style="text-align:right">48.5%</td>
+<td style="text-align:right">-4.69</td>
+<td style="text-align:right">282</td>
+<td style="text-align:right">43.38%</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">13.84%</td>
+<td style="text-align:right">-16.70%</td>
+<td style="text-align:right">+2.47</td>
+<td style="text-align:right">92.0%</td>
+<td style="text-align:right">-0.92</td>
+<td style="text-align:right">189</td>
+<td style="text-align:right">48.18%</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">7.05%</td>
+<td style="text-align:right">-15.77%</td>
+<td style="text-align:right">-4.34</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-0.14</td>
+<td style="text-align:right">271</td>
+<td style="text-align:right">41.64%</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewscenarios2"><h3>2017–23</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">24.87%</td>
+<td style="text-align:right">-22.96%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">294</td>
+<td style="text-align:right">59.65%</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">22.41%</td>
+<td style="text-align:right">-24.02%</td>
+<td style="text-align:right">-2.35</td>
+<td style="text-align:right">4.5%</td>
+<td style="text-align:right">-1.22</td>
+<td style="text-align:right">312</td>
+<td style="text-align:right">61.33%</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">19.29%</td>
+<td style="text-align:right">-29.21%</td>
+<td style="text-align:right">-5.58</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">-6.28</td>
+<td style="text-align:right">499</td>
+<td style="text-align:right">49.60%</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">22.33%</td>
+<td style="text-align:right">-22.05%</td>
+<td style="text-align:right">-2.41</td>
+<td style="text-align:right">12.5%</td>
+<td style="text-align:right">+1.12</td>
+<td style="text-align:right">344</td>
+<td style="text-align:right">55.60%</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">15.78%</td>
+<td style="text-align:right">-30.96%</td>
+<td style="text-align:right">-9.00</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-8.03</td>
+<td style="text-align:right">508</td>
+<td style="text-align:right">46.46%</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">28.39%</td>
+<td style="text-align:right">-22.90%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">262</td>
+<td style="text-align:right">60.85%</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">27.11%</td>
+<td style="text-align:right">-24.66%</td>
+<td style="text-align:right">-1.42</td>
+<td style="text-align:right">11.5%</td>
+<td style="text-align:right">-1.98</td>
+<td style="text-align:right">278</td>
+<td style="text-align:right">62.13%</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">20.76%</td>
+<td style="text-align:right">-29.32%</td>
+<td style="text-align:right">-7.80</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">-6.78</td>
+<td style="text-align:right">483</td>
+<td style="text-align:right">49.98%</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">24.42%</td>
+<td style="text-align:right">-22.06%</td>
+<td style="text-align:right">-4.11</td>
+<td style="text-align:right">4.5%</td>
+<td style="text-align:right">+0.89</td>
+<td style="text-align:right">335</td>
+<td style="text-align:right">55.61%</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">15.60%</td>
+<td style="text-align:right">-31.45%</td>
+<td style="text-align:right">-13.08</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-8.65</td>
+<td style="text-align:right">497</td>
+<td style="text-align:right">46.81%</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewscenarios3"><h3>2024–26</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">39.26%</td>
+<td style="text-align:right">-27.38%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">176</td>
+<td style="text-align:right">65.28%</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">36.57%</td>
+<td style="text-align:right">-27.93%</td>
+<td style="text-align:right">-3.60</td>
+<td style="text-align:right">28.0%</td>
+<td style="text-align:right">-0.72</td>
+<td style="text-align:right">182</td>
+<td style="text-align:right">66.79%</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">29.19%</td>
+<td style="text-align:right">-30.31%</td>
+<td style="text-align:right">-10.53</td>
+<td style="text-align:right">3.5%</td>
+<td style="text-align:right">-3.04</td>
+<td style="text-align:right">262</td>
+<td style="text-align:right">59.76%</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">28.78%</td>
+<td style="text-align:right">-25.97%</td>
+<td style="text-align:right">-10.66</td>
+<td style="text-align:right">2.0%</td>
+<td style="text-align:right">+1.55</td>
+<td style="text-align:right">202</td>
+<td style="text-align:right">61.80%</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">48.83%</td>
+<td style="text-align:right">-30.01%</td>
+<td style="text-align:right">+9.83</td>
+<td style="text-align:right">93.5%</td>
+<td style="text-align:right">-3.14</td>
+<td style="text-align:right">270</td>
+<td style="text-align:right">56.25%</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">51.58%</td>
+<td style="text-align:right">-26.44%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">158</td>
+<td style="text-align:right">67.89%</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">44.93%</td>
+<td style="text-align:right">-27.27%</td>
+<td style="text-align:right">-5.96</td>
+<td style="text-align:right">8.0%</td>
+<td style="text-align:right">-0.54</td>
+<td style="text-align:right">164</td>
+<td style="text-align:right">69.45%</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">35.33%</td>
+<td style="text-align:right">-30.46%</td>
+<td style="text-align:right">-15.03</td>
+<td style="text-align:right">1.5%</td>
+<td style="text-align:right">-4.35</td>
+<td style="text-align:right">249</td>
+<td style="text-align:right">61.28%</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">38.56%</td>
+<td style="text-align:right">-25.87%</td>
+<td style="text-align:right">-11.78</td>
+<td style="text-align:right">1.0%</td>
+<td style="text-align:right">+0.72</td>
+<td style="text-align:right">195</td>
+<td style="text-align:right">63.18%</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">52.29%</td>
+<td style="text-align:right">-30.20%</td>
+<td style="text-align:right">+1.09</td>
+<td style="text-align:right">60.0%</td>
+<td style="text-align:right">-3.84</td>
+<td style="text-align:right">258</td>
+<td style="text-align:right">57.14%</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewscenarios4"><h3>截至 2025</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">29.54%</td>
+<td style="text-align:right">-22.96%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">390.5</td>
+<td style="text-align:right">61.62%</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">27.13%</td>
+<td style="text-align:right">-24.02%</td>
+<td style="text-align:right">-2.44</td>
+<td style="text-align:right">10.5%</td>
+<td style="text-align:right">-1.22</td>
+<td style="text-align:right">412</td>
+<td style="text-align:right">63.04%</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">23.98%</td>
+<td style="text-align:right">-29.21%</td>
+<td style="text-align:right">-5.67</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">-6.28</td>
+<td style="text-align:right">666</td>
+<td style="text-align:right">52.98%</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">26.55%</td>
+<td style="text-align:right">-22.09%</td>
+<td style="text-align:right">-3.03</td>
+<td style="text-align:right">8.5%</td>
+<td style="text-align:right">+1.10</td>
+<td style="text-align:right">464</td>
+<td style="text-align:right">58.03%</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">26.71%</td>
+<td style="text-align:right">-30.96%</td>
+<td style="text-align:right">-2.74</td>
+<td style="text-align:right">8.0%</td>
+<td style="text-align:right">-8.03</td>
+<td style="text-align:right">679</td>
+<td style="text-align:right">49.92%</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">32.22%</td>
+<td style="text-align:right">-22.90%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">349</td>
+<td style="text-align:right">62.73%</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">30.50%</td>
+<td style="text-align:right">-24.66%</td>
+<td style="text-align:right">-1.83</td>
+<td style="text-align:right">8.0%</td>
+<td style="text-align:right">-1.98</td>
+<td style="text-align:right">369</td>
+<td style="text-align:right">63.87%</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">24.55%</td>
+<td style="text-align:right">-29.32%</td>
+<td style="text-align:right">-7.50</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-6.78</td>
+<td style="text-align:right">645</td>
+<td style="text-align:right">53.36%</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">27.56%</td>
+<td style="text-align:right">-22.06%</td>
+<td style="text-align:right">-4.91</td>
+<td style="text-align:right">3.0%</td>
+<td style="text-align:right">+0.89</td>
+<td style="text-align:right">451</td>
+<td style="text-align:right">58.16%</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">25.43%</td>
+<td style="text-align:right">-31.45%</td>
+<td style="text-align:right">-6.92</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-8.65</td>
+<td style="text-align:right">661</td>
+<td style="text-align:right">50.28%</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewscenarios5"><h3>開盤壓測</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">29.78%</td>
+<td style="text-align:right">-26.37%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">469</td>
+<td style="text-align:right">61.44%</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">26.89%</td>
+<td style="text-align:right">-27.37%</td>
+<td style="text-align:right">-2.86</td>
+<td style="text-align:right">6.0%</td>
+<td style="text-align:right">-0.72</td>
+<td style="text-align:right">493</td>
+<td style="text-align:right">62.99%</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">19.91%</td>
+<td style="text-align:right">-30.84%</td>
+<td style="text-align:right">-9.98</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-4.49</td>
+<td style="text-align:right">762</td>
+<td style="text-align:right">52.62%</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">24.68%</td>
+<td style="text-align:right">-25.55%</td>
+<td style="text-align:right">-5.03</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">+0.95</td>
+<td style="text-align:right">546</td>
+<td style="text-align:right">57.52%</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">23.98%</td>
+<td style="text-align:right">-31.90%</td>
+<td style="text-align:right">-5.80</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-4.75</td>
+<td style="text-align:right">776</td>
+<td style="text-align:right">49.41%</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">34.44%</td>
+<td style="text-align:right">-28.20%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">421</td>
+<td style="text-align:right">63.06%</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">31.88%</td>
+<td style="text-align:right">-28.67%</td>
+<td style="text-align:right">-2.32</td>
+<td style="text-align:right">7.0%</td>
+<td style="text-align:right">-0.53</td>
+<td style="text-align:right">442.5</td>
+<td style="text-align:right">64.36%</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">23.10%</td>
+<td style="text-align:right">-32.11%</td>
+<td style="text-align:right">-11.07</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-3.96</td>
+<td style="text-align:right">733.5</td>
+<td style="text-align:right">53.36%</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">28.23%</td>
+<td style="text-align:right">-26.18%</td>
+<td style="text-align:right">-6.11</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">+1.66</td>
+<td style="text-align:right">529.5</td>
+<td style="text-align:right">57.90%</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">23.45%</td>
+<td style="text-align:right">-32.62%</td>
+<td style="text-align:right">-11.06</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-4.60</td>
+<td style="text-align:right">755</td>
+<td style="text-align:right">49.89%</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewscenarios6"><h3>剔除五檔</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">23.14%</td>
+<td style="text-align:right">-26.33%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">470</td>
+<td style="text-align:right">61.02%</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">20.68%</td>
+<td style="text-align:right">-27.26%</td>
+<td style="text-align:right">-2.52</td>
+<td style="text-align:right">7.5%</td>
+<td style="text-align:right">-0.97</td>
+<td style="text-align:right">494</td>
+<td style="text-align:right">62.57%</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">18.27%</td>
+<td style="text-align:right">-31.17%</td>
+<td style="text-align:right">-5.20</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">-4.92</td>
+<td style="text-align:right">765</td>
+<td style="text-align:right">52.43%</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">21.55%</td>
+<td style="text-align:right">-25.64%</td>
+<td style="text-align:right">-1.92</td>
+<td style="text-align:right">18.5%</td>
+<td style="text-align:right">+0.82</td>
+<td style="text-align:right">546</td>
+<td style="text-align:right">57.40%</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">23.67%</td>
+<td style="text-align:right">-31.72%</td>
+<td style="text-align:right">+0.59</td>
+<td style="text-align:right">61.0%</td>
+<td style="text-align:right">-4.83</td>
+<td style="text-align:right">776</td>
+<td style="text-align:right">49.25%</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">29.78%</td>
+<td style="text-align:right">-25.96%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">422</td>
+<td style="text-align:right">62.65%</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">27.19%</td>
+<td style="text-align:right">-26.11%</td>
+<td style="text-align:right">-2.38</td>
+<td style="text-align:right">5.0%</td>
+<td style="text-align:right">-0.25</td>
+<td style="text-align:right">442</td>
+<td style="text-align:right">63.95%</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">21.91%</td>
+<td style="text-align:right">-31.32%</td>
+<td style="text-align:right">-7.68</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-5.24</td>
+<td style="text-align:right">737</td>
+<td style="text-align:right">53.26%</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">25.30%</td>
+<td style="text-align:right">-25.57%</td>
+<td style="text-align:right">-4.39</td>
+<td style="text-align:right">3.5%</td>
+<td style="text-align:right">+0.25</td>
+<td style="text-align:right">531</td>
+<td style="text-align:right">57.87%</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">24.32%</td>
+<td style="text-align:right">-31.74%</td>
+<td style="text-align:right">-5.47</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">-5.41</td>
+<td style="text-align:right">752</td>
+<td style="text-align:right">49.76%</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewscenarios7"><h3>五檔帳戶</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">25.34%</td>
+<td style="text-align:right">-34.94%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">258</td>
+<td style="text-align:right">63.31%</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">21.50%</td>
+<td style="text-align:right">-35.48%</td>
+<td style="text-align:right">-3.67</td>
+<td style="text-align:right">6.5%</td>
+<td style="text-align:right">-0.55</td>
+<td style="text-align:right">277</td>
+<td style="text-align:right">65.24%</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">23.05%</td>
+<td style="text-align:right">-37.16%</td>
+<td style="text-align:right">-2.51</td>
+<td style="text-align:right">29.5%</td>
+<td style="text-align:right">-2.35</td>
+<td style="text-align:right">414</td>
+<td style="text-align:right">54.86%</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">24.84%</td>
+<td style="text-align:right">-30.92%</td>
+<td style="text-align:right">-0.25</td>
+<td style="text-align:right">46.5%</td>
+<td style="text-align:right">+4.88</td>
+<td style="text-align:right">293</td>
+<td style="text-align:right">59.11%</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">26.27%</td>
+<td style="text-align:right">-36.37%</td>
+<td style="text-align:right">+1.19</td>
+<td style="text-align:right">62.5%</td>
+<td style="text-align:right">-0.51</td>
+<td style="text-align:right">433</td>
+<td style="text-align:right">53.00%</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">29.22%</td>
+<td style="text-align:right">-37.40%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">230</td>
+<td style="text-align:right">64.57%</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">25.30%</td>
+<td style="text-align:right">-35.22%</td>
+<td style="text-align:right">-3.60</td>
+<td style="text-align:right">4.0%</td>
+<td style="text-align:right">+2.22</td>
+<td style="text-align:right">248</td>
+<td style="text-align:right">66.17%</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">28.96%</td>
+<td style="text-align:right">-36.60%</td>
+<td style="text-align:right">-0.13</td>
+<td style="text-align:right">48.0%</td>
+<td style="text-align:right">+0.88</td>
+<td style="text-align:right">395</td>
+<td style="text-align:right">55.54%</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">29.35%</td>
+<td style="text-align:right">-32.10%</td>
+<td style="text-align:right">+0.34</td>
+<td style="text-align:right">51.0%</td>
+<td style="text-align:right">+5.11</td>
+<td style="text-align:right">282</td>
+<td style="text-align:right">59.37%</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">25.69%</td>
+<td style="text-align:right">-37.34%</td>
+<td style="text-align:right">-3.48</td>
+<td style="text-align:right">22.0%</td>
+<td style="text-align:right">+0.32</td>
+<td style="text-align:right">421</td>
+<td style="text-align:right">53.33%</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="viewscenarios8"><h3>二十檔帳戶</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th style="text-align:right">年化</th>
+<th style="text-align:right">最大回檔</th>
+<th style="text-align:right">對原規則</th>
+<th style="text-align:right">勝出</th>
+<th style="text-align:right">回檔改善</th>
+<th style="text-align:right">進場筆數</th>
+<th style="text-align:right">平均投入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原帳戶</td>
+<td style="text-align:right">21.14%</td>
+<td style="text-align:right">-22.78%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">826</td>
+<td style="text-align:right">56.49%</td>
+</tr>
+<tr>
+<td>加入一紅吃三黑進場</td>
+<td style="text-align:right">19.29%</td>
+<td style="text-align:right">-23.91%</td>
+<td style="text-align:right">-1.97</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-1.08</td>
+<td style="text-align:right">864</td>
+<td style="text-align:right">58.03%</td>
+</tr>
+<tr>
+<td>持股空方型態就賣</td>
+<td style="text-align:right">16.93%</td>
+<td style="text-align:right">-24.74%</td>
+<td style="text-align:right">-4.31</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">-2.10</td>
+<td style="text-align:right">1301</td>
+<td style="text-align:right">46.54%</td>
+</tr>
+<tr>
+<td>獲利一成後空方型態才賣</td>
+<td style="text-align:right">17.90%</td>
+<td style="text-align:right">-20.97%</td>
+<td style="text-align:right">-3.44</td>
+<td style="text-align:right">1.5%</td>
+<td style="text-align:right">+1.69</td>
+<td style="text-align:right">967.5</td>
+<td style="text-align:right">52.86%</td>
+</tr>
+<tr>
+<td>0050 空方型態全部出場</td>
+<td style="text-align:right">18.94%</td>
+<td style="text-align:right">-24.51%</td>
+<td style="text-align:right">-2.34</td>
+<td style="text-align:right">2.0%</td>
+<td style="text-align:right">-1.99</td>
+<td style="text-align:right">1234</td>
+<td style="text-align:right">41.27%</td>
+</tr>
+<tr>
+<td>一次判斷（原規則）</td>
+<td style="text-align:right">23.96%</td>
+<td style="text-align:right">-23.88%</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">734.5</td>
+<td style="text-align:right">58.64%</td>
+</tr>
+<tr>
+<td>一次判斷＋一紅吃三黑進場</td>
+<td style="text-align:right">23.12%</td>
+<td style="text-align:right">-24.41%</td>
+<td style="text-align:right">-0.93</td>
+<td style="text-align:right">14.0%</td>
+<td style="text-align:right">-0.44</td>
+<td style="text-align:right">768</td>
+<td style="text-align:right">59.83%</td>
+</tr>
+<tr>
+<td>一次判斷＋空方型態就賣</td>
+<td style="text-align:right">19.18%</td>
+<td style="text-align:right">-25.53%</td>
+<td style="text-align:right">-4.72</td>
+<td style="text-align:right">0.5%</td>
+<td style="text-align:right">-1.48</td>
+<td style="text-align:right">1268</td>
+<td style="text-align:right">47.72%</td>
+</tr>
+<tr>
+<td>一次判斷＋獲利一成後空方才賣</td>
+<td style="text-align:right">20.19%</td>
+<td style="text-align:right">-21.43%</td>
+<td style="text-align:right">-3.84</td>
+<td style="text-align:right">1.0%</td>
+<td style="text-align:right">+2.59</td>
+<td style="text-align:right">945</td>
+<td style="text-align:right">53.45%</td>
+</tr>
+<tr>
+<td>一次判斷＋0050 空方全出</td>
+<td style="text-align:right">19.20%</td>
+<td style="text-align:right">-25.80%</td>
+<td style="text-align:right">-4.89</td>
+<td style="text-align:right">0.0%</td>
+<td style="text-align:right">-1.81</td>
+<td style="text-align:right">1192</td>
+<td style="text-align:right">41.75%</td>
+</tr>
+</tbody>
+</table></div>
+</section></aside><h2>結論與下一步</h2>
+<ul>
+<li><strong>正式 E2 不變。</strong> 三種 K 線型態都不適合寫成機械規則：一紅吃三黑之後反而偏弱，島狀反轉方向不一致，空方型態在個股和 0050 都沒有預警效果。拿空方型態當出場訊號，會大幅提高換手並砍掉主升段。</li>
+<li>直播中的例子是個別股票、個別時點；同樣的型態放到全部電子股和 15 年資料，平均起來沒有優勢。直播索引中「K 線型態」這一類的規則，到這輪已大致測完。</li>
+</ul>
+<p><strong>第三十二輪建議：總整理與前瞻追蹤清單。</strong> 三十一輪下來，通過或接近通過的只有少數：15% 移動停利、三層排序、一次判斷（獲利一成時依營收分流）、乖離小先買、恐慌底倉持有 120 日等。下一輪可把這些候選整理成同一套規則，在同一個帳戶裡比較組合效果，並寫成前瞻追蹤要記錄的清單，讓之後的真實資料來驗證。</p>
+<h2>解讀範圍</h2>
+<ul>
+<li>直播原文來自自動字幕（英文轉寫），型態的精確定義是本研究依常見說法設定；強哥看的是盤中與型態位置，本研究用日線收盤近似。</li>
+<li>個股事件研究未扣成本，用同日相對報酬；事件可能集中在少數崩跌日。股票池只含目前仍掛牌的電子股。0050 的 K 棒和加權指數不完全相同。</li>
+<li>帳戶沿用前輪成本、成交遮罩與 200 組固定排序；開盤壓測只用開盤與昨收，漲幅達 9% 不買、跌幅達 9% 不賣。剔除<a href="lin_round21/excluded.csv">第二十一輪五檔贏家</a>後重跑帳戶。多項變體未做多重檢定校正。</li>
+</ul>
+<h2>資料與重現</h2>
+<p><a href="lin_round31/design.md">事前設計</a> · <a href="lin_round31/events.csv">個股事件</a> · <a href="lin_round31/event_summary.csv">事件摘要</a> · <a href="lin_round31/verdict_events.csv">事件判定</a> · <a href="lin_round31/r3b_breakdown.csv">一紅吃三黑分組</a> · <a href="lin_round31/signal_day.csv">訊號當天漲幅</a> · <a href="lin_round31/market_events.csv">0050 型態</a></p>
+<p><a href="lin_round31/accounts.csv">帳戶</a> · <a href="lin_round31/seeds.csv">逐組帳戶</a> · <a href="lin_round31/verdict.csv">門檻</a> · <a href="lin_round31/annual.csv">年度</a> · <a href="lin_round31/annual_seeds.csv">逐組年度</a></p>
+<p>從 backend 目錄使用第二十七至三十輪的輸出與快取依序執行。事件檔的 r、x 欄為百分比。</p>
+<pre><code>python -X utf8 research_lin_round31.py
+python -X utf8 research_lin_round31_sim.py
+python -X utf8 research_lin_round31_results.py
+python -X utf8 research_lin_round31_html.py
+python -X utf8 -m unittest discover -s tests -p &quot;test_research_lin_round31.py&quot;
+</code></pre>
+</main></body></html>

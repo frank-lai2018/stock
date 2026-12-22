@@ -1,0 +1,9 @@
+﻿test,direction,stable,min_n,months
+Fail,mixed,False,33,58
+Slow,warn,True,82,72
+Down,mixed,False,38,56
+Peak,mixed,False,66,70
+Foreign,mixed,False,69,74
+Margin,small,False,2,12
+Joint,mixed,False,39,59
+Fail2,small,False,12,35

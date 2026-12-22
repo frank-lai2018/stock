@@ -1,0 +1,12 @@
+﻿variant,passed,robust,failed,gain,beat,risk,periods,opening,exclude5,slots5,slots20,through2025,once
+Panic,False,False,beat|periods|opening|through2025,True,False,True,False,False,True,True,True,False,True
+L100,False,False,beat|periods|opening|through2025,True,False,True,False,False,True,True,True,False,
+Streak,False,False,beat|periods,True,False,True,False,True,True,True,True,True,
+Delever,False,False,gain|beat|periods|opening|exclude5|slots20|through2025,False,False,True,False,False,False,True,False,False,
+Confirm,False,False,gain|beat|periods|opening|exclude5|slots20|through2025,False,False,True,False,False,False,True,False,False,
+Dip,False,False,beat|periods|opening|through2025,True,False,True,False,False,True,True,True,False,
+Random,False,False,gain|beat|periods|opening|exclude5|through2025,False,False,True,False,False,False,True,True,False,
+Panic20,False,False,periods,True,True,True,False,True,True,True,True,True,
+Panic120,False,False,periods,True,True,True,False,True,True,True,True,True,
+PanicClose,False,False,gain|beat|periods|opening|exclude5|through2025,False,False,True,False,False,False,True,True,False,
+HoldPanic,False,False,gain|beat|risk|periods|opening|exclude5|slots5|slots20,False,False,False,False,False,False,False,False,True,

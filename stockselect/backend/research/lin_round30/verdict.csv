@@ -1,0 +1,5 @@
+﻿variant,passed,robust,failed,gain,beat,risk,periods,opening,exclude5,slots5,slots20,through2025,once
+StrongFirst,False,False,beat|periods|through2025,True,False,True,False,True,True,True,True,False,True
+WeakLast,False,False,gain|beat|risk|periods|opening|exclude5|slots5|slots20|through2025|once,False,False,False,False,False,False,False,False,False,False
+DropWeak,False,False,gain|beat|periods|opening|exclude5|slots5|slots20|through2025|once,False,False,True,False,False,False,False,False,False,False
+HeldFirst,False,False,gain|beat|risk|periods|opening|exclude5|slots5|slots20|through2025|once,False,False,False,False,False,False,False,False,False,False
