@@ -1,0 +1,7 @@
+﻿feature,hit,loss
+base60,lower,lower
+burst,mixed,higher
+first,mixed,lower
+fresh,lower,mixed
+hot,mixed,higher
+moderate,higher,mixed

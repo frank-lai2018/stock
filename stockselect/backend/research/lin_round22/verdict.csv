@@ -1,0 +1,12 @@
+﻿variant,passed,failed,gain,beat,risk,periods,opening
+F2,False,gain|beat|periods|opening,False,False,True,False,False
+F5,False,gain|beat|risk|periods|opening,False,False,False,False,False
+F10,False,gain|beat|risk|periods|opening,False,False,False,False,False
+V5,False,gain|beat|risk|periods|opening,False,False,False,False,False
+V10,False,gain|beat|risk|periods|opening,False,False,False,False,False
+Vrank,False,gain|beat|periods|opening,False,False,True,False,False
+HL,False,gain|beat|risk|periods|opening,False,False,False,False,False
+HF,False,beat|risk|periods,True,False,False,False,True
+HFL,False,gain|beat|risk|periods|opening,False,False,False,False,False
+Layer,False,risk,True,True,False,True,True
+LayerL,False,beat,True,False,True,True,True

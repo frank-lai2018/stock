@@ -1,0 +1,16 @@
+﻿variant,passed,failed,gain,beat,risk,periods,opening
+LateBurst,False,periods,True,True,True,False,True
+EarlyA,False,beat|periods,True,False,True,False,True
+EarlyB,False,gain|beat|periods|opening,False,False,True,False,False
+EarlyAB,False,gain|beat|periods|opening,False,False,True,False,False
+LateS,False,beat|periods,True,False,True,False,True
+LateD,False,gain|beat|periods|opening,False,False,True,False,False
+LateN,False,beat|periods,True,False,True,False,True
+LateH,False,gain|beat|risk|periods|opening,False,False,False,False,False
+LateW,False,gain|beat|risk|periods|opening,False,False,False,False,False
+ExceptA,False,beat|periods,True,False,True,False,True
+Wait,False,gain|beat|periods|opening,False,False,True,False,False
+WaitK,False,gain|beat|periods|opening,False,False,True,False,False
+WaitKV,False,gain|beat|periods|opening,False,False,True,False,False
+ExitF,False,gain|beat|risk|periods|opening,False,False,False,False,False
+ExitP,False,gain|beat|risk|periods|opening,False,False,False,False,False

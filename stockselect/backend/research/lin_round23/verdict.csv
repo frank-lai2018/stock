@@ -1,0 +1,12 @@
+﻿variant,passed,failed,gain,beat,risk,periods,opening
+First,False,gain|beat|risk|periods|opening,False,False,False,False,False
+Second,False,beat|risk|periods,True,False,False,False,True
+Repeat,False,beat|periods,True,False,True,False,True
+Base60,False,gain|beat|periods|opening,False,False,True,False,False
+Fresh,False,beat|risk|periods,True,False,False,False,True
+Moderate,False,beat|periods,True,False,True,False,True
+Burst,False,gain|beat|periods|opening,False,False,True,False,False
+LateMA,False,gain|beat|risk|periods|opening,False,False,False,False,False
+LateHot,False,beat|risk|periods,True,False,False,False,True
+LateBurst,False,periods,True,True,True,False,True
+DropHot,False,gain|beat|risk|periods|opening,False,False,False,False,False

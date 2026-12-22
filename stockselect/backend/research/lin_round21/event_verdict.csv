@@ -1,0 +1,16 @@
+﻿pool,signal,passed,failed
+tech,H12,False,2012-16_gap
+tech,H24,False,2012-16_gap
+tech,HR,False,2012-16_gap
+tech,G3,False,2012-16_size|2017-23_gap|same_day|distinct
+tech,ACC,False,2024-26_gap
+tech,F3,False,2012-16_gap
+tech,T3,False,2012-16_gap|2017-23_gap|same_day
+tech,FT5,False,2012-16_gap|2017-23_gap|same_day|distinct
+tech,OWN,False,2012-16_gap
+tech,MD,False,2017-23_gap|same_day|distinct
+market,H12,True,
+market,H24,True,
+market,HR,False,2012-16_gap
+market,G3,False,2012-16_gap|2017-23_gap|same_day|distinct
+market,ACC,True,

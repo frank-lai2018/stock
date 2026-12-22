@@ -1,0 +1,16 @@
+﻿variant,ref,passed,robust,failed,gain,beat,risk,periods,opening,exclude5,slots5,slots20
+CashHold,Layer,False,False,gain|beat|risk|periods|opening|exclude5|slots5,False,False,False,False,False,False,False,True
+CashWeak,CashHold,False,False,gain|beat|periods|opening,False,False,True,False,False,True,True,True
+CashWeak,Layer,False,False,gain|beat|periods|opening|exclude5,False,False,True,False,False,False,True,True
+EarlyWeak,Layer,False,False,gain|beat|risk|periods|opening|exclude5,False,False,False,False,False,False,True,True
+F3Weak,Layer,False,False,gain|beat|risk|periods|opening|exclude5|slots20,False,False,False,False,False,False,True,False
+FirstWeak,Layer,False,False,gain|beat|periods|opening|exclude5,False,False,True,False,False,False,True,True
+HalfHold,Layer,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+HalfOnly,Layer,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+HalfWeak,HalfHold,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+HalfWeak,Layer,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+LateWeak,Layer,False,False,gain|beat|periods|opening|exclude5,False,False,True,False,False,False,True,True
+PyrHold,Layer,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+PyrWeak,Layer,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+PyrWeak,PyrHold,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+TimeWeak,Layer,False,False,gain|beat|periods|opening|exclude5|slots5,False,False,True,False,False,False,False,True

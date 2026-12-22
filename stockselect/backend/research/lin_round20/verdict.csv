@@ -1,0 +1,7 @@
+﻿pool,variant,base,passed,failed,gain,beat,risk,periods,placebo,opening
+tech,Q,B,True,,True,True,True,True,True,True
+tech,QP,Q,False,gain|beat|periods,False,False,True,False,,
+tech,M,Q,False,gain|beat|periods,False,False,True,False,,
+tech,MP,Q,False,gain|beat|risk|periods,False,False,False,False,,
+market,Q,B,False,periods,True,True,True,False,True,True
+market,QP,Q,False,gain|beat|periods,False,False,True,False,,

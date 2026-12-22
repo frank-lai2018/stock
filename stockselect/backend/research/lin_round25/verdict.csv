@@ -1,0 +1,17 @@
+﻿variant,original,robust,failed,gain,beat,risk,periods,opening,exclude5,slots5,slots20
+Wait,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+Reserve,False,False,beat|periods,True,False,True,False,True,True,True,True
+LateBurst,False,False,periods|slots5,True,True,True,False,True,True,False,True
+OnlyA,False,False,periods,True,True,True,False,True,True,True,True
+OtherA,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+OnlyS,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+OtherS,False,False,periods,True,True,True,False,True,True,True,True
+OnlyF3,False,False,gain|beat|risk|periods|exclude5,False,False,False,False,True,False,True,True
+OtherF3,False,False,beat|periods,True,False,True,False,True,True,True,True
+OnlyTop,False,False,beat|risk|periods,True,False,False,False,True,True,True,True
+OtherTop,False,False,beat|periods|slots5,True,False,True,False,True,True,False,True
+LateReserve,False,False,periods|slots5,True,True,True,False,True,True,False,True
+Part20,False,False,beat|periods,True,False,True,False,True,True,True,True
+Part50,False,False,beat|periods,True,False,True,False,True,True,True,True
+PartK,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
+PartKV,False,False,gain|beat|periods|opening|exclude5|slots5|slots20,False,False,True,False,False,False,False,False
