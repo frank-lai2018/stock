@@ -1,0 +1,16 @@
+﻿variant,passed,robust,failed,gain,beat,risk,periods,opening,exclude5,slots5,slots20,through2025
+Layer+Panic,False,False,periods,True,True,True,False,True,True,True,True,True
+Layer+Burst,False,False,periods|slots5,True,True,True,False,True,True,False,True,True
+Layer+Burst+Panic,False,False,beat|periods|slots5,True,False,True,False,True,True,False,True,True
+Wide10,False,False,periods,True,True,True,False,True,True,True,True,True
+Wide10+Panic,False,False,periods,True,True,True,False,True,True,True,True,True
+Wide10+Burst,False,False,periods,True,True,True,False,True,True,True,True,True
+Wide10+Burst+Panic,False,False,periods,True,True,True,False,True,True,True,True,True
+Wide30,False,False,risk,True,True,False,True,True,True,True,True,True
+Wide30+Panic,False,False,periods,True,True,True,False,True,True,True,True,True
+Wide30+Burst,False,False,risk,True,True,False,True,True,True,True,True,True
+Wide30+Burst+Panic,False,False,periods,True,True,True,False,True,True,True,True,True
+Once,False,False,periods,True,True,True,False,True,True,True,True,True
+Once+Panic,False,False,periods,True,True,True,False,True,True,True,True,True
+Once+Burst,False,False,periods,True,True,True,False,True,True,True,True,True
+Once+Burst+Panic,False,False,periods,True,True,True,False,True,True,True,True,True

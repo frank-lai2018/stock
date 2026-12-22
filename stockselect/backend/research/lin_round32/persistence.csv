@@ -1,0 +1,2 @@
+﻿rules,posthoc,rho_mid,rho_old,lead,lead_old,lag_old,mid_lead,mid_new,mid_lag_new,all_three,fragile
+135,13,0.4613549898,0.1694813566,52,30.7692307692,42.1686746988,52,57.6923076923,34.9397590361,10,True
