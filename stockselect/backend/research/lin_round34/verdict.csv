@@ -1,0 +1,8 @@
+﻿variant,positive,win75,risk_ok,periods_ok,better_direct,passed
+up,False,False,False,False,True,False
+down,False,False,False,False,True,False
+down_wait,False,False,False,False,True,False
+red,True,True,False,False,True,False
+red_wait,True,True,False,False,False,False
+higher,False,False,False,False,True,False
+higher_wait,True,True,False,False,True,False
