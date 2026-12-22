@@ -1,0 +1,11 @@
+﻿variant,gain,rank,drawdown,periods,vs_e2,improves_break,promote
+break,True,True,False,False,False,False,False
+volume,True,True,False,False,False,False,False
+normal,True,True,False,False,False,False,False
+no_burst,True,True,False,False,False,False,False
+ma20,True,True,True,False,False,False,False
+ma60,True,True,True,True,True,False,False
+retest,True,True,True,True,True,True,True
+cap10,True,False,False,False,False,False,False
+cap20,True,True,False,False,False,False,False
+cap30,True,True,False,False,False,False,False
