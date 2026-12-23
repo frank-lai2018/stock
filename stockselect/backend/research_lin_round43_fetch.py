@@ -26,8 +26,11 @@ MONTHS = pd.period_range("2009-12", "2026-11", freq="M")
 SITES = {
     "twse": "https://www.twse.com.tw/staticFiles/inspection/inspection/04/003/{ym}_C04003.zip",
     "tpex": "https://www.tpex.org.tw/storage/statistic/sales_revenue/O_{ym}.xls",
+    # the TWSE revenue file leaves out foreign-registered companies; the valuation file lists every company with its industry
+    "value": "https://www.twse.com.tw/staticFiles/inspection/inspection/04/001/{ym}_C04001.zip",
 }
 AGENT = {"User-Agent": "Mozilla/5.0"}
+INNOVATION = ("6854",)                                 # on the innovation board, printed without the usual suffix
 API = "https://api.finmindtrade.com/api/v4/data"
 FIRST, LAST = "2011-06-01", "2026-12-18"      # the span of the two research snapshots
 
@@ -44,7 +47,7 @@ def get(url, tries=4, wait=20):
 
 
 def good(raw, site):
-    return raw[:4] == (b"PK\x03\x04" if site == "twse" else b"\xd0\xcf\x11\xe0")
+    return raw[:4] == (b"\xd0\xcf\x11\xe0" if site == "tpex" else b"PK\x03\x04")
 
 
 def fetch_site(site, pause=1.0):
@@ -108,15 +111,30 @@ def rows_of(sheet, first):
     return out
 
 
+def names_of(sheet):
+    """Company list of the valuation file: a two-digit number starts an industry, a four-digit number is a company. No revenue."""
+    out, group = [], None
+    for r in range(sheet.nrows):
+        v = [*sheet.row_values(r), ""]                                     # note sheets have a single column
+        code, text = number(v[0]), tidy(v[1])
+        if code != code or not text:
+            continue
+        if code < 100:
+            group = text
+        elif 1000 <= code < 10000:
+            out.append((str(int(code)), text, group, *[float("nan")] * 4))
+    return out
+
+
 def parse_file(path):
     import xlrd
     site, ym = path.stem.split("_")
     raw = path.read_bytes()
-    if site == "twse":
+    if site != "tpex":
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             raw = z.read(z.namelist()[0])
     book = xlrd.open_workbook(file_contents=raw, logfile=io.StringIO())
-    rows = [row for sheet in book.sheets() for row in rows_of(sheet, 1 if site == "twse" else 2)]
+    rows = [row for sheet in book.sheets() for row in (names_of(sheet) if site == "value" else rows_of(sheet, 1 if site == "twse" else 2))]
     x = pd.DataFrame(rows, columns=["stock", "name", "industry", "revenue", "last_month", "last_year", "ytd"])
     x.insert(0, "month", pd.Timestamp(ym + "01"))
     x.insert(1, "market", site)
@@ -127,8 +145,12 @@ def parse():
     with ProcessPoolExecutor(8) as pool:
         frames = list(pool.map(parse_file, sorted(RAW.glob("*.bin")), chunksize=8))
     x = pd.concat(frames, ignore_index=True)
+    known = x.market != "value"
+    extra = x[~known & ~pd.MultiIndex.from_frame(x[["month", "stock"]]).isin(pd.MultiIndex.from_frame(x.loc[known, ["month", "stock"]]))]
+    extra = extra.drop_duplicates()                                       # one month repeats the same list on three sheets
+    x = pd.concat([x[known], extra], ignore_index=True)
     x.to_pickle(CACHE / "archive.pkl")
-    print(len(frames), "files", len(x), "rows", x.stock.nunique(), "stocks", flush=True)
+    print(len(frames), "files", len(x), "rows", x.stock.nunique(), "stocks,", len(extra), "rows without revenue", flush=True)
 
 
 def archive():
@@ -137,9 +159,12 @@ def archive():
     from research_lin_ai import TECH_INDUSTRIES
     x = pd.read_pickle(CACHE / "archive.pkl")
     x["industry"] = x.industry.str.replace("類$", "", regex=True).str.replace("周邊", "週邊")
-    x = x[(x.industry != "管理股票") & ~x.name.str.contains("-創")]
+    x = x[(x.industry != "管理股票") & ~x.name.str.contains("-(?:KY)?創") & ~x.stock.isin(INNOVATION)].sort_values(["stock", "month"], kind="stable")
     assert not x.duplicated(["month", "stock"]).any()
-    return x.assign(tech=x.industry.isin(TECH_INDUSTRIES)).reset_index(drop=True)
+    label = x.groupby("stock").industry
+    misprint = (x.market == "value") & (x.month == "2021-12-01")          # that one file was printed with other, partly wrong headings
+    x["industry"] = x.industry.mask(misprint, label.shift(1).fillna(label.shift(-1))).fillna(x.industry)
+    return x.assign(tech=x.industry.isin(TECH_INDUSTRIES)).sort_values(["month", "stock"], kind="stable").reset_index(drop=True)
 
 
 def gaps(close):
@@ -180,14 +205,15 @@ def fetch_prices():
     FM.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(CACHE / "plan.csv", dtype=str)
     absent, gap = [sorted(d[d.why == k].stock.unique()) for k in ("absent", "gap")]
-    jobs = [("TaiwanStockPrice", s) for s in absent] + [("TaiwanStockPrice", s) for s in gap]
+    jobs = [("TaiwanStockPrice", s) for s in absent]
     jobs += [("TaiwanStockInstitutionalInvestorsBuySell", s) for s in absent]
+    jobs += [("TaiwanStockPrice", s) for s in gap]
     for k, (dataset, s) in enumerate(jobs, 1):
         rows = finmind(dataset, s, FIRST, LAST)
         print(k, len(jobs), dataset[11:20], s, len(rows), flush=True)
 
 
-def finmind(dataset, stock, start, end, pause=13.0):
+def finmind(dataset, stock, start, end, pause=2.0):
     """One stock, one dataset. The free quota is by the hour, so wait instead of hammering."""
     path = FM / f"{dataset}_{stock}_{start}_{end}.json"
     if path.exists():
