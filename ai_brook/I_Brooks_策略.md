@@ -1,6 +1,6 @@
 # I_Brooks 台股策略總表
 
-**更新日期** 2026-12-24　｜　**文件版本** v1.37　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
+**更新日期** 2026-12-24　｜　**文件版本** v1.38　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
 
 > **重要更正**　原主策略（B3＋強勢族群＋投信成本線）拿到沒看過的年份測試沒有通過。2006–2010 年勝率 **45.5%**、每筆 **+6.02%**，2011–2015 年 **37.8%**、**−0.75%**。先前公布的 67.73%、+11.96% 只在 2016 年以後成立，**建議停用**。[詳細結果](brooks_research/goal80/main_oos.md)
 
@@ -93,6 +93,7 @@ C1 對帳戶的幫助在台股約每年 1 至 2 個百分點，在其他市場�
 
 - 2001 年起，89% 的台股交易淨賺 9% 以上。每月名次前 50 名、月底後 15 日內買，台股勝率都在 87% 以上。
 - 同一檔股票賣出後才能再買，也就是不重複計算時，2001–2022 年 695 筆為 89.1%、+16.4%。
+- **選股已接近最好**　把「平穩、回檔小」的 105 種量法放到 17 個樣本比較，S1 的排名在七個新市場排第 8，和最好的只差 0.3 個百分點。這類特徵在各市場的名次相關係數為 0.86，不是運氣。[報告](brooks_research/goal80/s1_rank.md)
 - 20 檔帳戶 2001–2013 年年化 12.9%、最大回撤 −18.7%，2011–2026 年為 9.7%、−20.5%。
 
 **拿到沒看過的市場**　規則不改，標準在抓資料前就寫好。兩批共 13 個海外市場，**每一批的三項標準都通過**，但香港、韓國、東南亞沒有達到八成。
@@ -540,6 +541,7 @@ C1 對帳戶的幫助在台股約每年 1 至 2 個百分點，在其他市場�
 |**B80，書中八成做法**|[完整報告](brooks_research/goal80/book_b80.md) · [B80 逐筆](brooks_research/goal80/b80_trades.csv) · [寬停損版逐筆](brooks_research/goal80/b80_wide_trades.csv) · [停損寬度比較](brooks_research/goal80/b80_width.csv) · [全部 2,232 組](brooks_research/goal80/book_plan.csv)|
 |**S1，平穩強勢股月選**|[完整報告](brooks_research/goal80/s1.md) · [逐筆](brooks_research/goal80/s1_trades.csv) · [12 種出場](brooks_research/goal80/unify.csv) · [帳戶](brooks_research/goal80/unify_account.csv) · [完整檢查](brooks_research/goal80/unify_check.csv)|
 |**S1 在第二批新市場**|[驗證報告](brooks_research/goal80/s1_abroad2.md) · [各市場](brooks_research/goal80/abroad2.csv) · [帳戶](brooks_research/goal80/abroad2_account.csv)|
+|**S1 的 105 種排名比較**|[完整報告](brooks_research/goal80/s1_rank.md) · [全部結果](brooks_research/goal80/rank17.csv)|
 |**想讓 S1 更好的三種嘗試**|[完整報告](brooks_research/goal80/s1_filters.md) · [交易區間](brooks_research/goal80/range_pick.csv) · [個股走過頭](brooks_research/goal80/own_pick.csv) · [多數股票方向](brooks_research/goal80/breadth_pick.csv)|
 |**1993–2000 年的台股**|[完整報告](brooks_research/goal80/nineties.md) · [逐筆](brooks_research/goal80/nineties_trades.csv) · [各時期](brooks_research/goal80/nineties.csv) · [挑股和大盤的勝率](brooks_research/goal80/now_index.csv) · [挑股和大盤的帳戶](brooks_research/goal80/now_account.csv)|
 |**和目前大盤有關的檢查**|[完整報告](brooks_research/goal80/now_checks.md) · [差一點滿 20 個月](brooks_research/goal80/now_runs.csv) · [大跌時要不要等](brooks_research/goal80/now_events.csv) · [E1 與大盤條件](brooks_research/goal80/e1_when_groups.csv)|
@@ -603,6 +605,7 @@ python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80   # B80 分批
 
 |日期|版本|內容|
 |---|---|---|
+|2026-12-24|v1.38|用 17 個樣本重新比較 105 種選股排名。**S1 的排名不必改**，在七個新市場排第 8，和最好的只差 0.3 個百分點。「平穩、回檔小」在各市場都有效，舊樣本與新市場的名次相關係數為 0.86。|
 |2026-12-24|v1.37|依書中觀念再試兩種補強 S1 的方法，**都沒有通過，規則不改**。大盤在交易區間頂部時不買，被擋下的月份勝率 87.5% 至 90.3%，和其他月份一樣好。不買自己走太久的個股，勝率反而由 88.4% 降到 86.8%。個股走了多久，在舊樣本是愈久愈好，在新市場則沒有這種關係。|
 |2026-12-24|v1.36|**C1 改以第二批為主**：大跌後月收盤跌破再站回 20 個月均線時，買 S1 名單或 0050。用七個新市場再驗證，22 次為 83.6%、+19.4%，通過。全部 59 次進場為 82.0%、+18.3%，同時改買大盤為 94.9%、+22.4%。對帳戶報酬幫助很小，用處是 S1 不能買時仍有事可做。第一次站上 60 日線的第一批維持可做可不做。|
 |2026-12-24|v1.35|**S1 通過第二批七個沒看過的市場**。韓國、印度、東南亞、拉丁美洲、北歐、美國中小型股共 8,890 筆為 84.7%、+12.6%，隨機 79.9%、+10.3%，帳戶回撤全部小於大盤。韓國與東南亞沒有達到八成，2015–2022 年進場較差。全部沒看過的樣本 20,030 筆為 85.4%、+12.7%。大盤條件的「15 個月」第一次用新資料檢驗，方向相符。另外測試改看多數股票方向的四種大盤條件，沒有一種有效，1990 年代那種失敗目前無法事先避開。|
