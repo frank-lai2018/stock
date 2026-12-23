@@ -1,0 +1,11 @@
+﻿question,test,value,passed,question_passed
+1,few,0.00399202,True,True
+1,late,0.01197605,True,True
+2,few,0.74612694,False,False
+2,late,0.42778611,False,False
+2,same_day,-0.76918778,False,False
+3,neighbours,11.00000000,False,False
+3,slots,2.00000000,True,False
+3,fills,3.00000000,True,False
+4,each,2.57801057,True,True
+4,top5,1.69336454,True,True
