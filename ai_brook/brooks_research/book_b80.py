@@ -10,7 +10,7 @@ def picks(p,lo,hi,L=480,k=10):
     """每月最後交易日的 H2 選股前 k 檔，需有完整 L 日資料。"""
     B=pd.read_pickle(cache/f'book_strength_B_{p.tag}.pkl');d=B.sort_values(['t','calm'],ascending=[True,False],kind='stable').groupby('t').head(k)[['i','t','date']];return d[(d.date>=lo)&(d.date<hi)&(d.t+L+1<p.n)].reset_index(drop=True)
 def apply(p,i,t,R=.15,K=2,S=.30,goal='20%',L=480,step=3000):
-    i,t=np.asarray(i),np.asarray(t);allow=np.lib.stride_tricks.sliding_window_view(np.r_[crash_levels(p)>0,np.ones(960,bool)],L);out=[]
+    i,t=np.asarray(i),np.asarray(t);can_add=getattr(p,'allow',None);can_add=crash_levels(p)>0 if can_add is None else can_add;allow=np.lib.stride_tricks.sliding_window_view(np.r_[can_add,np.ones(960,bool)],L);out=[]
     for k in range(0,len(i),step):w=slice(k,k+step);out.append(plan(p.paths(i[w],t[w],L),allow[t[w]+1],R,K,S,GOALS[goal]))
     return pd.DataFrame(dict(zip(('r','days','units'),(np.concatenate(v) for v in zip(*out)))))
 def brief(x):
