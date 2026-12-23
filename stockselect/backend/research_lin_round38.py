@@ -4,6 +4,7 @@ from datetime import datetime, time
 from pathlib import Path
 from types import SimpleNamespace
 import argparse
+import os
 import re
 import numpy as np
 import pandas as pd
@@ -80,6 +81,26 @@ def newly_named(shows, gap=GAP):
 
 
 # ---------- prices ----------
+
+def fetch(env_file=None):
+    """Read-only price snapshot. Adjusted prices move with later dividends, so a new copy will differ slightly."""
+    from app import db
+    if env_file:
+        from dotenv import dotenv_values
+        db.DATABASE_URL = dotenv_values(env_file).get("DATABASE_URL") or db.DATABASE_URL
+    CACHE.mkdir(parents=True,exist_ok=True)
+    for name,sql in dict(
+            stocks="SELECT stock_id,name,market,industry,list_date FROM stock WHERE security_type='stock' ORDER BY stock_id",
+            calendar="SELECT trade_date FROM market_index WHERE index_id='TWSE' AND trade_date>='2024-12-01' ORDER BY trade_date",
+            prices="""SELECT p.stock_id,p.trade_date,p.open,p.high,p.low,p.close,p.adj_open,p.adj_high,p.adj_low,p.adj_close,p.volume,p.amount
+                      FROM price_daily p JOIN stock s USING(stock_id) WHERE (s.security_type='stock' OR p.stock_id='0050')
+                      AND p.trade_date>='2024-12-01' ORDER BY p.stock_id,p.trade_date""").items():
+        part = CACHE/(name+".part")
+        with db._cursor() as cur,part.open("wb") as h:
+            cur.copy_expert(f"COPY ({sql}) TO STDOUT WITH CSV HEADER",h)
+        os.replace(part,CACHE/(name+".csv"))
+    (CACHE/"arrays.npz").unlink(missing_ok=True)
+
 
 def market():
     """Daily arrays (days, stocks) of the frozen snapshot; bars without a trade are missing."""
@@ -431,9 +452,13 @@ def run():
 
 if __name__=="__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--fetch",action="store_true",help="copy the prices from the database first (read-only)")
+    ap.add_argument("--env-file")
     ap.add_argument("--check",action="store_true",help="events and matching only, no returns after the signal")
     a = ap.parse_args()
-    if a.check:
+    if a.fetch:
+        fetch(a.env_file)
+    elif a.check:
         shows,m,f = setup()
         e = events(shows,m,f)
         print("streams",len(shows),shows[0].day.date(),shows[-1].day.date(),"unknown",sorted({u for s in shows for u in s.unknown}))

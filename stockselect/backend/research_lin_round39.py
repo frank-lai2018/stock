@@ -42,6 +42,7 @@ SAID = dict(
     crowd=("同產業當天大漲的比例","沒有特別說",0),
     again=("以前就點過名","沒有特別說",0))
 BINARY = ("done","gap","profit","rev_high","margins","ai","again")
+AVERAGED = (*BINARY,"etfs","trust5")                                       # shown as means, most stocks have none
 MATCHED = ("bias",)              # ordinary days are matched on the recent rise, so this one cannot be repeated there
 FALSE, SHARE = .05, .6           # false discoveries allowed; the first 60% of the strong namings train the guess
 RIDGE = (.3,1.,3.,10.,30.)
@@ -207,15 +208,15 @@ def places(p, t):
     return pd.DataFrame({k:[place(a,r) for r in p.itertuples()] for k,a in t.items()},index=p.index)
 
 
-def usual(p, a, binary):
+def usual(p, a, average):
     """The named stocks and the others in the trait's own unit."""
     mine,rest = [],[]
     for r in p.itertuples():
         o = a[r.t,list(r.others)]
         if np.isfinite(a[r.t,r.j]) and np.isfinite(o).sum()>=LEAST:
             mine.append(a[r.t,r.j])
-            rest.append(np.nanmean(o) if binary else np.nanmedian(o))
-    return (np.mean(mine),np.mean(rest)) if binary else (np.median(mine),np.median(rest))
+            rest.append(np.nanmean(o) if average else np.nanmedian(o))
+    return (np.mean(mine),np.mean(rest)) if average else (np.median(mine),np.median(rest))
 
 
 def tail(t, df):
@@ -251,7 +252,7 @@ def compare(p, t):
         mean,se,low,high = s.interval(x[on],month[on])
         other = ~strong & x.notna()
         m2,_,l2,h2 = s.interval(x[other],month[other])
-        named,others = usual(p[strong],t[k],k in BINARY)
+        named,others = usual(p[strong],t[k],k in AVERAGED)
         rows.append(dict(key=k,label=label,said=said,claim=claim,events=int(on.sum()),named=named,others=others,place=mean,low=low,high=high,
                          p=tail((mean-50)/se,month[on].nunique()-1),early=x[on & (p.day<cut)].mean(),late=x[on & (p.day>=cut)].mean(),
                          ordinary=m2,ordinary_low=l2,ordinary_high=h2,ordinary_events=int(other.sum())))
@@ -295,6 +296,37 @@ def fit(sets, ridge):
     return w
 
 
+def spread(sets, w, month):
+    """Standard errors of an unpenalised fit when all namings of one month count as a single draw."""
+    k,parts,h = len(w),{},np.zeros((len(w),len(w)))
+    for x,u in zip(sets,month):
+        q = np.exp(x@w-(x@w).max())
+        q /= q.sum()
+        mean = q@x
+        h += (x*q[:,None]).T@x-np.outer(mean,mean)
+        parts[u] = parts.get(u,np.zeros(k))+x[0]-mean
+    n = len(parts)
+    middle = sum(np.outer(v,v) for v in parts.values())*n/(n-1)
+    inside = np.linalg.inv(h)
+    return np.sqrt(np.diag(inside@middle@inside)),n
+
+
+def beyond_size(p, t, kind="strong"):
+    """Does a trait still matter between stocks of the same turnover and market value? Added after the first results."""
+    p = p[(p.kind==kind) & (p["size"]>=LEAST)]
+    sets,month,keys = choices(p,t),p.day.dt.strftime("%Y-%m").to_numpy(),list(SAID)
+    size,rows = [keys.index("amount"),keys.index("cap")],[]
+    for i,k in enumerate(keys):
+        cols = [i]+[c for c in size if c!=i]
+        part = [x[:,cols] for x in sets]
+        w = fit(part,1e-6)
+        se,n = spread(part,w,month)
+        rows.append(dict(kind=kind,key=k,label=SAID[k][0],claim=SAID[k][2],events=len(p),weight=w[0],low=w[0]-s.T975[n-1]*se[0],high=w[0]+s.T975[n-1]*se[0],p=tail(w[0]/se[0],n-1)))
+    d = pd.DataFrame(rows)
+    d["found"] = discoveries(d.p)
+    return d
+
+
 def likelihood(sets, w):
     return np.mean([x[0]@w-np.log(np.exp(x@w-(x@w).max()).sum())-(x@w).max() for x in sets])
 
@@ -318,7 +350,7 @@ def hits(sets, score, top=3):
     return pd.DataFrame(rows,columns=["place","hit","luck"])
 
 
-def guess(p, t):
+def guess(p, t, m):
     p = p[(p.kind=="strong") & (p["size"]>=LEAST)]
     sets,month = choices(p,t),p.day.dt.strftime("%Y-%m").to_numpy()
     cut = int(len(p)*SHARE)
@@ -332,9 +364,14 @@ def guess(p, t):
         h = hits(test,score)
         mean,se,low,high = s.interval(h.place,month[cut:])
         rows.append(dict(way=name,events=len(test),since=str(p.day.iloc[cut].date()),place=mean,low=low,high=high,hit=100*h.hit.mean(),luck=100*h.luck.mean()))
+    tests = []
+    for r,x in zip(p.iloc[cut:].itertuples(),test):
+        v = x@w
+        best = np.array([r.j,*r.others])[np.argsort(-v,kind="stable")[:3]]
+        tests.append(dict(day=r.day,stock=r.stock,name=r.name,pool=len(v),position=1+int((v[1:]>v[0]).sum()),best="、".join(m.name.iloc[best])))
     whole = fit(sets,ridge)
     weights = pd.DataFrame(dict(key=list(SAID),label=[q[0] for q in SAID.values()],early=w,all=whole)).sort_values("all",key=np.abs,ascending=False)
-    return pd.DataFrame(rows),weights,ridge
+    return pd.DataFrame(rows),weights,ridge,pd.DataFrame(tests)
 
 
 def run():
@@ -342,9 +379,11 @@ def run():
     t,p = describe(shows,m,f),pools(shows,m,f)
     c = compare(p,t)
     save(c,"traits")
-    g,w,ridge = guess(p,t)
+    g,w,ridge,tests = guess(p,t,m)
+    save(tests,"tests")
     save(g.assign(ridge=ridge),"guess")
     save(w,"weights")
+    save(pd.concat([beyond_size(p,t),beyond_size(p,t,"ordinary")]),"beyond")
     day = p.drop(columns=["t","j","others"]).join(places(p,t).add_prefix("place_")).join(pd.DataFrame({k:a[p.t,p.j] for k,a in t.items()},index=p.index))
     save(day,"namings")
     strong = p[p.kind=="strong"].drop_duplicates("stream")

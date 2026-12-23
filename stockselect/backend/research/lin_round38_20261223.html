@@ -435,7 +435,7 @@ figure{margin:20px 0}.plot{position:relative;min-width:640px}svg{font:15px syste
 </ol>
 <p><a href="lin_round38/design.md">事前設計</a> · <a href="lin_round37_20261223.md">上一輪</a> · <a href="lin_round38/events.csv">逐次點名</a> · <a href="lin_round38/verdict.csv">門檻</a> · <a href="lin_round38/horizons.csv">持有天數</a> · <a href="lin_round38/splits.csv">拆開看</a> · <a href="lin_round38/ways.csv">換做法</a> · <a href="lin_round38/share.csv">個股貢獻</a></p>
 <p><a href="lin_round38/titles.csv">直播標題</a> · <a href="lin_round38/balance.csv">相似程度</a> · <a href="lin_round38/paths.csv">平均走勢</a> · <a href="lin_round38/follow.csv">換股資產</a> · <a href="lin_round38/accounts.csv">換股成績</a> · <a href="lin_round38/replay.csv">進出標題</a> · <a href="lin_round38/replay_trades.csv">進出標題逐筆</a></p>
-<p>於 backend 目錄重現，約十秒。行情快照在 <code>.local/lin_round38</code>，沒有放進版本庫。</p>
+<p>於 backend 目錄重現，約十秒。行情快照在 <code>.local/lin_round38</code>，沒有放進版本庫；沒有快照時先加 <code>--fetch --env-file &lt;.env 路徑&gt;</code> 從資料庫唯讀匯出，還原價會隨之後的除權息略有不同。</p>
 <pre><code>python -X utf8 research_lin_round38.py
 python -X utf8 research_lin_round38_html.py
 python -X utf8 -m unittest tests.test_research_lin_round38

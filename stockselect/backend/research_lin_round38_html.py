@@ -208,7 +208,7 @@ def render():
 
 [直播標題](lin_round38/titles.csv) · [相似程度](lin_round38/balance.csv) · [平均走勢](lin_round38/paths.csv) · [換股資產](lin_round38/follow.csv) · [換股成績](lin_round38/accounts.csv) · [進出標題](lin_round38/replay.csv) · [進出標題逐筆](lin_round38/replay_trades.csv)
 
-於 backend 目錄重現，約十秒。行情快照在 `.local/lin_round38`，沒有放進版本庫。
+於 backend 目錄重現，約十秒。行情快照在 `.local/lin_round38`，沒有放進版本庫；沒有快照時先加 `--fetch --env-file <.env 路徑>` 從資料庫唯讀匯出，還原價會隨之後的除權息略有不同。
 
     python -X utf8 research_lin_round38.py
     python -X utf8 research_lin_round38_html.py
