@@ -26,7 +26,6 @@ STEPS = ("original", "months", "companies", "labels", "revenue")      # each one
 RULES = ("Q", "Wide30", "E2")
 FIELDS = ("o", "h", "l", "c", "amt", "vol")
 N, FEW, SETS, SEED, SLOTS, EPS = 1000, 200, 200, 43, 10, 1e-8
-REDUCED = {"3144": "2012-09-06", "5346": "2012-09-28", "6287": "2012-03-07"}      # found by the daily-limit check
 CHANGE = pd.Timestamp("2013-01-01")                                     # consolidated revenue is published from this month on
 
 
@@ -36,6 +35,10 @@ def save(df, name):
 
 def read(name, **q):
     return pd.read_csv(OUT / f"{name}.csv", encoding="utf-8-sig", **q)
+
+
+def read_cache(name):
+    return pd.read_csv(CACHE / f"{name}.csv", dtype=str)
 
 
 # ---------- public prices ----------
@@ -60,29 +63,37 @@ def quotes(stock):
     return d[(d[["open", "high", "low", "close"]] > 0).all(axis=1)].drop_duplicates("date").sort_values("date").reset_index(drop=True)
 
 
-def reductions(stock, q):
-    """Three OTC capital reductions of 2012 are in no public table: use the first open over the last close, at most one daily limit off."""
-    day = REDUCED.get(stock)
-    if day is None or day not in set(q.date):
-        return {}
-    k = int(np.flatnonzero(q.date == day)[0])
-    return {day: q.open[k] / q.close[k - 1]} if k else {}
+@lru_cache(maxsize=1)
+def reductions():
+    """Capital reductions that are in no official table: stock -> [(day, reference price over last close)]. Evidence in reductions.csv."""
+    d = read("reductions", dtype={"stock": str})
+    return {s: list(zip(x.day, x.ratio)) for s, x in d[d.ratio > 0].groupby("stock")}
 
 
-def adjusted(stock, days, tools, since=None):
+def adjusted(stock, days, tools, since=None, until=None, extra=()):
     """Bars of one stock on the calendar, adjusted the way the database is: columns o h l c amt vol.
-    `since`: prices before the company was listed come from the emerging market and are not used."""
+    since, until: before its listing and after it left the exchange, the public source goes on with prices from the emerging market.
+    extra: (day, ratio) of reductions the official table lacks."""
     adj, events, windows = tools
     q = quotes(stock)
-    if since is not None and len(q):
-        q = q[q.date >= str(since.date())].reset_index(drop=True)
+    if len(q):
+        q = q[(q.date >= str(since or "")) & (q.date < str(until or "9"))].reset_index(drop=True)
     if q.empty:
         return pd.DataFrame(np.nan, index=days, columns=list(FIELDS))
-    q = adj.adjust(q, {}, reductions(stock, q), events.get(stock, []), windows)
+    q = adj.adjust(q, {}, {}, events.get(stock, []) + [(day, "capred", ratio) for day, ratio in extra], windows)
     q.index = pd.to_datetime(q.date)
     q = q[["adj_open", "adj_high", "adj_low", "adj_close", "amount", "volume"]].astype(float)
     q.columns = list(FIELDS)
     return q.reindex(days)
+
+
+def rescaled(days, ids):
+    """What the prices of each stock have to be multiplied with after a reduction that was never adjusted."""
+    level = pd.DataFrame(1., index=days, columns=ids)
+    for s, events in reductions().items():
+        for day, ratio in events if s in level else ():
+            level.loc[day:, s] /= ratio
+    return level
 
 
 def patch(mine, public, months):
@@ -176,8 +187,9 @@ def assemble(key):
     other = raw.pivot(index="day", columns="stock").reindex(days)
     other_flow = chips_of(other, label)
     tools = corporate()
-    listed = x.groupby("stock").month.min()
-    new = {s: adjusted(s, days, tools, listed[s]) for s in absent}
+    listed = dict(read_cache("listed").itertuples(index=False, name=None))
+    left = fetch.managed().dt.strftime("%Y-%m-%d")
+    new = {s: adjusted(s, days, tools, listed.get(s), left.get(s), reductions().get(s, ())) for s in absent}
     new = {s: q for s, q in new.items() if q.c.notna().any()}
     ids = sorted({*b.c.columns, *other.c.columns, *new})
     data = {f: b[f].reindex(columns=ids).combine_first(other[f]).reindex(columns=ids) for f in FIELDS}
@@ -200,12 +212,14 @@ def assemble(key):
         filled.loc[cells.index, s] = True
         for f in FIELDS:
             data[f].loc[cells.index, s] = cells[f]
+    level = rescaled(days, ids)
+    level[list(new)] = 1.                                                    # already in their adjusted prices
     origin = np.where(pd.Index(ids).isin(b.c.columns), "ours", np.where(pd.Index(ids).isin(list(new)), "absent", "other"))
     names = x.sort_values("month").groupby("stock").name.last()
     tw = pd.read_csv(r.prev.r17.r16.OUT / "twse.csv", parse_dates=["date"]).set_index("date").price.reindex(days).ffill()
     pd.to_pickle(dict(days=days, ids=pd.Index(ids), t0=int(ref["t0"]), tw=tw, origin=origin, data=data, flow=flow.to_numpy(float),
-                      filled=filled.to_numpy(), then=labels(days, ids), names=names.reindex(ids).fillna("").to_numpy(str)), CACHE / f"{key}.pkl")
-    print(key, dict(zip(*np.unique(origin, return_counts=True))), "filled cells", int(filled.to_numpy().sum()), flush=True)
+                      filled=filled.to_numpy(), level=level.to_numpy(), then=labels(days, ids), names=names.reindex(ids).fillna("").to_numpy(str)), CACHE / f"{key}.pkl")
+    print(key, dict(zip(*np.unique(origin, return_counts=True))), "filled cells", int(filled.to_numpy().sum()), "rescaled", int((level != 1).any().sum()), flush=True)
     return pd.DataFrame(agree)
 
 
@@ -248,7 +262,8 @@ def market(key, step):
     d, k = load(key), STEPS.index(step)
     cols = np.flatnonzero((d.origin == "ours") | ((k >= 2) & (d.origin == "absent")) | ((k >= 3) & (d.origin == "other")))
     ids = d.ids[cols]
-    b = pd.concat({f: d.data[f].iloc[:, cols] for f in FIELDS}, axis=1)
+    level = d.level[:, cols] if k else 1.
+    b = pd.concat({f: d.data[f].iloc[:, cols] * (level if f in "ohlc" else 1.) for f in FIELDS}, axis=1)
     if k == 0:
         b = b.mask(np.tile(d.filled[:, cols], len(FIELDS)))
     b.columns.names = [None, "stock"]
@@ -565,6 +580,20 @@ def coverage():
     return pd.DataFrame(rows).sort_values("year")
 
 
+def touched():
+    """Trades of the original data that saw an unadjusted reduction or a missing month: in the 60 sessions up to the signal, or while held."""
+    out = []
+    for key in LABEL:
+        d = load(key)
+        col = pd.Series(range(len(d.ids)), index=d.ids)
+        jump = np.diff(d.level, axis=0, prepend=d.level[:1]) != 0
+        for rule, t in pd.read_pickle(CACHE / f"done_{key}_{STEPS[0]}.pkl")["trades"].items():
+            hit = lambda f, a, z: sum(bool(f[max(x, 0):y + 1, c].any()) for x, y, c in zip(a, z, col[t.stock]))
+            out.append(dict(account=key, rule=rule, trades=len(t), signal_reduction=hit(jump, t.i - 59, t.i), held_reduction=hit(jump, t.i + 1, t.exit),
+                            signal_gap=hit(d.filled, t.i - 59, t.i), held_gap=hit(d.filled, t.i + 1, t.exit)))
+    return pd.DataFrame(out)
+
+
 def missing_trades(rule="Q"):
     """Trades in missing companies under the completed data: how often they were bought and how they ended."""
     out = []
@@ -586,6 +615,7 @@ def summarize():
     save(lucky, "luck")
     save(verdict(s, lucky), "verdict")
     save(coverage(), "coverage")
+    save(touched(), "touched")
     save(missing_trades(), "missing_trades")
     flags = []
     for key in LABEL:

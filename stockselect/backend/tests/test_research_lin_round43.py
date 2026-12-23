@@ -133,14 +133,27 @@ class PriceTest(unittest.TestCase):
     def test_prices_before_listing_are_dropped(self):
         rows = [dict(date=str(d.date()), Trading_Volume=1, Trading_money=1, open=9, max=9, min=9, close=9) for d in self.days]
         with patch.object(f, "finmind", return_value=rows):
-            got = q.adjusted("1", self.days, (q.corporate()[0], {}, {}), pd.Timestamp("2020-02-01"))
+            got = q.adjusted("1", self.days, (q.corporate()[0], {}, {}), "2020-02-03")
+            kept = q.adjusted("1", self.days, (q.corporate()[0], {}, {}), None, "2020-02-04")
+            none = q.adjusted("1", self.days, (q.corporate()[0], {}, {}), "2020-02-05", "2020-02-05")
         self.assertEqual(list(got.c.notna()), [False, False, True, True, True, True])
+        self.assertEqual(list(kept.c.notna()), [True, True, True, False, False, False])
+        self.assertTrue(none.c.isna().all())
 
     def test_reductions_outside_the_official_table(self):
-        x = pd.DataFrame(dict(date=["2012-08-22", "2012-09-06", "2012-09-07"], open=[12., 25., 9.], close=[12.5, 26., 9.]))
-        self.assertEqual(q.reductions("3144", x), {"2012-09-06": 2.})
-        self.assertEqual(q.reductions("2330", x), {})
-        self.assertEqual(q.reductions("3144", x.iloc[1:].reset_index(drop=True)), {})
+        rows = [dict(date=str(d.date()), Trading_Volume=1, Trading_money=1, open=p, max=p, min=p, close=p) for d, p in zip(self.days, [10, 10, 40, 44, 40, 40])]
+        with patch.object(f, "finmind", return_value=rows):
+            got = q.adjusted("1", self.days, (q.corporate()[0], {"1": [("2020-02-04", "div", .5)]}, {}), extra=[("2020-02-03", 4.)])
+        np.testing.assert_allclose(got.c, [20, 20, 20, 44, 40, 40])
+        table = pd.DataFrame(dict(stock=["1", "1", "2", "3"], day=["2020-02-03", "2020-02-05", "2020-02-04", "2020-02-04"], ratio=[2., 4., 0., .5]))
+        q.reductions.cache_clear()
+        with patch.object(q, "read", return_value=table):
+            level = q.rescaled(self.days, ["1", "2"])
+            self.assertEqual(q.reductions()["3"], [("2020-02-04", .5)])     # refused cases stay out, stocks outside the table do no harm
+            self.assertNotIn("2", q.reductions())
+        q.reductions.cache_clear()
+        np.testing.assert_allclose(level["1"], [1, 1, .5, .5, .125, .125])
+        np.testing.assert_allclose(level["2"], 1)
 
     def test_foreign_nets_buys_and_sells(self):
         rows = [dict(date="2020-01-30", name="Foreign_Investor", buy=10, sell=4), dict(date="2020-01-30", name="Foreign_Dealer_Self", buy=99, sell=0),
@@ -148,6 +161,89 @@ class PriceTest(unittest.TestCase):
         with patch.object(f, "finmind", return_value=rows):
             got = q.foreign("1", self.days)
         np.testing.assert_equal(got, [6, np.nan, -4, np.nan, np.nan, np.nan])
+
+
+class ReductionTest(unittest.TestCase):
+    days = pd.bdate_range("2012-01-02", "2012-03-30")
+
+    def rows(self, quotes):
+        return pd.DataFrame([(self.days[k], c, d, p) for k, c, d, p in quotes], columns=["day", "close", "change", "plain"])
+
+    def test_raw_files_of_both_markets(self):
+        listed = '"101年02月 1111 甲"\r\n"日期","成交股數","收盤價","漲跌價差","註記",\r\n"101/02/01","1,000","1,010.5","+10.50","",\r\n"101/02/02","0","--"," 0.00","",\r\n"101/02/03","5","99.0","X0.00","",\r\n"說明:"\r\n'
+        counter = "日期,成交股數(張),收盤,漲跌,成交筆數\n101/03/01,3,6.00,-0.45,5\n"
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "1111").mkdir()
+            (Path(folder) / "1111" / "1111_201202.csv").write_bytes(listed.encode("cp950"))
+            (Path(folder) / "1111" / "1111_201203.csv").write_bytes(counter.encode("utf-8-sig"))
+            got = f.raw_rows("1111", pd.date_range("2012-01-01", "2012-03-01", freq="MS"), Path(folder))
+        self.assertEqual([str(d.date()) for d in got.day], ["2012-02-01", "2012-02-02", "2012-02-03", "2012-03-01"])
+        np.testing.assert_equal(got.close.to_numpy(), [1010.5, np.nan, 99, 6])
+        np.testing.assert_equal(got.change.to_numpy(), [10.5, 0, 0, -.45])
+        self.assertEqual(list(got.plain), [True, True, False, True])
+
+    def test_public_rows_keep_quiet_days(self):
+        with patch.object(f, "finmind", return_value=[dict(date="2012-01-02", close=5, spread=.1, open=5), dict(date="2012-01-03", close=0, spread=0, open=0)]):
+            got = f.public_rows("1")
+        np.testing.assert_equal(got.close.to_numpy(), [5, np.nan])
+        self.assertTrue(got.plain.all())
+
+    def test_a_suspension_has_no_lines_at_all(self):
+        nan = np.nan
+        x = self.rows([(0, 10, 0, True), (6, 21, 1, True), (7, nan, 0, True), (8, nan, 0, True), (14, 20, -1, True), (19, 30, 5, True)])
+        got = f.resumptions(x, self.days)
+        self.assertEqual([(str(r["day"].date()), r["sessions"], r["quiet"], r["last"], r["reference"]) for r in got], [("2012-01-10", 6, 0, 10, 20), ("2012-01-20", 8, 2, 21, 21)])
+        self.assertEqual(len(f.resumptions(x, self.days, [pd.Timestamp("2012-01-10")])), 1)      # already on record
+        self.assertEqual(len(f.resumptions(x, self.days, [pd.Timestamp("2012-01-02")])), 2)      # an older event does not explain it
+        self.assertEqual(f.resumptions(self.rows([(0, 10, 0, True), *[(k, nan, 0, True) for k in range(1, 9)], (9, 15, 1, True)]), self.days), [])      # listed, nobody traded
+        blank = f.resumptions(self.rows([(0, 10, 0, True), (9, 55, 0, False)]), self.days)
+        self.assertTrue(np.isnan(blank[0]["reference"]))
+
+    def test_first_fall_in_the_share_register(self):
+        x = pd.Series([90, 100, 100, 50, 40, 60], index=pd.to_datetime(["2010-01-01", "2011-12-01", "2012-01-10", "2012-02-01", "2012-06-01", "2012-07-01"]))
+        self.assertEqual(f.shares_cut(x, pd.Timestamp("2012-01-15"), pd.Timestamp("2012-01-30")), (100, 50))
+        self.assertEqual(f.shares_cut(x, pd.Timestamp("2010-06-01"), pd.Timestamp("2010-12-20")), (0, 0))       # more than a year later: something else
+        self.assertEqual(f.shares_cut(x.iloc[:3], pd.Timestamp("2012-01-15"), pd.Timestamp("2012-01-30")), (0, 0))
+        self.assertEqual(f.shares_cut(x.iloc[3:], pd.Timestamp("2014-01-15"), pd.Timestamp("2014-01-30")), (0, 0))
+
+    def test_which_reference_prices_are_events(self):
+        case = lambda **k: f.decide(dict(last=10., close=21., reference=20., quiet=0, shares_before=0, shares_after=0) | k)
+        self.assertEqual(case(), 2)
+        self.assertEqual(case(reference=10.4, close=11.), 0)                                      # too small to matter
+        self.assertEqual(case(quiet=3), 0)                                                        # limit-up days without a trade look the same
+        self.assertEqual(case(quiet=3, shares_before=100, shares_after=50), 2)
+        self.assertEqual(case(reference=np.nan, shares_before=100, shares_after=25), 4)
+        self.assertEqual(case(reference=np.nan), 0)
+        self.assertEqual(case(reference=np.nan, close=10.5, shares_before=100, shares_after=25), 0)
+        self.assertEqual(case(reference=11., close=11.), 0)                                       # change of zero: not printed
+        self.assertEqual(case(reference=21.), 2.1)
+        self.assertEqual(case(reference=9., close=9., shares_before=100, shares_after=90), .9)
+
+    def test_managed_stocks_have_left_the_exchange(self):
+        x = archive([("2017-10-01", "1", "甲", "半導體業", 1., 1.), ("2017-11-01", "1", "甲", "管理股票", 1., 1.), ("2017-12-01", "1", "甲", "管理股票類", 1., 1.), ("2017-12-01", "2", "乙", "半導體業", 1., 1.)])
+        with tempfile.TemporaryDirectory() as folder, patch.object(f, "CACHE", Path(folder)):
+            x.to_pickle(Path(folder) / "archive.pkl")
+            self.assertEqual(f.managed().to_dict(), {"1": pd.Timestamp("2017-11-01")})
+
+    def test_first_day_on_the_exchange(self):
+        book = {"2012-04": [], "2012-05": ["2012-05-21", "2012-05-22"], "2012-06": ["2012-06-01"], "2012-07": ["2012-07-02"]}
+        look = lambda s, month, market: [pd.Timestamp(d) for d in book.get(month.strftime("%Y-%m"), [])]
+        with patch.object(f, "traded", side_effect=look):
+            for month in ("2012-03-01", "2012-05-01", "2012-07-01"):                              # the official file can be early or late
+                self.assertEqual(f.first_day("1", pd.Timestamp(month), "tpex"), pd.Timestamp("2012-05-21"))
+            with self.assertRaises(LookupError):
+                f.first_day("1", pd.Timestamp("2013-01-01"), "tpex")
+
+    def test_exchange_tables_are_kept(self):
+        bodies = dict(twse=b'{"data": [["101/05/10", "1"], ["101/05/09", "2"]]}', tpex=b'{"tables": [{"data": [["101/05/21", "1"]]}]}')
+        with tempfile.TemporaryDirectory() as folder, patch.object(f, "CACHE", Path(folder)):
+            for market, body in bodies.items():
+                with patch.object(f, "get", return_value=body) as asked:
+                    first = f.traded("1", pd.Timestamp("2012-05-01"), market, pause=0)
+                    self.assertEqual(f.traded("1", pd.Timestamp("2012-05-01"), market, pause=0), first)
+                self.assertEqual(asked.call_count, 1)
+                self.assertIn("20120501" if market == "twse" else "2012%2F05%2F01", asked.call_args[0][0])
+                self.assertEqual(first[0], pd.Timestamp("2012-05-09" if market == "twse" else "2012-05-21"))
 
 
 class RevenueTest(unittest.TestCase):
@@ -235,8 +331,10 @@ class MarketTest(unittest.TestCase):
         months = pd.date_range("2010-01-01", "2020-06-01", freq="MS")
         level = pd.DataFrame(1., index=months, columns=ids)
         sales = SimpleNamespace(hist=level, now=level * 2, ago=level)
+        rescale = np.ones((90, 3))
+        rescale[80:, 0] = .5
         self.d = SimpleNamespace(days=self.days, ids=ids, t0=5, tw=c["1111"], origin=np.array(["ours", "absent", "other"]), data=data, flow=np.ones((90, 3)),
-                                 filled=filled, then=then, names=np.array(["甲", "乙", "丙"]), sales=sales)
+                                 filled=filled, level=rescale, then=then, names=np.array(["甲", "乙", "丙"]), sales=sales)
 
     def step(self, name):
         with patch.object(q, "load", return_value=self.d):
@@ -255,12 +353,22 @@ class MarketTest(unittest.TestCase):
         self.assertEqual([list(got[s].ids) for s in q.STEPS], [["1111"], ["1111"], ["1111", "2222"], ["1111", "2222", "3333"], ["1111", "2222", "3333"]])
         self.assertTrue(got["original"].b.c["1111"].iloc[10:15].isna().all())
         self.assertTrue(got["months"].b.c["1111"].notna().all())
+        for name, x in self.d.data.items():                                        # unadjusted reductions are repaired from the first step on
+            np.testing.assert_allclose(got["original"].b[name]["1111"].iloc[80:], x["1111"].iloc[80:])
+            np.testing.assert_allclose(got["months"].b[name]["1111"], x["1111"] * (self.d.level[:, 0] if name in ("o", "h", "l", "c") else 1))
         self.assertTrue(got["companies"].member[:, 0].all())                       # today's label until the labels step
         np.testing.assert_array_equal(got["labels"].member[:, 0], np.arange(90) < 70)
         self.assertFalse(got["companies"].member[50:, 1].any())
         self.assertFalse(got["labels"].member[50:, 2].any())
         self.assertAlmostEqual(np.nanmax(got["labels"].y), 0.)
         self.assertAlmostEqual(np.nanmax(got["revenue"].y), 100.)
+
+    def test_trades_that_saw_broken_prices(self):
+        self.d.level[:, 2] = np.where(np.arange(90) < 60, .5, .1)                       # one event at 60; the starting level is none
+        t = pd.DataFrame([("1111", 20, 79), ("1111", 20, 80), ("1111", 73, 75), ("1111", 74, 75), ("1111", 75, 76), ("3333", 60, 61), ("3333", 59, 60), ("3333", 5, 59)], columns=["stock", "i", "exit"])
+        with patch.object(q, "load", return_value=self.d), patch.object(q, "LABEL", {"2017-26": "new"}), patch.object(q.pd, "read_pickle", return_value=dict(trades=dict(Q=t))):
+            got = q.touched().iloc[0]
+        self.assertEqual([got.trades, got.signal_reduction, got.held_reduction, got.signal_gap, got.held_gap], [8, 1, 2, 3, 0])
 
     def test_filled_cells_are_not_changed_in_the_shared_data(self):
         self.step("original")
