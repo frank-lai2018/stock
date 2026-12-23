@@ -42,6 +42,7 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   etfhold    每晚固定跑 fetch_active_etf.py（主動式 ETF 每日持股 → 算進出 etf_flow；13 家投信官網，
                冪等、自動補近 10 個交易日的缺口）。各家傍晚到晚上才陸續公布，run_nightly.bat 在整套跑完後
                會再補抓一次：python nightly.py --only etfhold --skip-refresh（晚上 9 點後執行）。說明見 主動ETF追蹤設計.md。
+               某檔持股落後滿 3 個交易日時 LINE 日報會提醒，之後每 5 個交易日再提醒一次。
   etfbacktest 每週第一次執行時跑 backtest_etf_flow.py（主動 ETF 進出訊號回測＋持股籃策略回測；約 20 秒，
                狀態檔防重）。不限週日：平日才執行 nightly 也會每週更新一次。
   tpexchain  每月第一個晚上跑 fetch_tpex_chain.py（櫃買產業價值鏈 → 族群 L2；約 1 分鐘，狀態檔防重）。
@@ -138,6 +139,7 @@ JOBS = ["backfill", "daily", "chips", "broker_inbox", "market_activity", "main_c
 POST_NOTIFY = ("broker_rankings", "lin_forward", "main_cost")
 BACKFILL_DAYS = 14                                # backfill、chips 回看的日曆天數（約 10 個交易日）
 CHIP_TABLES = {"inst_trades": "法人", "margin_trading": "融資", "shareholding": "外資持股"}
+ETF_LAG, ETF_REMIND = 3, 5                         # 主動 ETF 持股落後幾個交易日開始在 LINE 提醒、之後隔幾個交易日再提醒
 CHIP_SHARE = 0.9                                  # 籌碼檔數低於當日有股價檔數的九成 = 沒抓完整（近 18 個月正常日最低 94%；只少 ETF 時約 81～87%）
 
 HEAVY_DAY = {"capreduction": 6, "dividend": 6}   # 6=週日（季報已改走 opendata，不再是重工作）
@@ -463,6 +465,35 @@ def refill_chips(d, dsn):
     return 1 if left else 0
 
 
+def stale_etfs(d, dsn):
+    """已支援的主動 ETF 各自的 (代號, 最新持股日, 之後到 d 為止又過了幾個交易日)。"""
+    import psycopg2
+    conn = psycopg2.connect(dsn)
+    try:
+        cur = conn.cursor()
+        cur.execute("""SELECT e.etf_id, s.last, (SELECT count(*) FROM market_index m WHERE m.index_id = 'TWSE'
+                                                 AND m.trade_date > s.last AND m.trade_date <= %s)
+                       FROM etf_fund e JOIN (SELECT etf_id, max(as_of) AS last FROM etf_snapshot GROUP BY etf_id) s USING (etf_id)
+                       WHERE e.is_active AND e.adapter IS NOT NULL ORDER BY e.etf_id""", (d,))
+        return cur.fetchall()
+    finally:
+        conn.close()
+
+
+def etf_notices(d, dsn):
+    """主動 ETF 持股停止更新時抓取程式仍算成功，要另外提醒。log 每晚都印；回傳給 LINE 的只在落後滿 ETF_LAG 個交易日
+    當晚和之後每 ETF_REMIND 個交易日，免得同一句話天天出現。"""
+    try:
+        behind = [(etf, last, lag) for etf, last, lag in stale_etfs(d, dsn) if lag >= ETF_LAG]
+    except Exception as exc:
+        print("    主動 ETF 持股落後檢查失敗", type(exc).__name__)
+        return []
+    for etf, last, lag in behind:
+        print(f"    ⚠️ {etf} 持股停在 {last}，落後 {lag} 個交易日")
+    due = [f"{etf} 停在 {last:%m/%d}" for etf, last, lag in behind if (lag - ETF_LAG) % ETF_REMIND == 0]
+    return [f"主動 ETF 持股（{'、'.join(due)}）"] if due else []
+
+
 def build_cmd(job, d, dsn, extra):
     if job == "main_cost":
         return [sys.executable, os.path.join(BACKTEST_DIR, "update_main_cost.py"), "--date", str(d), "--dsn", dsn]
@@ -532,8 +563,8 @@ def clean_dsn(dsn):
     return dsn
 
 
-def capture_and_notify(dsn, requested_date, results, notify=True):
-    """刷新後使用同次決策快照發送；通知失敗不撤銷已保存的決策。"""
+def capture_and_notify(dsn, requested_date, results, notify=True, notices=()):
+    """刷新後使用同次決策快照發送；通知失敗不撤銷已保存的決策。notices 是工作成功但仍要列在 LINE 警告的事。"""
     prerequisites = {"daily", "quarterly", "revenue", "refresh", "decision"}
     failures = [job for job, success in results if job in prerequisites and not success]
     if not failures:
@@ -558,7 +589,7 @@ def capture_and_notify(dsn, requested_date, results, notify=True):
                     paper_rc = 1
                 results.append(("paper_account", paper_rc == 0))
             if notify and rc == 0:
-                warnings = [job for job, success in results if job not in prerequisites and not success]
+                warnings = [job for job, success in results if job not in prerequisites and not success] + list(notices)
                 original_rc = run_line_notify(dsn, requested_date, results,
                                               ["--snapshot", snapshot, "--warning-jobs", ",".join(warnings)])
                 lin_rc = run_line_notify(dsn, requested_date, results,
@@ -644,7 +675,7 @@ def main():
 
     with recording(d) as journal:
         print("\n開始執行：")
-        results = []
+        results, notices = [], []
         for job, extra in to_run:
             if job in POST_NOTIFY:
                 continue  # 需要當日決策掃描，並避免延遲原本的 LINE 通知
@@ -664,6 +695,8 @@ def main():
                 print(f"    例外：{msg}")
             ok = rc == 0
             results.append((job, ok))
+            if job == "etfhold":
+                notices += etf_notices(d, args.dsn)
             if ok and job in ("quarterly", "dividend", "capreduction", "backtest", "tpexchain", "etfbacktest", "walkforward"):   # 成功才記狀態，避免跨夜重跑
                 state[job] = extra["label"]
                 state.setdefault("last_run", {})[job] = f"{args.date} {datetime.now():%H:%M:%S}"
@@ -678,7 +711,7 @@ def main():
                 step["returncode"], step["error"] = (0 if ok else 1), err
             results.append(("refresh", ok))
             print("    → " + ("已刷新 ✓" if ok else f"刷新失敗（{err}）；若尚未建視圖請先跑 stockselect/sql/mv_stock_snapshot.sql"))
-            capture_and_notify(args.dsn, d, results, notify=notify)
+            capture_and_notify(args.dsn, d, results, notify=notify, notices=notices)
 
         if any(job == "broker_rankings" for job, _ in to_run):
             print("\n----- broker_rankings -----")

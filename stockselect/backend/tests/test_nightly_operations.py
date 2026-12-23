@@ -145,6 +145,35 @@ class NightlyOperationsTest(unittest.TestCase):
             nightly.main()
         self.assertEqual(ran,[(date(2026,8,20),"postgresql://test@localhost/test")])
 
+    def test_lagging_etf_is_reminded_at_intervals_not_every_night(self):
+        def notices(lag):
+            rows=[("00400A",date(2026,12,10),lag),("00981A",date(2026,12,23),0),("00987A",date(2026,12,22),1)]
+            with patch.object(nightly,"stale_etfs",return_value=rows),redirect_stdout(io.StringIO()) as shown:
+                return nightly.etf_notices(date(2026,12,23),"test-dsn"),shown.getvalue()
+        self.assertEqual([lag for lag in range(15) if notices(lag)[0]],[3,8,13])
+        self.assertEqual(notices(3)[0],["主動 ETF 持股（00400A 停在 12/10）"])
+        self.assertIn("00400A 持股停在 2026-12-10，落後 9 個交易日",notices(9)[1])      # log 每晚都看得到
+        self.assertNotIn("00987A",notices(9)[1])                                       # 晚一天公布是常態
+        with patch.object(nightly,"stale_etfs",side_effect=RuntimeError),redirect_stdout(io.StringIO()):
+            self.assertEqual(nightly.etf_notices(date(2026,12,23),"test-dsn"),[])       # 檢查失敗不可中斷排程
+
+    def test_lagging_etf_reaches_line_although_the_job_succeeded(self):
+        notice="主動 ETF 持股（00400A 停在 12/10）"
+        sent=[]
+        with patch.object(nightly,"run_cmd",return_value=0),redirect_stdout(io.StringIO()),\
+             patch.object(nightly,"run_line_notify",side_effect=lambda dsn,day,done,extra,strategy="breakout":sent.append(extra) or 0):
+            nightly.capture_and_notify("test-dsn",date(2026,12,23),[("daily",True),("chips",False),("etfhold",True),("refresh",True)],notices=[notice])
+        self.assertEqual([extra[extra.index("--warning-jobs")+1] for extra in sent],["chips,"+notice]*2)
+        dsn="postgresql://test@localhost/test"
+        with patch.object(nightly,"run_cmd",return_value=0),patch.object(nightly,"load_state",return_value={}),patch.object(nightly,"recording"),\
+             patch.object(nightly,"track"),patch.object(nightly,"refresh_snapshot",return_value=(True,None)),\
+             patch.object(nightly,"etf_notices",return_value=[notice]) as check,patch.object(nightly,"capture_and_notify") as capture,\
+             patch("sys.argv",["nightly.py","--only","etfhold","--date","2026-12-23","--dsn",dsn]),redirect_stdout(io.StringIO()):
+            nightly.main()
+        check.assert_called_once_with(date(2026,12,23),dsn)
+        self.assertEqual(capture.call_args.kwargs["notices"],[notice])
+        self.assertEqual(capture.call_args.args[2],[("etfhold",True),("refresh",True)])
+
     def test_one_empty_market_is_not_treated_as_a_holiday(self):
         with patch.object(update_prices,"http_get",return_value=b""), \
              patch.object(update_prices,"parse_twse_daily",return_value={"2330":[]}), \
