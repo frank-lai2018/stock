@@ -4,11 +4,11 @@
 """
 import sys,time
 from book_b80 import *
-def simulate(p,rank,start,end,R,K,S,g,L,slots=20,budget=None,keep=True,allow=None,weekly=False):
+def simulate(p,rank,start,end,R,K,S,g,L,slots=20,budget=None,keep=True,allow=None,weekly=False,g0=None):
     """rank 為 {月底位置: 依序排列的股票}。budget 為每檔總預算占淨值比例，預設為 1/slots。
 
     keep=True 只有預算總額不超過淨值時才買新股，加碼的錢一定留著。keep=False 有現金就買，加碼時現金不足就放棄。
-    weekly 為 'week' 時停損改看週收盤，隔一交易日開盤賣出。'weekcalm' 另外在大盤大跌未確認時暫停。當天賣出的錢隔天才能用。回傳逐日淨值與已結束、未結束的交易。"""
+    g0 為還沒加碼時的停利曲線，預設與 g 相同。weekly 為 'week' 時停損改看週收盤，隔一交易日開盤賣出。'weekcalm' 另外在大盤大跌未確認時暫停。當天賣出的錢隔天才能用。回傳逐日淨值與已結束、未結束的交易。"""
     budget=budget or 1/slots;first=budget/(1+K);allow=crash_levels(p)>0 if allow is None else allow;cash=1.;pos={};due=[];nav=np.ones(end-start+1);T=[];used=np.zeros(end-start+1);last_day=None;worth=lambda q,x:q['a']*(x/q['avg']*.999/1.001-.006)
     if weekly:
         from book_stop import week_end
@@ -32,7 +32,7 @@ def simulate(p,rank,start,end,R,K,S,g,L,slots=20,budget=None,keep=True,allow=Non
                     if more<=free*1.0001:b=min(o,q['e']*(1-R));free-=more;cash-=more;q['avg']=(1+K)/(1/q['e']+K/b);q['a']+=more;q['k']=d;q['full']=1+K
                     else:q['k']=-1
                 if live and S and not weekly and l<=stop*(1+EPS):px,why=stop,'停損'
-                elif live and q['k']!=d and h>=q['avg']*(1+g[j])*(1-EPS):a=q['avg']*(1+g[j]);px=max(a,o) if j and (g[j]<g[j-1] or q['k']==d-1) else a;why='停利'
+                elif live and q['k']!=d and h>=q['avg']*(1+(w:=g if g0 is None or q['full']>1 else g0)[j])*(1-EPS):a=q['avg']*(1+w[j]);px=max(a,o) if j and (w[j]<w[j-1] or q['k']==d-1) else a;why='停利'
                 elif j>=L-1:px,why=float(p.last[i,d]),'期滿'
             if px is None and weekly and S and live and last_day[d] and (allow[d] or weekly=='week') and float(p.c[i,d])<=stop*(1+EPS):q['sell']=True
             if px is not None:cash+=worth(q,px);T.append(dict(i=i,t=q['t'],u=q['u'],x=d,r=COST(px/q['avg']),units=q['full'],why=why,days=j+1,skip=q['k']==-1));del pos[i]

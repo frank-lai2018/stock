@@ -48,7 +48,6 @@ if __name__=='__main__':
         from book_account import monthly_calm
         from book_b80 import RULE,WIDE,apply,brief
         from book_far import can_buy
-        from book_stop import plan_stop,week_end
         tag=sys.argv[2];a=Panel(tag);n=names();now={r['stock_id'] for r in csv.DictReader(open(cache/'long_members.csv',encoding='utf-8-sig'))};twse={r[2] for r in json.loads((GONE/'_twse.json').read_text(encoding='utf-8'))};want=[s for s,(d,_) in n.items() if s not in now and (s in twse and d>='2005' if tag=='old' else d>='2011')];X={k:[] for k in ('o','h','l','c','last','amount')};O,C,codes=[],[],[];days=a.dates;limit=np.where(days>='2015-06-01',.095,.065)
         for s in want:
             f=GONE/f'{s}.json'
@@ -63,11 +62,18 @@ if __name__=='__main__':
         b.ok=np.vstack([a.ok,np.array(O)]);b.can=np.vstack([a.can,np.array(C)]);b.codes=np.r_[a.codes.astype(str),codes];b.S=len(b.codes);b.L=None;print(tag,'原本',k0,'檔，加入下市',len(codes),'檔，其中曾合格',int(np.array(O).any(axis=1).sum()))
         lo,hi=('2005-02','2011') if tag=='old' else ('2011','2099');w=pd.read_csv(cache/'index_1997.csv');buy=pd.Series(can_buy(w.trade_date.to_numpy(str),w.close),index=w.trade_date.to_numpy(str));rows=[];lost=[]
         for nm,p in (('只含存活公司',a),('加入下市公司',b)):
-            rank=monthly_calm(p);T=[t for t in sorted(rank) if lo<=p.dates[t]<hi];i=np.concatenate([rank[t][:10] for t in T]);t=np.repeat(T,[len(rank[k][:10]) for k in T]);allow=np.lib.stride_tricks.sliding_window_view(np.r_[crash_levels(p)>0,np.ones(480,bool)],480);we=np.lib.stride_tricks.sliding_window_view(np.r_[week_end(p.dates),np.zeros(480,bool)],480)
-            for s in ('B80','寬停損','H2'):
-                L=480 if s=='B80' else 960;g=p.entry(i,t,L)
-                if s=='B80':g&=buy.reindex(p.dates[t]).fillna(True).to_numpy(bool)
-                I,K=i[g],t[g];x=pd.DataFrame(dict(zip(('r','days','units'),plan_stop(p.paths(I,K,480),allow[K+1],we[K+1],.15,2,.30,np.full(480,.2),'week')))) if s=='B80' else apply(p,I,K,**(WIDE if s=='寬停損' else dict(R=.15,K=1,S=0,goal='遞減30→10',L=960)));x['e']=era(p.dates[K]) if tag=='new' else np.where(p.dates[K]<'2007','2005–06',np.where(p.dates[K]<'2009','2007–08','2009–10'));q=I>=k0
+            rank=monthly_calm(p);T=[t for t in sorted(rank) if lo<=p.dates[t]<hi];i=np.concatenate([rank[t][:10] for t in T]);t=np.repeat(T,[len(rank[k][:10]) for k in T])
+            for s in ('B80','B80 +30%','B80 +50%','寬停損','H2'):
+                L=480 if s in ('B80','B80 +30%') else 960;g=p.entry(i,t,L)
+                if s[:3]=='B80':g&=buy.reindex(p.dates[t]).fillna(True).to_numpy(bool)
+                I,K=i[g],t[g]
+                if s[:3]=='B80':
+                    from book_goal import legs,settle,windows
+                    p.allow=crash_levels(p)>0;v=[]
+                    for z in range(0,len(I),1500):M=p.paths(I[z:z+1500],K[z:z+1500],L);v.append(settle(M,*legs(M,*windows(p,K[z:z+1500],L)),*{'B80':(.2,.2),'B80 +30%':(.3,.2),'B80 +50%':(.5,.3)}[s])[:3])
+                    x=pd.DataFrame(dict(zip(('r','days','units'),(np.concatenate(z) for z in zip(*v)))))
+                else:x=apply(p,I,K,**(WIDE if s=='寬停損' else dict(R=.15,K=1,S=0,goal='遞減30→10',L=960)))
+                x['e']=era(p.dates[K]) if tag=='new' else np.where(p.dates[K]<'2007','2005–06',np.where(p.dates[K]<'2009','2007–08','2009–10'));q=I>=k0
                 for e,v in [*x.groupby('e'),('合計',x)]:rows.append(dict(做法=s,資料=nm,時期=e,**{k:v_ for k,v_ in brief(v).items() if k in ('筆數','勝率','每筆平均','虧損平均','最差')}))
                 if q.any():lost.append(dict(做法=s,選到下市公司筆數=int(q.sum()),勝率=(x.r[q]>0).mean()*100,每筆平均=x.r[q].mean()*100,最差=x.r[q].min()*100,公司=', '.join(sorted({n[c][1] for c in b.codes[I[q]]}))[:260]))
         t=pd.DataFrame(rows);t['格']=[f'{u:.1f}/{v:+.1f}' for u,v in zip(t.勝率,t.每筆平均)];print(t.pivot(index=['做法','資料'],columns='時期',values='格').to_string());print(t[t.時期=='合計'].drop(columns='格').round(1).to_string(index=False));print(pd.DataFrame(lost).round(1).to_string(index=False));t.drop(columns='格').to_csv(OUT/f'survivor_{tag}.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
