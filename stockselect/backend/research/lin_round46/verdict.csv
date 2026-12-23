@@ -1,0 +1,11 @@
+﻿rule,way,returns,drawdown,single,sharp,worst_spell,worst_change,real,drawn,beaten,passed
+Q,neck,False,False,False,False,2023-09-18,-7.88762052,24.76115751,23.29460978,71.50000000,False
+Q,switch,False,False,False,False,2023-10-16,-10.92983852,23.59393903,22.34482986,68.00000000,False
+Q,bounce,False,False,False,False,2023-09-18,-8.35753683,24.45095979,23.42252836,66.00000000,False
+Q,regain,False,False,False,False,2023-08-10,-8.97543601,23.78946826,22.61619930,69.00000000,False
+Q,low,False,False,False,True,2023-08-10,-5.10339797,27.94538799,25.45304799,96.50000000,False
+E2,neck,True,False,True,True,2023-08-10,1.21600836,27.56300913,23.10027617,95.50000000,False
+E2,switch,True,False,False,False,2023-10-16,-0.22199838,26.26792239,24.29549230,74.50000000,False
+E2,bounce,True,False,True,False,2023-08-10,0.96989504,27.33580250,23.49367587,93.50000000,False
+E2,regain,False,False,False,False,2017-09-22,-0.41411754,25.33043769,22.41466112,89.00000000,False
+E2,low,True,False,False,False,2023-08-10,-0.94624652,24.99716958,22.88968958,92.50000000,False

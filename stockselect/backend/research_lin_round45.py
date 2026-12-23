@@ -210,13 +210,13 @@ def check(case):
 
 # ---------- are the strong ones really stronger? ----------
 
-def aftermath(key):
+def aftermath(key, ways=None, m=None):
     """Price change of strong and weak holdings after the first day of every spell, from the next open to the close 20 and 60 sessions later, whatever the account did."""
-    m, rows = load(key), []
+    m, rows = m or load(key), []
     o, size = m.arrays[0], len(m.days)
     for rule in RULES:
         mine = members(m, rule)
-        for way in (MAIN, *OTHERS):
+        for way in ways or (MAIN, *OTHERS):
             for (a, _), (idx, day) in zip(p.spells(m.sell["now"], m.t0), decisions(m, flags(m, way))):
                 own, j = mine[idx], m.t.j.to_numpy()[idx]
                 row = dict(account=key, rule=rule, way=way, start=m.days[a].date())
@@ -232,7 +232,7 @@ def aftermath(key):
 def compare(e):
     """One vote for every spell with both kinds of stocks."""
     rows = []
-    for (rule, way), x in e.groupby(["rule", "way"], sort=False):
+    for (rule, way), x in e.reset_index(drop=True).groupby(["rule", "way"], sort=False):
         row = dict(rule=rule, way=way)
         for h in (20, 60):
             d = (x[f"strong_{h}"] - x[f"weak_{h}"]).dropna()
@@ -265,12 +265,12 @@ def all_sold(rows):
     return rows[(rows.way == "now") & (rows.setting == "main") & (rows.segment == FULL) & (rows.seed < FEW)].groupby("rule").cagr.median()
 
 
-def gates(s, single, draw):
+def gates(s, single, draw, ways=(MAIN, *OTHERS)):
     """The four conditions, for both rules and every kind of weak."""
     rows = []
     for rule in RULES:
         q = s[(s.rule == rule) & (s.setting == "main")].set_index(["way", "segment"])
-        for way in (MAIN, *OTHERS):
+        for way in ways:
             one = single[(single.rule == rule) & (single.way == way) & (single.segment == FULL) & (single.spell != "")]
             x = draw[(draw.rule == rule) & (draw.way == way) & (draw.segment == FULL)]
             worst, real, lots = one.loc[one.change.idxmin()], x[x.set < 0].cagr.iloc[0], x[x.set >= 0].cagr

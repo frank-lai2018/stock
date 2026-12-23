@@ -307,6 +307,7 @@ class AnswerTest(unittest.TestCase):
         self.assertAlmostEqual(x.gap_20, 1)
         self.assertAlmostEqual(x.strong_20, 3)
         self.assertAlmostEqual(x.weak_20, 2)
+        pd.testing.assert_series_equal(q.compare(pd.concat([e[:2], e[2:].reset_index(drop=True)])).iloc[0], x)      # two spans put together without new row numbers
 
     def test_everything_sold_with_the_same_orderings(self):
         rows = [dict(rule=r, way=w, setting=k, segment=s, seed=n, cagr=(5. if r == "Q" else 7.) if (w, k, s) == ("now", "main", q.FULL) and n < q.FEW else 99.)

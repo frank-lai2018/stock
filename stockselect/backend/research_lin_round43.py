@@ -316,11 +316,12 @@ def ai_list():
     return universe[r12.r10.r9.REF], priority[r12.r10.r9.REF]
 
 
-def candidates(m, assume=False):
+def candidates(m, assume=False, tw=None):
     """Every buyable breakout with revenue growth, its quality score, its layer, and its trade under the official selling rules.
-    assume: missing companies whose revenue cannot be found are taken to pass the revenue condition."""
+    assume: missing companies whose revenue cannot be found are taken to pass the revenue condition.
+    tw: another index for the condition that the market is above its season line."""
     b = m.b
-    x = r.signals(b, m.tw, m.t0)
+    x = r.signals(b, m.tw if tw is None else tw, m.t0)
     i, j = x.i.to_numpy(), x.j.to_numpy()
     o, h, low, enter, _ = m.arrays
     grown = ((m.y > 0) & (m.y3 >= 20))[i, j] | (assume & m.silent[i, j])

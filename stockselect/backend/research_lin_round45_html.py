@@ -57,6 +57,12 @@ def render():
     assert max(five[("Q",c)] for c in (5,20))<0<min(five[("E2",c)] for c in (5,20))
     held = n.read("aftermath").query("rule=='Q' and way=='gain20'")
     assert .75<held.weak.sum()/(held.weak+held.strong).sum()<.85
+    # round 46 found that he reads the low of the day; this report took the lows from closing prices
+    low = [pd.read_csv(n.OUT.parent/"lin_round46"/f"{k}.csv",encoding="utf-8-sig") for k in ("accounts","verdict","strong_or_weak")]
+    low = [x[x.way=="low"].set_index("rule") for x in (low[0][(low[0].setting=="main")&(low[0].segment==full)],*low[1:])]
+    fixed,test,then = low
+    lead = pd.read_csv(n.OUT.parent/"lin_round46"/"leaders.csv",encoding="utf-8-sig").query("way=='low' and horizon==20").gap
+    assert (test[["returns","drawdown","single","sharp"]].sum(axis=1)==1).all() and not test.passed.any() and test.beaten.Q>95>test.beaten.E2>90 and then.better_60.Q>.6*then.spells_60.Q and fixed.change_now.Q<0
     span = lambda t: t.replace("-","–")
     two = lambda x,y: f"{abs(x):.1f} 和 {points(y)}"
     compare = lambda r: table([RULE[r],"全賣","留強賣弱","都不賣","回檔：全賣","回檔：留強賣弱","回檔：都不賣"],[[span(t),*(pct(q(w,r,t).cagr) for w in ("now","neck","none")),*(pct(q(w,r,t).mdd) for w in ("now","neck","none"))] for t in (*P,full)])
@@ -67,6 +73,10 @@ def render():
 2026 年 12 月 24 日・電子股 2012 至 2026 年・十格帳戶，已扣成本・不是投資建議
 
 **大盤轉弱時照舊全部賣掉，研究基準和正式策略都不改。** 強哥常說，大盤跌破頸線時，自己低點沒破的股票比較強，會先領漲下一波。照這個說法留強賣弱，研究基準 2017–26 年每年賺 {pct(k.cagr)}，全部賣掉是 {pct(a.cagr)}。正式策略兩種做法都是 {pct(k2.cagr)}，但留強賣弱的最大回檔深 {points(k2.mdd_change_now)}。
+
+**更正（[第四十六輪](lin_round46_20261224.md)補查）：** 這份報告用收盤價找低點，但強哥看的是盤中最低點。改用盤中最低點重算，研究基準每年 {pct(fixed.cagr.Q)}，正式策略 {pct(fixed.cagr.E2)}，兩套都還是只過四項標準中的一項，所以照舊全部賣掉。但原本說「留下的股票沒有比抽籤好」是錯的：照他的畫法，研究基準贏過 {test.beaten.Q:.1f}% 的抽籤，正式策略贏過 {test.beaten.E2:.1f}%。
+
+以下都是原本用收盤價找低點的結果：
 
 - **沒破低點的股票，後來沒有比較會漲。** 大盤轉弱後 60 個交易日，研究基準 {x.spells_60:.0f} 次裡只贏 {x.better_60:.0f} 次，正式策略 {x2.spells_60:.0f} 次裡只贏 {x2.better_60:.0f} 次。
 - **比用抽籤決定留誰還差。** 研究基準照強哥的方法，只贏過 {g.loc[("Q","neck"),"beaten"]:.0f}% 的抽籤結果；正式策略贏過 {g.loc[("E2","neck"),"beaten"]:.0f}%。
@@ -117,7 +127,7 @@ def render():
 ## 四、和強哥說的比一比
 
 - **他的說法**：[12 月 1 日](https://www.youtube.com/watch?v=-E9cHDS6Grg&t=1378s)和 [12 月 2 日](https://www.youtube.com/watch?v=huHxIloi7RE&t=1614s)的直播都拿實際股票說明：大盤破了 7 月底的頸線，這些股票卻沒破自己那時的低點，所以比大盤強，會先漲。以上是自動翻譯字幕的意思，不是逐字。
-- **同一個說法已經測了三種用法，都沒過。** [第十三輪](lin_round13_20261221.md)拿來挑股票買，11 次只贏 6 次；[第三十輪](lin_round30_20261222.md)看大盤拉回三天的強勢股，沒有領漲；這一輪用來決定留誰。之後不再測。
+- **同一個說法已經測了三種用法，都沒過。** [第十三輪](lin_round13_20261221.md)拿來挑股票買，11 次只贏 6 次，改用盤中最低點重算也是 {len(lead)} 次只贏 {(lead>0).sum()} 次；[第三十輪](lin_round30_20261222.md)看大盤拉回三天的強勢股，沒有領漲；這一輪用來決定留誰。改用盤中最低點後，留下的股票比抽籤好，但帳戶還是沒過關。
 - **測不到的部分**：他沒有講低點要看多久以前，範圍是我們訂的。他可能還看盤中走勢和分點，程式沒有這些。
 
 ## 五、結果可不可靠
