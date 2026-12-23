@@ -1,4 +1,4 @@
-r"""load_to_db.py — 讀 H:\data 的 CSV，正規化 + 算 available_date → 批次 upsert 進 PostgreSQL。
+r"""load_to_db.py — 讀資料根目錄（.env 的 STOCK_DATA_DIR）的 CSV，正規化 + 算 available_date → 批次 upsert 進 PostgreSQL。
 
 對應 schema.sql / 資料庫設計.md。可重跑（ON CONFLICT DO UPDATE）。
 
@@ -27,6 +27,8 @@ import os
 from datetime import date, timedelta
 
 import pandas as pd
+
+from stock_paths import DATA_DIR
 
 # ---------- 小工具 ----------
 
@@ -328,9 +330,9 @@ def clean_dsn(dsn):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="載入 H:\\data 的 CSV 進 PostgreSQL")
+    ap = argparse.ArgumentParser(description="載入資料根目錄的 CSV 進 PostgreSQL")
     ap.add_argument("--dsn", default=os.environ.get("DATABASE_URL", ""), help="PostgreSQL 連線字串")
-    ap.add_argument("--root", default=r"H:\data", help="資料根目錄")
+    ap.add_argument("--root", default=DATA_DIR, help="資料根目錄（預設 %(default)s）")
     ap.add_argument("--xlsx", default="台股股票代碼NEW.xlsx", help="代碼 Excel")
     ap.add_argument("--codes", default="", help="只灌指定代碼（逗號分隔）")
     ap.add_argument("--codes-file", default="", help="從檔案讀代碼（每行一個），與 --codes 合併")

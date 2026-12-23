@@ -102,7 +102,7 @@ python capture_daily_decisions.py --force
 cd stock_screener_starter
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env        # 然後填入你的 token / 連線字串 / API key
+cp .env.example .env        # 然後填入這台電腦的資料夾路徑 / 連線字串 / token；改完用 python stock_paths.py 檢查
 ```
 
 ## 執行順序
@@ -135,7 +135,7 @@ python rag_news.py --stock 2330 --q "台積電最近的基本面與法人動向�
 
 # 📥 資料下載 SOP（CSV 落地版）
 
-把全市場「股價」與「基本面」抓成 CSV，存到本機 `H:\data`。這條線**不依賴 PostgreSQL**，純抓檔，之後要入庫或用 DuckDB/pandas 讀都行。
+把全市場「股價」與「基本面」抓成 CSV，存到本機的資料根目錄。位置由根目錄 `.env` 的 `STOCK_DATA_DIR` 決定，沒設定就是 `H:\data`，以下也以它為例。這條線**不依賴 PostgreSQL**，純抓檔，之後要入庫或用 DuckDB/pandas 讀都行。
 
 ## 下載工具一覽
 | 檔案 | 用途 | 來源 / 認證 |

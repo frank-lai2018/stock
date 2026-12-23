@@ -1,7 +1,7 @@
 """強哥雙引擎研究規則的前瞻追蹤：每天收盤後先登錄名單，之後再對帳。
 
 定義直接呼叫第六輪回測的函式（research_lin_regime、research_lin_neck、research_lin_growth、research_lin_ai），
-只讀資料庫與 H:\\data 的籌碼、指數檔，寫入獨立快取 .local/lin_forward，不動研究快照 .local/lin_v2。
+只讀資料庫與資料根目錄（.env 的 STOCK_DATA_DIR）的籌碼、指數檔，寫入獨立快取 .local/lin_forward，不動研究快照 .local/lin_v2。
 
 - 引擎一（急跌右側底部）：等權科技指數距 60 日高點回檔 >= 10% 時，個股「右腳不破左腳＋收盤站上下降趨勢線且在頸線下」。
   當日大盤收漲列「買進」，收黑列「跳過」（第六輪：跳過優於改等收漲日）；跳過者照樣對帳，用來驗證跳過規則本身。

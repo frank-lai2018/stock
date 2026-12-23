@@ -1,9 +1,9 @@
 """匯入免費官方分點CSV（單檔指定或一鍵掃描收件資料夾），無需API金鑰。
 
 用法：
-  # 一鍵掃描收件資料夾（預設讀 BROKER_INBOX_DIR，如 H:\\data\\BrokerInbox）
+  # 一鍵掃描收件資料夾（預設讀 BROKER_INBOX_DIR，沒設定就是 <資料根目錄>\\BrokerInbox）
   python import_broker_flow.py --scan-inbox
-  python import_broker_flow.py --scan-inbox --inbox-dir "H:\\data\\BrokerInbox" --dsn "postgresql://..."
+  python import_broker_flow.py --scan-inbox --inbox-dir "D:\\BrokerInbox" --dsn "postgresql://..."
 
   # 單檔手動指定（保留相容）
   python import_broker_flow.py 2330.csv --stock 2330 --date 2026-12-18 --market twse

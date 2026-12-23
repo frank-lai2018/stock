@@ -1,6 +1,6 @@
 r"""download_twse_csv.py — 給股票代碼，下載 TWSE「個股日成交資訊」每月 CSV。
 
-存放：<輸出根目錄>\<股號>\<股號>_<YYYYMM>.csv（預設根目錄 H:\data）
+存放：<輸出根目錄>\<股號>\<股號>_<YYYYMM>.csv（根目錄預設讀 .env 的 STOCK_DATA_DIR）
 特性：純標準函式庫（免 pip install）、禮貌限流 + 重試、可重跑續抓（已存在的月份自動跳過）。
       沒抓到資料的月份 → 記到 <輸出根目錄>\<股號>.txt（每行一個 YYYY/MM，放在 data 那層）。
 注意：這是「上市(TWSE)」資料；上櫃(TPEx)代碼這裡抓不到（需另寫 TPEx 版）。
@@ -9,7 +9,7 @@ r"""download_twse_csv.py — 給股票代碼，下載 TWSE「個股日成交資�
 用法：
   python download_twse_csv.py 2330
   python download_twse_csv.py 2330 2317 0050 --start 2015-01
-  python download_twse_csv.py 2330 --out "H:\\data" --delay 4
+  python download_twse_csv.py 2330 --out "D:\\data" --delay 4
 """
 import argparse
 import os
@@ -21,6 +21,8 @@ import urllib.request
 from datetime import date
 
 import truststore
+
+from stock_paths import DATA_DIR
 
 BASE_URL = "https://www.twse.com.tw/exchangeReport/STOCK_DAY"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -112,7 +114,7 @@ def main():
     ap.add_argument("--codes-file", default="", help="從檔案讀代碼（每行一個，可含逗號/空白），與位置參數合併")
     ap.add_argument("--start", default="2011-01", help="起始月份 YYYY-MM（預設 2010-01）")
     ap.add_argument("--end", default=None, help="結束月份 YYYY-MM（預設本月）")
-    ap.add_argument("--out", default=r"H:\data", help=r"輸出根目錄（預設 H:\data）")
+    ap.add_argument("--out", default=DATA_DIR, help="輸出根目錄（預設 %(default)s）")
     ap.add_argument("--delay", type=float, default=4.0,
                     help="每次請求間隔秒數（預設 4；別調太低，會被 TWSE 封）")
     args = ap.parse_args()

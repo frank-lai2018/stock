@@ -18,12 +18,13 @@ from datetime import date
 import psycopg2
 
 import market_margin as mm
+from stock_paths import CHIPS_DIR
 
 
 def main():
     ap = argparse.ArgumentParser(description="回補大盤信用交易彙總 market_margin（讀本機快照）")
     ap.add_argument("--dsn", default=os.environ.get("DATABASE_URL", ""), help="PostgreSQL 連線字串")
-    ap.add_argument("--chips-root", default=r"H:\data\Chips", help=r"每日快照根目錄（預設 H:\data\Chips）")
+    ap.add_argument("--chips-root", default=CHIPS_DIR, help="每日快照根目錄（預設 %(default)s）")
     ap.add_argument("--start", help="起日（含）YYYY-MM-DD；不給＝掃全部快照")
     ap.add_argument("--end", help="迄日（含）YYYY-MM-DD")
     args = ap.parse_args()

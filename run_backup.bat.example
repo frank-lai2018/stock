@@ -1,0 +1,17 @@
+@echo off
+rem Back up the database and the CSV folder. Copy to run_backup.bat and double-click.
+rem Database, folders, rclone and pg_dump locations come from .env, so this file is the same on every computer.
+rem Preview only: run_backup.bat --dry-run
+rem Keep it ASCII only (see load_env.bat).
+setlocal
+cd /d "%~dp0"
+call "%~dp0load_env.bat"
+set PYTHONIOENCODING=utf-8
+
+"%STOCK_PYTHON%" backup_db.py --globals %*
+set RC=%ERRORLEVEL%
+echo.
+echo exit code %RC%
+rem Closes by itself, so a scheduled run never hangs. Full path: Git also ships a "timeout".
+"%SystemRoot%\System32\timeout.exe" /t 60
+exit /b %RC%

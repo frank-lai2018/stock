@@ -1,5 +1,5 @@
 -- schema_corp_action.sql — 官方除權息／減資／面額變更／ETF 分割參考價（fetch_corp_actions.py 寫入）
--- 還原價（build_adjusted_price.py）以這些官方事件為主；同一份資料也存 H:\data\CorpActions\corp_actions.csv。
+-- 還原價（build_adjusted_price.py）以這些官方事件為主；同一份資料也存 <資料根目錄>\CorpActions\corp_actions.csv。
 -- fetch_corp_actions.py 每次執行都會先跑這支（冪等），不必手動建。
 
 CREATE TABLE IF NOT EXISTS corp_action (

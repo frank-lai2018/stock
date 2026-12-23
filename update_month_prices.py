@@ -20,7 +20,7 @@ r"""update_month_prices.py — 檢查/補齊「指定月份」的個股月檔，
 
 用法：
   python update_month_prices.py 2026-07
-  python update_month_prices.py 2026-07 --out "H:\data"
+  python update_month_prices.py 2026-07 --out "D:\data"
   python update_month_prices.py 2026-07 --only 2330 5483    # 只查指定幾檔
   python update_month_prices.py 2026-07 --dry-run           # 只報告、不下載
 """
@@ -38,6 +38,7 @@ import truststore
 
 import download_tpex_csv as tpex
 import download_twse_csv as twse
+from stock_paths import DATA_DIR
 
 FMTQIK_URL = "https://www.twse.com.tw/exchangeReport/FMTQIK?response=csv&date={ym}01"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -163,7 +164,7 @@ def redownload(code, market, y, m, path):
 def main():
     ap = argparse.ArgumentParser(description="檢查指定月份個股月檔是否完整，殘缺就整月重抓覆蓋")
     ap.add_argument("month", help="目標月份 YYYY-MM，如 2026-07")
-    ap.add_argument("--out", default=r"H:\data", help=r"股價根目錄（預設 H:\data）")
+    ap.add_argument("--out", default=DATA_DIR, help="股價根目錄（預設 %(default)s）")
     ap.add_argument("--only", nargs="*", help="只檢查指定代碼（預設掃全部已存在資料夾）")
     ap.add_argument("--xlsx", default="code.xlsx", help="市場別對照表（預設 code.xlsx，選用）")
     ap.add_argument("--delay", type=float, default=4.0, help="重抓時每請求間隔秒數（預設 4）")

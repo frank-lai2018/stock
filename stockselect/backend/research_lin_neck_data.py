@@ -12,10 +12,16 @@ import research_lin_growth as g
 
 ROOT = Path(__file__).resolve().parent
 STARTER = ROOT.parent.parent
+if str(STARTER) not in sys.path:      # 專案根目錄的 stock_paths、update_chips
+    sys.path.insert(0, str(STARTER))
+import stock_paths
+
 OUT = ROOT / "research" / "lin_neck"
 CACHE = g.DATA / "neck"
-FUND_DIR = Path(r"H:\data\Fundamentals")
-CHIPS_DIR = Path(r"H:\data\Chips")
+CSV_ROOT = Path(stock_paths.DATA_DIR)
+FUND_DIR = Path(stock_paths.FUNDAMENTALS_DIR)
+CHIPS_DIR = Path(stock_paths.CHIPS_DIR)
+INDEX_DIR = Path(stock_paths.INDEX_DIR)
 STOCK_XLSX = STARTER / "台股股票代碼NEW.xlsx"
 
 
@@ -49,13 +55,11 @@ def stock_names():
 
 
 def prepare_chips(fdir=FUND_DIR, cdir=CHIPS_DIR, cache=CACHE, labels=("old", "new"), since=None):
-    """從 H:\\data\\Fundamentals 與 H:\\data\\Chips 建立 2012-2026 外資、投信、融資對齊矩陣。
+    """從資料根目錄的 Fundamentals 與 Chips 建立 2012-2026 外資、投信、融資對齊矩陣。
 
     since（YYYY-MM-DD）只讀該日以後的每日籌碼資料夾，供前瞻追蹤的短期快取使用。
     """
     cache.mkdir(exist_ok=True, parents=True)
-    if str(STARTER) not in sys.path:
-        sys.path.insert(0, str(STARTER))
     import update_chips as uc
 
     frames = {label: pd.read_pickle(cache / (label + ".pkl")) for label in labels}

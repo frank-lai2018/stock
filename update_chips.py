@@ -25,6 +25,7 @@ from datetime import date, timedelta
 import truststore
 
 import load_to_db as L   # 重用 TABLES / upsert / num / bigint
+from stock_paths import CHIPS_DIR
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
@@ -302,7 +303,7 @@ def main():
     ap.add_argument("--start", help="區間起（含）YYYY-MM-DD")
     ap.add_argument("--end", help="區間迄（含）YYYY-MM-DD")
     ap.add_argument("--dsn", default=os.environ.get("DATABASE_URL", ""), help="PostgreSQL 連線字串")
-    ap.add_argument("--raw-root", default=r"H:\data\Chips", help=r"每日全市場原始快照存放根目錄（預設 H:\data\Chips）")
+    ap.add_argument("--raw-root", default=CHIPS_DIR, help="每日全市場原始快照存放根目錄（預設 %(default)s）")
     ap.add_argument("--no-raw", action="store_true", help="不存原始快照 CSV")
     ap.add_argument("--dry-run", action="store_true", help="不寫 DB，只印各表抓到幾列（仍會存快照，除非 --no-raw）")
     args = ap.parse_args()

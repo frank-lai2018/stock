@@ -1,7 +1,7 @@
 r"""download_tpex_csv.py — 給上櫃股票代碼，下載 TPEx「個股日成交資訊」每月資料，存成 CSV。
 
 來源：TPEx 新站 tradingStock endpoint（回傳 JSON，本程式轉成 CSV）
-存放：<輸出根目錄>\<股號>\<股號>_<YYYYMM>.csv（預設 H:\data，與上市下載器同結構）
+存放：<輸出根目錄>\<股號>\<股號>_<YYYYMM>.csv（預設資料根目錄，與上市下載器同結構）
 編碼：UTF-8(BOM)，Excel 可直接正確顯示中文；數字已去掉千分位逗號
 特性：禮貌限流 + 重試、可重跑續抓（已存在月份自動跳過）。純標準函式庫，免裝套件。
       沒抓到資料的月份 → 記到 <輸出根目錄>\<股號>.txt（每行一個 YYYY/MM，放在 data 那層）。
@@ -13,7 +13,7 @@ r"""download_tpex_csv.py — 給上櫃股票代碼，下載 TPEx「個股日成�
 用法：
   python download_tpex_csv.py 5483
   python download_tpex_csv.py 5483 6488 3105 --start 2015-01
-  python download_tpex_csv.py 5483 --out "H:\\data" --delay 4
+  python download_tpex_csv.py 5483 --out "D:\\data" --delay 4
 """
 import argparse
 import csv
@@ -26,6 +26,8 @@ import urllib.request
 from datetime import date
 
 import truststore
+
+from stock_paths import DATA_DIR
 
 BASE = "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -115,7 +117,7 @@ def main():
     ap.add_argument("--codes-file", default="", help="從檔案讀代碼（每行一個，可含逗號/空白），與位置參數合併")
     ap.add_argument("--start", default="2010-01", help="起始月份 YYYY-MM（預設 2010-01）")
     ap.add_argument("--end", default=None, help="結束月份 YYYY-MM（預設本月）")
-    ap.add_argument("--out", default=r"H:\data", help=r"輸出根目錄（預設 H:\data）")
+    ap.add_argument("--out", default=DATA_DIR, help="輸出根目錄（預設 %(default)s）")
     ap.add_argument("--delay", type=float, default=4.0, help="每次請求間隔秒數（預設 4）")
     args = ap.parse_args()
 

@@ -1,7 +1,7 @@
 r"""fetch_fundamentals.py — 給股票代碼，抓 FinMind 各項「個股」資料集存成 CSV。
 
 來源：FinMind 開放 API（https://api.finmindtrade.com/api/v4/data）
-存放：<輸出根目錄>\<股號>\（預設 H:\data\Fundamentals），每個資料集一個 CSV：
+存放：<輸出根目錄>\<股號>\（預設 <資料根目錄>\Fundamentals），每個資料集一個 CSV：
    <股號>_revenue.csv        月營收（含 月增率% / 年增率%）
    <股號>_financials.csv     綜合損益表（EPS、毛利率%、營業利益率%）
    <股號>_balance.csv        資產負債表（算 ROE/PB/負債比/每股淨值用）
@@ -41,6 +41,8 @@ from datetime import date
 
 import pandas as pd
 import truststore
+
+from stock_paths import FUNDAMENTALS_DIR
 
 API = "https://api.finmindtrade.com/api/v4/data"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -297,7 +299,7 @@ def main():
                     help="要抓的資料集，逗號分隔；all=全部。可選：" + ",".join(DATASETS))
     ap.add_argument("--start", default="2010-01-01", help="起始日 YYYY-MM-DD（預設 2010-01-01）")
     ap.add_argument("--end", default=None, help="結束日 YYYY-MM-DD（預設今天）")
-    ap.add_argument("--out", default=r"H:\data\Fundamentals", help=r"輸出根目錄（預設 H:\data\Fundamentals）")
+    ap.add_argument("--out", default=FUNDAMENTALS_DIR, help="輸出根目錄（預設 %(default)s）")
     ap.add_argument("--token", default=os.environ.get("FINMIND_TOKEN", ""),
                     help="FinMind token（或設環境變數 FINMIND_TOKEN）")
     ap.add_argument("--delay", type=float, default=2.0, help="每請求間隔秒數（預設 2）")

@@ -21,6 +21,8 @@
 | 表格擁有者 | 51 張表：`frank` 23 張、`postgres` 28 張 | 還原時保留，**不要加 `--no-owner`** |
 | 設定檔 | `postgresql.conf`、`pg_hba.conf` 都是安裝預設值（只允許本機連線，scram-sha-256 密碼驗證） | 不用改 |
 
+> 沒有 H 碟就裝在預設的 `C:\Program Files\PostgreSQL\18`，下面指令裡的 `H:\postgresql\PostgreSQL\18` 跟著換掉即可。備份和 CSV 的位置由專案的 `.env` 決定，見 [系統移植SOP.md](系統移植SOP.md) 第 1、4.4 節。
+>
 > 為什麼一定要 18：備份是用 pg_dump 18 做的，舊版的 pg_restore 讀不了。小版號可以比舊電腦新，例如 18.6。
 
 ---
@@ -97,7 +99,7 @@ Get-Service postgresql-x64-18
 
 ### 2.4 把指令工具加進 PATH
 
-`psql`、`pg_dump`、`pg_restore` 都在 `bin` 資料夾裡，`backup_db.py` 也要在 PATH 找得到 `pg_dump`。用**系統管理員**身分開 PowerShell 執行：
+`psql`、`pg_dump`、`pg_restore` 都在 `bin` 資料夾裡，`backup_db.py` 也要在 PATH 找得到 `pg_dump`（或在 `.env` 設 `STOCK_PG_BIN`）。用**系統管理員**身分開 PowerShell 執行：
 
 ```powershell
 $bin  = 'H:\postgresql\PostgreSQL\18\bin'
@@ -182,7 +184,7 @@ psql -U postgres -h localhost -d postgres -f "%SNAP%\globals_%STAMP%.sql"
 
 - 會出現 `ERROR: role "postgres" already exists`，**可以忽略**。
 - 這個檔會讓 `frank` 沿用舊密碼，所以 `stockselect\backend\.env` 的連線字串不用改。
-- **它也會把 `postgres` 的密碼改成舊電腦的那一組**，也就是 `run_nightly.bat` 裡用的那組。從下一步開始要換成舊密碼：
+- **它也會把 `postgres` 的密碼改成舊電腦的那一組**，也就是舊電腦 `.env`（舊版是 `run_nightly.bat`）裡 `DATABASE_URL` 用的那組。從下一步開始要換成舊密碼：
 
 ```bat
 set PGPASSWORD=舊電腦的postgres密碼
@@ -260,7 +262,7 @@ psql -U frank -h localhost -d twstock -c "SELECT count(*) FROM stock;"
 - [ ] `Get-Service postgresql-x64-18` 是 `Running`、`Automatic`。
 - [ ] `psql --version` 是 18.x，`pg_dump` 也找得到（備份要用）。
 - [ ] 第 4.5 步的數字都對。
-- [ ] 解壓 `data.zip` 到 `H:\data`（夜間更新要用的 CSV，不在資料庫裡）。檔案有 40 萬個，用 PowerShell 的 `Expand-Archive` 會非常慢，請改用 Windows 內建的 tar 或 7-Zip：
+- [ ] 解壓 `data.zip` 到資料根目錄，也就是 `.env` 的 `STOCK_DATA_DIR`；下面以 `H:\data` 為例（夜間更新要用的 CSV，不在資料庫裡）。檔案有 40 萬個，用 PowerShell 的 `Expand-Archive` 會非常慢，請改用 Windows 內建的 tar 或 7-Zip：
 
   ```bat
   mkdir H:\data
@@ -283,7 +285,7 @@ psql -U frank -h localhost -d twstock -c "SELECT count(*) FROM stock;"
 | `could not open extension control file ...\vector.control` | pgvector 沒裝好，或複製到別的 PostgreSQL 目錄。回到第 3 節，確認 `H:\postgresql\PostgreSQL\18\share\extension\vector.control` 存在 |
 | `role "frank" does not exist` | 還原前沒先做第 4.1 步。先跑 globals，再 `dropdb twstock`、重做 4.2 和 4.3 |
 | `invalid command \restrict` | 用到舊版 psql。改用完整路徑 `H:\postgresql\PostgreSQL\18\bin\psql.exe` 執行，或修正 PATH 順序 |
-| 4.1 之後 postgres 登入失敗 | 密碼已經換成舊電腦的那一組，請用舊密碼。想改新密碼，在 psql 執行 `ALTER ROLE postgres PASSWORD '新密碼';`，並同步改 `run_nightly.bat`、`run_backup.bat` 的連線字串 |
+| 4.1 之後 postgres 登入失敗 | 密碼已經換成舊電腦的那一組，請用舊密碼。想改新密碼，在 psql 執行 `ALTER ROLE postgres PASSWORD '新密碼';`，並同步改根目錄 `.env` 的 `DATABASE_URL`（還在用舊版 BAT 的話，改 BAT 裡的連線字串） |
 | `createdb` 報 locale 錯誤 | 拿掉 `--locale` 參數，改用安裝時的預設定序 |
 | 還原到一半失敗，想重來 | `dropdb -U postgres -h localhost twstock`，從第 4.2 步重做。帳號已存在，不用重跑 4.1 |
 | `pg_restore: error: unsupported version` | 新電腦裝的版本比 18 舊。移除後改裝 18.x |

@@ -8,7 +8,7 @@ r"""fetch_price_index.py — 抓「價格版」大盤指數存 CSV（供 load_to
 
 用法：
   python fetch_price_index.py --start 2010-01
-  python fetch_price_index.py --start 2010-01 --ids TWSE,TPEx --out "H:\data\Index"
+  python fetch_price_index.py --start 2010-01 --ids TWSE,TPEx --out "D:\data\Index"
 """
 import argparse
 import csv
@@ -21,6 +21,8 @@ import urllib.request
 from datetime import date
 
 import truststore
+
+from stock_paths import INDEX_DIR
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 CTX = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)   # Windows 系統憑證驗證，不關閉檢查
@@ -97,7 +99,7 @@ def main():
     ap = argparse.ArgumentParser(description="抓價格版大盤/櫃買指數（by-month）")
     ap.add_argument("--start", default="2010-01", help="起始月份 YYYY-MM（預設 2010-01）")
     ap.add_argument("--ids", default="TWSE,TPEx", help="要抓哪些（TWSE=上市價格指數, TPEx=櫃買指數）")
-    ap.add_argument("--out", default=r"H:\data\Index", help=r"輸出根目錄（預設 H:\data\Index）")
+    ap.add_argument("--out", default=INDEX_DIR, help="輸出根目錄（預設 %(default)s）")
     ap.add_argument("--delay", type=float, default=1.5, help="每請求間隔秒")
     args = ap.parse_args()
 

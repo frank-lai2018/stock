@@ -1,6 +1,6 @@
 r"""batch_fundamentals.py — 讀 code.xlsx 的股票代碼，批次抓 FinMind 各項個股資料集存 CSV。
 
-直接重用 fetch_fundamentals.py 的邏輯，逐檔抓 → <輸出根目錄>\<股號>\（預設 H:\data\Fundamentals）
+直接重用 fetch_fundamentals.py 的邏輯，逐檔抓 → <輸出根目錄>\<股號>\（預設 <資料根目錄>\Fundamentals）
 資料集（--datasets 選擇，預設 all）：月營收/損益表/資產負債表/現金流/股利/三大法人/融資融券/PER/外資持股。
 特性：FinMind token、禮貌限流、可續抓（資料集層級：已抓過的 CSV 跳過；--refresh 強制重抓）。
        只看「股票代碼」欄（FinMind 同一組 API 上市/上櫃都吃，不需分市場）。
@@ -25,6 +25,7 @@ from datetime import date
 import pandas as pd
 
 import fetch_fundamentals as ff                       # 重用單檔抓取邏輯
+from stock_paths import FUNDAMENTALS_DIR
 
 
 def read_codes(xlsx, code_col):
@@ -47,7 +48,7 @@ def main():
     ap.add_argument("--col", default="股票代碼", help="代碼欄位名（預設 股票代碼）")
     ap.add_argument("--datasets", default="all",
                     help="要抓的資料集，逗號分隔；all=全部。可選：" + ",".join(ff.DATASETS))
-    ap.add_argument("--out", default=r"H:\data\Fundamentals", help=r"輸出根目錄（預設 H:\data\Fundamentals）")
+    ap.add_argument("--out", default=FUNDAMENTALS_DIR, help="輸出根目錄（預設 %(default)s）")
     ap.add_argument("--start", default="2010-01-01", help="起始日 YYYY-MM-DD（預設 2010-01-01）")
     ap.add_argument("--end", default=None, help="結束日 YYYY-MM-DD（預設今天）")
     ap.add_argument("--token", default=os.environ.get("FINMIND_TOKEN", ""),

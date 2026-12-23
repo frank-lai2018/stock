@@ -17,7 +17,7 @@ import research_lin_neck as n
 import research_lin_neck_data as data
 
 OUT = Path(__file__).resolve().parent / "research" / "lin_regime"
-TWSE_CSV = Path(r"H:\data\Index\TWSE.csv")
+TWSE_CSV = data.INDEX_DIR / "TWSE.csv"
 
 
 def load_twse():

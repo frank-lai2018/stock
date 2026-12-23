@@ -2,7 +2,7 @@
 
 把整套 twstock 選股系統搬到新電腦，包括程式、資料庫、CSV 資料、夜間排程、LINE 通知和備份。資料庫的安裝與還原細節另見 [PostgreSQL安裝手冊.md](PostgreSQL安裝手冊.md)，本文件只標出在哪一步做。
 
-整理日期：2026-12-16。舊電腦的路徑與版本是當天實際查到的。全部做完大約要半天，主要時間花在安裝軟體、還原資料庫和解壓 CSV。
+整理日期：2026-12-16；2026-12-23 更新：路徑改由 `.env` 設定，新電腦不需要 H 碟和 E 碟。舊電腦的路徑與版本是 12-16 實際查到的。全部做完大約要半天，主要時間花在安裝軟體、還原資料庫和解壓 CSV。
 
 ---
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | 程式碼，含 git 紀錄、未提交的修改和本機檔 | `C:\Users\apple\Desktop\work_suggest\stock_screener_starter`（約 400 MB，不含 .venv 和 node_modules） | 整個資料夾複製過去（第 2.5 節） |
 | 資料庫 `twstock` | `E:\backup\<日期>\twstock_*.dump`、`globals_*.sql` | 重裝 PostgreSQL 18 後還原（PostgreSQL 手冊） |
-| CSV 資料 `H:\data` | `E:\backup\<日期>\data.zip`（解壓後 3.4 GB、40 萬個檔） | 解壓到新電腦的 `H:\data` |
+| CSV 資料 `H:\data` | `E:\backup\<日期>\data.zip`（解壓後 3.4 GB、40 萬個檔） | 解壓到新電腦的資料根目錄（第 1、4.3 節） |
 | pgvector 擴充套件 | `H:\postgresql\PostgreSQL\18` 底下 | 從舊電腦複製（PostgreSQL 手冊第 1.2、3 節） |
 | Python 3.13 和套件 | `D:\python\3.13.13` | 重新安裝（第 5 節） |
 | backend 虛擬環境 `.venv` | `stockselect\backend\.venv` | 重建，不要複製 |
@@ -26,8 +26,9 @@
 
 | 檔案 | 用途 | 沒有會怎樣 |
 |---|---|---|
-| `run_nightly.bat` | 夜間排程執行的 BAT，含資料庫密碼 | 排程無法執行 |
-| `run_backup.bat` | 備份 BAT，含資料庫密碼和絕對路徑 | 無法備份 |
+| `.env` | 這台電腦的路徑和資料庫密碼（第 4.4 節） | BAT 連不到資料庫，路徑會用預設的 `H:\data` |
+| `run_nightly.bat` | 夜間排程執行的 BAT。舊版內含資料庫密碼；新版讀 `.env`，可以從 `run_nightly.bat.example` 重建 | 排程無法執行 |
+| `run_backup.bat` | 備份 BAT。舊版內含密碼和絕對路徑；新版讀 `.env`，可以從 `run_backup.bat.example` 重建 | 無法備份 |
 | `stockselect\backend\.env` | 後端連線字串（frank 帳號） | 網頁後端連不到資料庫 |
 | `台股股票代碼NEW.xlsx` | 每晚股價入庫時讀取上市櫃別 | 夜間股價入庫失敗 |
 | `stockselect\backend\.local\` | 策略實驗室、LINE 防重複發送、夜間執行紀錄、休市快取 | 這些紀錄歸零，可能重發同一則 LINE |
@@ -40,17 +41,16 @@
 
 ## 1. 先決定新電腦的路徑
 
-| 路徑 | 規則 |
-|---|---|
-| **`H:\data`** | **一定要有。** 23 支程式的預設資料路徑都寫死 `H:\data`，新電腦請準備一顆代號為 H 的磁碟（做法見下方） |
-| `E:\backup` | 只寫在 `run_backup.bat`。沒有 E 碟就改 BAT 裡的路徑；備份最好放在和 H 碟不同的實體硬碟 |
-| 專案資料夾 | 建議沿用 `C:\Users\<你的帳號>\Desktop\work_suggest\stock_screener_starter`。`run_nightly.bat`、`start_dev.bat` 會自動定位，不用改；`run_backup.bat` 和排程用的是絕對路徑，換了位置要改（第 4.4、7 節） |
-| PostgreSQL 安裝目錄 | 不限。手冊建議沿用 `H:\postgresql\PostgreSQL\18` |
+路徑都寫在專案根目錄的 `.env`，不需要特定的磁碟代號，只有一個 C 碟也可以。
 
-**準備 H 碟：**
-- 新電腦有第二顆硬碟或分割區：開「磁碟管理」（`diskmgmt.msc`），在該分割區按右鍵，選「變更磁碟機代號及路徑」，改成 `H`。
-- 只有一個 C 碟：在磁碟管理對 C 碟「壓縮磁碟區」，空出至少 30 GB，再建一個新磁碟區，代號設為 `H`。
-- 不要用 `subst` 指令代替。它重開機就會消失，排程和 PostgreSQL 服務也看不到。
+| 路徑 | 舊電腦 | 新電腦的規則 |
+|---|---|---|
+| 資料根目錄 | `H:\data` | 位置不限，寫在 `.env` 的 `STOCK_DATA_DIR` |
+| 備份根目錄 | `E:\backup` | 位置不限，寫在 `.env` 的 `STOCK_BACKUP_DIR`。不要放在資料根目錄裡面，最好在另一顆實體硬碟 |
+| 專案資料夾 | `C:\Users\apple\Desktop\work_suggest\stock_screener_starter` | 位置不限，BAT 會自動定位；只有建立排程時要填絕對路徑（第 7 節） |
+| PostgreSQL 安裝目錄 | `H:\postgresql\PostgreSQL\18` | 位置不限 |
+
+資料庫、CSV 和備份合計至少留 30 GB。以下步驟以 `D:\stock_data`（資料）和 `D:\stock_backup`（備份）為例，請換成你決定的位置。
 
 ---
 
@@ -122,7 +122,7 @@ foreach ($n in 'FINMIND_TOKEN','LINE_TOKEN','LINE_USER_ID','OPENAI_API_KEY') { "
 - [ ] `F:\migrate\rclone.conf`
 - [ ] 環境變數的值（在密碼管理工具裡）
 
-> 隨身碟裡有資料庫密碼（兩個 BAT 和 `.env`）和雲端授權，搬完要刪掉。
+> 隨身碟裡有資料庫密碼（BAT、根目錄和後端的 `.env`）和雲端授權，搬完要刪掉。
 
 ---
 
@@ -132,7 +132,7 @@ foreach ($n in 'FINMIND_TOKEN','LINE_TOKEN','LINE_USER_ID','OPENAI_API_KEY') { "
 
 - [ ] 地區：繁體中文（台灣）。PostgreSQL 的定序會跟著它。
 - [ ] 時區：`(UTC+08:00) 台北`。夜間流程用電腦的日期判斷「今天」。
-- [ ] 磁碟代號：`H:` 已準備好（第 1 節）；需要的話也準備 `E:`。
+- [ ] 磁碟空間：資料根目錄、備份和資料庫放得下（第 1 節）。
 - [ ] 電源：週一到週五 21:20 不能在睡眠狀態。排程雖然設了「喚醒電腦」，但要到「電源選項」→「變更進階電源設定」→「睡眠」→「允許喚醒計時器」設成「啟用」。
 
 ### 3.2 Git
@@ -199,27 +199,57 @@ git status
 
 照 [PostgreSQL安裝手冊.md](PostgreSQL安裝手冊.md) 第 4 節，做完第 4.5 節的驗證。
 
-### 4.3 解壓 CSV 資料到 H:\data
+### 4.3 解壓 CSV 到資料根目錄
+
+先把 `<日期>` 備份資料夾放到新電腦的 `D:\stock_backup`：
 
 ```bat
-mkdir H:\data
-tar -xf "E:\backup\<日期>\data.zip" -C H:\data
+mkdir D:\stock_data
+tar -xf "D:\stock_backup\<日期>\data.zip" -C D:\stock_data
 ```
 
-用 7-Zip 的話是 `7z x "E:\backup\<日期>\data.zip" -oH:\data`。不要用 PowerShell 的 `Expand-Archive`，40 萬個檔會解很久。
+用 7-Zip 的話是 `7z x "D:\stock_backup\<日期>\data.zip" -oD:\stock_data`。不要用 PowerShell 的 `Expand-Archive`，40 萬個檔會解很久。
 
-解完 `H:\data` 底下要有：
+解完 `D:\stock_data` 底下要有：
 - 各股代號資料夾
 - `Fundamentals`、`Chips`、`ETF_HOLD`、`Holders`、`CorpActions`、`ETF_NAV`、`Index`
 
-### 4.4 專案路徑或磁碟不同時，修改 run_backup.bat
+### 4.4 設定這台電腦的路徑（.env）
 
-用記事本打開 `run_backup.bat`，檢查三個地方：
-- `cd /d C:\Users\apple\...`：改成新的專案路徑。
-- `--rclone-bin "C:\Users\apple\...\rclone-v1.74.4-windows-amd64"`：改成新路徑。
-- 所有 `E:\backup`（`mkdir` 那行和 `--out-dir`）：沒有 E 碟就改成新的備份位置。
+1. 建立 `.env`。舊電腦已經有 `.env` 的話，它會跟著專案資料夾過來，直接改裡面的路徑，不用再複製範本：
 
-`run_nightly.bat` 用相對路徑，不用改。**這個 BAT 請保持全英文**：cmd 在 `chcp 65001` 之後讀到中文，會把那一行拆成碎片當指令執行。
+   ```bat
+   cd /d <專案資料夾>
+   copy .env.example .env
+   notepad .env
+   ```
+
+2. 至少確認這幾項，其餘看檔案裡的說明：
+
+   | 設定 | 填什麼 |
+   |---|---|
+   | `STOCK_DATA_DIR` | 資料根目錄，例如 `D:\stock_data` |
+   | `STOCK_BACKUP_DIR` | 備份根目錄，例如 `D:\stock_backup` |
+   | `STOCK_PYTHON` | 第 3.3 節裝好的 `python.exe` 完整路徑；`where python` 第一行就是它的話可以留空 |
+   | `DATABASE_URL` | postgres 帳號的連線字串。密碼抄舊電腦 `run_nightly.bat` 裡的那組 |
+
+3. 密碼抄好之後，再換成新版 BAT。它們只讀 `.env`，換電腦不用再改：
+
+   ```bat
+   copy /y run_nightly.bat.example run_nightly.bat
+   copy /y run_backup.bat.example run_backup.bat
+   ```
+
+4. 打開 `stockselect\backend\.env`，有 `BROKER_INBOX_DIR` 這一行就刪掉，否則分點收件夾仍會指到舊電腦的位置。
+5. 檢查：
+
+   ```bat
+   python stock_paths.py
+   ```
+
+   `STOCK_DATA_DIR` 要是 `OK`。`STOCK_BACKUP_DIR` 顯示「不存在」沒關係，第一次備份時會自動建立。
+
+**BAT 請保持全英文**：cmd 在 `chcp 65001` 之後讀到中文，會把那一行拆成碎片當指令執行。`.env` 可以有中文。
 
 ### 4.5 rclone 設定
 
@@ -242,7 +272,7 @@ rclone-v1.74.4-windows-amd64\rclone.exe lsd gdrive:twstock_backup
 [Environment]::SetEnvironmentVariable('OPENAI_API_KEY', '值', 'User')   # 有用到再設
 ```
 
-設完要**重開命令提示字元**才讀得到。`DATABASE_URL` 不用設成環境變數：夜間流程由 `run_nightly.bat` 設定，網頁後端讀 `stockselect\backend\.env`。
+設完要**重開命令提示字元**才讀得到。`DATABASE_URL` 不用設成環境變數：兩個 BAT 讀根目錄的 `.env`，網頁後端讀 `stockselect\backend\.env`。
 
 ---
 
@@ -328,7 +358,7 @@ codex login status
 
 ### 6.5 備份
 
-雙擊 `run_backup.bat` 跑一次，確認 `E:\backup` 多了新的日期資料夾，雲端也有上傳。不想等完整備份的話，可以先在命令列手動執行 BAT 裡的 `python backup_db.py ...` 那一行，加上 `--dry-run` 只預覽。
+先在專案資料夾執行 `run_backup.bat --dry-run`，只預覽，確認備份位置、`pg_dump` 和 `rclone` 的路徑都對。接著雙擊 `run_backup.bat` 跑一次，確認備份根目錄多了新的日期資料夾，雲端也有上傳。
 
 ### 6.6 第一次夜間更新
 
@@ -379,7 +409,7 @@ Get-ScheduledTask -TaskName '台股每日更新' | Get-ScheduledTaskInfo
 
 - [ ] 新電腦連續幾個交易日的 LINE 日報都正常、日誌的 `exit code` 都是 0。
 - [ ] 刪掉隨身碟裡的 `F:\migrate`：裡面有密碼和雲端授權。
-- [ ] 舊電腦保留一到兩週當退路，排程維持停用。確定不用了，再刪掉舊電腦上含密碼的檔案：`run_nightly.bat`、`run_backup.bat`、`stockselect\backend\.env`、`%APPDATA%\rclone\rclone.conf`。
+- [ ] 舊電腦保留一到兩週當退路，排程維持停用。確定不用了，再刪掉舊電腦上含密碼的檔案：`.env`、`run_nightly.bat`、`run_backup.bat`、`stockselect\backend\.env`、`%APPDATA%\rclone\rclone.conf`。
 - [ ] 要退回舊電腦的話：在新電腦停用排程，在舊電腦執行 `schtasks /change /tn "台股每日更新" /enable`。
 
 ---
@@ -388,7 +418,7 @@ Get-ScheduledTask -TaskName '台股每日更新' | Get-ScheduledTaskInfo
 
 | # | 項目 | 怎麼確認 |
 |---|---|---|
-| 1 | H 碟與 `H:\data` | 資料夾裡有各股代號、`Fundamentals` 等子資料夾 |
+| 1 | `.env` 與資料根目錄 | `python stock_paths.py` 的 `STOCK_DATA_DIR` 是 OK；資料夾裡有各股代號、`Fundamentals` 等子資料夾 |
 | 2 | PostgreSQL 18、pgvector、twstock | PostgreSQL 手冊第 4.5 節的查詢結果都對 |
 | 3 | 系統 Python 套件 | 第 5.1 節最後一行印出 `ok` |
 | 4 | backend `.venv` | 第 5.2 節的測試全部通過 |
@@ -407,7 +437,8 @@ Get-ScheduledTask -TaskName '台股每日更新' | Get-ScheduledTaskInfo
 | 狀況 | 處理 |
 |---|---|
 | 輸入 `python` 開啟了 Microsoft Store | 關閉「應用程式執行別名」裡的 python（第 3.3 節），重開命令提示字元 |
-| 夜間更新報錯找不到 `H:\data\...` | H 碟代號沒設好，或 data.zip 解壓到別的地方（第 1、4.3 節） |
+| 夜間更新報錯「找不到股價根目錄」 | `.env` 的 `STOCK_DATA_DIR` 不對，或 data.zip 解壓到別的地方。執行 `python stock_paths.py` 檢查（第 4.3、4.4 節） |
+| 改了 `.env` 卻沒有作用 | Windows 環境變數裡有同名設定，它優先於 `.env` |
 | 夜間股價入庫失敗，提到 xlsx | 專案根目錄少了 `台股股票代碼NEW.xlsx`。它在 git 之外，要從舊電腦複製 |
 | 網頁後端顯示連不到資料庫 | 檢查 PostgreSQL 服務是否在跑，以及 `stockselect\backend\.env` 的 `DATABASE_URL`（frank 帳號沿用舊密碼） |
 | 排程沒跑 | 21:20 時有沒有登入 Windows、電腦是否在睡眠且沒開喚醒計時器；查 `Get-ScheduledTaskInfo` 的 `LastTaskResult` |

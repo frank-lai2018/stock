@@ -30,7 +30,7 @@ r"""build_adjusted_price.py — 用原始日K + 股利，算「還原股價」�
 需求：pip install pandas
 用法：
   python build_adjusted_price.py 2330
-  python build_adjusted_price.py 2330 5483 --price-root "H:\data" --div-root "H:\data\Fundamentals"
+  python build_adjusted_price.py 2330 5483 --price-root "D:\data" --div-root "D:\data\Fundamentals"
   python build_adjusted_price.py                     # 不給代碼 → 掃 price-root 下所有個股資料夾
 """
 import argparse
@@ -43,6 +43,8 @@ import re
 from datetime import date
 
 import pandas as pd
+
+from stock_paths import DATA_DIR, FUNDAMENTALS_DIR
 
 DATE_ROW = re.compile(r"^\s*\d{2,3}/\d{1,2}/\d{1,2}\s*$")   # 民國日期（去引號後）
 CORP_DIR = "CorpActions"                                    # 預設 <price-root>\CorpActions（fetch_corp_actions.py 輸出）
@@ -260,8 +262,8 @@ def main():
     ap = argparse.ArgumentParser(description="用原始日K+股利算還原股價，輸出 <股號>_adj.csv")
     ap.add_argument("stocks", nargs="*", help="股票代碼（可多個）；不給則掃 price-root 全部")
     ap.add_argument("--codes-file", default="", help="從檔案讀代碼（每行一個，可含逗號/空白），與位置參數合併")
-    ap.add_argument("--price-root", default=r"H:\data", help=r"原始日K根目錄（預設 H:\data）")
-    ap.add_argument("--div-root", default=r"H:\data\Fundamentals", help=r"股利根目錄（預設 H:\data\Fundamentals）")
+    ap.add_argument("--price-root", default=DATA_DIR, help="原始日K根目錄（預設 %(default)s）")
+    ap.add_argument("--div-root", default=FUNDAMENTALS_DIR, help="股利根目錄（預設 %(default)s）")
     ap.add_argument("--corp-root", default="", help=r"官方事件資料夾（fetch_corp_actions.py 輸出；預設 <price-root>\CorpActions）")
     args = ap.parse_args()
 

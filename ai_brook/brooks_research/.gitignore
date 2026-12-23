@@ -1,0 +1,14 @@
+cache/
+__pycache__/
+
+# 大型逐筆明細，可依各報告的重跑指令產生，不進版控
+factors/trades.csv
+b_exits/continuous_trades.csv
+b_exits/test_trades.csv
+b_exits/curves.csv
+b_exits/yearly.csv
+b_exits/compare.html
+growth/continuous_trades.csv
+growth/test_trades.csv
+gi_protect/curves.csv
+gi_protect/monthly.csv

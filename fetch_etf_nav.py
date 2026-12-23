@@ -9,9 +9,9 @@ r"""fetch_etf_nav.py — 抓 ETF 每日淨值/規模，入庫 etf_daily（折溢
 
 連線：環境變數 DATABASE_URL 或 --dsn。
 用法：
-  python fetch_etf_nav.py                     # 抓當日、入庫 + 存快照 H:\data\ETF_NAV\YYYYMMDD.csv
+  python fetch_etf_nav.py                     # 抓當日、入庫 + 存快照 <資料根目錄>\ETF_NAV\YYYYMMDD.csv
   python fetch_etf_nav.py --dry-run           # 只抓解析、印統計，不寫 DB
-  python fetch_etf_nav.py --out "H:\data"     # 快照根目錄
+  python fetch_etf_nav.py --out "D:\data"     # 快照根目錄
 """
 import argparse
 import csv
@@ -22,6 +22,8 @@ import urllib.request
 from datetime import date
 
 import truststore
+
+from stock_paths import DATA_DIR
 
 URL = "https://mis.twse.com.tw/stock/data/all_etf.txt"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -88,7 +90,7 @@ UPSERT = (
 def main():
     ap = argparse.ArgumentParser(description="抓 ETF 每日淨值/規模入庫 etf_daily")
     ap.add_argument("--dsn", default=os.environ.get("DATABASE_URL", ""), help="PostgreSQL 連線字串")
-    ap.add_argument("--out", default=r"H:\data", help=r"快照根目錄（存 ETF_NAV\YYYYMMDD.csv）")
+    ap.add_argument("--out", default=DATA_DIR, help=r"快照根目錄（存 ETF_NAV\YYYYMMDD.csv；預設 %(default)s）")
     ap.add_argument("--dry-run", action="store_true", help="只解析印統計，不寫 DB")
     args = ap.parse_args()
 
