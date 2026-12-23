@@ -57,6 +57,8 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   lin_forward LINE 通知之後跑 stockselect/backend/research_lin_forward.py daily（強哥雙策略第十一輪，約 1 分鐘）：
                唯讀重建 .local/lin_forward 快取（/lin-screener 網頁讀這份）、登錄當日名單、對帳 15% 移動停利／
                雙破季線清倉，寫 research/lin_forward/。daily 失敗就略過（不用不完整行情登錄 append-only 紀錄）。
+               寫完後接著更新研究基準（research_lin_forward_q.py：電子九業 Q＋三層排序、三成後放寬停利）的
+               q_*.csv 與 q_latest.md；這段失敗時雙引擎紀錄仍完整，只是本工作會標成失敗。
                研究用，不發 LINE；手動補跑：python nightly.py --only lin_forward
 
 防重複：quarterly / dividend 是 FinMind 逐檔的重工作，用狀態檔 nightly_state.json 記錄

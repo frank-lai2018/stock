@@ -10,6 +10,8 @@
   - 引擎二（第十一輪收斂主力 `T_trail15`）：初始 −20% 硬停損、收盤自買進後高點回落 15% 隔日開盤移動停利、加權與等權科技雙破 60 日季線隔日開盤清倉（因季線下跳過之對照列不套用雙破季線清倉，以檢驗跳過規則）。
   - 引擎一（觀察名單）：維持 ±20% 停利停損、最長 60 個交易日。
 - 只有「訊號日之後的行情尚未存在、且在隔個平日 09:00 前」登錄的列才算前瞻樣本（genuine）；其餘標為補登。
+- 雙引擎紀錄寫完後，daily／scan 接著更新研究基準（電子九業 Q＋三層排序、三成後放寬停利），見 research_lin_forward_q.py；
+  它寫自己的 q_*.csv，失敗時雙引擎紀錄不受影響，只有本工作顯示失敗。
 
 研究用，不是投資建議；不下單、不發通知。
 
@@ -20,6 +22,7 @@
 """
 import argparse
 import os
+import traceback
 from datetime import datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -411,6 +414,16 @@ def write_latest(mrow, today, ev):
     LATEST.write_text("\n".join(lines), encoding="utf-8")
 
 
+def follow_up(asof=None):
+    """雙引擎紀錄已寫完才更新研究基準。那裡出錯只讓工作顯示失敗，不影響已寫好的紀錄。"""
+    try:
+        import research_lin_forward_q
+        research_lin_forward_q.daily(asof)
+    except Exception:
+        traceback.print_exc()
+        raise SystemExit("雙引擎前瞻紀錄已完成；研究基準（research_lin_forward_q）更新失敗，原因見上方訊息")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="強哥雙引擎研究規則前瞻追蹤（研究用）")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -427,6 +440,7 @@ def main(argv=None):
         mrow, today = scan(getattr(args, "asof", None))
         write_latest(mrow, today, evaluate())
         print("已寫入", LATEST, flush=True)
+        follow_up(getattr(args, "asof", None))
     elif args.cmd == "evaluate":
         ev = evaluate()
         print(summary(ev).to_string(index=False) if ev is not None and len(ev) else "尚無紀錄", flush=True)
