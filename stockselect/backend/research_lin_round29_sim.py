@@ -40,14 +40,16 @@ class Overlay:
 
 
 def book(t,paths,ranks,t0,days,slots,keep,overlay=None):
+    """One row of ranks per account. keep: one flag per trade, or one row of flags per account."""
     n=len(ranks)
+    keep=np.broadcast_to(keep,(n,len(t)))
     seeds=np.arange(n)
     by_day=defaultdict(list)
     j=t.j.to_numpy()
     b=t.entry.to_numpy()
     z=b+np.array([len(y) for y in paths])-1
     assert z.max()<days and t0>0
-    for k in np.flatnonzero(keep):
+    for k in np.flatnonzero(keep.any(axis=0)):
         by_day[b[k]].append(k)
     release=np.zeros((n,days+1))
     marked=np.zeros((n,days))
@@ -70,7 +72,7 @@ def book(t,paths,ranks,t0,days,slots,keep,overlay=None):
             order=ids[np.argsort(-ranks[:,ids],axis=1)]
             target=equity[:,d-1]/slots
             for k in order.T:
-                ok=(held<slots)&(until[seeds,j[k]]<d)&(cash>=target*s.r.pf.MIN_FILL)
+                ok=keep[seeds,k]&(held<slots)&(until[seeds,j[k]]<d)&(cash>=target*s.r.pf.MIN_FILL)
                 who=seeds[ok]
                 pick=k[ok]
                 alloc=np.minimum(target[ok],cash[ok])
