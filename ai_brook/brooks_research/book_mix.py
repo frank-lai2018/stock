@@ -20,6 +20,42 @@ def market_returns(tag,dates):
         s=etf('0050').set_index('d').c
     else:s=pd.read_csv(cache/'index_1997.csv').set_index('trade_date').close
     s=s.reindex(dates).ffill();return s.pct_change().fillna(0).to_numpy()
+def together(p,use,start,end,extra=None,cap=.6,slots=20,s1=(SPEED['中'],.40),c1=(np.full(720,.30),0),most=None):
+    """S1 與 C1 共用一個帳戶，都是一次買足。extra 為 {訊號日位置: 股票清單}。most 為每個月底最多買幾檔。當天賣出的錢隔天才能用。"""
+    cash=1.;pos={};due=[];late={};n=end-start+1;nav=np.ones(n);used=np.zeros(n);inC=np.zeros(n);T=[];we=week_end(p.dates);worth=lambda q,x:q['a']*(x/q['e']*.999/1.001-.006)
+    for d in range(start,end+1):
+        free=cash;eq=nav[d-start-1] if d>start else 1.
+        for key,i,amt,t in sorted(due,key=lambda x:x[0][0]!='C'):   # C1 先成交
+            if key in pos:continue
+            if not p.can[i,d]:
+                if key[0]=='C' and d-t<5:late[key]=(i,amt,t)   # 鎖漲停順延，最多等 5 日
+                continue
+            if key[0]=='S' and sum(q['b'] for q in pos.values())+eq/slots>eq*1.0001:continue
+            m=amt if key[0]=='C' else eq/slots
+            if m>free*1.0001:continue
+            free-=m;cash-=m;pos[key]=dict(i=i,t=t,u=d,e=float(p.o[i,d]),a=m,b=m,g=c1[0] if key[0]=='C' else s1[0],S=c1[1] if key[0]=='C' else s1[1])
+        due=[(k,*v) for k,v in late.items()];late={}
+        for key,q in list(pos.items()):
+            i=q['i'];j=d-q['u'];g=q['g'];live=np.isfinite(p.c[i,d]);px=None
+            if live:
+                o,h=float(p.o[i,d]),float(p.h[i,d]);goal=q['e']*(1+g[j])
+                if q.get('sell'):px,why=o,'停損'
+                elif h>=goal*(1-EPS):px,why=(max(goal,o) if j and g[j]<g[j-1] else goal),'停利'
+            if px is None and j>=len(g)-1:px,why=float(p.last[i,d]),'期滿'
+            if px is None and q['S'] and live and we[d] and float(p.c[i,d])<=q['e']*(1-q['S'])*(1+EPS):q['sell']=True
+            if px is not None:cash+=worth(q,px);T.append(dict(策略=key[0],i=i,t=q['t'],u=q['u'],x=d,r=COST(px/q['e']),days=j+1,why=why));del pos[key]
+        v=[(k[0],worth(q,float(p.last[q['i'],d]))) for k,q in pos.items()];nav[d-start]=cash+sum(x for _,x in v);used[d-start]=1-cash/nav[d-start];inC[d-start]=sum(x for k,x in v if k=='C')/nav[d-start]
+        if d<end:
+            if extra and d in extra:m=min(cash,cap*nav[d-start])/len(extra[d]);due+=[(('C',int(i)),int(i),m,d) for i in extra[d]]
+            if d in use:room=slots-sum(k[0]=='S' for k in pos);due+=[(('S',int(i)),int(i),0.,d) for i in use[d] if ('S',int(i)) not in pos][:room if most is None else min(room,most)]
+    O=pd.DataFrame([dict(策略=k[0],i=q['i'],t=q['t'],u=q['u'],r=COST(float(p.last[q['i'],end])/q['e'])) for k,q in pos.items()]);return nav,pd.DataFrame(T),O,used,inC
+def c1_orders(p):
+    """已公布的 C1 名單，換成面板的位置。"""
+    a=pd.read_csv(OUT/'c1_gone_trades.csv',encoding='utf-8-sig',dtype={'stock_id':str});b=pd.read_csv(OUT/'c1_trades_30.csv',encoding='utf-8-sig',dtype={'stock_id':str});b=b[b.signal.astype(str).str[:4]=='2009'];x=pd.concat([a[['signal','stock_id']],b[['signal','stock_id']]]);x['stock_id']=x.stock_id.str.replace(r'\.0$','',regex=True);at={c:k for k,c in enumerate(p.codes.astype(str))};out={}
+    for day,g in x.groupby('signal'):
+        t=int(np.searchsorted(p.dates,day))
+        if t<p.n and p.dates[t]==day:out[t]=[at[c] for c in g.stock_id if c in at];miss=[c for c in g.stock_id if c not in at];print(p.tag,'C1',day,'可對應',len(out[t]),'/ 20','略過',miss)
+    return out
 if __name__=='__main__':
     table();t0=time.time();what=MIX[0]
     if what=='nav':
@@ -35,42 +71,6 @@ if __name__=='__main__':
                 for lab,z in (('甲 現金',np.zeros(len(d),bool)),('乙 一直放大盤',np.ones(len(d),bool)),('丙 月均線之上才放',up),('丁 大跌未確認時不放',ok)):v,i=overlay(nav,used,z,mk);r,q=quality(v,y);rows.append(dict(期間='2001–2013' if tag=='old' else '2011–2026',策略=nm,起始=st[:7],閒錢=lab,年化=r,最大回撤=q,大盤占比=i.mean()*100))
                 if nm=='S1':r,q=quality(np.cumprod(1+mk),y);rows.append(dict(期間='2001–2013' if tag=='old' else '2011–2026',策略='一直持有大盤',起始=st[:7],閒錢='',年化=r,最大回撤=q,大盤占比=100))
         t=pd.DataFrame(rows);t.to_csv(OUT/'s1_idle.csv',index=False,encoding='utf-8-sig',float_format='%.2f');g=t.groupby(['期間','策略','閒錢'],sort=False)[['年化','最大回撤','大盤占比']].mean();g['年化÷回撤']=g.年化/g.最大回撤.abs();print(g.round(2).to_string());print(t[t.策略.isin(['S1','一直持有大盤'])].pivot_table(index=['期間','策略','閒錢'],columns='起始',values='年化').round(1).to_string())
-    def together(p,use,start,end,extra=None,cap=.6,slots=20,s1=(SPEED['中'],.40),c1=(np.full(720,.30),0)):
-        """S1 與 C1 共用一個帳戶，都是一次買足。extra 為 {訊號日位置: 股票清單}。當天賣出的錢隔天才能用。"""
-        cash=1.;pos={};due=[];late={};n=end-start+1;nav=np.ones(n);used=np.zeros(n);inC=np.zeros(n);T=[];we=week_end(p.dates);worth=lambda q,x:q['a']*(x/q['e']*.999/1.001-.006)
-        for d in range(start,end+1):
-            free=cash;eq=nav[d-start-1] if d>start else 1.
-            for key,i,amt,t in sorted(due,key=lambda x:x[0][0]!='C'):   # C1 先成交
-                if key in pos:continue
-                if not p.can[i,d]:
-                    if key[0]=='C' and d-t<5:late[key]=(i,amt,t)   # 鎖漲停順延，最多等 5 日
-                    continue
-                if key[0]=='S' and sum(q['b'] for q in pos.values())+eq/slots>eq*1.0001:continue
-                m=amt if key[0]=='C' else eq/slots
-                if m>free*1.0001:continue
-                free-=m;cash-=m;pos[key]=dict(i=i,t=t,u=d,e=float(p.o[i,d]),a=m,b=m,g=c1[0] if key[0]=='C' else s1[0],S=c1[1] if key[0]=='C' else s1[1])
-            due=[(k,*v) for k,v in late.items()];late={}
-            for key,q in list(pos.items()):
-                i=q['i'];j=d-q['u'];g=q['g'];live=np.isfinite(p.c[i,d]);px=None
-                if live:
-                    o,h=float(p.o[i,d]),float(p.h[i,d]);goal=q['e']*(1+g[j])
-                    if q.get('sell'):px,why=o,'停損'
-                    elif h>=goal*(1-EPS):px,why=(max(goal,o) if j and g[j]<g[j-1] else goal),'停利'
-                if px is None and j>=len(g)-1:px,why=float(p.last[i,d]),'期滿'
-                if px is None and q['S'] and live and we[d] and float(p.c[i,d])<=q['e']*(1-q['S'])*(1+EPS):q['sell']=True
-                if px is not None:cash+=worth(q,px);T.append(dict(策略=key[0],i=i,t=q['t'],u=q['u'],x=d,r=COST(px/q['e']),days=j+1,why=why));del pos[key]
-            v=[(k[0],worth(q,float(p.last[q['i'],d]))) for k,q in pos.items()];nav[d-start]=cash+sum(x for _,x in v);used[d-start]=1-cash/nav[d-start];inC[d-start]=sum(x for k,x in v if k=='C')/nav[d-start]
-            if d<end:
-                if extra and d in extra:m=min(cash,cap*nav[d-start])/len(extra[d]);due+=[(('C',int(i)),int(i),m,d) for i in extra[d]]
-                if d in use:room=slots-sum(k[0]=='S' for k in pos);due+=[(('S',int(i)),int(i),0.,d) for i in use[d] if ('S',int(i)) not in pos][:room]
-        O=pd.DataFrame([dict(策略=k[0],i=q['i'],t=q['t'],u=q['u'],r=COST(float(p.last[q['i'],end])/q['e'])) for k,q in pos.items()]);return nav,pd.DataFrame(T),O,used,inC
-    def c1_orders(p):
-        """已公布的 C1 名單，換成面板的位置。"""
-        a=pd.read_csv(OUT/'c1_gone_trades.csv',encoding='utf-8-sig',dtype={'stock_id':str});b=pd.read_csv(OUT/'c1_trades_30.csv',encoding='utf-8-sig',dtype={'stock_id':str});b=b[b.signal.astype(str).str[:4]=='2009'];x=pd.concat([a[['signal','stock_id']],b[['signal','stock_id']]]);x['stock_id']=x.stock_id.str.replace(r'\.0$','',regex=True);at={c:k for k,c in enumerate(p.codes.astype(str))};out={}
-        for day,g in x.groupby('signal'):
-            t=int(np.searchsorted(p.dates,day))
-            if t<p.n and p.dates[t]==day:out[t]=[at[c] for c in g.stock_id if c in at];miss=[c for c in g.stock_id if c not in at];print(p.tag,'C1',day,'可對應',len(out[t]),'/ 20','略過',miss)
-        return out
     if what=='both':
         p=pool(MIX[1]);tag=p.tag;rank=ranking(p,'2010-12' if tag=='new' else '2000-12','2099' if tag=='new' else '2011');use={t:(v[:50] if p.buy[t] else []) for t,v in rank.items()};X=c1_orders(p);rows=[];keep={}
         for t in sorted(rank)[:12:3]:

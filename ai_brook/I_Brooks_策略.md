@@ -1,6 +1,6 @@
 # I_Brooks 台股策略總表
 
-**更新日期** 2026-12-24　｜　**文件版本** v1.29　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
+**更新日期** 2026-12-24　｜　**文件版本** v1.30　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
 
 > **重要更正**　原主策略（B3＋強勢族群＋投信成本線）拿到沒看過的年份測試沒有通過。2006–2010 年勝率 **45.5%**、每筆 **+6.02%**，2011–2015 年 **37.8%**、**−0.75%**。先前公布的 67.73%、+11.96% 只在 2016 年以後成立，**建議停用**。[詳細結果](brooks_research/goal80/main_oos.md)
 
@@ -91,6 +91,8 @@ S1、H2、B80 的選股相同，只差在買法、停損與停利。C1 只在大
 |歐陸|88.9%／+14.4%|83.9%／+12.3%|加拿大|96.7%／+18.0%|89.6%／+14.8%|
 
 六個市場合計 10,250 筆為 **87.4%、+13.5%**，隨機為 83.2%、+11.8%。只有現存的成分股，絕對數字偏樂觀，和隨機的差距比較可信。[驗證報告](brooks_research/goal80/s1_abroad.md)
+
+**帳戶的長處是少跌，不是多賺**　台股兩段、美股與這六個市場共九個樣本，S1 帳戶的最大回撤為 −19% 至 −37%，全部小於當地大盤的 −34% 至 −73%，年化則和大盤互有高低。比較過同時持有 10、20、40 檔與每月買進上限，結果相差不多，維持 20 檔。想更安穩可以改成 40 檔、每月最多買 3 檔，回撤較小但賺得較慢。[帳戶設定](brooks_research/goal80/s1_slots.md)
 
 ### 怎麼調整
 
@@ -507,6 +509,7 @@ S1、H2、B80 的選股相同，只差在買法、停損與停利。C1 只在大
 |**書中 12 種型態，日週月線**|[完整報告](brooks_research/goal80/book_setups.md) · [全部結果](brooks_research/goal80/book_stage1.csv) · [照字面檢驗前高](brooks_research/goal80/book_claims.csv)|
 |**B80，書中八成做法**|[完整報告](brooks_research/goal80/book_b80.md) · [B80 逐筆](brooks_research/goal80/b80_trades.csv) · [寬停損版逐筆](brooks_research/goal80/b80_wide_trades.csv) · [停損寬度比較](brooks_research/goal80/b80_width.csv) · [全部 2,232 組](brooks_research/goal80/book_plan.csv)|
 |**S1，平穩強勢股月選**|[完整報告](brooks_research/goal80/s1.md) · [逐筆](brooks_research/goal80/s1_trades.csv) · [12 種出場](brooks_research/goal80/unify.csv) · [帳戶](brooks_research/goal80/unify_account.csv) · [完整檢查](brooks_research/goal80/unify_check.csv)|
+|**S1 帳戶設定，和大盤比較**|[完整報告](brooks_research/goal80/s1_slots.md) · [12 組設定](brooks_research/goal80/s1_slots.csv) · [和當地大盤比較](brooks_research/goal80/s1_accounts_world.csv)|
 |**S1 在六個新市場**|[驗證報告](brooks_research/goal80/s1_abroad.md) · [各市場](brooks_research/goal80/abroad.csv) · [12 種出場](brooks_research/goal80/abroad_exits.csv)|
 |**S1 與 C1 的搭配**|[完整報告](brooks_research/goal80/s1_mix.md) · [共用帳戶](brooks_research/goal80/s1_c1.csv) · [閒錢放哪裡](brooks_research/goal80/s1_idle.csv) · [與大盤混合](brooks_research/goal80/s1_mix.csv)|
 |**H2 與 E1 的閒置資金**|[完整報告](brooks_research/goal80/book_idle.md) · [H2 逐期](brooks_research/goal80/h2_full.csv) · [H2 帳戶](brooks_research/goal80/h2_full_account.csv)|
@@ -563,6 +566,7 @@ python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80   # B80 分批
 
 |日期|版本|內容|
 |---|---|---|
+|2026-12-24|v1.30|比較 S1 帳戶同時持有 10、20、40 檔與每月買進上限共 12 組，相差不多，維持 20 檔、不設上限。新增和各地大盤的比較：九個樣本的最大回撤全部比大盤小，約為一半，年化則互有高低。|
 |2026-12-24|v1.29|**S1 通過六個沒看過的市場**。日本、英國、歐陸、香港、澳洲、加拿大共 10,250 筆，87.4%、+13.5%，隨機挑股 83.2%、+11.8%。事前寫好的三項標準全部成立，只有香港單獨沒達到八成。合理期待下修為勝率 84% 至 91%、每筆 +11% 至 +16%。|
 |2026-12-24|v1.28|新增 `s1.py`，一個指令列出大盤條件、當月 S1 名單、可買股數與停損停利價，C1 訊號日也會列出名單。可以把每月名單凍結存檔，做前瞻紀錄。與回測比對，14 個歷史月底的大盤條件全部相同，80 筆交易的賣出日與報酬全部相同。|
 |2026-12-24|v1.27|**確定搭配方式：一個帳戶，平時做 S1，大跌回穩時用 C1，其餘放現金。** 年化 14.0%（2001–2013）與 11.5%（2011–2026），都比只做 S1 高，最大回撤約 −20% 不變，2011 年起沒有虧損年度。閒錢放進大盤沒有比較好，不採用。取代舊的 E1／H2／C1 比例表。|
