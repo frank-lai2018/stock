@@ -8,7 +8,8 @@ RULE=dict(R=.15,K=2,S=.30,goal='20%',L=480)   # 跌 15% 加碼兩倍金額，跌
 WIDE=dict(R=.20,K=1,S=.60,goal='20%',L=960)   # 寬停損：跌 20% 加碼一倍，跌 60% 全部停損，漲 20% 賣出，最長 960 日
 def picks(p,lo,hi,L=480,k=10):
     """每月最後交易日的 H2 選股前 k 檔，需有完整 L 日資料。"""
-    B=pd.read_pickle(cache/f'book_strength_B_{p.tag}.pkl');d=B.sort_values(['t','calm'],ascending=[True,False],kind='stable').groupby('t').head(k)[['i','t','date']];return d[(d.date>=lo)&(d.date<hi)&(d.t+L+1<p.n)].reset_index(drop=True)
+    from book_account import monthly_calm   # 只需要 250 日歷史，包含每個面板最早的月份
+    r={t:v[:k] for t,v in monthly_calm(p).items()};d=pd.DataFrame(dict(i=np.concatenate(list(r.values())),t=np.repeat(list(r),[len(v) for v in r.values()])));d['date']=p.dates[d.t];return d[(d.date>=lo)&(d.date<hi)&(d.t+L+1<p.n)].reset_index(drop=True)
 def apply(p,i,t,R=.15,K=2,S=.30,goal='20%',L=480,step=3000):
     i,t=np.asarray(i),np.asarray(t);can_add=getattr(p,'allow',None);can_add=crash_levels(p)>0 if can_add is None else can_add;allow=np.lib.stride_tricks.sliding_window_view(np.r_[can_add,np.ones(960,bool)],L);out=[]
     for k in range(0,len(i),step):w=slice(k,k+step);out.append(plan(p.paths(i[w],t[w],L),allow[t[w]+1],R,K,S,GOALS[goal]))
