@@ -98,7 +98,12 @@ def market():
             grid[c][i,j] = raw[c].to_numpy()
         np.savez(path,days=days.to_numpy(),ids=ids.to_numpy(str),**grid)
     z = np.load(path)
-    m = SimpleNamespace(days=pd.DatetimeIndex(z["days"]),ids=pd.Index(z["ids"].astype(str)),o=z["adj_open"],c=z["adj_close"],amount=z["amount"])
+    return prepare(pd.DatetimeIndex(z["days"]),pd.Index(z["ids"].astype(str)),z,info.name,info.industry)
+
+
+def prepare(days, ids, z, name, industry):
+    """Everything the test needs from the raw daily arrays (days, stocks)."""
+    m = SimpleNamespace(days=days,ids=ids,o=z["adj_open"],c=z["adj_close"],amount=z["amount"])
     m.last = pd.DataFrame(m.c).ffill().to_numpy()                          # last known close
     before = np.vstack([np.full(m.c.shape[1],np.nan),m.last[:-1]])
     m.day = m.last/before-1
@@ -106,8 +111,8 @@ def market():
     m.buyable = np.isfinite(m.o) & ~(flat & (m.c/before-1>=.095))           # one-price limit-up cannot be bought
     m.easy = m.buyable & ~(m.o/before-1>=.095)                             # stricter: no buy when it opens at the limit
     m.exit = pd.DataFrame(m.o).bfill(limit=10).fillna(pd.DataFrame(m.last)).to_numpy()   # first open on or after the day
-    m.name = info.name.reindex(m.ids)
-    ind = info.industry.reindex(m.ids)
+    m.name = name.reindex(m.ids)
+    ind = industry.reindex(m.ids)
     m.group = np.where(ind.isin(TECH_INDUSTRIES),ind,"非電子")
     m.etf = m.ids.get_loc("0050")
     m.stock = np.arange(len(m.ids))!=m.etf
@@ -124,6 +129,7 @@ def traits(m):
     x = np.stack([f["r1"],f["r20"],np.log(f["vol60"]),np.log(np.maximum(f["amt20"],1))],axis=2)
     x = np.where(ready[:,:,None],x,np.nan)
     f["top60"] = m.last/pd.DataFrame(m.c).rolling(60,min_periods=1).max().to_numpy()-1
+    f["high"] = f["top60"]>-1e-9
     return SimpleNamespace(ready=ready,x=x,z=x/np.nanstd(x,axis=1,keepdims=True),hot=m.day>=HOT,**f)      # in units of that day's spread
 
 
@@ -163,14 +169,14 @@ def events(shows, m, f, gap=GAP, fill="buyable", count=PEERS, pool="tech"):
 def balance(e, m, f):
     """Named stocks against their look-alikes on the day, before anything that happens later."""
     x,rows = e[e.status=="ok"],[]
-    for k in (*TRAITS,"top60","hot"):
+    for k in (*TRAITS,"top60","high","hot"):
         a = getattr(f,k).astype(float)
         mine = a[x.t,x.j]
         other = np.array([a[t,list(p)].mean() for t,p in zip(x.t,x.peers)])
         usual = np.array([a[t,f.ready[t]].mean() for t in x.t])
         log = np.log if k in ("vol60","amt20") else (lambda v: v)
         gap = log(mine)-np.array([log(a[t,list(p)]).mean() for t,p in zip(x.t,x.peers)])
-        mid = np.mean if k=="hot" else np.median
+        mid = np.mean if k in ("high","hot") else np.median
         rows.append(dict(trait=k,named=mid(mine),peers=mid(other),market=mid(usual),gap_sd=gap.mean()/log(mine).std()))
     return pd.DataFrame(rows)
 
@@ -271,10 +277,10 @@ def paths(e, m, before=20, after=60):
 
 # ---------- following every title ----------
 
-def follow(shows, m):
-    """Hold all stocks of the latest title in equal weights from the next open; returns daily net values and the trades' cost."""
+def follow(shows, m, fees=True):
+    """Hold all stocks of the latest title in equal weights from the next open; returns daily values and the turnover."""
     T,value,weight,held = len(m.days),1.,np.zeros(0),np.zeros(0,int)
-    curve,spent,turn = np.full(T,np.nan),0.,0.
+    curve,turn = np.full(T,np.nan),0.
     starts = [m.days.searchsorted(s.day,side="right") for s in shows]
     for n,(s,a) in enumerate(zip(shows,starts)):
         if a>=T:
@@ -288,16 +294,15 @@ def follow(shows, m):
             continue
         old,new = dict(zip(held,weight)),{j:1/len(want) for j in want}
         moves = np.array([new.get(j,0)-old.get(j,0) for j in {*old,*new}])
-        cost = SLIPPAGE*np.abs(moves).sum()+ROUND_TRIP_COST*-moves[moves<0].sum()
-        value *= 1-cost
-        spent += cost
+        if fees:
+            value *= 1-SLIPPAGE*np.abs(moves).sum()-ROUND_TRIP_COST*-moves[moves<0].sum()
         turn += np.abs(moves).sum()/2
         base = m.exit[a,want]
         curve[a:end] = value*(m.last[a:end][:,want]/base).mean(axis=1)
         if end<T:
             grown = m.exit[end,want]/base/len(want)
             value,held,weight = value*grown.sum(),want,grown/grown.sum()
-    return curve,spent,turn
+    return curve,turn
 
 
 def summary(curve, days):
@@ -343,12 +348,96 @@ def setup():
     return shows,m,traits(m)
 
 
+def line(x, m, h):
+    mean,se,low,high = interval(x.gap,x.month)
+    return dict(days=h,events=len(x),stocks=x.stock.nunique(),named=x.gross.mean(),peer=x.peer.mean(),etf=x.etf.mean(),gap=mean,se=se,low=low,high=high,
+                chance=chance(x,m,h)[1],beat=100*(x.gap>0).mean(),median=x.gap.median(),net=x.net.mean(),net_median=x.net.median(),
+                win=100*(x.net>0).mean(),over_etf=(x.net-x.etf).mean())
+
+
+def run():
+    shows,m,f = setup()
+    e = events(shows,m,f)
+    save(balance(e,m,f),"balance")
+    results = {h:outcomes(e,m,h) for h in SPANS}
+    horizons = pd.DataFrame([line(results[h],m,h) for h in SPANS])
+    save(horizons,"horizons")
+
+    table = e.drop(columns=["t","j"]).assign(peers=["|".join(m.ids[list(p)]) for p in e.peers],
+                                              r1=np.where(e.j>=0,100*m.day[e.t,e.j],np.nan),r20=np.where(e.j>=0,100*f.r20[e.t,e.j],np.nan))
+    for h in SPANS:
+        table = table.join(results[h][["gross","net","peer","etf","gap"]].add_suffix(f"_{h}"))
+    save(table,"events")
+
+    x,rows = results[HOLD],[]
+    cuts = [("half",n,x.half==n) for n,_ in HALVES]
+    cuts += [("first","第一次出現",x["first"]),("first","隔 20 場以上再出現",~x["first"])]
+    hot = f.hot[x.t,x.j]
+    cuts += [("hot","點名當天漲 9% 以上",hot),("hot","當天沒漲這麼多",~hot)]
+    for kind,name,on in cuts:
+        rows.append(dict(kind=kind,name=name,**line(x[on],m,HOLD)))
+    save(pd.DataFrame(rows),"splits")
+
+    ways = {"主設定":{},"只跟同產業比":dict(pool="industry"),"3 檔對照":dict(count=3),"10 檔對照":dict(count=10),
+            "間隔 10 場":dict(gap=10),"間隔 40 場":dict(gap=40),"開盤就漲停的不買":dict(fill="easy")}
+    rows = [dict(way=n,**line(outcomes(events(shows,m,f,**q),m,HOLD),m,HOLD)) for n,q in ways.items()]
+    y = x.assign(gap=adjusted(x,m,f,HOLD))
+    mean,se,low,high = interval(y.gap,y.month)
+    rows.append(dict(way="扣掉剩餘差異",days=HOLD,events=len(y),stocks=y.stock.nunique(),gap=mean,se=se,low=low,high=high,median=y.gap.median(),beat=100*(y.gap>0).mean()))
+    mean,se,n = calendar_time(x,m,HOLD)
+    rows.append(dict(way="每日持股組合",days=HOLD,events=len(x),stocks=x.stock.nunique(),gap=mean,se=se,low=mean-1.96*se,high=mean+1.96*se))
+    save(pd.DataFrame(rows),"ways")
+
+    share = x.groupby(["stock","name"]).agg(events=("gap","size"),gap=("gap","sum")).reset_index().sort_values("gap",ascending=False)
+    share["points"] = share.gap/len(x)
+    save(share,"share")
+
+    save(paths(e,m),"paths")
+    rows = []
+    for since,part in (("全部",shows),("2025/07 起",[q for q in shows if q.day>=pd.Timestamp(HALVES[0][1])])):
+        (curve,turn),(free,_) = follow(part,m),follow(part,m,fees=False)
+        on = np.isfinite(curve)
+        etf = np.where(on,m.last[:,m.etf]/m.o[np.flatnonzero(on)[0],m.etf],np.nan)
+        if part is shows:
+            save(pd.DataFrame(dict(day=m.days[on],titles=curve[on],free=free[on],etf=etf[on])),"follow")
+        rows += [dict(since=since,who=n,streams=len(part),turnover=k,**summary(v,m.days)) for n,v,k in (("titles",curve,turn),("free",free,turn),("0050",etf,0.))]
+    save(pd.DataFrame(rows),"accounts")
+
+    known = {q.video for q in lin_streams.seed()}
+    trades,rows = [],[]
+    for name,part,until in (("前 13 場重現",[q for q in shows if q.video in known],pd.Timestamp("2026-12-18").date()),("全部 295 場",shows,None)):
+        for c in replay(part,until):
+            t = pd.DataFrame(c["rows"])
+            t = t[t.net.notna()].copy()
+            a,b = (m.days.get_indexer(pd.to_datetime(t[k])) for k in ("entry","exit"))
+            t["etf"] = 100*(m.o[b,m.etf]/m.o[a,m.etf]-1)
+            rows.append(dict(sample=name,gone=c["threshold"],trades=len(t),win=100*(t.net>0).mean(),net=t.net.mean(),median=t.net.median(),etf=t.etf.mean(),
+                             days=np.median([(b-a).days for a,b in zip(t.entry,t.exit)])))
+            trades.append(t.assign(sample=name,gone=c["threshold"])[["sample","gone","stock","start","entry","exit","buy","sell","net","etf"]])
+    save(pd.DataFrame(rows),"replay")
+    save(pd.concat(trades),"replay_trades")
+
+    main = horizons.set_index("days").loc[HOLD]
+    halves = [q for q in read("splits").itertuples() if q.kind=="half"]
+    rest,best = drop_best(x)
+    gates = [("1","平均差距的 95% 範圍下緣","高於 0",main.low,main.gap>0 and main.low>0),
+             ("2","隨機挑一檔也能做到","不高於 5%",100*main.chance,main.chance<=.05),
+             ("3","三個半年中最差的平均差距","高於 0",min(q.gap for q in halves),min(q.gap for q in halves)>0),
+             ("4","拿掉貢獻最大五檔後的平均差距","高於 0",rest,rest>0),
+             ("5","扣成本後贏過同期 0050","高於 0",main.over_etf,main.over_etf>0)]
+    save(pd.DataFrame(gates,columns=["no","test","need","value","passed"]),"verdict")
+    return horizons
+
+
 if __name__=="__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check",action="store_true",help="events and matching only, no returns after the signal")
     a = ap.parse_args()
-    shows,m,f = setup()
-    e = events(shows,m,f)
-    print("streams",len(shows),shows[0].day.date(),shows[-1].day.date(),"unknown",sorted({u for s in shows for u in s.unknown}))
-    print(e.status.value_counts().to_string())
-    print(balance(e,m,f).round(4).to_string())
+    if a.check:
+        shows,m,f = setup()
+        e = events(shows,m,f)
+        print("streams",len(shows),shows[0].day.date(),shows[-1].day.date(),"unknown",sorted({u for s in shows for u in s.unknown}))
+        print(e.status.value_counts().to_string())
+        print(balance(e,m,f).round(4).to_string())
+    else:
+        run()
