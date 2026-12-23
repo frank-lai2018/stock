@@ -26,7 +26,7 @@ def build(tag):
     last=pd.DataFrame(np.where(live,c,np.nan).T).ffill().to_numpy('float32').T;prev=np.full_like(last,np.nan);prev[:,1:]=last[:,:-1]
     gap=o/prev-1;can=live&~((h==l)&(gap>=limit[None]))&(np.abs(gap)<.5)   # 開盤買得到：有交易、沒有鎖漲停
     amount=pd.DataFrame(np.nan_to_num(amt).T).rolling(20,min_periods=15).mean().to_numpy('float32').T
-    np.savez(cache/f'book_{tag}.npz',o=np.where(live,o,np.nan).astype('float32'),h=np.where(live,h,np.nan).astype('float32'),l=np.where(live,l,np.nan).astype('float32'),c=np.where(live,c,np.nan).astype('float32'),last=last,ok=ok,can=can,amount=amount,dates=np.asarray(days).astype(str),codes=np.asarray(codes))
+    np.savez(cache/f'book_{tag}.npz',o=np.where(live,o,np.nan).astype('float32'),h=np.where(live,h,np.nan).astype('float32'),l=np.where(live,l,np.nan).astype('float32'),c=np.where(live,c,np.nan).astype('float32'),last=last,ok=ok,can=can,amount=amount,value=np.where(live,np.nan_to_num(amt),0).astype('float32'),dates=np.asarray(days).astype(str),codes=np.asarray(codes))
 class Panel:
     def __init__(s,tag):
         f=cache/f'book_{tag}.npz'
@@ -128,6 +128,21 @@ def h2_exit(M,x,g):
     """H2 出場，允許每筆的買進日不同。x 為 (筆, 日) 的加碼跌幅，g 為停利時程。邏輯與 goal_steps.play 相同。"""
     h,l,o,c=M;L=c.shape[1];g=g[:L];r=np.arange(len(c));level=np.where(x>0,1-x,-np.inf);dip=l<=level*(1+EPS);a=dip.any(1);k=np.where(a,dip.argmax(1),L+9);m=np.minimum(k,L-1);p2=np.where(a,np.minimum(o[r,m],level[r,m]),1.);avg=2/(1+1/p2);day=np.arange(L)[None]
     goal=np.where(day>k[:,None],avg[:,None],1.)*(1+g[None]);hit=(h>=goal*(1-EPS))&(day!=k[:,None]);won=hit.any(1);j=np.where(won,hit.argmax(1),L-1);moved=np.r_[False,g[1:]<g[:-1]][j]|(j==k+1);px=np.where(won,np.where(moved,np.maximum(goal[r,j],o[r,j]),goal[r,j]),c[r,j]);units=np.where(a&(k<=j),2,1);return COST(px/np.where(units==2,avg,1.)),j+1,units,won
+def outcomes(p,i,t,step=4000):
+    """每筆訊號的兩種結果：先漲 20% 還是先跌 20%（480 日），以及 H2 出場（960 日）。資料不足為 NaN。"""
+    from goal_steps import CURVES
+    i=np.asarray(i);t=np.asarray(t);out=np.full((len(i),5),np.nan,'float32');view=np.lib.stride_tricks.sliding_window_view(np.r_[crash_levels(p),np.zeros(960,'float32')],960);live=p.can[i,np.minimum(t+1,p.n-1)]
+    for flag,L in ((live&(t+961<p.n),960),(live&(t+961>=p.n)&(t+481<p.n),480)):
+        w=np.flatnonzero(flag)
+        for k in range(0,len(w),step):
+            q=w[k:k+step];M=p.paths(i[q],t[q],L);net,win,day=barrier(tuple(v[:,:480] for v in M),.2,.2);out[q,0]=win;out[q,1]=net;out[q,2]=day
+            if L==960:r,day,_,_=h2_exit(M,view[t[q]+1],CURVES['乙']);out[q,3]=r;out[q,4]=day
+    return pd.DataFrame(out,columns=['w20','r20','d20','h2r','h2d'])
+def controls(p,t,n=3,seed=23):
+    """每筆訊號在同一天隨機抽 n 檔合格而且買得到的股票。t 必須由小到大。"""
+    rng=np.random.default_rng(seed);t=np.asarray(t);assert (np.diff(t)>=0).all();c=np.empty((len(t),n),int);cut=np.r_[0,np.flatnonzero(np.diff(t))+1,len(t)]
+    for a,b in zip(cut[:-1],cut[1:]):c[a:b]=rng.choice(np.flatnonzero(p.ok[:,t[a]]&p.can[:,t[a]+1]),(b-a,n))
+    return c
 def table():
     pd.set_option('display.unicode.east_asian_width',True);pd.set_option('display.width',260);pd.set_option('display.max_columns',60);pd.set_option('display.max_rows',400)
 if __name__=='__main__':
