@@ -63,7 +63,7 @@ def main(a):
     if money:t['可買股數']=(money*.05/t.收盤).astype(int)
     print(t.drop(columns='淨值比').round(2).to_string(index=False));print('實際以買進價計算：停損 60%（只看每週最後交易日收盤），停利半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15%，最長 960 個交易日。')
     two,note=second_batch(index,day)
-    if note:print('C1 第二批：'+note+('。隔日開盤用最多三成淨值平分買上面的 S1 名單，漲 30% 賣，最長 720 個交易日' if two else ''))
+    if note:print('C1 第二批：'+note+('。隔日開盤用最多三成淨值平分買上面的 S1 名單，或直接買 0050，漲 30% 賣，最長 720 個交易日' if two else ''))
     if ok==day:print('\n**今天是 C1 第一批的訊號。** 這一批在其他市場常失敗，可做可不做，最多用三成淨值。隔日開盤平分買下列 20 檔，漲 30% 賣，最長 720 個交易日');print(C.round(2).to_string(index=False))
     if '--save' in a:
         KEEP.mkdir(exist_ok=True);later=series(None);later=later[later.index>day];done=len(later)>0 and later.index[0][:7]!=day[:7] or len(later)==0 and pd.Timestamp(day)+pd.offsets.BDay(1)>pd.Timestamp(day)+pd.offsets.MonthEnd(0)
