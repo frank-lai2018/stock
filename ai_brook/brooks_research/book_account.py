@@ -4,12 +4,15 @@
 """
 import sys,time
 from book_b80 import *
-def simulate(p,rank,start,end,R,K,S,g,L,slots=20,budget=None,keep=True,allow=None):
+def simulate(p,rank,start,end,R,K,S,g,L,slots=20,budget=None,keep=True,allow=None,weekly=False):
     """rank 為 {月底位置: 依序排列的股票}。budget 為每檔總預算占淨值比例，預設為 1/slots。
 
     keep=True 只有預算總額不超過淨值時才買新股，加碼的錢一定留著。keep=False 有現金就買，加碼時現金不足就放棄。
-    當天賣出的錢隔天才能用。回傳逐日淨值與已結束、未結束的交易。"""
-    budget=budget or 1/slots;first=budget/(1+K);allow=crash_levels(p)>0 if allow is None else allow;cash=1.;pos={};due=[];nav=np.ones(end-start+1);T=[];used=np.zeros(end-start+1);e0=1-1e-9;worth=lambda q,x:q['a']*(x/q['avg']*.999/1.001-.006)
+    weekly 為 'week' 時停損改看週收盤，隔一交易日開盤賣出。'weekcalm' 另外在大盤大跌未確認時暫停。當天賣出的錢隔天才能用。回傳逐日淨值與已結束、未結束的交易。"""
+    budget=budget or 1/slots;first=budget/(1+K);allow=crash_levels(p)>0 if allow is None else allow;cash=1.;pos={};due=[];nav=np.ones(end-start+1);T=[];used=np.zeros(end-start+1);last_day=None;worth=lambda q,x:q['a']*(x/q['avg']*.999/1.001-.006)
+    if weekly:
+        from book_stop import week_end
+        last_day=week_end(p.dates)
     for d in range(start,end+1):
         free=cash;eq=nav[d-start-1] if d>start else 1.
         for i,t in due:
@@ -21,20 +24,32 @@ def simulate(p,rank,start,end,R,K,S,g,L,slots=20,budget=None,keep=True,allow=Non
         due=[]
         for i,q in list(pos.items()):
             j=d-q['u'];live=np.isfinite(p.c[i,d]);o,h,l=(float(x[i,d]) for x in (p.o,p.h,p.l)) if live else (np.nan,)*3;stop=q['e']*(1-S) if S else 0;px=None
-            if live and S and o<=stop*(1+EPS):px,why=o,'停損'
+            if live and q.get('sell'):px,why=o,'停損'
+            elif live and S and not weekly and o<=stop*(1+EPS):px,why=o,'停損'
             else:
                 if live and R and q['k'] is None and allow[d] and l<=q['e']*(1-R)*(1+EPS):
                     more=q['one']*K
                     if more<=free*1.0001:b=min(o,q['e']*(1-R));free-=more;cash-=more;q['avg']=(1+K)/(1/q['e']+K/b);q['a']+=more;q['k']=d;q['full']=1+K
                     else:q['k']=-1
-                if live and S and l<=stop*(1+EPS):px,why=stop,'停損'
+                if live and S and not weekly and l<=stop*(1+EPS):px,why=stop,'停損'
                 elif live and q['k']!=d and h>=q['avg']*(1+g[j])*(1-EPS):a=q['avg']*(1+g[j]);px=max(a,o) if j and (g[j]<g[j-1] or q['k']==d-1) else a;why='停利'
                 elif j>=L-1:px,why=float(p.last[i,d]),'期滿'
+            if px is None and weekly and S and live and last_day[d] and (allow[d] or weekly=='week') and float(p.c[i,d])<=stop*(1+EPS):q['sell']=True
             if px is not None:cash+=worth(q,px);T.append(dict(i=i,t=q['t'],u=q['u'],x=d,r=COST(px/q['avg']),units=q['full'],why=why,days=j+1,skip=q['k']==-1));del pos[i]
         nav[d-start]=cash+sum(worth(q,float(p.last[i,d])) for i,q in pos.items());used[d-start]=1-cash/nav[d-start]
         if d in rank and d<end:
             room=slots-len(pos);due=[(int(i),d) for i in rank[d] if int(i) not in pos][:room]
     return nav,pd.DataFrame(T),pd.DataFrame([dict(i=i,t=q['t'],u=q['u'],r=COST(float(p.last[i,end])/q['avg']),units=q['full']) for i,q in pos.items()]),used
+def slow_week(h,l,o,c,al,we,R=.15,K=2,S=.30,T=.20):
+    """B80 的逐日版本：週收盤低於停損價，下一個有交易的日子開盤賣出。"""
+    e=1e-7;avg=1.;add=None;money=1.;due=False
+    for j in range(len(c)):
+        live=np.isfinite(l[j])
+        if live and due:return COST(o[j]/avg),j+1,money
+        if live and add is None and al[j] and l[j]<=(1-R)*(1+e):q=min(o[j],1-R);avg=(1+K)/(1+K/q);money=1+K;add=j
+        if live and add!=j and h[j]>=avg*(1+T)*(1-e):x=avg*(1+T);return COST((max(x,o[j]) if add is not None and add==j-1 else x)/avg),j+1,money
+        due|=bool(live and we[j] and c[j]<=(1-S)*(1+e))
+    return COST(c[-1]/avg),len(c),money
 def ranking(p,lo,hi,k=80):
     return {t:x for t,x in monthly_calm(p,k).items() if lo<=p.dates[t]<hi and len(x)}
 def monthly_calm(p,k=80):
@@ -83,10 +98,11 @@ if __name__=='__main__':
         from book_plan_tests import slow
         from goal_steps import dips
         p=Panel('new');rank=ranking(p,'2010-12','2099');names=pd.read_csv(cache/'long_members.csv');names=dict(zip(names.stock_id.astype(str),names['name']));al=crash_levels(p)>0
-        for f,nm in (('b80_trades.csv','B80 停損30%，加2倍'),('b80_wide_trades.csv','寬停損60%，加1倍')):
-            R,K,S,g,L=SETS[nm];_,T,O,_=simulate(p,rank,min(rank),p.n-1,R,K,S,GOALS[g],L);T=T.sort_values(['u','i']).reset_index(drop=True);code=p.codes.astype(str)
+        from book_stop import week_end
+        for f,nm,wk in (('b80_trades.csv','B80 停損30%，加2倍','week'),('b80_wide_trades.csv','寬停損60%，加1倍',False)):
+            R,K,S,g,L=SETS[nm];_,T,O,_=simulate(p,rank,min(rank),p.n-1,R,K,S,GOALS[g],L,weekly=wk);T=T.sort_values(['u','i']).reset_index(drop=True);code=p.codes.astype(str)
             d=pd.DataFrame(dict(stock_id=code[T.i],name=[names.get(c,'') for c in code[T.i]],signal=p.dates[T.t],buy=p.dates[T.u],sell=p.dates[T.x],sessions=T.days,units=T.units,net_pct=(T.r*100).round(2),reason=T.why));w=pd.DataFrame(dict(stock_id=code[O.i],name=[names.get(c,'') for c in code[O.i]],signal=p.dates[O.t],buy=p.dates[O.u],sell='',sessions=p.n-O.u,units=O.units,net_pct=(O.r*100).round(2),reason='未平倉'));pd.concat([d,w]).to_csv(OUT/f,index=False,encoding='utf-8-sig')
             pick=T[~T.skip].sample(min(120,len(T)),random_state=4);ids=sorted(set(code[pick.i]));q=pull("select stock_id,trade_date::text d,open::float8 o,high::float8 h,low::float8 l,close::float8 c,adj_factor::float8 f from price_daily where stock_id in ("+','.join(f"'{c}'" for c in ids)+") and close>0 and open>0 and trade_date>='2011-01-01' order by 1,2");q['stock_id']=q.stock_id.astype(str);bad=0;worst=0
             for r in pick.itertuples():
-                x=q[q.stock_id==code[r.i]].set_index('d');days=p.dates[r.t+1:r.t+L+1];a=(x[['o','h','l','c']].mul(x.f,axis=0)).reindex(days);e=a.o.iloc[0];c=(a.c/e).ffill();live=a.c.notna();v=slow(np.where(live,a.h/e,-np.inf),np.where(live,a.l/e,np.inf),np.where(live,a.o/e,c),c.to_numpy(),dips(days)>0,R,K,S,GOALS[g][:L],None);gap=abs(v[0]-r.r);worst=max(worst,gap);bad+=(gap>.002)|(v[1]!=r.days)
+                x=q[q.stock_id==code[r.i]].set_index('d');days=p.dates[r.t+1:r.t+L+1];a=(x[['o','h','l','c']].mul(x.f,axis=0)).reindex(days);e=a.o.iloc[0];c=(a.c/e).ffill();live=a.c.notna();q3=(np.where(live,a.h/e,-np.inf),np.where(live,a.l/e,np.inf),np.where(live,a.o/e,c),c.to_numpy(),dips(days)>0);v=slow_week(*q3,week_end(np.concatenate([days,['2099-01-01']]))[:-1]) if wk else slow(*q3,R,K,S,GOALS[g][:L],None);gap=abs(v[0]-r.r);worst=max(worst,gap);bad+=(gap>.002)|(v[1]!=r.days)
             print(nm,'已結束',len(T),'未平倉',len(O),'｜用資料庫重算',len(pick),'筆，不同',int(bad),'最大差距',round(worst*100,3),'個百分點')
