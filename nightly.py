@@ -19,6 +19,9 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
                還原價以上市櫃官方表為主（fetch_corp_actions.py，每晚 9 個請求），還原因子有變的股票自動整段重灌。
                官方休市表判定應開市、且已過 20:00 時，上市或上櫃任一邊沒資料不當成休市：每 10 分鐘重試、
                最多 3 次，仍沒有就失敗（必要工作失敗 → LINE 改發更新告警）。
+  chips      排在 daily 後：用資料庫實際筆數核對近 14 天（含當晚）的法人／融資／外資持股，低於當日有股價檔數
+               九成的日期重抓一次，仍不完整就標失敗（非必要工作，LINE 日報列警告），隔晚再試。更早的缺口手動補：
+               python nightly.py --only chips --date 2026-08-20   （核對該日往前 14 天）
   holderdist 每晚檢查 update_holderdist.py（集保股權分散；TDCC 週資料，idempotent 自動抓最新週 + 存快照）。
   revenue    每月 11~20 號跑 update_revenue.py（月營收；cheap，順便補晚申報者）。
   quarterly  每晚跑 update_fundamentals_opendata.py（TWSE/櫃買 opendata 當期財報，全市場
@@ -85,6 +88,7 @@ from datetime import date, datetime, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_FILE = os.path.join(HERE, "nightly_state.json")
 DAILY = os.path.join(HERE, "daily_update.py")
+CHIPS = os.path.join(HERE, "update_chips.py")                  # 法人／融資／PER／外資持股（by-date 全市場）
 REVENUE = os.path.join(HERE, "update_revenue.py")
 FUND = os.path.join(HERE, "update_fundamentals.py")
 FUND_OPEN = os.path.join(HERE, "update_fundamentals_opendata.py")   # 財報走 TWSE/櫃買 opendata（便宜）
@@ -126,13 +130,15 @@ def save_state(state):
 # FINMIND_MAX_PER_HOUR=550）就得睡到視窗釋放 → 平常上班日晚上跑不完，一律排週日。
 #   capreduction / dividend 各 1 資料集 ≈ 2,300 次 ≈ 4~5hr（兩者同日跑則共用額度，會接著排隊）
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
-JOBS = ["backfill", "daily", "broker_inbox", "market_activity", "main_cost", "broker_rankings",
+JOBS = ["backfill", "daily", "chips", "broker_inbox", "market_activity", "main_cost", "broker_rankings",
         "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
         "renko", "wave_cost", "backtest", "walkforward", "lin_forward"]   # --only / --skip 可指定的工作名
 # 決策與 LINE 通知之後才跑，不拖延日報。main_cost 逐檔連線約 15 分鐘，排最後才不會耽誤或連累前兩項
 POST_NOTIFY = ("broker_rankings", "lin_forward", "main_cost")
-BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
+BACKFILL_DAYS = 14                                # backfill、chips 回看的日曆天數（約 10 個交易日）
+CHIP_TABLES = {"inst_trades": "法人", "margin_trading": "融資", "shareholding": "外資持股"}
+CHIP_SHARE = 0.9                                  # 籌碼檔數低於當日有股價檔數的九成 = 沒抓完整（近 18 個月正常日最低 94%；只少 ETF 時約 81～87%）
 
 HEAVY_DAY = {"capreduction": 6, "dividend": 6}   # 6=週日（季報已改走 opendata，不再是重工作）
 HEAVY_NAME = {"capreduction": "減資", "dividend": "股利"}
@@ -187,6 +193,7 @@ def plan_jobs(d, state, only, skip=()):
     # daily：每晚都跑
     run = only in (None, "daily")
     jobs.append(("daily", "每晚固定（休市日自動跳過；應開市卻沒資料會重試，仍沒有則失敗）", run, {}))
+    jobs.append(("chips", f"核對近 {BACKFILL_DAYS} 天法人／融資／外資持股，沒抓完整的日期重抓（非必要工作）", only in (None, "chips"), {}))
     jobs.append(("broker_inbox", "掃描官方分點 CSV 收件夾自動入庫並歸檔（無檔案時立即跳過）", only in (None, "broker_inbox"), {}))
     jobs.append(("market_activity", "官方借券／當沖，更新最近三交易日（含修訂）", only in (None, "market_activity"), {}))
 
@@ -416,6 +423,46 @@ def backfill(d, dsn, closed=closed_reason):
     return rc
 
 
+def chip_counts(d, dsn):
+    """d 往前 BACKFILL_DAYS 天（含 d）每個有股價的交易日：(日期, 有股價檔數, 各籌碼表檔數…)，表的順序同 CHIP_TABLES。"""
+    import psycopg2
+    counts = ", ".join(f"(SELECT count(*) FROM {table} x WHERE x.trade_date = p.trade_date)" for table in CHIP_TABLES)
+    conn = psycopg2.connect(dsn)
+    try:
+        cur = conn.cursor()
+        cur.execute(f"""SELECT p.trade_date, p.n, {counts}
+                        FROM (SELECT trade_date, count(*) AS n FROM price_daily
+                              WHERE trade_date > %s AND trade_date <= %s GROUP BY trade_date) p
+                        ORDER BY 1""", (d - timedelta(days=BACKFILL_DAYS), d))
+        return cur.fetchall()
+    finally:
+        conn.close()
+
+
+def incomplete_chips(rows):
+    """{日期: [沒抓完整的資料與檔數]}；rows 格式見 chip_counts。"""
+    short = {day: [f"{name} {n}/{priced} 檔" for name, n in zip(CHIP_TABLES.values(), counts) if n < CHIP_SHARE * priced]
+             for day, priced, *counts in rows}
+    return {day: items for day, items in short.items() if items}
+
+
+def refill_chips(d, dsn):
+    """籌碼沒抓完整的交易日逐日重抓一次，重抓後仍不完整才算失敗。
+    update_chips.py 某天抓失敗只印訊息、結束碼仍是 0，所以一律看資料庫實際筆數，不看結束碼。"""
+    short = incomplete_chips(chip_counts(d, dsn))
+    if not short:
+        print(f"    近 {BACKFILL_DAYS} 天的法人、融資、外資持股都完整")
+        return 0
+    for day, items in short.items():
+        print(f"    {day} 沒抓完整：{'、'.join(items)} → 重抓")
+        run_cmd([sys.executable, CHIPS, "--date", day.isoformat(), "--dsn", dsn])
+    left = incomplete_chips(chip_counts(d, dsn))
+    print(f"    已補齊 {len(short.keys() - left.keys())} 天")
+    for day, items in left.items():
+        print(f"    ⚠️ {day} 仍不完整：{'、'.join(items)}（明晚會再試，持續 {BACKFILL_DAYS} 天）")
+    return 1 if left else 0
+
+
 def build_cmd(job, d, dsn, extra):
     if job == "main_cost":
         return [sys.executable, os.path.join(BACKTEST_DIR, "update_main_cost.py"), "--date", str(d), "--dsn", dsn]
@@ -565,7 +612,7 @@ def main():
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     if skip - set(JOBS):
         raise SystemExit(f"--skip 有無效工作名：{sorted(skip - set(JOBS))}；可選：{JOBS}")
-    if args.only in (*POST_NOTIFY, "broker_inbox"):
+    if args.only in (*POST_NOTIFY, "broker_inbox", "chips"):
         args.skip_refresh = True
     notify = not (args.only or args.skip_refresh or args.skip_line or skip & {"daily", "quarterly", "revenue"})
 
@@ -606,6 +653,8 @@ def main():
                 cwd = BACKTEST_DIR if job in ("backtest", "renko", "wave_cost", "walkforward") else HERE
                 if job == "backfill":
                     rc = backfill(d, args.dsn)
+                elif job == "chips":
+                    rc = refill_chips(d, args.dsn)
                 else:
                     if job == "daily":
                         extra = {**extra, "flags": daily_flags(d)}
