@@ -1,11 +1,13 @@
 import importlib.util
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
 
-spec = importlib.util.spec_from_file_location(
-    "load_to_db", Path(__file__).resolve().parents[3] / "load_to_db.py")
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+spec = importlib.util.spec_from_file_location("load_to_db", ROOT / "load_to_db.py")
 load_to_db = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(load_to_db)
 

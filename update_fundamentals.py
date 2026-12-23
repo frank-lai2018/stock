@@ -26,6 +26,7 @@ import subprocess
 import sys
 
 import load_to_db as L
+from stock_paths import DATA_DIR, FUNDAMENTALS_DIR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FETCH_SCRIPT = os.path.join(HERE, "fetch_fundamentals.py")
@@ -51,8 +52,8 @@ def main():
     ap.add_argument("--start", required=True, help="抓取/入庫起始日 YYYY-MM-DD（fetch 的 --start 與 load 的 --since）")
     ap.add_argument("--since", default="", help="入庫門檻日（預設同 --start）")
     ap.add_argument("--dsn", default=os.environ.get("DATABASE_URL", ""), help="PostgreSQL 連線字串")
-    ap.add_argument("--root", default=r"H:\data", help=r"資料根目錄（load_to_db 用；預設 H:\data）")
-    ap.add_argument("--fund-out", default=r"H:\data\Fundamentals", help=r"FinMind CSV 輸出根（fetch 用）")
+    ap.add_argument("--root", default=DATA_DIR, help="資料根目錄（load_to_db 用；預設 %(default)s）")
+    ap.add_argument("--fund-out", default=FUNDAMENTALS_DIR, help="FinMind CSV 輸出根（fetch 用；預設 %(default)s）")
     ap.add_argument("--xlsx", default="台股股票代碼NEW.xlsx", help="代碼 Excel")
     ap.add_argument("--codes", default="", help="只跑指定代碼（逗號分隔；預設全部）")
     ap.add_argument("--codes-file", default="", help="從檔案讀代碼（每行一個或逗號分隔）；用於額度用完後續跑，優先於 --codes")

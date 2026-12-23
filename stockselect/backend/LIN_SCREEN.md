@@ -19,7 +19,7 @@ python -X utf8 lin_screen.py --output .local/lin_screen.json
 python -X utf8 lin_screen.py --refresh --env-file <含DATABASE_URL的.env路徑> --output .local/lin_screen.json
 ```
 
-預設讀取 `backend/.local/lin_forward` 快取。`--refresh` 唯讀查詢資料庫並重建快取，籌碼取自 `H:/data/Fundamentals` 與 `H:/data/Chips`。季線指數取自 `H:/data/Index/TWSE.csv`，不存在時使用研究備份，查詢日沒有指數便暫停 E2。
+預設讀取 `backend/.local/lin_forward` 快取。`--refresh` 唯讀查詢資料庫並重建快取，籌碼取自資料根目錄（根目錄 `.env` 的 `STOCK_DATA_DIR`）的 `Fundamentals` 與 `Chips`。季線指數取自同一處的 `Index/TWSE.csv`，不存在時使用研究備份，查詢日沒有指數便暫停 E2。
 
 CSV 使用 UTF-8 BOM，旁邊另存 `.meta.json`，包含規則、大盤狀態及資料日期。空清單仍輸出欄名。JSON 缺值統一為 null。
 

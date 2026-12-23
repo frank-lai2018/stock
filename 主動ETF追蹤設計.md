@@ -170,7 +170,7 @@ python nightly.py --only etfhold --skip-refresh
 - `--skip-refresh`：選股條件直接查 `etf_flow`，不必再刷新選股視圖。
 - 結尾會分別印出 nightly 與補抓的結束碼。
 - 因為每次都會自動補近 10 個交易日的缺口，某一晚失敗或沒公布，隔晚也會補上。
-- `run_nightly.bat` 內含 DB 密碼，不進版控，所以這段只存在本機的檔案裡。
+- `run_nightly.bat` 不進版控，範本是 `run_nightly.bat.example`，已包含這段補抓。
 
 ## 五、系統整合（2026-09-27 完成；2026-09-28 擴充）
 

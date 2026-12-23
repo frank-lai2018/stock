@@ -9,10 +9,10 @@ r"""batch_download.py — 讀 code.xlsx，依「市場別」自動分流逐檔�
    這樣不會對每檔都硬抓一堆上市前的「無資料」月份。
 
 用法：
-  python batch_download.py                       # 讀 code.xlsx，全部下載到 H:\data
+  python batch_download.py                       # 讀 code.xlsx，全部下載到資料根目錄（.env 的 STOCK_DATA_DIR）
   python batch_download.py --limit 2             # 只跑前 2 檔（手動測試用，推薦先這樣）
   python batch_download.py --xlsx code.xlsx --col 股票代碼 --market-col 市場別 --date-col 上市櫃日期
-  python batch_download.py --out "H:\data" --start 2010-01 --start-otc 1994-01 --delay 4
+  python batch_download.py --out "D:\data" --start 2010-01 --start-otc 1994-01 --delay 4
 
 提醒：
 - 需要 Excel 有「市場別」欄（值為 上市/上櫃）才能自動分流；沒有的話全部當『上市』走 TWSE。
@@ -30,6 +30,8 @@ import subprocess
 import sys
 
 import pandas as pd
+
+from stock_paths import DATA_DIR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOWNLOADERS = {                                       # 市場別 → 對應下載器
@@ -85,7 +87,7 @@ def main():
     ap.add_argument("--col", default="股票代碼", help="代碼欄位名（預設 股票代碼）")
     ap.add_argument("--market-col", default="市場別", help="市場別欄位名（預設 市場別）")
     ap.add_argument("--date-col", default="上市櫃日期", help="上市櫃日期欄位名（預設 上市櫃日期）")
-    ap.add_argument("--out", default=r"H:\data", help=r"下載輸出根目錄（預設 H:\data）")
+    ap.add_argument("--out", default=DATA_DIR, help="下載輸出根目錄（預設 %(default)s）")
     ap.add_argument("--start", default="2010-01", help="上市最早回溯月份 YYYY-MM（floor，預設 2010-01）")
     ap.add_argument("--start-otc", default="1994-01", help="上櫃最早回溯月份 YYYY-MM（floor，預設 1994-01）")
     ap.add_argument("--end", default="2026-07", help="結束月份 YYYY-MM（預設本月）")

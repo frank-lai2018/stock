@@ -15,7 +15,7 @@ r"""update_revenue.py — 用官方 OpenAPI 抓「全體上市/上櫃月營收�
 用法：
   python update_revenue.py --dsn "postgresql://frank:pwd@localhost:5432/twstock"
   python update_revenue.py --dry-run          # 不寫 DB，只印抓到的月份與筆數
-  python update_revenue.py --raw-root "H:\data\Revenue"   # 另存原始 openapi 快照（預設不存）
+  python update_revenue.py --raw-root "D:\data\Revenue"   # 另存原始 openapi 快照（預設不存）
 """
 import argparse
 import json

@@ -2,6 +2,10 @@ capred_remaining.txt
 nightly_state.json
 run_nightly.bat
 run_backup.bat
+
+# 這台電腦的路徑、資料庫密碼、金鑰（範本 .env.example）
+.env
+
 logs/
 etf_codes.txt
 *.xlsx

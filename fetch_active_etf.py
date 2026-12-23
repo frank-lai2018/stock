@@ -42,7 +42,7 @@ r"""fetch_active_etf.py — 抓主動式 ETF 每日持股（各投信官網公�
 防呆：
   - 入庫用「檔案內容」解析出的持股日，不信任請求日期；同一 (ETF, 持股日) 重抓整批覆蓋（冪等）。
   - 每次都回頭檢查近 --gap-days 個交易日，缺哪天就用日期參數補哪天（漏抓自動補）。
-  - 原始檔存 H:\data\ETF_HOLD\<ETF>\<持股日>.xlsx|json，解析規則改了可以重跑。
+  - 原始檔存 <資料根目錄>\ETF_HOLD\<ETF>\<持股日>.xlsx|json，解析規則改了可以重跑。
   - 同一家投信的請求依序送、每次間隔 --delay 秒；不同投信並行。
 
 用法：
@@ -68,10 +68,10 @@ from datetime import date, timedelta
 import requests
 
 from active_etf_defs import FUNDS
+from stock_paths import ETF_HOLD_DIR
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")          # 短 UA 會被部分投信的 WAF 擋
-RAW_ROOT = r"H:\data\ETF_HOLD"
 
 UNI_HOME = "https://www.ezmoney.com.tw/"
 UNI_PAGE = "https://www.ezmoney.com.tw/ETF/Transaction/PCF?FundCode={code}"
@@ -1114,7 +1114,7 @@ def main():
     ap.add_argument("--gap-days", type=int, default=10, help="平常每次回頭檢查幾個交易日的缺口（預設 10）")
     ap.add_argument("--refetch", action="store_true", help="已有的持股日也重抓覆蓋")
     ap.add_argument("--delay", type=float, default=0.8, help="同一家投信兩次請求的間隔秒數（預設 0.8）")
-    ap.add_argument("--raw-root", default=RAW_ROOT, help=r"原始檔目錄（預設 H:\data\ETF_HOLD；空字串＝不存）")
+    ap.add_argument("--raw-root", default=ETF_HOLD_DIR, help="原始檔目錄（預設 %(default)s；空字串＝不存）")
     ap.add_argument("--no-flow", action="store_true", help="只抓持股，不算進出")
     ap.add_argument("--dry-run", action="store_true", help="只抓最新、解析、印摘要，不寫 DB")
     args = ap.parse_args()

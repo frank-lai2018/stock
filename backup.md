@@ -7,7 +7,7 @@
 
 ## 一、備份內容與結構
 
-每跑一次，會在 `--out-dir` 底下建一個 `YYYYMMDD_HHMM` 快照資料夾：
+每跑一次，會在備份根目錄（`.env` 的 `STOCK_BACKUP_DIR`，以下以 `E:\backup` 為例）底下建一個 `YYYYMMDD_HHMM` 快照資料夾：
 
 ```
 E:\backup\
@@ -20,7 +20,7 @@ E:\backup\
 ```
 
 - **DB**：`pg_dump -Fc`（含結構 + 資料，單一壓縮檔）。
-- **data**：`H:\data` 是行情 / 基本面 CSV 的終極來源，整包壓成單一 `data.zip`
+- **data**：資料根目錄（`.env` 的 `STOCK_DATA_DIR`，以下以 `H:\data` 為例）是行情 / 基本面 CSV 的終極來源，整包壓成單一 `data.zip`
   （雲端同步 1 個檔遠快於數萬個小檔，也省空間）。
 - **globals**（選配）：`pg_dumpall --globals-only`，備份角色 / 權限（需 postgres 超級使用者）。
 
@@ -32,7 +32,7 @@ E:\backup\
 1. 到 <https://rclone.org/downloads/> → **Windows / Intel-AMD 64 Bit** 下載 zip。
 2. 解壓縮，取出 `rclone.exe`，放到固定資料夾，例如 `C:\rclone\rclone.exe`。
 3. 兩種用法擇一：
-   - **不設 PATH（推薦）**：備份指令加 `--rclone-bin C:\rclone`（給資料夾，不含 exe）。
+   - **不設 PATH（推薦）**：`.env` 設 `STOCK_RCLONE_BIN=C:\rclone`（給資料夾，不含 exe）。
    - **設 PATH**：Win→「編輯系統環境變數」→ 環境變數 → 系統變數 `Path` → 新增 `C:\rclone`
      → 確定 → 重開終端機 → `rclone version` 有版本號即成功。
 
@@ -67,7 +67,11 @@ rclone lsd gdrive:
 
 ## 三、執行備份
 
-> DSN 密碼請勿寫進版控檔。可改設環境變數 `DATABASE_URL` 後省略 `--dsn`。
+平常雙擊 `run_backup.bat` 就好（從 `run_backup.bat.example` 複製）。備份位置、連線字串、rclone 都讀根目錄的 `.env`；先預覽用 `run_backup.bat --dry-run`。
+
+> DSN 密碼請勿寫進版控檔，寫在 `.env`（已列入 .gitignore）。
+
+要臨時換設定，可以直接帶參數，優先於 `.env`：
 
 ```bat
 python backup_db.py --dsn "postgresql://frank:密碼@localhost:5432/twstock" ^
@@ -79,15 +83,15 @@ python backup_db.py --dsn "postgresql://frank:密碼@localhost:5432/twstock" ^
 
 | 參數 | 說明 |
 |---|---|
-| `--out-dir` | 備份根目錄（各快照建在其下，請放**非 H 碟**） |
+| `--out-dir` | 備份根目錄（各快照建在其下，請放在**和資料不同的硬碟**）。預設讀 `STOCK_BACKUP_DIR` |
 | `--globals` | 順便備份角色 / 權限 |
-| `--rclone-remote gdrive:twstock_backup` | rclone 目的地；給了才上傳雲端 |
+| `--rclone-remote gdrive:twstock_backup` | rclone 目的地；給了才上傳雲端。預設讀 `STOCK_RCLONE_REMOTE` |
 | `--rclone-sync` | 改成 `rclone sync` 鏡像整個 out-dir → **雲端跟著本機輪替刪除**（雲端＝本機）。<br>預設不加＝`rclone copy` 只上傳本次快照（附加，不刪雲端） |
-| `--rclone-bin C:\rclone` | rclone.exe 所在資料夾（未設 PATH 時用） |
+| `--rclone-bin C:\rclone` | rclone.exe 所在資料夾（未設 PATH 時用）。預設讀 `STOCK_RCLONE_BIN` |
 | `--keep 8` | 本機保留最近 8 個快照，刪更舊的（0＝不刪） |
 | `--skip-data` | 只備 DB，略過 data.zip |
-| `--data-src H:\data` | data 來源（預設 `H:\data`） |
-| `--pg-bin` | pg_dump 所在 bin 目錄（不在 PATH 時） |
+| `--data-src H:\data` | data 來源。預設讀 `STOCK_DATA_DIR` |
+| `--pg-bin` | pg_dump 所在 bin 目錄（不在 PATH 時）。預設讀 `STOCK_PG_BIN` |
 | `--dry-run` | 只印會做什麼，不實際執行 |
 
 **copy vs sync**：
@@ -98,17 +102,12 @@ python backup_db.py --dsn "postgresql://frank:密碼@localhost:5432/twstock" ^
 
 ## 四、排程（Task Scheduler）
 
-備份通常一週一次，建議與每日更新分開，另建一個 `run_backup.bat`（內含 DSN，**加入 .gitignore**）：
+備份通常一週一次，建議與每日更新分開。BAT 從範本複製，不含路徑和密碼，換電腦不用改：
 
 ```bat
-@echo off
-set PYTHONIOENCODING=utf-8
-cd /d C:\Users\apple\Desktop\work_suggest\stock_screener_starter
-python backup_db.py --dsn "postgresql://frank:密碼@localhost:5432/twstock" ^
-  --out-dir E:\backup --globals --rclone-remote gdrive:twstock_backup --rclone-bin C:\rclone ^
-  >> E:\backup\backup.log 2>&1
+copy run_backup.bat.example run_backup.bat
 ```
-Task Scheduler → 建立基本工作 → 每週 → 指到此 bat。
+Task Scheduler → 建立基本工作 → 每週 → 指到 `run_backup.bat`。結束後視窗停留 60 秒會自動關閉。
 
 ---
 
@@ -142,8 +141,8 @@ psql -U postgres -f E:\restore\20260726_1430\globals_20260726_1430.sql
 
 ## 六、注意事項
 
-- `--out-dir` 請放**非 H 碟**（H 碟壞了才有意義）。
-- DSN / bat 內含密碼，**不要進版控**（已在 .gitignore 列 `run_nightly.bat`，`run_backup.bat` 也請加）。
+- 備份根目錄請放在**和資料不同的硬碟**（資料那顆壞了才有意義）。
+- `.env` 內含密碼，**不要進版控**（已列在 .gitignore）。
 - `data.zip` 每次全量壓縮，資料大時較耗時；週備份可接受。
 - rclone 首次上傳大檔較久，之後 rclone 會依大小 / 時間增量比對，只傳新增 / 變動。
 - 還原前務必確認要覆蓋的目標（DB / H:\data）正確，`--clean` 會刪除同名物件。

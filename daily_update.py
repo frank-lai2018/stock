@@ -16,7 +16,7 @@ r"""daily_update.py — 每日一鍵：更新當日股價 → 官方除權息/�
 
 連線（要入庫才需要）：設環境變數 DATABASE_URL，或帶 --dsn。
 用法：
-  python daily_update.py                                   # 更新「今天」→ H:\data → DB
+  python daily_update.py                                   # 更新「今天」→ 資料根目錄（.env 的 STOCK_DATA_DIR）→ DB
   python daily_update.py --date 2026-07-11
   python daily_update.py --date 2026-07-11 --only 2330 5483  # 只跑幾檔（測試/補單檔）
   python daily_update.py --date 2026-07-11 --dry-run       # 做 (1)(2)(3)；(4) 只驗證不寫 DB
@@ -35,6 +35,7 @@ from datetime import date
 import build_adjusted_price as adj
 import fetch_corp_actions as corp
 import update_prices as up
+from stock_paths import DATA_DIR, FUNDAMENTALS_DIR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOAD_SCRIPT = os.path.join(HERE, "load_to_db.py")
@@ -69,8 +70,8 @@ def clean_dsn(dsn):
 def main():
     ap = argparse.ArgumentParser(description="每日一鍵：更新股價 → 官方除權息/減資/分割 → 重算還原價 → 增量入庫")
     ap.add_argument("--date", default=date.today().isoformat(), help="交易日 YYYY-MM-DD（預設今天）")
-    ap.add_argument("--out", default=r"H:\data", help=r"股價根目錄（預設 H:\data）")
-    ap.add_argument("--div-root", default=r"H:\data\Fundamentals", help=r"股利根目錄（還原用；預設 H:\data\Fundamentals）")
+    ap.add_argument("--out", default=DATA_DIR, help="股價根目錄（預設 %(default)s）")
+    ap.add_argument("--div-root", default=FUNDAMENTALS_DIR, help="股利根目錄（還原用；預設 %(default)s）")
     ap.add_argument("--dsn", default=os.environ.get("DATABASE_URL", ""), help="PostgreSQL 連線字串（或設環境變數 DATABASE_URL）")
     ap.add_argument("--tables", default="price_daily", help="入庫哪些表（傳給 load_to_db；預設只灌 price_daily）")
     ap.add_argument("--only", nargs="*", help="只跑指定代碼（預設全市場）")
@@ -97,6 +98,9 @@ def main():
         date.fromisoformat(args.date)
     except ValueError:
         raise SystemExit("--date 需為 YYYY-MM-DD 格式")
+
+    if not args.all and not os.path.isdir(args.out):   # 路徑設錯時沒有個股資料夾，會被當成休市安靜跳過
+        raise SystemExit(f"找不到股價根目錄 {args.out}；請確認磁碟，或修改 .env 的 STOCK_DATA_DIR")
 
     will_load = not args.skip_load and not args.dry_run
     if will_load and not args.dsn:

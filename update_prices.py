@@ -9,9 +9,9 @@ r"""update_prices.py — 更新「指定交易日」的全市場股價，併入�
 
 特性：純標準函式庫（免 pip）、2 個請求更新全市場、可重跑（同日覆蓋、不重複）、遇非交易日自動略過。
 用法：
-  python update_prices.py                       # 更新「今天」→ H:\data
+  python update_prices.py                       # 更新「今天」→ 資料根目錄（.env 的 STOCK_DATA_DIR）
   python update_prices.py --date 2026-07-03
-  python update_prices.py --date 2026-07-03 --out "H:\data" --all
+  python update_prices.py --date 2026-07-03 --out "D:\data" --all
 """
 import argparse
 import csv
@@ -25,6 +25,8 @@ import urllib.request
 from datetime import date
 
 import truststore
+
+from stock_paths import DATA_DIR
 
 TWSE_URL = "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=csv&date={ymd}&type=ALLBUT0999"
 TPEX_URL = "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={y}/{m:02d}/{d:02d}&type=EW&response=json"
@@ -144,7 +146,7 @@ class NoData(Exception):
     """應為交易日，上市或上櫃卻沒有資料（官方尚未公布或端點異常）。"""
 
 
-def run(date_iso, out=r"H:\data", include_all=False, only=None, require=False):
+def run(date_iso, out=DATA_DIR, include_all=False, only=None, require=False):
     """更新指定交易日全市場股價、併入各股月檔；回傳「有更新的股號」sorted list。
        include_all=True 連新股/ETF 建檔；only=可迭代股號 → 只更新這幾檔（其餘略過）。
        require=True：上市或上櫃任一邊沒資料就丟 NoData，不寫任何月檔（應為交易日時用，免得安靜地當成休市）。
@@ -193,7 +195,7 @@ def run(date_iso, out=r"H:\data", include_all=False, only=None, require=False):
     return sorted(set(updated))
 
 
-def run_required(date_iso, out=r"H:\data", include_all=False, only=None, retries=0, wait=600, sleep=time.sleep):
+def run_required(date_iso, out=DATA_DIR, include_all=False, only=None, retries=0, wait=600, sleep=time.sleep):
     """應為交易日時用：任一市場沒資料就等 wait 秒重抓，重試用完仍沒有 → 丟 NoData。"""
     for attempt in range(retries + 1):
         try:
@@ -208,7 +210,7 @@ def run_required(date_iso, out=r"H:\data", include_all=False, only=None, retries
 def main():
     ap = argparse.ArgumentParser(description="更新指定交易日全市場股價，併入各股月檔")
     ap.add_argument("--date", default=date.today().isoformat(), help="交易日 YYYY-MM-DD（預設今天）")
-    ap.add_argument("--out", default=r"H:\data", help=r"股價根目錄（預設 H:\data）")
+    ap.add_argument("--out", default=DATA_DIR, help="股價根目錄（預設 %(default)s）")
     ap.add_argument("--all", action="store_true", help="連沒下載過的新股/ETF 也一起建檔（預設只更新已存在資料夾）")
     ap.add_argument("--only", nargs="*", help="只更新指定代碼（預設全市場）")
     args = ap.parse_args()

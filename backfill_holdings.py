@@ -1,9 +1,9 @@
 r"""backfill_holdings.py — 補齊「持股(trade_log)有、但價量資料缺」的個股。
 
-每日更新(update_prices)只更新 H:\data 已有資料夾的股；你在交易紀錄裡新買、卻從沒
+每日更新(update_prices)只更新資料根目錄已有資料夾的股；你在交易紀錄裡新買、卻從沒
 下載過歷史的股不會被涵蓋，個股 K 線圖 / 持股診斷會缺資料。本工具：
   1) 讀 trade_log 全部持股代碼
-  2) 比對 DB price_daily 有無資料、H:\data 有無資料夾 → 找出「缺資料」的股
+  2) 比對 DB price_daily 有無資料、資料根目錄有無資料夾 → 找出「缺資料」的股
   3) 預設只「列出」；加 --run 才實跑補資料：下載歷史 → 重算還原 → 入庫
 
 下載依 stock.market 自動分流（上市→TWSE、上櫃→TPEx）。不在 stock 主檔的代碼
@@ -21,6 +21,7 @@ import subprocess
 import sys
 
 import build_adjusted_price as adj
+from stock_paths import DATA_DIR, FUNDAMENTALS_DIR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TWSE = os.path.join(HERE, "download_twse_csv.py")
@@ -55,8 +56,8 @@ def scan(dsn, out):
 def main():
     ap = argparse.ArgumentParser(description="補齊持股缺失的價量資料")
     ap.add_argument("--dsn", default=os.environ.get("DATABASE_URL", ""), help="PostgreSQL 連線字串")
-    ap.add_argument("--out", default=r"H:\data", help=r"股價根目錄（預設 H:\data）")
-    ap.add_argument("--div-root", default=r"H:\data\Fundamentals", help=r"股利根目錄（還原用）")
+    ap.add_argument("--out", default=DATA_DIR, help="股價根目錄（預設 %(default)s）")
+    ap.add_argument("--div-root", default=FUNDAMENTALS_DIR, help="股利根目錄（還原用；預設 %(default)s）")
     ap.add_argument("--start", default="2010-01", help="下載起始月份 YYYY-MM（預設 2010-01）")
     ap.add_argument("--delay", type=float, default=4.0, help="下載請求間隔秒（預設 4；別調太低會被封）")
     ap.add_argument("--run", action="store_true", help="實際執行補資料（預設只列出）")

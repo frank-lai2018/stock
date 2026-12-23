@@ -1,0 +1,25 @@
+@echo off
+rem Nightly update. Copy to run_nightly.bat; Task Scheduler runs it Mon-Fri 21:20, double-click works too.
+rem Database, folders and Python come from .env, so this file is the same on every computer.
+rem Keep it ASCII only (see load_env.bat).
+setlocal
+cd /d "%~dp0"
+call "%~dp0load_env.bat"
+set PYTHONIOENCODING=utf-8
+
+if not exist logs mkdir logs
+for /f %%D in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd"') do set "LOG=logs\nightly_%%D.log"
+forfiles /p logs /m nightly_*.log /d -60 /c "cmd /c del @path" >nul 2>nul
+
+"%STOCK_PYTHON%" nightly.py >>"%LOG%" 2>&1
+set RC=%ERRORLEVEL%
+>>"%LOG%" echo nightly exit code %RC%
+
+rem Some fund companies publish ETF holdings late in the evening, so fetch them once more.
+"%STOCK_PYTHON%" nightly.py --only etfhold --skip-refresh >>"%LOG%" 2>&1
+set RC2=%ERRORLEVEL%
+>>"%LOG%" echo etfhold exit code %RC2%
+
+if %RC%==0 set RC=%RC2%
+>>"%LOG%" echo exit code %RC%
+exit /b %RC%

@@ -1,6 +1,13 @@
 import os
+import sys
+from pathlib import Path
 
 from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.append(str(ROOT))
+import stock_paths  # 專案根目錄：資料路徑統一讀根目錄的 .env
 
 load_dotenv()
 
@@ -14,5 +21,5 @@ AUTH_SESSION_DAYS = max(1, int(os.environ.get("AUTH_SESSION_DAYS", "7")))
 AUTH_REMEMBER_DAYS = max(1, int(os.environ.get("AUTH_REMEMBER_DAYS", "30")))
 AUTH_ALLOW_REGISTER = os.environ.get("AUTH_ALLOW_REGISTER", "true").strip().lower() in ("1", "true", "yes")
 
-# 官方券商分點 CSV 收件資料夾（人工下載後全部丟進這裡，按一鍵掃描自動辨識入庫並歸檔）
-BROKER_INBOX_DIR = os.environ.get("BROKER_INBOX_DIR", r"H:\data\BrokerInbox")
+# 官方券商分點 CSV 收件資料夾（人工下載後全部丟進這裡，按一鍵掃描自動辨識入庫並歸檔）；沒設定就放資料根目錄底下
+BROKER_INBOX_DIR = stock_paths.folder("BROKER_INBOX_DIR", os.path.join(stock_paths.DATA_DIR, "BrokerInbox"))

@@ -75,6 +75,7 @@ import subprocess
 from collections import deque
 from stockselect.backend.app.notification_calendar import closed_reason
 from stockselect.backend.app.pipeline_monitor import recording, track
+from stock_paths import HOLDERS_DIR
 import sys
 import tempfile
 from datetime import date, datetime, timedelta
@@ -102,7 +103,6 @@ WAVE_COST = os.path.join(BACKTEST_DIR, "wave_cost_etl.py")    # 全市場波段�
 DECISION_CAPTURE = os.path.join(BACKTEST_DIR, "capture_daily_decisions.py")
 LINE_NOTIFY = os.path.join(BACKTEST_DIR, "notify_daily_decision.py")
 LIN_FORWARD = os.path.join(BACKTEST_DIR, "research_lin_forward.py")   # 強哥雙策略快取＋前瞻登錄對帳
-HOLDERS_RAW = r"H:\data\Holders"           # 集保週快照封存（往後自建歷史）
 
 
 def load_state():
@@ -430,7 +430,7 @@ def build_cmd(job, d, dsn, extra):
     if job == "revenue":
         return [sys.executable, REVENUE, "--dsn", dsn]
     if job == "holderdist":
-        return [sys.executable, HOLDERDIST, "--dsn", dsn, "--raw-root", HOLDERS_RAW]
+        return [sys.executable, HOLDERDIST, "--dsn", dsn, "--raw-root", HOLDERS_DIR]     # 週快照封存（往後自建歷史）
     if job == "quarterly":
         return [sys.executable, FUND_OPEN, "--dsn", dsn]        # opendata：全市場當期，約 10 個請求
     if job == "dividend":

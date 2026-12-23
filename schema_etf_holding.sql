@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS etf_snapshot (
     futures_weight NUMERIC(8,4),              -- 期貨名目本金合計權重 %（股票＋期貨＝整體持股水位）
     n_stocks       INT,                       -- 股票檔數（含佔位股）
     source         TEXT,                      -- 抓取器與網址
-    raw_file       TEXT,                      -- 原始檔（H:\data\ETF_HOLD\...），解析規則改了可重跑
+    raw_file       TEXT,                      -- 原始檔（<資料根目錄>\ETF_HOLD\...），解析規則改了可重跑
     fetched_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
     -- 以下由 build_etf_flow.py 回填
     prev_as_of     DATE,                      -- 上一個持股日（中間漏抓時會跨多日）

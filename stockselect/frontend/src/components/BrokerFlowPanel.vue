@@ -134,7 +134,7 @@ onMounted(refresh)
 
       <div v-if="auth.isAdmin" class="inbox-bar">
         <div class="inbox-path">
-          <span>收件資料夾：<code>{{ status.inbox?.inbox_dir || 'H:\\data\\BrokerInbox' }}</code></span>
+          <span>收件資料夾：<code>{{ status.inbox?.inbox_dir || '—' }}</code></span>
           <el-tag :type="pendingFiles.length ? 'warning' : 'info'" size="small" effect="plain">
             {{ pendingFiles.length ? `待匯入 ${pendingFiles.length} 檔 CSV` : '收件夾目前無待處理檔' }}
           </el-tag>

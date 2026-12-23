@@ -29,7 +29,7 @@ r"""fetch_corp_actions.py — 抓上市／上櫃官方的「除權息、減資�
   ETF 分割  前收÷參考價 對齊簡單分數（0050 一拆四 ×4、00663L ×7、反分割 ×1/6）。
   上市要逐筆查的只補 DETAIL_SINCE（2025-01-01，主動 ETF 上市前）以後的事件，平常每天只有幾筆；更早的留空。
 
-輸出（--out，預設 H:\data\CorpActions）：
+輸出（--out，預設 <資料根目錄>\CorpActions）：
   corp_actions.csv  全部事件：stock_id,date,kind(div/capred/par/split),market,name,prev_close,ref_price,value,ratio,
                     share_ratio,note,source
                     每抓一段就「整段取代」該來源那段日期的資料（官方更正、取消也會反映）
@@ -53,6 +53,8 @@ import time
 from datetime import date, datetime, timedelta
 
 import requests
+
+from stock_paths import CORP_ACTIONS_DIR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEMA = os.path.join(HERE, "schema_corp_action.sql")
@@ -359,7 +361,7 @@ def chunks(s, e, years):
         s = c + timedelta(days=1)
 
 
-def run(out=r"H:\data\CorpActions", dsn="", backfill=False, start=None, end=None, dry_run=False, today=None):
+def run(out=CORP_ACTIONS_DIR, dsn="", backfill=False, start=None, end=None, dry_run=False, today=None):
     """抓官方事件並合併寫入 CSV／coverage.json／DB。回傳 (新抓筆數, 失敗的來源清單)。
     某來源某段失敗：不寫該段、coverage 不前進，下次自動從斷點補。"""
     today = today or date.today()
@@ -422,7 +424,7 @@ def run(out=r"H:\data\CorpActions", dsn="", backfill=False, start=None, end=None
 
 def main():
     ap = argparse.ArgumentParser(description="抓上市櫃官方除權息／減資／面額變更／ETF 分割參考價（還原價用）")
-    ap.add_argument("--out", default=r"H:\data\CorpActions", help=r"輸出資料夾（預設 H:\data\CorpActions）")
+    ap.add_argument("--out", default=CORP_ACTIONS_DIR, help="輸出資料夾（預設 %(default)s）")
     ap.add_argument("--dsn", default=os.environ.get("DATABASE_URL", ""), help="PostgreSQL 連線字串（給了才寫 corp_action 表）")
     ap.add_argument("--backfill", action="store_true", help="全部來源從最早可查日重抓")
     ap.add_argument("--start", default="", help="手動區間起日 YYYY-MM-DD")

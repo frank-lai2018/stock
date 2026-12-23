@@ -10,7 +10,7 @@ r"""update_holderdist.py — 抓 TDCC 集保戶股權分散表（by-date 全市�
 用法：
   python update_holderdist.py --dsn "postgresql://frank:pwd@localhost:5432/twstock"
   python update_holderdist.py --dry-run                     # 不寫 DB，只印日期與筆數
-  python update_holderdist.py --dsn "..." --raw-root "H:\data\Holders"   # 另存原始快照
+  python update_holderdist.py --dsn "..." --raw-root "D:\data\Holders"   # 另存原始快照
 """
 import argparse
 import csv

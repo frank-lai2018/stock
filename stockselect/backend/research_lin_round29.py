@@ -1,19 +1,19 @@
 """Round 29. Market panic, margin deleveraging and a 20% 0050 base position. See research/lin_round29/design.md."""
 import csv
 import json
-from pathlib import Path
 import numpy as np
 import pandas as pd
 import research_lin_round28 as prev
+import research_lin_neck_data as source
 
 r=prev.r
 FULL,PERIODS,ALL=prev.FULL,prev.PERIODS,prev.ALL
 OUT=prev.OUT.parent/"lin_round29"
 CACHE=prev.CACHE.parent/"lin_round29"
-FUND=Path(r"H:\data\Fundamentals")
-CHIPS=Path(r"H:\data\Chips")
-ETF=Path(r"H:\data\0050\0050_adj.csv")
-TWSE=Path(r"H:\data\Index\TWSE.csv")
+FUND=source.FUND_DIR
+CHIPS=source.CHIPS_DIR
+ETF=source.CSV_ROOT/"0050"/"0050_adj.csv"
+TWSE=source.INDEX_DIR/"TWSE.csv"
 SPLICE=pd.Timestamp("2016-06-01")
 TEN=pd.Timestamp("2015-06-01")
 LAST=pd.Timestamp("2026-12-18")
