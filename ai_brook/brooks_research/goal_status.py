@@ -6,6 +6,7 @@ Reads the database only. No snapshot is needed.
     python goal_status.py 2020-03-20            # as of an earlier date
     python goal_status.py --bought 2026-05-04                # levels for 0050 bought at that day's open
     python goal_status.py --bought 2026-11-02 --stock 2412   # the same for an H2 stock
+    python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80   # B80 的加碼價、停損價與停利價
 """
 import sys
 from pathlib import Path
@@ -26,6 +27,24 @@ def market(s):
         if on is not None and ok is None and v[k]>m[k]:ok=s.index[k]
         out.append((on,ok))
     return pd.DataFrame(dict(on=[a for a,_ in out],ok=[b for _,b in out],dd=dd,ma=m),index=s.index,dtype=object)
+def months_above(s):
+    """大盤月收盤連續幾個月在 20 個月 EMA 之上。只算已完成的月份，另回傳本月至今的收盤與均線。"""
+    k=pd.Series(s.index).str[:7].to_numpy();c=s[np.r_[k[1:]!=k[:-1],True]];e=c.ewm(span=20,adjust=False,min_periods=20).mean();run=[];n=0
+    for a,b in zip(c,e):n=n+1 if a>b else 0;run.append(n)
+    return run[-2],run[-1],float(c.iloc[-1]),float(e.iloc[-1]),c.index[-2]
+def position_b80(q,day,m):
+    """B80：先買一份，跌 15% 再買兩份，週收盤低於首筆買價七成就在下一個交易日開盤賣，比平均成本高 20% 停利，最長 480 日。"""
+    q=q[q.d>=day].reset_index(drop=True);assert len(q) and q.d[0]==day,'買進日沒有成交資料';f=q.f.iloc[-1];e=q.o[0]*q.f[0];avg=e;added=None;sell=False;cal=m.index.to_numpy(str);stop=(m.on.notna()&m.ok.isna()).to_numpy();w=pd.to_datetime(q.d).dt.isocalendar();w=(w.year*100+w.week).to_numpy();last=np.r_[w[1:]!=w[:-1],pd.Timestamp(q.d.iloc[-1]).weekday()==4]
+    for k,r in q.iterrows():
+        o,h,l,c=(r[x]*r.f for x in 'ohlc');j=k+1
+        if sell:return f'{r.d} 開盤應已停損賣出，約 {o/f:.2f} 元'
+        if added is None and not stop[np.searchsorted(cal,r.d)-1] and l<=.85*e*(1+EPS):b=min(o,.85*e);avg=3/(1/e+2/b);added=r.d
+        elif h>=avg*1.2*(1-EPS):return f'{r.d} 已達停利，約 {avg*1.2/f:.2f} 元，應已賣出'
+        sell=bool(last[k] and c<=.7*e*(1+EPS))
+        if j>=480 and not sell:return f'{r.d} 已滿 480 個交易日，應在收盤賣出'
+    text=f'買進 {day}，第 {j} 個交易日，平均成本 {avg/f:.2f} 元，現價 {c/f:.2f} 元，淨報酬 {COST(c/avg)*100:+.1f}%\n停利價 {avg*1.2/f:.2f} 元　停損價 {.7*e/f:.2f} 元（只看每週最後一個交易日收盤）'
+    if sell:return text+'\n本週收盤已低於停損價，下一個交易日開盤全部賣出'
+    return text+(f'\n已在 {added} 加碼，不再加碼' if added else f'\n加碼價 {.85*e/f:.2f} 元，買兩份'+('，目前大跌未確認，暫停加碼' if stop[-1] else ''))
 def position(q,day,m):
     """Levels for one position in today's prices. The average cost follows the averaging-down rule."""
     q=q[q.d>=day].reset_index(drop=True);assert len(q) and q.d[0]==day,'買進日沒有成交資料';f=q.f.iloc[-1];e=q.o[0]*q.f[0];avg=e;added=None;g=CURVES['乙'];cal=m.index.to_numpy(str);stop=(m.on.notna()&m.ok.isna()).to_numpy()   # judged at the previous index close
@@ -38,10 +57,11 @@ def position(q,day,m):
     if added:return text+f'\n已在 {added} 加碼，不再加碼'
     return text+f'\n加碼價 {.85*e/f:.2f} 元'+('，目前大跌未確認，暫停加碼' if stop[-1] else '')
 if __name__=='__main__':
-    a=sys.argv[1:];bought=a[a.index('--bought')+1] if '--bought' in a else None;code=a[a.index('--stock')+1] if '--stock' in a else '0050';assert code.isdigit();last=next((x for x in a if x[:2]=='20' and x!=bought),None);s=series(last);m=market(s);on,ok,dd,ma=m.iloc[-1];on,ok=(x if isinstance(x,str) else None for x in (on,ok));hot=(s.iloc[-1]/s.iloc[-1200:].mean()-1)*100
+    a=sys.argv[1:];plan=a[a.index('--plan')+1] if '--plan' in a else 'h2';bought=a[a.index('--bought')+1] if '--bought' in a else None;code=a[a.index('--stock')+1] if '--stock' in a else '0050';assert code.isdigit();last=next((x for x in a if x[:2]=='20' and x!=bought),None);s=series(last);m=market(s);on,ok,dd,ma=m.iloc[-1];on,ok=(x if isinstance(x,str) else None for x in (on,ok));hot=(s.iloc[-1]/s.iloc[-1200:].mean()-1)*100
     print(f'資料日 {s.index[-1]}　加權指數 {s.iloc[-1]:,.0f}　較 250 日最高收盤回落 {dd*100:.1f}%　60 日線 {ma:,.0f}')
     print('大盤狀態：'+('沒有大跌' if on is None else f'{on} 觸發大跌，'+(f'{ok} 已站上 60 日線' if ok else '尚未站上 60 日線')))
     print(f'過熱程度：比五年均價{"高" if hot>=0 else "低"} {abs(hot):.0f}%'+('，歷史上勝率明顯較低的區間，資金宜減半' if hot>=45 else ''))
     print('E1 新部位：'+('先等指數收盤站上 60 日線' if on and not ok else '月底收盤後可用一半資金在隔日開盤買 0050'))
-    if bought:q=pull(f"select trade_date::text d,open::float8 o,high::float8 h,low::float8 l,close::float8 c,adj_factor::float8 f from price_daily where stock_id='{code}' and close>0 and trade_date<='{s.index[-1]}' order by 1");print(f'\n{code} 現有部位\n'+position(q,bought,m))
+    done,now,mc,me,md=months_above(s);print(f'B80 新部位：大盤月線連續 {done} 個月收在 20 個月均線之上（至 {md}），本月至今 {mc:,.0f} 對均線 {me:,.0f}。'+('本月底若仍在均線上就滿 20 個月，不買新股票' if now>=20 else '未滿 20 個月，月底可依名單買進')+('。大盤大跌尚未回穩，建議先等指數站上 60 日線' if on and not ok else ''))
+    if bought:q=pull(f"select trade_date::text d,open::float8 o,high::float8 h,low::float8 l,close::float8 c,adj_factor::float8 f from price_daily where stock_id='{code}' and close>0 and trade_date<='{s.index[-1]}' order by 1");print(f'\n{code} 現有部位\n'+(position_b80 if plan=='b80' else position)(q,bought,m))
     print('\nH2 名單：先執行 goal_snapshot.py 與 goal_factors.py，再執行 goal_screen.py calm')
