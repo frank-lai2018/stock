@@ -1,6 +1,6 @@
 # I_Brooks 台股策略總表
 
-**更新日期** 2026-12-23　｜　**文件版本** v1.9　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
+**更新日期** 2026-12-23　｜　**文件版本** v1.10　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
 
 > **重要更正**　原主策略（B3＋強勢族群＋投信成本線）拿到沒看過的年份測試沒有通過。2006–2010 年勝率 **45.5%**、每筆 **+6.02%**，2011–2015 年 **37.8%**、**−0.75%**。先前公布的 67.73%、+11.96% 只在 2016 年以後成立，**建議停用**。[詳細結果](brooks_research/goal80/main_oos.md)
 
@@ -363,12 +363,15 @@ E1 與 H2 用同一套停利、加碼與期限，差別只在買 0050 還是買�
 
 **強勢特徵**　照書中清單各寫成 12 個是非題評分。突破時不是愈強愈好，跳空、爆量、衝太遠都是扣分。趨勢則是符合愈多愈好，最有用的是回檔很小與多數週收紅。H2 挑接近高點、波動小的股票，正好是書中最強的趨勢，先漲 20% 的機率為 74% 至 82%，高於任何單一型態。[完整報告](brooks_research/goal80/book_strength.md)
 
+**買點與第二個理由**　在平穩強勢股裡，等書中的回檔買點再買沒有明顯加分，勝率只差 −0.4 至 +2.8 個百分點。要求至少兩個理由，整體勝率由 86.1% 變 86.7%，未達標準，不採用。[完整報告](brooks_research/goal80/book_timing.md)
+
 ## 研究檔案
 
 |用途|資料來源|
 |---|---|
 |**書中 12 種型態，日週月線**|[完整報告](brooks_research/goal80/book_setups.md) · [全部結果](brooks_research/goal80/book_stage1.csv) · [照字面檢驗前高](brooks_research/goal80/book_claims.csv)|
 |**B80，書中八成做法**|[完整報告](brooks_research/goal80/book_b80.md) · [B80 逐筆](brooks_research/goal80/b80_trades.csv) · [寬停損版逐筆](brooks_research/goal80/b80_wide_trades.csv) · [停損寬度比較](brooks_research/goal80/b80_width.csv) · [全部 2,232 組](brooks_research/goal80/book_plan.csv)|
+|**買點與第二個理由**|[完整報告](brooks_research/goal80/book_timing.md) · [48 項結果](brooks_research/goal80/book_timing.csv)|
 |**書中強勢特徵評分**|[完整報告](brooks_research/goal80/book_strength.md) · [突破 12 項](brooks_research/goal80/book_strength_A.csv) · [趨勢 12 項](brooks_research/goal80/book_strength_B.csv)|
 |書籍概念與初版訊號|[三冊逐章索引](brooks_research/chapters.md) · [初版研究](brooks_research/README.md) · [法人與族群](brooks_research/factors/README.md)|
 |歷次出場與篩選|[A40、A80、B1–B8](brooks_research/b_exits/README.md) · [營收、大盤與成本線](brooks_research/growth/README.md)|
@@ -414,6 +417,7 @@ python goal_status.py --bought 2026-11-02 --stock 2412   # 該日開盤買進的
 
 |日期|版本|內容|
 |---|---|---|
+|2026-12-23|v1.10|測試平穩強勢股加上書中買點，以及至少兩個理由才買。等回檔再買沒有明顯加分，加條件只多 0.6 個百分點，都不採用。策略規則不變。|
 |2026-12-23|v1.9|新增 B80，把書中的分批買進與寬停損套用到平穩強勢股。有 30% 停損，2001–2024 年 2,740 筆勝率 86.1%、每筆 +12.6%，沒用過的 2023–2024 年為 86.1%、+13.4%。弱點是長空頭。另列停損 60% 的寬停損版。大盤轉弱不買、前提失效就賣都沒有幫助。E1、H2、C1 規則不變。|
 |2026-12-23|v1.8|檢驗書中兩張強勢特徵清單。突破愈安靜愈好，趨勢則是符合愈多愈好。確認 H2 的選股就是書中最強的趨勢型態，加上 20% 硬停損仍有 74% 至 82% 的機率先漲 20%。策略規則不變。|
 |2026-12-23|v1.7|回到原書，把作者認為機率較高的 12 種型態在日、週、月線逐一檢驗。通過的 3 種都是順著強勢買，先漲 20% 的機率約六成。書中所稱的八成多半來自目標近、不停損，不是型態本身。策略規則不變。|
