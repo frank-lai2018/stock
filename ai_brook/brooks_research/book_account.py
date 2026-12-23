@@ -99,10 +99,10 @@ if __name__=='__main__':
         from goal_steps import dips
         p=Panel('new');rank=ranking(p,'2010-12','2099');names=pd.read_csv(cache/'long_members.csv');names=dict(zip(names.stock_id.astype(str),names['name']));al=crash_levels(p)>0
         from book_stop import week_end
-        from book_far import MEASURE,market
-        w=pd.read_csv(cache/'index_1997.csv');far=market(w.trade_date.to_numpy(str),w.close)[MEASURE[2]]   # B80 在大盤連續 20 個月以上站在月均線之上時不買新股
+        from book_far import can_buy
+        w=pd.read_csv(cache/'index_1997.csv');buy=pd.Series(can_buy(w.trade_date.to_numpy(str),w.close),index=w.trade_date.to_numpy(str))   # B80 的大盤條件
         for f,nm,wk in (('b80_trades.csv','B80 停損30%，加2倍','week'),('b80_wide_trades.csv','寬停損60%，加1倍',False)):
-            R,K,S,g,L=SETS[nm];use={t:([] if wk and far.get(p.dates[t],0)>=20 else v) for t,v in rank.items()};_,T,O,_=simulate(p,use,min(rank),p.n-1,R,K,S,GOALS[g],L,weekly=wk);T=T.sort_values(['u','i']).reset_index(drop=True);code=p.codes.astype(str)
+            R,K,S,g,L=SETS[nm];use={t:([] if wk and not buy.get(p.dates[t],True) else v) for t,v in rank.items()};_,T,O,_=simulate(p,use,min(rank),p.n-1,R,K,S,GOALS[g],L,weekly=wk);T=T.sort_values(['u','i']).reset_index(drop=True);code=p.codes.astype(str)
             d=pd.DataFrame(dict(stock_id=code[T.i],name=[names.get(c,'') for c in code[T.i]],signal=p.dates[T.t],buy=p.dates[T.u],sell=p.dates[T.x],sessions=T.days,units=T.units,net_pct=(T.r*100).round(2),reason=T.why));w=pd.DataFrame(dict(stock_id=code[O.i],name=[names.get(c,'') for c in code[O.i]],signal=p.dates[O.t],buy=p.dates[O.u],sell='',sessions=p.n-O.u,units=O.units,net_pct=(O.r*100).round(2),reason='未平倉'));pd.concat([d,w]).to_csv(OUT/f,index=False,encoding='utf-8-sig')
             pick=T[~T.skip].sample(min(120,len(T)),random_state=4);ids=sorted(set(code[pick.i]));q=pull("select stock_id,trade_date::text d,open::float8 o,high::float8 h,low::float8 l,close::float8 c,adj_factor::float8 f from price_daily where stock_id in ("+','.join(f"'{c}'" for c in ids)+") and close>0 and open>0 and trade_date>='2011-01-01' order by 1,2");q['stock_id']=q.stock_id.astype(str);bad=0;worst=0
             for r in pick.itertuples():

@@ -10,6 +10,17 @@ def market(dates,close):
     s=pd.Series(np.asarray(close,float),index=dates);d=pd.DataFrame(index=s.index);d[MEASURE[0]]=(s/s.rolling(1200,min_periods=1000).mean()-1)*100;m=pd.Series(s.index).str[:7].to_numpy();last=np.r_[m[1:]!=m[:-1],False];c=s[last];e=c.ewm(span=20,adjust=False,min_periods=20).mean();run=[];k=0
     for a,b in zip(c,e):k=k+1 if a>b else 0;run.append(k if np.isfinite(b) else np.nan)
     d[MEASURE[1]]=((c/e-1)*100).reindex(s.index).ffill();d[MEASURE[2]]=pd.Series(run,index=c.index).reindex(s.index).ffill();d[MEASURE[3]]=(s/s.shift(245)-1)*100;d[MEASURE[4]]=(1-s/s.rolling(250,min_periods=120).max())*100;return d
+def since(dates,close,k=20):
+    """距離最近一次長走勢（連續 k 個月以上）結束幾個月。結束當月為 0，沒有則為 999。"""
+    s=pd.Series(np.asarray(close,float),index=dates);m=pd.Series(s.index).str[:7].to_numpy();c=s[np.r_[m[1:]!=m[:-1],False]];e=c.ewm(span=20,adjust=False,min_periods=20).mean();run=0;gap=999;o=[]
+    for a,b in zip(c,e):
+        if np.isfinite(b) and a>b:run+=1;gap=min(gap+1,999)
+        else:gap=0 if run>=k else min(gap+1,999);run=0
+        o.append(gap)
+    return pd.Series(o,index=c.index).reindex(s.index).ffill().fillna(999)
+def can_buy(dates,close,k=20,wait=10):
+    """B80 的大盤條件：不在連續 k 個月以上的長走勢中，而且距離上次長走勢結束至少 wait 個月。"""
+    d=np.asarray(dates,dtype=str);return ~(market(d,close)[MEASURE[2]].to_numpy()>=k)&(since(d,close,k).to_numpy()>=wait)
 if __name__=='__main__':
     table();t0=time.time()
     if sys.argv[1]=='run':

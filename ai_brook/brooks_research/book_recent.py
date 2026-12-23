@@ -18,8 +18,8 @@ def status(p,i,t,R,K,S,goal,L):
     return pd.DataFrame(out,columns=['狀態','r','days','units'])
 if __name__=='__main__':
     table();since=sys.argv[1] if len(sys.argv)>1 else '2025-01';p=Panel('new');rank=monthly_calm(p);T=[t for t in sorted(rank) if p.dates[t][:7]>=since];i=np.concatenate([rank[t][:10] for t in T]);t=np.repeat(T,[len(rank[k][:10]) for k in T]);print('資料到',p.dates[-1],'｜進場',p.dates[T[0]+1],'至',p.dates[T[-1]+1],'共',len(i),'筆');rows=[]
-    from book_far import MEASURE,market
-    w=pd.read_csv(cache/'index_1997.csv');far=market(w.trade_date.to_numpy(str),w.close)[MEASURE[2]];can=far.reindex(p.dates[t]).fillna(0).to_numpy()<20;print('B80 因大盤條件不買的月底',sorted({str(d) for d in p.dates[t[~can]]}));allI,allT=i,t
+    from book_far import can_buy
+    w=pd.read_csv(cache/'index_1997.csv');can=pd.Series(can_buy(w.trade_date.to_numpy(str),w.close),index=w.trade_date.to_numpy(str)).reindex(p.dates[t]).fillna(True).to_numpy(bool);print('B80 因大盤條件不買的月底',sorted({str(d) for d in p.dates[t[~can]]}));allI,allT=i,t
     for nm,k in (('B80',RULE),('寬停損',WIDE),('H2',H2)):
         i,t=(allI[can],allT[can]) if nm=='B80' else (allI,allT);x=status(p,i,t,**k);x['m']=p.dates[t];done=x[x.狀態!='未結束'];op=x[x.狀態=='未結束'];rows.append(dict(做法=nm,停利=int((x.狀態=='停利').sum()),停損=int((x.狀態=='停損').sum()),未結束=len(op),已結束勝率=(done.r>0).mean()*100,已結束平均=done.r.mean()*100,未結束平均=op.r.mean()*100,目前全部勝率=(x.r>0).mean()*100,目前全部平均=x.r.mean()*100,最差=x.r.min()*100));y=x.assign(q=pd.PeriodIndex(x.m,freq='Q').astype(str)).groupby('q').agg(筆數=('r','size'),停利=('狀態',lambda v:(v=='停利').sum()),停損=('狀態',lambda v:(v=='停損').sum()),目前勝率=('r',lambda v:(v>0).mean()*100),目前平均=('r',lambda v:v.mean()*100));print('\n'+nm);print(y.round(1).T.to_string())
         x.assign(stock_id=p.codes[i].astype(str),signal=p.dates[t]).drop(columns='m').to_csv(OUT/f"recent_{ {'B80':'b80','寬停損':'b80_wide','H2':'h2'}[nm]}.csv",index=False,encoding='utf-8-sig',float_format='%.4f')
