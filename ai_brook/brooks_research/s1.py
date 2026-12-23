@@ -7,6 +7,7 @@
     python s1.py 2026-12-31 --save            把月底名單存進 goal80/forward/，存過的月份不會再改
     python s1.py --track                      已存名單目前的結果
     python s1.py --hold                       一次檢查手上全部持股，讀取 positions.csv，欄位為 代號,買進日,策略,買價
+                                              策略填 S1、C1，或整籃一起賣的 S1籃、C1籃、C1籃30、C1籃S1
 正式名單以每月最後一個交易日收盤後為準，其他日期只是預覽。大盤大跌後會提示 C1 第一批與第二批的狀態。
 """
 import sys,warnings;warnings.filterwarnings('ignore')
@@ -16,6 +17,8 @@ from goal_snapshot import pull
 from goal_status import series,market,months_above
 KEEP=Path(__file__).resolve().parent/'goal80'/'forward';NET=lambda g:g*.999/1.001-1-.006
 GOAL=np.repeat([.30,.25,.20,.20,.15,.15,.15,.15],120);STOP=.60
+# 整籃一起賣的規則：(目標, 停損)。同一買進日、同一策略的股票視為一籃，以等額平均計算
+CRATE={'S1籃':(GOAL,STOP),'C1籃':(np.full(960,.50),0),'C1籃30':(np.full(720,.30),0),'C1籃S1':(GOAL,STOP)}
 def prices(days):
     """最近一段交易日的還原收盤、原始收盤、成交額與開高低，欄為日期、列為股票。"""
     d=pull(f"select p.stock_id,trade_date::text d,p.open::float8 o,p.high::float8 h,p.low::float8 l,p.close::float8 c,p.amount::float8 v,p.adj_factor::float8 f from price_daily p join stock s using(stock_id) where s.security_type='stock' and s.market in ('上市','上櫃') and p.stock_id ~ '^[0-9]{{4}}$' and trade_date between '{days[0]}' and '{days[-1]}'",dtype={'stock_id':str});a=d[['o','h','l','c','v','f']];d=d[(a>0).all(axis=1)&(d.h>=d[['o','c']].max(axis=1))&(d.l<=d[['o','c']].min(axis=1))];d['a']=d.c*d.f;P={k:d.pivot(index='stock_id',columns='d',values=k).reindex(columns=days) for k in ('a','c','v')};return P
@@ -54,16 +57,42 @@ def follow(code,signal,index,goal=GOAL,stop=STOP,until=None,entry=None):
         if h>=g*(1-1e-7):return '停利',d,NET(max(g,o) if n and goal[n]<goal[n-1] else g),n+1
         last=c;end=n+1<len(cal) and wk[n]!=wk[n+1] or n+1==len(cal) and pd.Timestamp(d).weekday()==4;due=bool(stop and end and c<=stop*(1+1e-7))
     return ('期滿',cal[len(goal)-1],NET(last),len(goal)) if len(cal)>=len(goal) else ('下個交易日開盤停損' if due else '持有中',cal[-1],NET(last),len(cal))
+def crate(codes,first,index,plan,entry=None):
+    """整籃從 first 開盤買進走到現在。收盤平均達標或週收盤平均跌破停損，下一個交易日開盤全部賣出。entry 為 {代號: 實際買價}。"""
+    goal,stop=CRATE[plan];cal=[d for d in index.index if d>=first];entry=entry or {};C,O,bad=[],[],[]
+    if not cal:return dict(狀態='等待買進')
+    names="','".join(codes);q=pull(f"select stock_id,trade_date::text d,open::float8 o,high::float8 h,low::float8 l,close::float8 c,adj_factor::float8 f from price_daily where stock_id in ('{names}') and close>0 and trade_date>='{index.index[index.index<cal[0]][-1]}' order by 2",dtype={'stock_id':str})
+    for s in codes:
+        v=q[q.stock_id==s].set_index('d')
+        if cal[0] not in v.index:bad.append(s);continue
+        x=v.loc[cal[0]];b=v[v.index<cal[0]]
+        if s not in entry and len(b) and x.h==x.l and x.o*x.f/(b.c.iloc[-1]*b.f.iloc[-1])-1>=.095:bad.append(s);continue   # 鎖漲停買不到
+        e=(entry.get(s) or x.o)*x.f;c=(v.c*v.f/e).reindex(cal).ffill();C.append(c);O.append((v.o*v.f/e).reindex(cal).fillna(c))
+    if not C:return dict(狀態='買進日沒有成交價，請確認日期')
+    B,P=(np.mean([z.to_numpy(float) for z in k],axis=0) for k in (C,O));wk=pd.to_datetime(pd.Series(cal)).dt.isocalendar();wk=(wk.year*100+wk.week).tolist();N=len(goal);out=dict(檔數=len(C),沒買到=bad,買進日=cal[0])
+    for n in range(min(len(cal),N)):
+        end=n+1<len(cal) and wk[n]!=wk[n+1] or n+1==len(cal) and pd.Timestamp(cal[n]).weekday()==4;why='停利' if B[n]>=(1+goal[n])*(1-1e-7) else '停損' if stop and end and B[n]<=stop*(1+1e-7) else '期滿' if n==N-1 else None
+        if why:
+            last=why=='期滿' or n+1>=len(cal);return {**out,'狀態':why if not last or why=='期滿' else '下個交易日開盤'+why,'日期':cal[n] if last else cal[n+1],'淨報酬':NET(B[n] if last else P[n+1]),'天數':n+1 if last else n+2,'平均':B[n],'賺錢':int(sum(z.iloc[n]>1.008 for z in C))}
+    n=len(cal)-1;return {**out,'狀態':'持有中','日期':cal[n],'淨報酬':NET(B[n]),'天數':n+1,'平均':B[n],'賺錢':int(sum(z.iloc[n]>1.008 for z in C)),'明天目標':goal[min(n+1,N-1)],'剩幾日':N-n-1}
 def hold(path,index):
     """檢查手上的部位：今天的停利價、停損價與該做的事。策略可填 S1 或 C1，空白視為 S1。買價空白時用買進日開盤價。"""
-    z=pd.read_csv(path,dtype=str,encoding='utf-8-sig').rename(columns=lambda c:c.strip());z=z[z.代號.notna()];n=pull("select stock_id,name from stock",dtype=str).drop_duplicates('stock_id').set_index('stock_id').name;rows=[]
+    z=pd.read_csv(path,dtype=str,encoding='utf-8-sig').rename(columns=lambda c:c.strip());z=z[z.代號.notna()];plan_=z.get('策略',pd.Series('',index=z.index)).fillna('').str.strip().str.replace('Ｃ','C').str.replace('Ｓ','S').str.upper();box=z[plan_.isin(CRATE)].assign(策略=plan_);z=z[~plan_.isin(CRATE)];odd=sorted(set(plan_)-set(CRATE)-{'','S1','C1'})
+    if odd:sys.exit(f'看不懂的策略：{odd}。可填 S1、C1、'+'、'.join(CRATE))
+    n=pull("select stock_id,name from stock",dtype=str).drop_duplicates('stock_id').set_index('stock_id').name;rows=[]
     for r in z.to_dict('records'):
         code,day,plan=r['代號'].strip(),str(pd.Timestamp(r['買進日']).date()),(str(r.get('策略') or 'S1').strip().upper() if str(r.get('策略'))!='nan' else 'S1');assert code.isalnum()
         goal,stop=(np.full(720,.30),0) if plan=='C1' else (GOAL,STOP);cal=[d for d in index.index if d>=day];q=pull(f"select trade_date::text d,open::float8 o,close::float8 c,adj_factor::float8 f from price_daily where stock_id='{code}' and close>0 and trade_date>='{day}' order by 1").set_index('d');o=dict(代號=code,名稱=n.get(code,''),策略=plan,買進日=day)
         if not cal or cal[0] not in q.index:rows.append({**o,'該做的事':'買進日沒有成交價，請確認日期'});continue
         prior=[d for d in index.index if d<cal[0]][-1];given=r.get('買價');given=None if given is None or str(given)=='nan' else float(given);f0,f1=q.f[cal[0]],q.f.iloc[-1];e=(given or q.o[cal[0]])*f0/f1;state,when,net,days=follow(code,prior,index,goal,stop,entry=given);k=len(cal);now=q.c.iloc[-1];step=next((x for x in range(min(k,len(goal)-1),len(goal)) if goal[x]<goal[x-1]),None) if plan!='C1' else None
         act={'停利':f'已於 {when} 碰到停利價，應已賣出','停損':f'已於 {when} 開盤停損，應已賣出','下個交易日開盤停損':'**下個交易日開盤賣出（停損）**','期滿':f'已於 {when} 到期，應已賣出'}.get(state,'續抱，掛停利單');nx=min(k,len(goal)-1);rows.append({**o,'第幾日':k,'買價':round(e,2),'現價':round(now,2),'漲跌%':round((now/e-1)*100,1),'明天停利價':round(e*(1+goal[nx]),2),'停損價':round(e*stop,2) if stop else None,'下次調降':f'再 {step-k+1} 日，降為 +{goal[step]*100:.0f}%' if step else '','該做的事':act})
-    print(f'資料到 {index.index[-1]}　買價已換算成目前股價（除權息後）。停損只看每週最後一個交易日的收盤');print(pd.DataFrame(rows).fillna('').to_string(index=False))
+    print(f'資料到 {index.index[-1]}　買價已換算成目前股價（除權息後）。停損只看每週最後一個交易日的收盤')
+    if rows:print(pd.DataFrame(rows).fillna('').to_string(index=False))
+    out=[]
+    for (plan,day),g in box.groupby(['策略','買進日'],sort=False):
+        codes=[c.strip() for c in g.代號];assert all(c.isalnum() for c in codes);own={c:float(v) for c,v in zip(codes,g.get('買價',pd.Series(index=g.index,dtype=str))) if str(v) not in ('nan','None','')};r=crate(codes,str(pd.Timestamp(day).date()),index,plan,own);act={'持有中':'續抱，整籃都不動','停利':f"整籃已於 {r.get('日期')} 開盤停利，應已全部賣出",'停損':f"整籃已於 {r.get('日期')} 開盤停損，應已全部賣出",'期滿':f"已於 {r.get('日期')} 到期，應已全部賣出",'下個交易日開盤停利':'**下個交易日開盤全部賣出（停利）**','下個交易日開盤停損':'**下個交易日開盤全部賣出（停損）**'}.get(r['狀態'],r['狀態']);stop=CRATE[plan][1]
+        out.append({'策略':plan,'買進日':r.get('買進日',day),'檔數':r.get('檔數',len(codes)),'第幾日':r.get('天數',''),'整籃平均%':round((r['平均']-1)*100,1) if '平均' in r else '','賺錢檔數':r.get('賺錢',''),'明天目標%':round(r['明天目標']*100) if '明天目標' in r else '','停損%':round((stop-1)*100) if stop else '','剩幾日':r.get('剩幾日',''),'該做的事':act+('。沒有成交價：'+'、'.join(r['沒買到']) if r.get('沒買到') else '')})
+    if out:print('\n整籃一起賣的部位。以等額平均計算，收盤達標才賣，個別股票不單獨停利停損');print(pd.DataFrame(out).to_string(index=False))
 def main(a):
     index=series(None);money=float(a[a.index('--money')+1]) if '--money' in a else None;day=next((x for x in a if len(x)==10 and x[4]=='-'),index.index[-1]);pd.set_option('display.unicode.east_asian_width',True);pd.set_option('display.width',200)
     if '--hold' in a:
@@ -73,12 +102,16 @@ def main(a):
     if '--track' in a:
         for f in sorted(KEEP.glob('*_signals.csv')):
             z=pd.read_csv(f,encoding='utf-8-sig',dtype={'stock_id':str});g,s=(GOAL,STOP) if f.name[:2]=='s1' else (np.full(720,.30),0);tag={'s1':'S1','c1':'C1 第一批','c1b':'C1 第二批'}[f.name.split('_')[0]];r=[follow(c,d,index,g,s) for c,d in zip(z.stock_id,z.signal)];z[['狀態','日期','淨報酬','天數']]=r;z['淨報酬']=(z.淨報酬.astype(float)*100).round(1);z.to_csv(KEEP/f.name.replace('signals','status'),index=False,encoding='utf-8-sig');print(f'\n{tag}　資料到 {index.index[-1]}');print(z.groupby(['signal','allowed']).apply(lambda v:pd.Series(dict(檔數=len(v),停利=(v.狀態=='停利').sum(),停損=(v.狀態=='停損').sum(),持有中=v.狀態.isin(['持有中','下個交易日開盤停損']).sum(),目前賺錢=(v.淨報酬>0).sum(),平均=v.淨報酬.mean())),include_groups=False).round(1).to_string())
+            for plan in {'s1':['S1籃'],'c1':[],'c1b':['C1籃','C1籃30','C1籃S1']}[f.name.split('_')[0]]:
+                for d,v in z.groupby('signal'):
+                    after=[x for x in index.index if x>d]
+                    if after:r=crate(v.stock_id.tolist(),after[0],index,plan);print(f"  整籃 {plan}　{d}：{r['狀態']}　{r.get('日期','')}　淨報酬 {r['淨報酬']*100:+.1f}%　第 {r['天數']} 日" if '淨報酬' in r else f"  整籃 {plan}　{d}：{r['狀態']}")
         return
     index=index[index.index<=day];day=index.index[-1];allow,why,on,ok,close,ema,ma=verdict(index,day);S,C,n=pick(day,index);print(f'資料日 {day}　加權指數 {close:,.0f}　20 個月均線 {ema:,.0f}　60 日線 {ma:,.0f}');end=months_end(day);print('S1 新部位：'+('可以買。' if allow else '不要買。')+why+('' if end else '（今天不是月底，以今天的收盤代替）'));print('大跌狀態：'+('沒有觸發' if on is None else f'{on} 觸發，'+(f'{ok} 站上 60 日線' if ok else '還沒站上 60 日線')));print(f'\nS1 名單，{n} 檔合格股票中的前 20 名。隔日開盤買，每檔資金 5%');t=S.copy();t['停損價約']=t.收盤*STOP;t['半年內停利約']=t.收盤*1.30
     if money:t['可買股數']=(money*.05/t.收盤).astype(int)
     print(t.drop(columns='淨值比').round(2).to_string(index=False));print('實際以買進價計算：停損 60%（只看每週最後交易日收盤），停利半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15%，最長 960 個交易日。')
     two,note=second_batch(index,day)
-    if note:print('C1 第二批：'+note+('。隔日開盤用最多三成淨值平分買上面的 S1 名單，或直接買 0050，漲 30% 賣，最長 720 個交易日' if two else ''))
+    if note:print('C1 第二批：'+note+('。隔日開盤用最多三成淨值平分買上面的 S1 名單 20 檔，當成一籃一起賣：整籃平均漲 50% 賣，最長 960 個交易日。想早點收回可改漲 30%（最長 720 日）或 S1 整套出場。也可以直接買 0050' if two else ''))
     if ok==day:print('\n**今天是 C1 第一批的訊號。** 這一批在其他市場常失敗，可做可不做，最多用三成淨值。隔日開盤平分買下列 20 檔，漲 30% 賣，最長 720 個交易日');print(C.round(2).to_string(index=False))
     if '--save' in a:
         KEEP.mkdir(exist_ok=True);later=series(None);later=later[later.index>day];done=len(later)>0 and later.index[0][:7]!=day[:7] or len(later)==0 and pd.Timestamp(day)+pd.offsets.BDay(1)>pd.Timestamp(day)+pd.offsets.MonthEnd(0)
