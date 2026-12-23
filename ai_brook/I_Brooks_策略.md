@@ -1,6 +1,6 @@
 # I_Brooks 台股策略總表
 
-**更新日期** 2026-12-24　｜　**文件版本** v1.27　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
+**更新日期** 2026-12-24　｜　**文件版本** v1.28　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
 
 > **重要更正**　原主策略（B3＋強勢族群＋投信成本線）拿到沒看過的年份測試沒有通過。2006–2010 年勝率 **45.5%**、每筆 **+6.02%**，2011–2015 年 **37.8%**、**−0.75%**。先前公布的 67.73%、+11.96% 只在 2016 年以後成立，**建議停用**。[詳細結果](brooks_research/goal80/main_oos.md)
 
@@ -106,7 +106,7 @@ S1、H2、B80 的選股相同，只差在買法、停損與停利。C1 只在大
 
 **現在先不要買**　大盤尚未站上 60 日線，而且月線已連續 19 個月在均線之上，12 月底若仍在約 36,200 點以上就滿 20 個月。2026 年依規則進場的 110 筆已停利 26 筆、停損 0 筆，其餘 84 筆平均 −1.7%。
 
-[完整報告](brooks_research/goal80/s1.md) · [逐筆交易](brooks_research/goal80/s1_trades.csv) · [12 月 22 日的名單預覽](brooks_research/goal80/h2_candidates_2026-12-22.csv)
+每月名單用 `python s1.py` 產生，見[在其他電腦使用](#在其他電腦使用)。[完整報告](brooks_research/goal80/s1.md) · [逐筆交易](brooks_research/goal80/s1_trades.csv)
 
 ## E1：0050 高勝率循環
 
@@ -525,26 +525,23 @@ S1、H2、B80 的選股相同，只差在買法、停損與停利。C1 只在大
 檔案位於專案的 `ai_brook/`，隨 git 同步。只看策略與回測結果時，拉下最新版本即可，不需要資料庫。
 
 - **閱讀順序**　先看本檔，再看[S1 報告](brooks_research/goal80/s1.md)、[C1 補強](brooks_research/goal80/book_c1.md)、[E1 報告](brooks_research/goal80/e1.md)與[原主策略未見樣本測試](brooks_research/goal80/main_oos.md)。gi_exits、gi_protect、growth、b_exits 的報告都只測過 2016 年以後，不要直接引用其中的績效。
-- **執行程式**　需要 numpy、pandas、psycopg2、python-dotenv、truststore，以及專案根目錄 `.env` 的 `DATABASE_URL`。`brooks_research/cache/` 不在 git 裡，第一次執行時自動建立，更新名單約需 0.4 GB，重跑全部研究約 1.6 GB。
-- **更新名單**　在 `ai_brook/brooks_research` 依序執行，約一分鐘。日期換成要查的日子，資料庫須已更新到該日。
+- **執行程式**　需要 numpy、pandas、psycopg2、python-dotenv、truststore，以及專案根目錄 `.env` 的 `DATABASE_URL`。`brooks_research/cache/` 不在 git 裡，查名單與部位用不到，重跑全部研究時才會建立，約 3 GB。
+- **S1 與 C1，一個指令**　在 `ai_brook/brooks_research` 執行，直接讀資料庫，幾秒完成。會列出大盤條件、大跌狀態、當月 20 檔名單與停損停利價。遇到 C1 的買進訊號日，會一併列出 C1 的 20 檔。
 
 ```powershell
-python goal_snapshot.py 2026-12-31
-python goal_factors.py
-python goal_screen.py calm      # S1、H2、B80 共用的名單與大盤狀態
-python goal_screen.py           # C1 狀態與名單
+python s1.py                              # 最近一個交易日，非月底只是預覽
+python s1.py 2026-12-31 --money 1000000   # 指定日期，依總資金列出可買股數
+python s1.py 2026-12-31 --save            # 月底收盤後存檔，做前瞻紀錄，存過的月份不會再改
+python s1.py --track                      # 已存名單目前的結果
 ```
 
-- **每日查詢**　不必更新名單，直接讀資料庫。會列出大盤狀態、過熱程度，以及持股的停利價與加碼價。
+- **查手上的部位**
 
 ```powershell
-python goal_status.py                                    # 今天的大盤狀態，E1 能不能買
-python goal_status.py --bought 2026-05-04                # 該日開盤買進的 0050
-python goal_status.py --bought 2026-11-02 --stock 2412 --plan s1    # 該日開盤買進的 S1 個股
-python goal_status.py --bought 2026-11-02 --stock 2412   # H2 原版
-python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80 --full   # 該日開盤買進的 B80 個股，一次買足
-python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80   # 分批買
-python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80 --goal 50   # 高報酬版
+python goal_status.py --bought 2026-11-02 --stock 2412 --plan s1    # S1 個股的停損價、停利價與下次調降的日子
+python goal_status.py --bought 2026-05-04                           # E1，該日開盤買進的 0050
+python goal_status.py --bought 2026-11-02 --stock 2412              # H2 原版
+python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80   # B80 分批買，加 --full 為一次買足，加 --goal 50 為高報酬版
 ```
 
 - **未提交的檔案**　早期研究的 10 個大型明細約 57 MB，列在 `brooks_research/.gitignore`。舊報告指向它們的連結在其他電腦無法開啟，依該報告的重跑指令即可產生。
@@ -555,6 +552,7 @@ python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80 --goal 50   # 
 
 |日期|版本|內容|
 |---|---|---|
+|2026-12-24|v1.28|新增 `s1.py`，一個指令列出大盤條件、當月 S1 名單、可買股數與停損停利價，C1 訊號日也會列出名單。可以把每月名單凍結存檔，做前瞻紀錄。與回測比對，14 個歷史月底的大盤條件全部相同，80 筆交易的賣出日與報酬全部相同。|
 |2026-12-24|v1.27|**確定搭配方式：一個帳戶，平時做 S1，大跌回穩時用 C1，其餘放現金。** 年化 14.0%（2001–2013）與 11.5%（2011–2026），都比只做 S1 高，最大回撤約 −20% 不變，2011 年起沒有虧損年度。閒錢放進大盤沒有比較好，不採用。取代舊的 E1／H2／C1 比例表。|
 |2026-12-24|v1.26|**新增 S1，整理成一個主要的個股策略**，H2 與 B80 改列為變化版。一次買足，停損 40%，停利由 30% 降到 15%。台股 90.5%、+16.9%，美股 96.3%、+18.9%，九段時期都在 88% 以上。比較 12 種出場，帳戶結果幾乎相同，關鍵在選股與大盤條件。每日查詢工具支援 S1。|
 |2026-12-24|v1.25|**H2 新增建議買法：一次買足，加上 B80 的大盤條件**。台股 94.2%、+16.1%，美股 97.8%、+15.9%，帳戶年化由 5.7% 提高到 9.4%（2011 年起），2001–2013 年由 7.3% 提高到 12.3%，最大回撤由 −34% 縮小到 −19%。E1 一次買足在長期大盤資料較差，不改。|
@@ -586,5 +584,5 @@ python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80 --goal 50   # 
 
 **待測**
 
-- **E1、H2 與 C1 追蹤**　用新資料記錄 E1 的買賣、H2 每月底名單與加碼。等大盤站上 60 日線後，記錄 C1 的 20 檔。
+- **S1 與 C1 前瞻紀錄**　從 2026-12-31 起，每月底收盤後執行 `python s1.py 日期 --save`，不能買的月份也存，用來檢查大盤條件。
 - **1993–1999 年**　正在下載交易所公布的 1992 年起股價，完成後用這段從沒看過的時期驗證 B80 與 H2。當時下市的公司沒有資料。
