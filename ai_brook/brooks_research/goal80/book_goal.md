@@ -1,8 +1,10 @@
 # B80 的停利：目標至少等於風險
 
-[逐期結果](b80_goal_eras.csv) · [84 組設定](b80_goal.csv) · [逐年結果](b80_goal_by_year.csv) · [隨機對照](b80_goal_random.csv) · [買大盤](b80_goal_index.csv) · [帳戶](b80_goal_account.csv) · [建議版逐筆](b80_mid_trades.csv) · [高報酬版逐筆](b80_high_trades.csv) · [事前規則](protocol.md)（亥之十三） · [B80 報告](book_b80.md)
+[逐期結果](b80_goal_eras.csv) · [84 組設定](b80_goal.csv) · [逐年結果](b80_goal_by_year.csv) · [隨機對照](b80_goal_random.csv) · [買大盤](b80_goal_index.csv) · [帳戶](b80_goal_account.csv) · [固定 +30% 逐筆](b80_mid_trades.csv) · [高報酬版逐筆，含下市公司](b80_high_trades.csv) · [事前規則](protocol.md)（亥之十三） · [B80 報告](book_b80.md)
 
 作者要求目標至少和風險一樣大（Trading Ranges 398、460、498 頁，Reversals 489 頁）。B80 沒有加碼的交易，停損在 −30%，停利卻只有 +20%。本階段測試把停利提高，能不能在勝率八成以上時每筆賺更多。
+
+> **2026-12-24 更新**　建議版已改為[停利隨時間遞減](book_fade.md)，勝率與每筆都更好。本報告的「建議版」是當時的固定 +30%，數字只含存活公司。高報酬版規則不變。
 
 **結論**
 - **建議版：沒有加碼時漲 30% 才賣，等於風險。** 台股 1,900 筆為 **88.4%、+19.8%**，美股 2,180 筆為 92.9%、+21.6%。十段時期勝率都在 84% 以上，每筆都在 +15% 以上。這是計算前就寫定的主要假設。
@@ -121,8 +123,7 @@
 ## 重跑
 
 ```powershell
-python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80             # 建議版
-python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80 --goal 50   # 高報酬版，20 為高勝率版
+python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80 --goal 50   # 高報酬版
 python book_goal.py run old       # 另有 run new、run us、test、show
 python book_goal.py control old   # 隨機對照，另有 new、us
 python book_goal.py account old 0 # 帳戶，另有 0 至 2 與 new，最後 accshow
