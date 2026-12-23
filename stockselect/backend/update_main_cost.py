@@ -43,11 +43,12 @@ def main():
         WHERE trade_date=%(d)s AND volume>0 AND security_type='stock' AND stock_id=ANY(%(ids)s)""",
         {'d': day, 'ids': ids})}
     todo = [sid for sid in dict.fromkeys(ids) if sid in valid and re.fullmatch(r'[0-9]{4,6}[A-Z]?', sid)
-            and (args.force or cache.get(sid, {}).get('date') != str(day))]
+            and (args.force or cache.get(sid, {}).get('date') != str(day) or cache[sid].get('missing'))]
     print(f'{day} 主力成本：符合更新範圍 {len(valid)} 檔，需抓取 {len(todo)} 檔', flush=True)
     if args.stocks and set(ids) - valid:
         print('無可用行情：', sorted(set(ids) - valid))
-    done = failures = 0
+    done = failures = waiting = 0
+    stopped = False
     for i, sid in enumerate(todo):
         if i:
             time.sleep(1.5)
@@ -55,15 +56,23 @@ def main():
             row = main_cost.update(sid, day, tracked=bool(args.stocks))
             done += 1
             failures = 0
+            waiting += bool(row.get('missing'))
             print(f"{sid} {row['days']} 日，{row.get('reason') or row['cost']}", flush=True)
         except (OSError, ValueError, ArithmeticError) as exc:
             failures += 1
             print(f'{sid} 未更新：{exc}', flush=True)
             if (isinstance(exc, HTTPError) and exc.code in (401, 403, 429)) or failures >= 5:
                 print('來源拒絕請求或連續失敗，停止本輪，保留既有資料')
+                stopped = True
                 break
+    lost = len(todo) - done
     print(f'主力成本更新 {done}/{len(todo)} 檔，當日既有 {len(valid)-len(todo)} 檔')
-    return int(done != len(todo) or bool(args.stocks and set(ids) - valid))
+    if waiting:
+        print(f'其中 {waiting} 檔缺前幾個交易日，當日數字已存，來源公布後下次自動補上')
+    if args.stocks:
+        return int(bool(lost or set(ids) - valid))
+    # 每個交易日約有零到兩檔因均價或收盤價核對不過而略過，不算工作失敗。提早停止或超過 5% 才是來源有問題。
+    return int(stopped or lost > len(valid) * .05)
 
 
 if __name__ == '__main__':

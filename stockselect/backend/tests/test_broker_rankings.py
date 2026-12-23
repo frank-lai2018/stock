@@ -56,6 +56,22 @@ class BrokerRankingsTest(TestCase):
             with self.subTest(before=before), self.assertRaises(ValueError):
                 rankings.parse(sample().replace(before, after), '6672', DAY, 100)
 
+    def test_net_lots_accepts_a_short_side_but_not_a_wrong_total(self):
+        self.assertEqual(rankings.net_lots(sample(), '6672', DAY, 100), 0)
+        # 7786 於 2026-12-23 只有 12 家買超，頁面會缺少「買方」。排行匯入仍拒絕，合計可用。
+        html = sample()
+        for rank in (13, 14, 15):
+            start = html.index('"買方":{"分點代號":"9%02da"' % rank)
+            html = html[:start] + html[html.index('"賣方"', start):]
+        short = html.replace('top15OB:120', 'top15OB:114')
+        self.assertEqual(rankings.net_lots(short, '6672', DAY, 100), -6)
+        with self.assertRaises(KeyError):
+            rankings.parse(short, '6672', DAY, 100)
+        for page, day, close in [(html, DAY, 100), (short, date(2026, 12, 17), 100), (short, DAY, 101),
+                                 (short.replace('"賣超":', '"賣超張數":'), DAY, 100), ('<html>', DAY, 100)]:
+            with self.subTest(day=day, close=close), self.assertRaises(ValueError):
+                rankings.net_lots(page, '6672', day, close)
+
     def test_reject_damaged_data(self):
         for before, after in [('902a', '901a'), ('top15OS:-120', 'top15OS:-121'),
                               ('"買超":"15"', '"買超":"14"'), ('"買超排名":"1"', '"買超排名":"3"'),

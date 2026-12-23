@@ -1,4 +1,8 @@
-"""每日 Top15 淨額的長倉 FIFO 試算。只保存市場資料，不寫策略快照。"""
+"""每日 Top15 淨額的長倉 FIFO 試算。只保存市場資料，不寫策略快照。
+
+歷史取自 CMoney 圖表，但它常晚一、兩個交易日才公布。之後的日期改用 nStock 前 15 大分點合計，
+兩邊定義相同（2026-12-18、12-21 核對 48 檔，張數全部一致）。nStock 只提供最新一日，所以每晚都要存。
+"""
 from collections import deque
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
@@ -97,11 +101,18 @@ def fifo(days):
     return points
 
 
+def short_reason(point):
+    """連續日數不足的原因。來源尚未公布的缺日，之後會自動補上，不必重新累積。"""
+    if point.get('missing'):
+        return f"來源尚缺 {'、'.join(point['missing'])}，補上後自動接續"
+    return f"連續資料 {point['days']}/{MIN_DAYS} 日"
+
+
 def summarize(points):
     last = points[-1]
     data = dict(last, start=points[-last['days']]['date'])
     if last['days'] < MIN_DAYS:
-        data.update(cost=None, reason=f"連續資料 {last['days']}/{MIN_DAYS} 日")
+        data.update(cost=None, reason=short_reason(last))
     elif not last['cost']:
         data['reason'] = '模擬部位已歸零'
     else:
@@ -170,26 +181,61 @@ def reconcile(series, bars, actions):
     return fifo(days)
 
 
+def saved_net(sid, start, end):
+    """broker_rankings 已存的同一份合計。可省去重複連線，也能補前幾日。"""
+    if not db.query("SELECT to_regclass('public.broker_flow_summary') AS t")[0]['t']:
+        return {}
+    return {str(r['trade_date']): r['net'] // 1000 for r in db.query("""
+        SELECT trade_date, top15_net_shares AS net FROM broker_flow_summary WHERE stock_id=%(id)s
+        AND source='nstock_top15' AND trade_date BETWEEN %(start)s AND %(end)s""",
+        {'id': sid, 'start': start, 'end': end})}
+
+
+def latest_net(sid, day, close):
+    import fetch_broker_rankings as rankings  # 專案根目錄，config 已加入匯入路徑
+    with urlopen(rankings.URL.format(sid), timeout=15) as resp:
+        return rankings.net_lots(resp.read(2_000_000).decode('utf8'), sid, day, close)
+
+
 def update(sid, day, path=PATH, *, tracked=False):
+    """前一交易日已有資料時只抓當日；否則先向 CMoney 補歷史。兩邊都沒有的日期記在 missing，下次再補。"""
     if not re.fullmatch(r'[0-9]{4,6}[A-Z]?', sid):
         raise ValueError('代號格式異常')
     day = str(day)
-    with urlopen(SOURCE.format(sid), timeout=15) as resp:
-        fresh = parse_chart(resp.read(3_000_000).decode('utf8'), sid)
-    if max(fresh) != day:
-        raise ValueError(f'來源最新日期為 {max(fresh)}，未對齊 {day}')
     past = read([sid], history=True, path=path).get(sid, [])
-    series = {p['date']: [p['close'], p['net']] for p in past if p['date'] < min(fresh)}
-    series.update(fresh)
+    series = {p['date']: [p['close'], p['net']] for p in past}
+    published = str(db.query('SELECT max(trade_date) AS d FROM market_index WHERE trade_date<%(day)s',
+                             {'day': day})[0]['d'])
+    if not past or past[-1]['date'] != published or past[-1].get('missing'):
+        with urlopen(SOURCE.format(sid), timeout=15) as resp:
+            fresh = parse_chart(resp.read(3_000_000).decode('utf8'), sid)
+        published = max(fresh)
+        series = {d: v for d, v in series.items() if not min(fresh) <= d <= published}
+        series.update((d, v) for d, v in fresh.items() if d <= day)
     params = {'id': sid, 'start': min(series), 'end': day}
     bars = db.query("""
         SELECT d.trade_date, p.close, p.high, p.low, p.amount, p.volume
         FROM (SELECT DISTINCT trade_date FROM market_index WHERE trade_date BETWEEN %(start)s AND %(end)s) d
         LEFT JOIN price_daily p ON p.stock_id=%(id)s AND p.trade_date=d.trade_date ORDER BY d.trade_date
     """, params)
+    if not bars or str(bars[-1]['trade_date']) != day or not bars[-1]['close']:
+        raise ValueError('最新行情不完整')
+    absent = {str(b['trade_date']): b for b in bars
+              if b['volume'] and b['close'] and str(b['trade_date']) > published and str(b['trade_date']) not in series}
+    saved = saved_net(sid, min(absent), day) if absent else {}
+    missing = []
+    for d, bar in absent.items():
+        if d not in saved and d != day:
+            missing.append(d)
+            continue
+        net = saved[d] if d in saved else latest_net(sid, bar['trade_date'], bar['close'])
+        series[d] = [float(bar['close']), net]
     actions = db.query("""SELECT action_date FROM corp_action WHERE stock_id=%(id)s
         AND action_date BETWEEN %(start)s AND %(end)s AND share_ratio IS DISTINCT FROM 1""", params)
-    return write(sid, reconcile(series, bars, {str(a['action_date']) for a in actions}), path, tracked=tracked)
+    points = reconcile(series, bars, {str(a['action_date']) for a in actions})
+    if missing:
+        points[-1]['missing'] = missing
+    return write(sid, points, path, tracked=tracked)
 
 
 def add_to_chart(sid, rows):
@@ -209,7 +255,7 @@ def add_to_chart(sid, rows):
         elif not raw or not row['close'] or abs(float(raw) - point['close']) > .005:
             reason = '收盤價不符，請更新主力資料'
         elif point['days'] < MIN_DAYS:
-            reason = f"連續資料 {point['days']}/{MIN_DAYS} 日"
+            reason = short_reason(point)
         elif not point['cost']:
             reason = '模擬部位已歸零'
         else:

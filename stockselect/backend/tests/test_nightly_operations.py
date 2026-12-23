@@ -1,5 +1,7 @@
+from contextlib import redirect_stdout
 from datetime import date,datetime
 import importlib.util
+import io
 from pathlib import Path
 import sys
 import unittest
@@ -35,6 +37,17 @@ class NightlyOperationsTest(unittest.TestCase):
         self.assertEqual(Path(command[1]).name,"research_lin_forward.py")
         self.assertEqual(command[2],"daily")
         self.assertEqual(command[command.index("--dsn")+1],"test-dsn")
+
+    def test_main_cost_runs_last_so_it_cannot_block_the_others(self):
+        ran=[]
+        jobs=[(name,"",True,{}) for name in ("main_cost","broker_rankings","lin_forward")]
+        with patch.object(nightly,"plan_jobs",return_value=jobs),patch.object(nightly,"load_state",return_value={}),\
+             patch.object(nightly,"recording"),patch.object(nightly,"run_cmd",side_effect=lambda cmd,cwd=None:ran.append(Path(cmd[1]).stem) or 0),\
+             patch("sys.argv",["nightly.py","--date","2026-12-23","--dsn","postgresql://test@localhost/test","--skip-refresh"]),redirect_stdout(io.StringIO()):
+            nightly.main()
+        self.assertEqual(ran,["fetch_broker_rankings","research_lin_forward","update_main_cost"])
+        planned=[job[0] for job in nightly.plan_jobs(date(2026,12,23),{},None)]
+        self.assertEqual(planned[-3:],list(nightly.POST_NOTIFY))
 
     def test_lin_forward_skips_after_failed_daily_update(self):
         self.assertTrue(nightly.lin_forward_ready([("daily",True),("theme",False)]))

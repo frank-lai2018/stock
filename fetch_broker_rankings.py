@@ -62,13 +62,30 @@ def label(value):
     return value
 
 
-def parse(html, sid, day, close):
-    """僅接受兩側各 15 筆且能核對本機行情與來源合計的當日排行。"""
+def _checked_page(html, sid, day, close):
     price, pairs, updated, totals = _page_data(html)
     if price['股票代號'] != sid or price['最近交易日期'] != str(day) or updated != day.strftime('%m/%d'):
         raise ValueError('股票、行情日或分點更新日不符')
     if number(price['當盤成交價'], r'\d+(?:\.\d+)?') != Decimal(str(close)) or not close:
         raise ValueError('與本機收盤價不符')
+    return price, pairs, totals
+
+
+def net_lots(html, sid, day, close):
+    """前 15 大買超減賣超的合計張數，供主力成本使用。成交冷清時單邊可能不足 15 家，仍須與頁面合計相符。"""
+    try:
+        _, pairs, totals = _checked_page(html, sid, day, close)
+        sides = [sum(int(number(p[side + '方'][side + '超'])) for p in pairs if p.get(side + '方')) for side in '買賣']
+        if not pairs or sides != [number(t) for t in totals]:
+            raise ValueError('與頁面前 15 名合計不符')
+    except (KeyError, TypeError, IndexError, AttributeError) as exc:
+        raise ValueError('網頁格式改變') from exc
+    return sum(sides)
+
+
+def parse(html, sid, day, close):
+    """僅接受兩側各 15 筆且能核對本機行情與來源合計的當日排行。"""
+    price, pairs, totals = _checked_page(html, sid, day, close)
     if len(pairs) != 15:
         raise ValueError('前 15 名筆數不全')
     rows, seen = [], set()

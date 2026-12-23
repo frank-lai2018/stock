@@ -128,7 +128,8 @@ JOBS = ["backfill", "daily", "broker_inbox", "market_activity", "main_cost", "br
         "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
         "renko", "wave_cost", "backtest", "walkforward", "lin_forward"]   # --only / --skip 可指定的工作名
-POST_NOTIFY = ("main_cost", "broker_rankings", "lin_forward")   # 決策與 LINE 通知之後才跑，不拖延日報
+# 決策與 LINE 通知之後才跑，不拖延日報。main_cost 逐檔連線約 15 分鐘，排最後才不會耽誤或連累前兩項
+POST_NOTIFY = ("broker_rankings", "lin_forward", "main_cost")
 BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
 
 HEAVY_DAY = {"capreduction": 6, "dividend": 6}   # 6=週日（季報已改走 opendata，不再是重工作）
@@ -324,9 +325,9 @@ def plan_jobs(d, state, only, skip=()):
 
     run = only == "walkforward" or (only is None and d.weekday() == 6 and state.get("walkforward") != wl)
     jobs.append(("walkforward", "週日滾動驗證（重工作；成功後本週略過）", run, {"label": wl}))
-    jobs.append(("main_cost", "決策與通知後更新候選、自選及追蹤股的主力成本", only in (None, "main_cost"), {}))
     jobs.append(("broker_rankings", "決策與通知後更新候選與自選股當日 Top15 分點（隔日沖／官股檢查）", only in (None, "broker_rankings"), {}))
     jobs.append(("lin_forward", "決策與通知後更新強哥雙策略快取、前瞻登錄與對帳（daily 失敗則略過）", only in (None, "lin_forward"), {}))
+    jobs.append(("main_cost", "決策與通知後更新候選、自選及追蹤股的主力成本（約 15 分鐘，排最後）", only in (None, "main_cost"), {}))
 
     if skip:            # --skip 最後統一蓋掉，語意單純：不管排程怎麼判，指定的就是不跑
         jobs = [(j, "--skip 指定略過" if j in skip else why, run and j not in skip, e)
@@ -628,15 +629,6 @@ def main():
             print("    → " + ("已刷新 ✓" if ok else f"刷新失敗（{err}）；若尚未建視圖請先跑 stockselect/sql/mv_stock_snapshot.sql"))
             capture_and_notify(args.dsn, d, results, notify=notify)
 
-        if any(job == "main_cost" for job, _ in to_run):
-            print("\n----- main_cost -----")
-            try:
-                rc = run_cmd(build_cmd("main_cost", d, args.dsn, {}), cwd=BACKTEST_DIR)
-            except Exception as exc:
-                print("主力成本更新失敗", type(exc).__name__)
-                rc = 1
-            results.append(("main_cost", rc == 0))
-
         if any(job == "broker_rankings" for job, _ in to_run):
             print("\n----- broker_rankings -----")
             try:
@@ -657,6 +649,15 @@ def main():
                     print("強哥雙策略更新失敗", type(exc).__name__)
                     rc = 1
                 results.append(("lin_forward", rc == 0))
+
+        if any(job == "main_cost" for job, _ in to_run):
+            print("\n----- main_cost -----")
+            try:
+                rc = run_cmd(build_cmd("main_cost", d, args.dsn, {}), cwd=BACKTEST_DIR)
+            except Exception as exc:
+                print("主力成本更新失敗", type(exc).__name__)
+                rc = 1
+            results.append(("main_cost", rc == 0))
 
         print("\n=== nightly 完成 ===")
         for job, ok in results:

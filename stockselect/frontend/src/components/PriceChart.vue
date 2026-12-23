@@ -742,7 +742,7 @@ onBeforeUnmount(() => {
       <b :style="{ color: COST_COLOR }">▬ 主力成本（估）{{ costInfo.cost?.toFixed(2) ?? '—' }}</b>
       <span>{{ costInfo.date }} · {{ costInfo.reason || `連續 ${costInfo.days} 日 · ${adj ? '還原價' : '原始價'}` }}</span>
       <el-tooltip placement="top" content="以每日買賣超前 15 大分點差額模擬。從零庫存開始，淨買超按全日成交均價入帳，賣超先扣最早部位。至少連續 20 個交易日才顯示。缺日或股數異動重新起算，無剩餘部位時斷線。">
-        <a :href="costInfo.source" target="_blank" rel="noopener">FIFO 試算 · CMoney 資料</a>
+        <a :href="costInfo.source" target="_blank" rel="noopener">FIFO 試算 · CMoney／nStock 資料</a>
       </el-tooltip>
       <el-button v-if="auth.isAdmin" link type="primary" size="small" :loading="updatingCost" @click="updateCost">更新並加入每晚追蹤</el-button>
       <span v-else-if="costInfo.reason && !costInfo.days">管理員可補抓並加入每晚追蹤</span>

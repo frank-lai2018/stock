@@ -6,9 +6,9 @@
 
 個股 K 線預設顯示主力成本。週、月線取最後交易日，還原圖按該日還原比例換算。決策中心以原始收盤價判斷接近（±5%）、站上、向上突破及高於 5 日前。後兩者需連續有估值。勾選條件不會改寫基準績效或 LINE 訊號。
 
-每日買賣超取自 [CMoney 公開圖表](https://www.cmoney.tw/forum/stock/6672?s=main-force)，參考 [前 15 大分點差額與 FIFO 定義](https://www.cmoney.com.tw/M_Table.aspx?CMenuID=M668)。初次通常取得 80 日，此後逐日延長。零庫存起算，淨買超以成交金額除成交股數入帳，淨賣超先扣最早部位，超額不放空。未計現金股利及稅費。缺日、買超日均價異常或股數變動重新累積，連續滿 20 日且有餘額才顯示。這是本機研究估計，無法辨識實際持股。資料存在 backend/.local/main_cost.sqlite3，未回填歷史績效。
+每日買賣超取自 [CMoney 公開圖表](https://www.cmoney.tw/forum/stock/6672?s=main-force)，參考 [前 15 大分點差額與 FIFO 定義](https://www.cmoney.com.tw/M_Table.aspx?CMenuID=M668)。CMoney 常晚一、兩個交易日才公布，這段期間改用 [nStock](https://www.nstock.tw/) 當晚就有的前 15 大分點合計，兩者定義相同。初次通常取得 80 日，此後逐日延長。零庫存起算，淨買超以成交金額除成交股數入帳，淨賣超先扣最早部位，超額不放空。未計現金股利及稅費。缺日、買超日均價異常或股數變動重新累積，連續滿 20 日且有餘額才顯示。這是本機研究估計，無法辨識實際持股。資料存在 backend/.local/main_cost.sqlite3，未回填歷史績效。
 
-週一至週五 21:20 的 nightly 在原通知之後逐檔更新當日決策候選、自選股與管理員手動追蹤的股票。網站版型改變或拒絕連線可能使更新失敗，舊資料不可通過當日條件。單獨重試可在 stockselect/backend 執行 `python update_main_cost.py`，指定股票並持續追蹤用 `python update_main_cost.py --stocks 6672 --force`。如需跳過可使用 nightly 的 `--skip main_cost`。
+週一至週五 21:20 的 nightly 在原通知之後逐檔更新當日決策候選、自選股與管理員手動追蹤的股票。中間交易日若兩邊都還沒有，會先存當日數字，等來源公布再自動接續。每天約有零到兩檔因均價或收盤價核對不過而略過，只列在紀錄。網站版型改變、拒絕連線或超過 5% 未更新才算失敗，舊資料不可通過當日條件。單獨重試可在 stockselect/backend 執行 `python update_main_cost.py`，指定股票並持續追蹤用 `python update_main_cost.py --stocks 6672 --force`。如需跳過可使用 nightly 的 `--skip main_cost`。
 
 ### 先收集個股分點排行（本機試抓）
 
