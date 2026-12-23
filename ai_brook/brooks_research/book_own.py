@@ -14,7 +14,7 @@ def counts(C,least=15):
     return run,gap
 def panel_of(nm):
     if nm in NEW7:p=Panel(f'y{NEW7.index(nm)}');p.allow=np.ones(p.n,bool);z=pd.read_pickle(cache/f'book_abroad2_{NEW7.index(nm)}.pkl');z=z[z.池=='S1，不看大盤'];ok=set(z.m[z.新.astype(bool)])
-    else:p,_,_=sample_(nm);z=pd.read_pickle(cache/f'book_now_{ALL.index(nm)}.pkl');ok=set(z.m[(z.run<20)&(z.gap>=10)&~((z.ago<10)&(z.prev>=15))])
+    else:p,_,_=sample_(nm);z=pd.read_pickle(cache/f'book_now_{ALL.index(nm)}.pkl');ok=set(z.m[(z.run<20)&(z.gap15>=10)])
     return p,ok
 if __name__=='__main__':
     table();t0=time.time();what=OWN[0]

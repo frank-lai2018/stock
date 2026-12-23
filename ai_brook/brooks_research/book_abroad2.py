@@ -81,7 +81,7 @@ if __name__=='__main__':
             o=np.flatnonzero(p.ok[:,x]&p.can[:,x+1]);c=rng.choice(o,min(30,len(o)),replace=False);I.append(c);Q+=[x]*len(c)
         a=np.concatenate(I);b=np.array(Q);w=p.entry(a,b,960);a,b=a[w],b[w];r,n,_,_,h=full(p,a,b,g,.40);y=pd.DataFrame(dict(池='隨機',r=r,days=n,how=h,low=np.nan,date=p.dates[b],code=p.codes[a].astype(str)));we=week_end(p.dates);rows=[]
         for x in sorted(set(t)):e=p.index[x];s=slice(x+1,x+961);q=p.index[s]/e;M=tuple(k[None].astype('float32') for k in (q,q,np.r_[1.,q[:-1]],q));r,n,_,_,h=play(M,p.allow[None,s],we[None,s],None,(g,g),0,None,S=.40);rows.append(dict(池='當地指數',r=r[0],days=n[0],how=h[0],low=q[:n[0]].min()-1,date=p.dates[x],code=''))
-        z=pd.concat([z,y,pd.DataFrame(rows)],ignore_index=True);z['市場']=mk;z['m']=z.date.str[:7];z=z.join(st,on='m');z['舊']=(z.run<20)&(z.gap>=10);z['新']=z.舊&~((z.ago<10)&(z.prev>=15));z.to_pickle(cache/f'book_abroad2_{NEW7.index(mk)}.pkl');print(mk,z.groupby('池').size().to_dict(),z.date.min(),z.date.max(),'可買月份',z[z.新].date.nunique(),'/',z.date.nunique(),round(time.time()-t0),'秒')
+        z=pd.concat([z,y,pd.DataFrame(rows)],ignore_index=True);z['市場']=mk;z['m']=z.date.str[:7];z=z.join(st,on='m');z['舊']=(z.run<20)&(z.gap>=10);z['新']=z.舊&(z.gap15>=10);z.to_pickle(cache/f'book_abroad2_{NEW7.index(mk)}.pkl');print(mk,z.groupby('池').size().to_dict(),z.date.min(),z.date.max(),'可買月份',z[z.新].date.nunique(),'/',z.date.nunique(),round(time.time()-t0),'秒')
     if what=='show':
         from book_lib import table,OUT
         table();z=pd.concat([pd.read_pickle(cache/f'book_abroad2_{k}.pkl') for k in range(7) if (cache/f'book_abroad2_{k}.pkl').exists()],ignore_index=True);z['w']=z.r>0;f=lambda x:f'{x.w.mean()*100:.1f}/{x.r.mean()*100:+.1f}' if len(x) else '—';z['e']=np.select([z.date<'2001',z.date<'2008',z.date<'2015'],['1991–2000','2001–2007','2008–2014'],'2015–2022');E=['1991–2000','2001–2007','2008–2014','2015–2022'];o=[]
@@ -96,7 +96,7 @@ if __name__=='__main__':
         t0=time.time();p=Panel(f'y{NEW7.index(mk)}');first=int(np.argmax(np.isfinite(p.index)));p.index=pd.Series(p.index).ffill().to_numpy();p.allow=np.ones(p.n,bool);st=months(p.dates[first:].astype(str),p.index[first:]);st.index=st.index.str[:7];C=calm_at(p,month_ends(p),60);use={}
         for t,v in C.items():
             if t<first+250:continue
-            x=st.loc[p.dates[t][:7]];ok=x.run<20 and x.gap>=10 and not (x.ago<10 and x.prev>=15);use[t]=v if ok else []
+            x=st.loc[p.dates[t][:7]];ok=x.run<20 and x.gap15>=10;use[t]=v if ok else []
         rows=[]
         for t in sorted(use)[:12:3]:nav,T,O,u,_=together(p,use,t,p.n-1);y=(pd.Timestamp(p.dates[-1])-pd.Timestamp(p.dates[t])).days/365.25;r,q=quality(nav,y);a,b=quality(p.index[t:]/p.index[t],y);rows.append(dict(市場=mk,起始=p.dates[t][:7],年化=r,最大回撤=q,指數年化=a,指數回撤=b,平均投入=u.mean()*100,已結束=len(T),勝率=(T.r>0).mean()*100,每筆=T.r.mean()*100))
         pd.DataFrame(rows).to_pickle(cache/f'book_abroad2_acc_{NEW7.index(mk)}.pkl');print(mk,round(time.time()-t0),'秒')

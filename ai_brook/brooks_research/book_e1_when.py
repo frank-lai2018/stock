@@ -22,7 +22,7 @@ def flags(s):
     return no
 def state(s):
     """每個月底能不能買，以及屬於哪一種狀態。"""
-    m=months(s.index,s.to_numpy());m=m[~m.index.duplicated()];late=pd.Series(np.select([m.run>=20,(m.ago<10)&(m.prev>=20),(m.ago<10)&(m.prev>=15)],['過頭','結束後，20 個月以上','結束後，15–19 個月'],'可以買'),index=m.index);late.iloc[:20]='可以買';return late
+    m=months(s.index,s.to_numpy());m=m[~m.index.duplicated()];late=pd.Series(np.select([m.run>=20,m.gap<10,m.gap15<10],['過頭','結束後，20 個月以上','結束後，15–19 個月'],'可以買'),index=m.index);late.iloc[:20]='可以買';return late
 if __name__=='__main__':
     table();S=series_();o=[];rows=[]
     if WHEN[0]=='run':

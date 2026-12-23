@@ -21,7 +21,7 @@ def trades_of(group):
     """已算好的 S1 交易，加上大盤特徵。只留現行大盤條件允許的月份。"""
     out=[]
     if group=='挑選':
-        for k,nm in enumerate(ALL):z=pd.read_pickle(cache/f'book_now_{k}.pkl');z['樣本']=nm;z['ok']=(z.run<20)&(z.gap>=10)&~((z.ago<10)&(z.prev>=15));out.append(z[['樣本','市場','date','m','r','ok','run']])
+        for k,nm in enumerate(ALL):z=pd.read_pickle(cache/f'book_now_{k}.pkl');z['樣本']=nm;z['ok']=(z.run<20)&(z.gap15>=10);out.append(z[['樣本','市場','date','m','r','ok','run']])
     else:
         for k,nm in enumerate(NEW7):z=pd.read_pickle(cache/f'book_abroad2_{k}.pkl');z=z[z.池=='S1，不看大盤'].assign(樣本=nm,ok=lambda v:v.新.astype(bool));out.append(z[['樣本','市場','date','m','r','ok','run']])
     z=pd.concat(out,ignore_index=True);z=pd.concat([x.join(signs(closes_of(nm)),on='m') for nm,x in z.groupby('市場',sort=False)]);z['w']=z.r>0
@@ -39,3 +39,21 @@ if __name__=='__main__':
             b=trades_of(g);b=b[b.ok&b.known];n=b.flat.astype(int)+b.cross.astype(int)+b.stuck.astype(int);b['狀態']=np.where(n>=2,'區間','趨勢');b['位置']=np.where(b.top,'上方三分之一','其他位置')
             for (s,p),x in b.groupby(['狀態','位置']):rows.append(dict(樣本=g,狀態=s,位置=p,月份=mon(x),S1=f(x)))
         t=pd.DataFrame(rows);t.to_csv(OUT/'range_map.csv',index=False,encoding='utf-8-sig');print(t.to_string(index=False))
+    if SIDE[0]=='near':
+        # 大盤條件的鄰近數字：連續 k 個月以上不買，least 個月以上的走勢結束後等 wait 個月。只用第二批七個市場
+        z=pd.concat([pd.read_pickle(cache/f'book_abroad2_{k}.pkl').query("池=='S1，不看大盤'").assign(樣本=nm) for k,nm in enumerate(NEW7)],ignore_index=True);z['w']=z.r>0;R={}
+        for nm in NEW7:s=closes_of(nm);R[nm]=months(s.index,s.to_numpy()).set_axis(pd.Index(s.groupby(s.index.str[:7]).last().index))
+        def gaps(d,least):
+            g=999;o=[];r0=0
+            for r in d.run:
+                g=0 if r==0 and r0>=least else min(g+1,999);o.append(g);r0=r
+            return pd.Series(o,index=d.index)
+        rows=[]
+        for k in (12,16,20,24,30):
+            for least in (15,k):
+                for wait in (0,5,10,15):
+                    if least>k:continue
+                    ok=np.zeros(len(z),bool)
+                    for nm in NEW7:d=R[nm];a=(d.run<k)&(gaps(d,least)>=wait);q=(z.樣本==nm).to_numpy();ok[q]=a.reindex(z.m[q]).fillna(False).to_numpy(bool)
+                    x=z[ok];rows.append(dict(長走勢=k,結束後要等的長度=least,等待=wait,勝率=x.w.mean()*100,每筆=x.r.mean()*100,保留月份=mon(x)/mon(z)*100))
+        t=pd.DataFrame(rows).drop_duplicates(['長走勢','結束後要等的長度','等待']);t.to_csv(OUT/'range_near.csv',index=False,encoding='utf-8-sig',float_format='%.2f');print('不看大盤',f(z),'月份',mon(z));t['格']=[f'{a:.1f}/{b:+.1f}/{c:.0f}%' for a,b,c in zip(t.勝率,t.每筆,t.保留月份)];print(t.pivot(index=['長走勢','結束後要等的長度'],columns='等待',values='格').to_string())

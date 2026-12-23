@@ -40,7 +40,7 @@ if __name__=='__main__':
         mk=FRESH[1];p,first,full,amt,least=load(mk);st=months(p.dates[first:].astype(str),p.index[first:]);st.index=st.index.str[:7];C=calm_at(p,month_ends(p),60);use={}
         for t,v in C.items():
             if t<first+250:continue
-            x=st.loc[p.dates[t][:7]];use[t]=v if x.run<20 and x.gap>=10 and not (x.ago<10 and x.prev>=15) else []
+            x=st.loc[p.dates[t][:7]];use[t]=v if x.run<20 and x.gap15>=10 else []
         extra={}
         for T,b,e in signals_of(p,first):
             if e is not None and e+1<p.n:

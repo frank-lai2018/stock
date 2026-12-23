@@ -38,7 +38,7 @@ if __name__=='__main__':
                 else:f=np.load(cache/f'book_x{ALL.index(nm)-4}.npz');d,v=f['dates'].astype(str),f['index'].astype(float)
             if nm=='台股old':w=pd.read_csv(cache/'index_1990.csv');d,v=np.r_[w.trade_date[w.trade_date<'1997-07-02'].to_numpy(str),d],np.r_[w.close[w.trade_date<'1997-07-02'].to_numpy(float),v]
             s=pd.Series(v,index=d);i=s.groupby(s.index.str[:7]).last();y=pd.DataFrame(dict(i20=i/i.shift(20)-1));y['iup']=(i>i.ewm(span=20,adjust=False,min_periods=20).mean());z=z.join(x,on='m').join(y,on='m',rsuffix='_');out.append(z)
-        z=pd.concat(out,ignore_index=True);z['w']=z.r>0;base=(z.run<20)&(z.gap>=10)&~((z.ago<10)&(z.prev>=15));eok=~(z.erun>=20)&~(z.egap<10)
+        z=pd.concat(out,ignore_index=True);z['w']=z.r>0;base=(z.run<20)&(z.gap15>=10);eok=~(z.erun>=20)&~(z.egap<10)
         K={'現行':base,'甲 廣度背離':base&~(z.iup.astype(bool)&(z.breadth<.5)),'乙 等權指數取代':eok,'丙 兩者都允許':base&eok,'丁 報酬背離':base&~((z.i20>0)&(z.med20<0))};f=lambda q:f'{q.w.mean()*100:.1f}/{q.r.mean()*100:+.1f}';rows=[];B=z[base].groupby('樣本').w.mean()*100;N=len(z[base].drop_duplicates(['樣本','date']))
         for nm,g in K.items():x=z[g];q=x.groupby('樣本').w.mean()*100;rows.append(dict(條件=nm,合計=f(x),筆數=len(x),保留月份=round(len(x.drop_duplicates(['樣本','date']))/N*100),**{s:f(x[x.樣本==s]) if (x.樣本==s).any() else '—' for s in ALL},不低於現行一點=int(((q-B)>=-1).sum()),_w=x.w.mean()*100,_t=q.get('台股90',np.nan)))
         t=pd.DataFrame(rows);t['通過']=(t._w>=t._w[0]+1)&(t._t>=t._t[0]+5)&(t.不低於現行一點>=7)&(t.保留月份>=60);t.to_csv(OUT/'breadth_pick.csv',index=False,encoding='utf-8-sig',float_format='%.2f');print(t.drop(columns=['_w','_t']).T.to_string());z.to_pickle(cache/'book_breadth_all.pkl')

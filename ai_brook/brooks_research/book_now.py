@@ -12,15 +12,16 @@ from book_far import since
 ALL=['台股old','台股new','台股90','美股','日本','英國','歐陸','香港','澳洲','加拿大'];ONE=lambda nm:'台股' if nm[:2]=='台股' else nm
 def months(dates,close,least=20):
     """每個月底的狀態：連續幾月在 EMA 之上、距離 20 個月以上長走勢結束幾月、上一段走勢的長度與結束後幾月、大跌是否觸發與是否站上 60 日線。"""
-    s=pd.Series(np.asarray(close,float),index=np.asarray(dates,dtype=str));mo=pd.Series(s.index).str[:7].to_numpy();last=np.r_[mo[1:]!=mo[:-1],True];c=s[last];e=c.ewm(span=20,adjust=False,min_periods=20).mean();run=0;gap=999;prev=0;ago=999;R=[]
+    s=pd.Series(np.asarray(close,float),index=np.asarray(dates,dtype=str));mo=pd.Series(s.index).str[:7].to_numpy();last=np.r_[mo[1:]!=mo[:-1],True];c=s[last];e=c.ewm(span=20,adjust=False,min_periods=20).mean();run=0;gap=g15=g10=999;prev=0;ago=999;R=[]
     for a,b in zip(c,e):
-        if np.isfinite(b) and a>b:run+=1;gap=min(gap+1,999);ago=min(ago+1,999)
+        if np.isfinite(b) and a>b:run+=1;gap=min(gap+1,999);ago=min(ago+1,999);g15=min(g15+1,999);g10=min(g10+1,999)
         else:
+            g15=0 if run>=15 else min(g15+1,999);g10=0 if run>=10 else min(g10+1,999)   # 中間夾短暫站回時，仍從長走勢結束起算
             if run:prev,ago=run,0
             else:ago=min(ago+1,999)
             gap=0 if run>=least else min(gap+1,999);run=0
-        R.append((run,gap,prev,ago))
-    d=pd.DataFrame(R,columns=['run','gap','prev','ago'],index=c.index);dd=(1-s/s.rolling(250,min_periods=120).max()).to_numpy();m=s.rolling(60).mean().to_numpy();v=s.to_numpy();on=ok=False;k0=-1;S=[]
+        R.append((run,gap,prev,ago,g15,g10))
+    d=pd.DataFrame(R,columns=['run','gap','prev','ago','gap15','gap10'],index=c.index);dd=(1-s/s.rolling(250,min_periods=120).max()).to_numpy();m=s.rolling(60).mean().to_numpy();v=s.to_numpy();on=ok=False;k0=-1;S=[]
     for k in range(len(v)):
         if not on and dd[k]>=.25:on,ok,k0=True,False,k
         elif on and dd[k]<=.05:on=False
@@ -46,7 +47,7 @@ if __name__=='__main__':
     z=pd.concat([pd.read_pickle(cache/f'book_now_{k}.pkl') for k in range(len(ALL))],ignore_index=True);z['w']=z.r>0;M=['台股','美股',*ALL[4:]];f=lambda x:f'{x.w.mean()*100:.1f}/{x.r.mean()*100:+.1f}' if len(x) else '—'
     ok=z[z.can&(z.run<20)&(z.gap>=10)].copy()
     if what=='near':
-        ok['組']=np.select([(ok.ago<10)&(ok.prev>=15),(ok.ago<10)&(ok.prev>=10)],['15–19 個月','10–14 個月'],'其他可以買的月份');y=z[(z.gap<10)&(z.run<20)&~z.can].copy();y['組']='20 個月以上';x=pd.concat([ok,y]);x['結束']=[str(pd.Period(u[:7],'M')-int(k)) if k<900 else '' for u,k in zip(x.date,x.ago)];C=['15–19 個月','10–14 個月','20 個月以上','其他可以買的月份'];rows=[]
+        ok['組']=np.select([ok.gap15<10,ok.gap10<10],['15–19 個月','10–14 個月'],'其他可以買的月份');y=z[(z.gap<10)&(z.run<20)&~z.can].copy();y['組']='20 個月以上';x=pd.concat([ok,y]);x['起算']=np.select([x.組=='15–19 個月',x.組=='10–14 個月',x.組=='20 個月以上'],[x.gap15,x.gap10,x.gap],999);x['結束']=[str(pd.Period(u[:7],'M')-int(k)) if k<900 else '' for u,k in zip(x.date,x.起算)];C=['15–19 個月','10–14 個月','20 個月以上','其他可以買的月份'];rows=[]
         for m in [*M,'合計']:
             y=x if m=='合計' else x[x.市場==m];o=dict(市場=m)
             for c in C:q=y[y.組==c];o[c]=f(q);o[c+' 月份']=len(q.drop_duplicates(['市場','date']))
@@ -81,7 +82,7 @@ if __name__=='__main__':
         t=pd.DataFrame(rows);t.to_csv(OUT/'now_index.csv',index=False,encoding='utf-8-sig',float_format='%.2f');print(t.drop(columns=['_s','_i','_sr','_ir']).to_string(index=False));print('十個樣本等權　S1',round(t._s.mean(),1),round(t._sr.mean(),1),'買指數',round(t._i.mean(),1),round(t._ir.mean(),1),'｜指數勝率較高的樣本',int((t._i>t._s).sum()),'每筆較高',int((t._ir>t._sr).sum()))
     if what=='rule':
         # 大盤條件加上「15 至 19 個月的走勢結束後也等 10 個月」前後
-        a=ok;b=ok[~((ok.ago<10)&(ok.prev>=15))];f2=lambda x:f'{len(x)} 筆 {x.w.mean()*100:.1f}/{x.r.mean()*100:+.1f}';rows=[]
+        a=ok;b=ok[ok.gap15>=10];f2=lambda x:f'{len(x)} 筆 {x.w.mean()*100:.1f}/{x.r.mean()*100:+.1f}';rows=[]
         for nm,q in [(k,(lambda x,k=k:x[x.樣本==k])) for k in ALL]+[('六個新市場',lambda x:x[x.市場.isin(ALL[4:])]),('台股 2001–2022',lambda x:x[x.樣本.isin(ALL[:2])]),('全部',lambda x:x)]:rows.append(dict(樣本=nm,現行=f2(q(a)),加上後=f2(q(b)),少掉月份=len(q(a).drop_duplicates(['市場','date']))-len(q(b).drop_duplicates(['市場','date']))))
         t=pd.DataFrame(rows);t.to_csv(OUT/'now_rule.csv',index=False,encoding='utf-8-sig');print(t.to_string(index=False))
     if what=='account':
