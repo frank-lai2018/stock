@@ -280,12 +280,26 @@ def explain(case):
     for step, a, b in (("sale", "none", "parked"), ("reuse", "parked", "now"), ("both", "none", "now"), ("fixed", "fixed_none", "fixed_now")):
         d = got[b][0].merge(got[a][0], on=["segment", "seed"], suffixes=("", "_before"))
         d = d.assign(change=d.cagr - d.cagr_before, mdd_change=d.mdd - d.mdd_before)
-        rows.append(d.groupby("segment")[["cagr_before", "cagr", "change", "mdd_before", "mdd", "mdd_change"]].median().reset_index().assign(rule=rule, step=step))
+        rows.append(d.groupby("segment")[["cagr_before", "cagr", "change", "mdd_before", "mdd", "mdd_change"]].median().reset_index().assign(rule=rule, step=step, candidates=len(free)))
     for y in range(year[m.t0], year[-1] + 1):
         on = np.flatnonzero((year == y) & (np.arange(len(year)) >= m.t0))
         a, b = (100 * (got[w][1][:, on[-1]] / got[w][1][:, on[0] - 1] - 1) for w in ("none", "now"))
         years.append(dict(rule=rule, year=y, none=np.median(a), now=np.median(b), change=np.median(b - a), better=100 * np.mean(b > a + EPS)))
     return pd.concat(rows), pd.DataFrame(years)
+
+
+def bought_after(day, key=FULL, within=60):
+    """What the accounts bought in the sessions after one spell began: with the current rule, and if just this spell had been ignored."""
+    m = load(key)
+    a, z = next(x for x in spells(m.sell["now"], m.t0) if str(m.days[x[0]].date()) == day)
+    skip = m.sell["now"].copy()
+    skip[a:z + 1] = False
+    out = []
+    for now in (m.sell["now"], skip):
+        s, legs = run(m, "now", m.sell | dict(now=now))
+        out.append(s.assign(taken=b43.measure(m, s, legs, ranks(s, FEW))[2].mean(axis=0)))
+    t = out[0].assign(spell=day, taken_ignored=out[1].taken, ret_ignored=out[1].ret)
+    return t[t.entry.between(a + 1, a + within)][["spell", "day", "stock", "name", "taken", "ret", "taken_ignored", "ret_ignored"]]
 
 
 def in_and_out(o, c, weak, t0):
@@ -369,6 +383,8 @@ def summarize():
         m = load(key)
         days += [dict(account=key, way=w, days=int(v[m.t0:].sum()), spells=len(spells(v, m.t0)), inside_current=bool((~v | m.sell["now"])[m.t0:].all())) for w, v in m.sell.items()]
         curve = pd.DataFrame({w: pd.read_pickle(CACHE / f"done_{key}_{w}.pkl")["curve"] for w in WAYS}, index=m.days).iloc[m.t0 - 1:]
+        price = b43.b40.b.r29.etf(m.days).adj_close[curve.index]
+        curve["etf"], curve["taiex"] = price / price.iloc[0], m.tw[m.t0 - 1:]
         save(curve.rename_axis("day").reset_index(), f"curve_{key}")
     save(pd.DataFrame(days), "calendars")
     return s
@@ -401,6 +417,7 @@ def main(stage, workers):
             save(pd.concat(split), "split")
             save(pd.concat(years).sort_values(["rule", "year"]), "years")
             save(pd.concat(pool.map(fund, LABEL)), "fund")
+            save(pd.concat(pool.map(bought_after, ("2020-10-30", "2025-11-21"))), "bought")      # the two spells whose sale helped the account most
     if stage in ("all", "summary"):
         s = summarize()
         print(s[(s.rule == "Q") & (s.setting == "main")][["segment", "way", "cagr", "mdd", "change_now", "mdd_change_now", "change_none", "mdd_change_none", "etf"]].round(2).to_string(index=False))

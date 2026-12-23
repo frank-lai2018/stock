@@ -274,12 +274,36 @@ class StressTest(unittest.TestCase):
             split, years = q.explain((q.FULL, "Q"))
         self.assertEqual(asked, [(0, 60, .2, .2), (4, 60, .2, .2)])
         x = split[split.segment == q.FULL].set_index("step")
+        self.assertTrue((x.candidates == 3).all())
         gone = 100 * (self.value(0, 5) + self.value(1, 9) - self.m.paths[0][-1] - self.m.paths[1][-1])
         for step, want in dict(sale=gone, reuse=13, both=gone + 13, fixed=-2 + 4).items():      # 30 days against 17, and 21 against 17
             self.assertAlmostEqual(x.change[step], want, msg=step)
         self.assertEqual(self.calls[0][0], self.calls[1][0])                                    # money that waits keeps its slot
         self.assertEqual(self.calls[2][0], [5, 9, 3])
         self.assertEqual(self.calls[4][0], [7, 7, 3])
+
+    def test_what_the_freed_money_bought(self):
+        self.m.t["day"], self.m.t["name"] = self.m.days[[0, 5, 1]], ["a", "b", "c"]
+        real, later = q.b43.measure, []
+
+        def measure(m, t, legs, u):
+            """The second call is the one in which the spell is ignored."""
+            later.append(1)
+            d, eq, filled = real(m, t, legs, u)
+            return d, eq, filled if len(later) % 2 else np.zeros_like(filled)
+        with patch.object(q.b43, "measure", measure):
+            got = q.bought_after(str(self.m.days[4].date()))
+            self.assertEqual((list(got.stock), list(got.taken), list(got.taken_ignored)), (["2"], [.5], [0.]))
+            self.assertAlmostEqual(got.ret.iloc[0], self.value(1, 9) - 1)
+            self.assertEqual(self.calls[1][0], [9, 9, 3])                                       # the later spell still sells
+            self.assertEqual(len(q.bought_after(str(self.m.days[4].date()), within=1)), 0)
+            self.assertEqual(len(q.bought_after(str(self.m.days[4].date()), within=2)), 1)
+            self.assertEqual(len(q.bought_after(str(self.m.days[8].date()))), 0)
+            self.m.t.loc[1, "entry"] = 9
+            self.m.paths[1] = self.m.paths[1][:4]
+            got = q.bought_after(str(self.m.days[8].date()))
+        self.assertAlmostEqual(got.ret.iloc[0], self.value(1, 10) - 1)
+        self.assertAlmostEqual(got.ret_ignored.iloc[0], self.m.paths[1][-1] - 1)
 
     def test_one_fund_in_and_out(self):
         o, c = np.array([10., 11, 12, 13, 14, 15, 16]), np.array([10.5, 11.5, 12.5, 13.5, 14.5, 15.5, 16.5])
