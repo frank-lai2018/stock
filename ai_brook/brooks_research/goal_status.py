@@ -30,14 +30,14 @@ def market(s):
         if on is not None and ok is None and v[k]>m[k]:ok=s.index[k]
         out.append((on,ok))
     return pd.DataFrame(dict(on=[a for a,_ in out],ok=[b for _,b in out],dd=dd,ma=m),index=s.index,dtype=object)
-def months_above(s):
+def months_above(s,least=15):
     """B80 的大盤條件。回傳 每月的連續月數、距離上次長走勢結束的月數、月收盤、20 個月 EMA。最後一筆是本月至今。
 
-    長走勢指月收盤連續 20 個月以上在 20 個月 EMA 之上。結束後要再等 10 個月才買新股票。"""
+    連續 20 個月以上就不買新股票。連續 least 個月以上的走勢結束後，也要再等 10 個月才買。"""
     k=pd.Series(s.index).str[:7].to_numpy();c=s[np.r_[k[1:]!=k[:-1],True]];e=c.ewm(span=20,adjust=False,min_periods=20).mean();run=[];gap=[];n=0;g=999
     for a,b in zip(c,e):
         if a>b:n+=1;g=min(g+1,999)
-        else:g=0 if n>=20 else min(g+1,999);n=0
+        else:g=0 if n>=least else min(g+1,999);n=0
         run.append(n);gap.append(g)
     return pd.DataFrame(dict(run=run,gap=gap,close=c.to_numpy(),ema=e.to_numpy()),index=c.index)
 STAIR=lambda *v:np.repeat(v,240)
@@ -74,6 +74,6 @@ if __name__=='__main__':
     print(f'過熱程度：比五年均價{"高" if hot>=0 else "低"} {abs(hot):.0f}%'+('，歷史上勝率明顯較低的區間，資金宜減半' if hot>=45 else ''))
     print('E1 新部位：'+('先等指數收盤站上 60 日線' if on and not ok else '月底收盤後可用一半資金在隔日開盤買 0050'))
     w=months_above(s);x=w.iloc[-1];why='連續滿 20 個月，不買新股票' if x.run>=20 else f'距離上次長走勢結束只有 {x.gap} 個月，未滿 10 個月，不買新股票' if x.gap<10 else '可以依名單買進'
-    print(f'S1、B80 新部位：大盤月收盤到上月底已連續 {w.run.iloc[-2]} 個月在 20 個月均線之上。本月至今 {x.close:,.0f}，均線 {x.ema:,.0f}。若本月底就是這個位置，{why}'+('。大盤大跌尚未回穩，建議先等指數站上 60 日線' if on and not ok else ''))
+    print(f'S1、B80 新部位：大盤月收盤到上月底已連續 {w.run.iloc[-2]} 個月在 20 個月均線之上。本月至今 {x.close:,.0f}，均線 {x.ema:,.0f}。若本月底就是這個位置，{why}')
     if bought:q=pull(f"select trade_date::text d,open::float8 o,high::float8 h,low::float8 l,close::float8 c,adj_factor::float8 f from price_daily where stock_id='{code}' and close>0 and trade_date<='{s.index[-1]}' order by 1");print(f'\n{code} 現有部位\n'+(position_b80(q,bought,m,'s1',True,.6) if plan=='s1' else position_b80(q,bought,m,goal,'--full' in a) if plan=='b80' else position(q,bought,m)))
     print('\nS1、B80、H2 名單：先執行 goal_snapshot.py 與 goal_factors.py，再執行 goal_screen.py calm')
