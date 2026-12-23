@@ -654,10 +654,12 @@ def movers(rule="Q", top=8):
 
 
 def repairs():
-    """What was put back: companies and company-months."""
-    d = read_cache("plan").groupby("why").agg(companies=("stock", "nunique"), months=("month", "count"))
+    """What was put back: companies and company-months. "listed" are the missing companies that are not delisted but new on the latest official list."""
+    plan, x = read_cache("plan"), fetch.archive()
+    d = plan.groupby("why").agg(companies=("stock", "nunique"), months=("month", "count"))
+    new = set(plan[plan.why == "absent"].stock) & set(x[x.month == x.month.max()].stock)
     n = sum(len(v) for v in reductions().values())
-    return pd.concat([d, pd.DataFrame(dict(companies=len(reductions()), months=n), index=["reductions"])]).rename_axis("kind").reset_index()
+    return pd.concat([d, pd.DataFrame(dict(companies=[len(new), len(reductions())], months=[0, n]), index=["listed", "reductions"])]).rename_axis("kind").reset_index()
 
 
 def missing_trades(rule="Q"):

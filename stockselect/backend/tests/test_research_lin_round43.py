@@ -542,21 +542,22 @@ class MarketTest(unittest.TestCase):
         day = self.days[:4]
         frame = lambda rows: pd.DataFrame(rows, columns=["stock", "day", "name", "ret", "taken"])
         old = frame([("1", day[0], "甲", .5, .2), ("2", day[1], "乙", .1, 1.), ("3", day[2], "丙", -.4, 1.)])
-        new = frame([("1", day[0], "甲", .5, 1.), ("2", day[1], "乙", .1, .9), ("4", day[3], "丁", 1., .3)])
+        new = frame([("1", day[0], "甲", .5, 1.), ("2", day[1], "乙", .1, .9), ("4", day[3], "丁", 1., .3), ("5", day[3], "戊", -.9, .5)])
         book = {s: dict(trades=dict(Q=old)) for s in q.STEPS[:4]} | {"revenue": dict(trades=dict(Q=new))}
         with patch.object(q, "LABEL", {"2017-26": "new"}), patch.object(q.pd, "read_pickle", side_effect=lambda p: book[Path(p).stem.split("_")[-1]]):
-            got = q.movers(top=3)
+            got = q.movers(top=4)
         got = got[got.step == "revenue"]
-        self.assertEqual(set(got.stock[:2]), {"1", "3"})                                    # 40 points each; the fourth trade adds 30
-        np.testing.assert_allclose(got.effect, [40, 40, 30])
+        self.assertEqual((got.stock.iloc[0], set(got.stock[1:3])), ("5", {"1", "3"}))        # losses count as much as gains
+        np.testing.assert_allclose(got.effect, [-45, 40, 40, 30])
         self.assertEqual(list(got.name[got.stock == "4"]), ["丁"])
 
     def test_counts_of_what_was_put_back(self):
-        plan = pd.DataFrame([("1", None, "absent"), ("2", "2020-01", "gap"), ("2", "2020-02", "gap"), ("3", "2019-01", "late")], columns=["stock", "month", "why"])
-        with patch.object(q, "read_cache", return_value=plan), patch.object(q, "reductions", return_value={"7": [("a", 2.), ("b", 3.)], "8": [("c", 2.)]}):
+        x = archive([("2020-01-01", "1", "甲", "半導體業", 1., 1.), ("2020-01-01", "2", "乙", "半導體業", 1., 1.), ("2020-02-01", "2", "乙", "半導體業", 1., 1.), ("2020-02-01", "9", "丙", "半導體業", 1., 1.)])
+        plan = pd.DataFrame([("1", None, "absent"), ("9", None, "absent"), ("2", "2020-01", "gap"), ("2", "2020-02", "gap"), ("3", "2019-01", "late")], columns=["stock", "month", "why"])
+        with patch.object(q, "read_cache", return_value=plan), patch.object(f, "archive", return_value=x), patch.object(q, "reductions", return_value={"7": [("a", 2.), ("b", 3.)], "8": [("c", 2.)]}):
             got = q.repairs().set_index("kind")
-        self.assertEqual(got.companies.to_dict(), dict(absent=1, gap=1, late=1, reductions=2))
-        self.assertEqual(got.months.to_dict(), dict(absent=0, gap=2, late=1, reductions=3))
+        self.assertEqual(got.companies.to_dict(), dict(absent=2, gap=1, late=1, listed=1, reductions=2))
+        self.assertEqual(got.months.to_dict(), dict(absent=0, gap=2, late=1, listed=0, reductions=3))
 
 
 class TradeTest(unittest.TestCase):
