@@ -14,8 +14,15 @@ CSS = """.rows{margin:20px 0;font-size:15px}.row{display:grid;grid-template-colu
 .mark{top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px #fff}.mark.b{border-radius:1px;transform:rotate(45deg) scale(.9)}.row small{top:5px;transform:translateX(-50%);white-space:nowrap;color:#526c6e;font-size:13px}
 .key{margin:0 0 6px;font-size:14px}.key span{margin-right:22px;white-space:nowrap}.key em{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border-radius:50%}.key .b{border-radius:1px;transform:rotate(45deg) scale(.9)}.key .r{border-radius:4px;width:26px;height:10px;background:#d5dfdc}
 @media(max-width:600px){.row{grid-template-columns:1fr 70px 70px}.row i{grid-area:2/1/3/4}}"""
-pp = lambda v,d=1: f"{v:+.{d}f}".replace("-","−")
-pct = lambda v,d=1: f"{v:.{d}f}%".replace("-","−")
+
+
+def pp(v, d=1):
+    """Signed number; whatever rounds to zero carries no sign."""
+    s = f"{v:+.{d}f}"
+    return (s[1:] if float(s)==0 else s).replace("-","−")
+
+
+pct = lambda v,d=1: pp(v,d).lstrip("+")+"%"
 span = lambda lo,hi: f"{pp(lo,2)} 至 {pp(hi,2)}"
 
 

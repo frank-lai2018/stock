@@ -5,6 +5,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 import research_lin_round40 as n
+from research_lin_round40_html import pct,pp
 
 
 def sample(days=90, stocks=6, seed=4):
@@ -157,6 +158,12 @@ class Book(unittest.TestCase):
         self.assertAlmostEqual(got.total[1],100*(.5*-.1+.5*.2))
         self.assertEqual(list(got.entries),[2,2])
         self.assertEqual(list(got.bought),[2.,6.])
+
+
+class Report(unittest.TestCase):
+    def test_a_rounded_zero_carries_no_sign(self):
+        self.assertEqual([pp(-.03),pp(.03),pp(-.06),pp(1.04),pp(-.004,2),pp(-.02,2)],["0.0","0.0","−0.1","+1.0","0.00","−0.02"])
+        self.assertEqual([pct(-.03),pct(-.3),pct(12.34)],["0.0%","−0.3%","12.3%"])
 
 
 if __name__=="__main__":
