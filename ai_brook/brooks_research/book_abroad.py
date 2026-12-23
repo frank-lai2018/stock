@@ -90,3 +90,24 @@ if __name__=='__main__':
         for (mk,q),x in z.groupby(['市場','池'],sort=False):l=x.r[x.r<=0];o.append(dict(市場=mk,池=q,筆數=len(x),月份=x.date.nunique(),勝率=(x.r>0).mean()*100,每筆=x.r.mean()*100,**{e:f(x[x.e==e].r) if (x.e==e).sum()>=30 or q=='當地指數' and (x.e==e).any() else '—' for e in E},虧損平均=l.mean()*100,最差=x.r.min()*100,天數=x.days.mean(),停損=(x.how==2).mean()*100))
         t=pd.DataFrame(o);t.to_csv(OUT/'abroad.csv',index=False,encoding='utf-8-sig',float_format='%.2f');print(t.round(1).to_string(index=False));w=t.pivot(index='市場',columns='池',values='勝率');v=t.pivot(index='市場',columns='池',values='每筆');print('(甲) 達標市場',int(((w['S1']>=80)&(v['S1']>=10)).sum()),'/',len(w),'(乙) 勝率高於隨機',int((w['S1']>w['隨機']).sum()),'(丙) 大盤條件有幫助',int((w['S1']>w['S1，不看大盤']).sum()))
         for q in ('S1','S1，不看大盤','隨機','當地指數'):x=z[z.池==q];print('六個市場合計',q,len(x),f(x.r),'各市場等權',f"{w[q].mean():.1f}/{v[q].mean():+.1f}")
+    if sys.argv[1]=='boot':
+        # 同一年進場的交易會一起漲跌，以進場年份為單位重抽 5,000 次，看 S1 減隨機、有無大盤條件的差距
+        z=pd.concat([pd.read_pickle(cache/f'book_abroad_{k}.pkl') for k in range(len(MARKET))],ignore_index=True);z['y']=z.date.str[:4];z['w']=z.r>0;g=z.groupby(['池','y'])[['w','r']].agg(['sum','size']);Y=sorted(z.y.unique());rng=np.random.default_rng(5);q=rng.integers(0,len(Y),(5000,len(Y)))
+        def rate(p,k):a=g.loc[p].reindex(Y).fillna(0);return a[(k,'sum')].to_numpy()[q].sum(1)/a[(k,'size')].to_numpy()[q].sum(1)*100
+        for a,b in (('S1','隨機'),('S1','S1，不看大盤')):
+            for k,nm in (('w','勝率'),('r','每筆')):d=rate(a,k)-rate(b,k);print(a,'減',b,nm,'中位數',round(np.median(d),1),'九成範圍',np.quantile(d,[.05,.95]).round(1),'大於 0 的機率',round((d>0).mean()*100,1))
+        for k,nm in (('w','勝率'),('r','每筆')):print('S1',nm,'九成範圍',np.quantile(rate('S1',k),[.05,.95]).round(1))
+        x=z[z.池=='S1'].groupby('y').r.agg(n='size',w=lambda v:(v>0).mean()*100);print('S1 逐年勝率',' '.join(f'{a[2:]}:{b:.0f}' for a,b in x.w.items()),'｜低於 75%',x[x.w<75].round(0).to_dict('index'))
+    if sys.argv[1]=='exits':
+        mk=sys.argv[2];sys.argv=['book_unify.py','_']
+        from book_unify import *
+        from book_us import crash
+        p=Panel(f'x{list(MARKET).index(mk)}');p.allow=~crash(p.index);p.buy=can_buy(p.dates,p.index);p.lo,p.hi,p.name='1990','2099',mk;i,t=trades(p,960);acc={}
+        for a in range(0,len(i),1500):
+            w=slice(a,a+1500);M=p.paths(i[w],t[w],960);W=windows(p,t[w],960)
+            for k,g in SPEED.items():
+                for s,S in STOPS.items():acc.setdefault((k,s),[]).append(play(M,*W,None,(g,g),0,None,S=S)[0])
+        pd.DataFrame([dict(市場=mk,時程=k,停損=s,n=len(i),w=(np.concatenate(v)>0).sum(),r=np.concatenate(v).sum(),worst=np.concatenate(v).min(),r9=(np.concatenate(v)>=.09).sum()) for (k,s),v in acc.items()]).to_pickle(cache/f'book_abroad_exit_{list(MARKET).index(mk)}.pkl')
+    if sys.argv[1]=='exitshow':
+        from book_lib import table,OUT
+        table();z=pd.concat([pd.read_pickle(cache/f'book_abroad_exit_{k}.pkl') for k in range(len(MARKET))]);z['勝率']=z.w/z.n*100;z['每筆']=z.r/z.n*100;g=z.groupby(['時程','停損'],sort=False).agg(n=('n','sum'),w=('w','sum'),r=('r','sum'),最差=('worst','min'),最低市場勝率=('勝率','min'),最低市場每筆=('每筆','min'));g['勝率']=g.w/g.n*100;g['每筆']=g.r/g.n*100;t=g[['勝率','每筆','最低市場勝率','最低市場每筆','最差']].reset_index();t['最差']*=100;t.to_csv(OUT/'abroad_exits.csv',index=False,encoding='utf-8-sig',float_format='%.2f');print(t.round(1).to_string(index=False))
