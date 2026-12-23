@@ -1,6 +1,6 @@
 # I_Brooks 台股策略總表
 
-**更新日期** 2026-12-24　｜　**文件版本** v1.26　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
+**更新日期** 2026-12-24　｜　**文件版本** v1.27　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
 
 > **重要更正**　原主策略（B3＋強勢族群＋投信成本線）拿到沒看過的年份測試沒有通過。2006–2010 年勝率 **45.5%**、每筆 **+6.02%**，2011–2015 年 **37.8%**、**−0.75%**。先前公布的 67.73%、+11.96% 只在 2016 年以後成立，**建議停用**。[詳細結果](brooks_research/goal80/main_oos.md)
 
@@ -16,7 +16,7 @@
 
 S1、H2、B80 的選股相同，只差在買法、停損與停利。C1 只在大盤大跌後使用。E1 只買 0050。
 
-**合理期待是勝率約九成，每筆一成五到兩成。** 選股在台股有明顯貢獻，同一天隨機挑股、規則相同只有 78.5%、+10.6%。買在泡沫頂點時會失敗。一直抱著 0050 的總報酬更高，2011 年起年化 15.0%、最大回撤 −34.0%，S1 的 20 檔帳戶為 9.7%、−20.5%，E1 為 11.2%、−25.2%。
+**合理期待是勝率約九成，每筆一成五到兩成。** 選股在台股有明顯貢獻，同一天隨機挑股、規則相同只有 78.5%、+10.6%。買在泡沫頂點時會失敗。一直抱著 0050 的總報酬更高，2011 年起年化 15.0%、最大回撤 −34.0%，S1 搭配 C1 的帳戶為 11.5%、−20.6%，E1 為 11.2%、−25.2%。
 
 ### 現在該怎麼做
 
@@ -27,15 +27,21 @@ S1、H2、B80 的選股相同，只差在買法、停損與停利。C1 只在大
 
 ### 策略怎麼搭配
 
-以下是 S1 之前算的，H2 為原版，之後會更新。三個策略的漲跌不完全同步，日報酬相關為 0.43 至 0.69，混合可以降低回撤，但大跌時仍會一起跌。以下為 2011 年起的粗估，各自使用固定比例的資金並每日再平衡。
+**建議用一個帳戶：平時做 S1，大盤大跌回穩時用 C1，其餘放現金。**
 
-|資金比例 E1／H2／C1|年化|最大回撤|
+1. S1 最多 20 檔，每檔 5%。
+2. C1 的訊號出現時，把當時的現金（最多淨值的六成）平分買 C1 的 20 檔。這時 S1 多半還不能買新股票，現金最多。
+3. C1 賣出後的錢再給 S1 用。閒錢不要放進 0050，2001–2013 年會讓年化由 13.0% 降到 8% 至 12%。
+
+|做法|2001–2013 年化／最大回撤|2011–2026 年化／最大回撤|
 |---|---:|---:|
-|100／0／0|11.2%|−25.2%|
-|60／0／40|9.6%|−15.7%|
-|50／50／0|8.8%|−15.4%|
-|40／30／30|8.5%|−11.8%|
-|一直抱著 0050|15.0%|−34.0%|
+|**S1＋C1**|**14.0%／−18.9%**|**11.5%／−20.6%**|
+|只做 S1|13.0%／−18.7%|9.7%／−20.5%|
+|只做 C1|4.7%／−13.4%|6.7%／−13.6%|
+|一半 S1＋C1，一半大盤|7.2%／−38.4%|13.5%／−24.1%|
+|一直持有大盤|4.7%／−58.3%|16.0%／−34.0%|
+
+大盤在 2001–2013 年為加權指數不含息，2011 年起為 0050 含息。**2011 年起 S1＋C1 沒有任何一個年度虧損，0050 有 4 個。** 大漲的年份則會落後很多。不想挑股就只做 [E1](#e10050-高勝率循環)，2011 年起年化 11.2%、最大回撤 −25.2%。[完整報告](brooks_research/goal80/s1_mix.md)
 
 [S1](#s1平穩強勢股月選) · [E1](#e10050-高勝率循環) · [H2](#h2低波動高勝率) · [B80](#b80書中八成做法) · [C1](#c1大跌長抱) · [原主策略](#原主策略b3強勢族群投信成本線建議停用) · [歷次策略](#歷次策略) · [研究檔案](#研究檔案) · [在其他電腦使用](#在其他電腦使用) · [更新紀錄](#更新紀錄)
 
@@ -261,7 +267,7 @@ S1、H2、B80 的選股相同，只差在買法、停損與停利。C1 只在大
 2. **確認**　觸發後，指數收盤首次站上 60 日均線。沒有確認就不買。
 3. **買進**　隔日開盤等額買 20 檔。條件為近 20 日均成交額 2,000 萬元以上、股價 10 元以上，依成交額大與股價淨值比低兩項百分位相加排序。開盤鎖漲停則順延，最多等 5 日。
 4. **賣出**　漲 30% 全數賣出，或選擇漲 50% 才賣。沒碰到就在第 720 個交易日收盤賣出。不設停損。
-5. **資金**　回測最多動用六成。與 E1、H2 共用同一筆錢。
+5. **資金**　和 S1 共用一個帳戶，訊號出現時用當時的現金，最多淨值的六成，見[策略怎麼搭配](#策略怎麼搭配)。
 
 ### 2000 年以來 8 次大跌
 
@@ -491,6 +497,7 @@ S1、H2、B80 的選股相同，只差在買法、停損與停利。C1 只在大
 |**書中 12 種型態，日週月線**|[完整報告](brooks_research/goal80/book_setups.md) · [全部結果](brooks_research/goal80/book_stage1.csv) · [照字面檢驗前高](brooks_research/goal80/book_claims.csv)|
 |**B80，書中八成做法**|[完整報告](brooks_research/goal80/book_b80.md) · [B80 逐筆](brooks_research/goal80/b80_trades.csv) · [寬停損版逐筆](brooks_research/goal80/b80_wide_trades.csv) · [停損寬度比較](brooks_research/goal80/b80_width.csv) · [全部 2,232 組](brooks_research/goal80/book_plan.csv)|
 |**S1，平穩強勢股月選**|[完整報告](brooks_research/goal80/s1.md) · [逐筆](brooks_research/goal80/s1_trades.csv) · [12 種出場](brooks_research/goal80/unify.csv) · [帳戶](brooks_research/goal80/unify_account.csv) · [完整檢查](brooks_research/goal80/unify_check.csv)|
+|**S1 與 C1 的搭配**|[完整報告](brooks_research/goal80/s1_mix.md) · [共用帳戶](brooks_research/goal80/s1_c1.csv) · [閒錢放哪裡](brooks_research/goal80/s1_idle.csv) · [與大盤混合](brooks_research/goal80/s1_mix.csv)|
 |**H2 與 E1 的閒置資金**|[完整報告](brooks_research/goal80/book_idle.md) · [H2 逐期](brooks_research/goal80/h2_full.csv) · [H2 帳戶](brooks_research/goal80/h2_full_account.csv)|
 |**B80 買法**|[一次買足或分批](brooks_research/goal80/book_press.md) · [一次買足逐筆](brooks_research/goal80/b80_full_trades.csv) · [9 種買法](brooks_research/goal80/b80_press.csv) · [帳戶](brooks_research/goal80/b80_press_account.csv)|
 |**B80 停利**|[建議版，停利遞減](brooks_research/goal80/book_fade.md) · [提高目標](brooks_research/goal80/book_goal.md) · [建議版逐筆](brooks_research/goal80/b80_fade_trades.csv) · [高報酬版逐筆](brooks_research/goal80/b80_high_trades.csv) · [含下市公司的逐期結果](brooks_research/goal80/b80_tw_full.csv) · [最近進場](brooks_research/goal80/b80_fade_recent.csv)|
@@ -506,7 +513,7 @@ S1、H2、B80 的選股相同，只差在買法、停損與停利。C1 只在大
 |原主策略|[完整報告](brooks_research/gi_exits/README.md) · [互動比較](brooks_research/gi_exits/compare.html) · [參數總表](brooks_research/gi_exits/summary.csv) · [鄰近設定與無固定停利](brooks_research/gi_exits/local.csv)|
 |移動停利、分批停利、獲利保本|[完整報告](brooks_research/gi_protect/README.md) · [互動比較](brooks_research/gi_protect/compare.html) · [160 組總表](brooks_research/gi_protect/summary.csv) · [逐筆交易](brooks_research/gi_protect/trades.csv) · [隨機挑股](brooks_research/gi_protect/paths.csv) · [持股上限](brooks_research/gi_protect/slots.csv)|
 |勝率 80%、每筆 50% 可行性與 C1|[完整報告](brooks_research/goal80/README.md) · [C1 逐筆交易](brooks_research/goal80/c1_trades.csv) · [8 次大跌、14 種出場](brooks_research/goal80/all_crashes_confirm.csv) · [留一事件驗證](brooks_research/goal80/leave_one_out_exits.csv) · [鄰近參數](brooks_research/goal80/c1_neighbours.csv)|
-|E1，0050 循環|[完整報告](brooks_research/goal80/e1.md) · [逐筆交易](brooks_research/goal80/e1_trades.csv) · [高報酬版逐筆](brooks_research/goal80/e1_high_trades.csv) · [與 H2、大盤比較](brooks_research/goal80/h2_vs_market.csv) · [大跌未確認時買進](brooks_research/goal80/e1_unconfirmed.csv) · [海外指數檢驗](brooks_research/goal80/e1_world.csv) · [過熱程度](brooks_research/goal80/e1_heat.csv) · [三個策略的資金比例](brooks_research/goal80/mix.csv)|
+|E1，0050 循環|[完整報告](brooks_research/goal80/e1.md) · [逐筆交易](brooks_research/goal80/e1_trades.csv) · [高報酬版逐筆](brooks_research/goal80/e1_high_trades.csv) · [與 H2、大盤比較](brooks_research/goal80/h2_vs_market.csv) · [大跌未確認時買進](brooks_research/goal80/e1_unconfirmed.csv) · [海外指數檢驗](brooks_research/goal80/e1_world.csv) · [過熱程度](brooks_research/goal80/e1_heat.csv) · [舊版的資金比例](brooks_research/goal80/mix.csv)|
 |高勝率策略 H2|[完整報告](brooks_research/goal80/h2.md) · [逐筆交易](brooks_research/goal80/h2_trades.csv) · [高報酬版逐筆交易](brooks_research/goal80/h2_high_trades.csv) · [逐年結果](brooks_research/goal80/h2_by_year.csv) · [停利時程](brooks_research/goal80/h2_steps.csv) · [加碼幅度](brooks_research/goal80/h2_add.csv) · [2000 年壓力測試](brooks_research/goal80/h2_2000.csv) · [何時開始](brooks_research/goal80/h2_when_to_begin.csv) · [每檔資金比例](brooks_research/goal80/h2_money.csv) · [C1 套用 H2 出場](brooks_research/goal80/c1_h2_trades.csv)|
 |高勝率策略 H1 與 C1|[完整報告](brooks_research/goal80/high_win.md) · [H1 逐筆交易](brooks_research/goal80/h1_trades.csv) · [C1 逐筆交易](brooks_research/goal80/c1_trades_30.csv) · [C1 不同賣出點](brooks_research/goal80/c1_targets.csv) · [主策略買點換出場](brooks_research/goal80/main_exits.csv)|
 |原主策略查核|[逐筆交易](brooks_research/gi_exits/trades.csv) · [逐年統計](brooks_research/gi_exits/yearly.csv) · [名額敏感度](brooks_research/gi_exits/capacity.csv) · [淨值曲線](brooks_research/gi_exits/curves.csv)|
@@ -548,6 +555,7 @@ python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80 --goal 50   # 
 
 |日期|版本|內容|
 |---|---|---|
+|2026-12-24|v1.27|**確定搭配方式：一個帳戶，平時做 S1，大跌回穩時用 C1，其餘放現金。** 年化 14.0%（2001–2013）與 11.5%（2011–2026），都比只做 S1 高，最大回撤約 −20% 不變，2011 年起沒有虧損年度。閒錢放進大盤沒有比較好，不採用。取代舊的 E1／H2／C1 比例表。|
 |2026-12-24|v1.26|**新增 S1，整理成一個主要的個股策略**，H2 與 B80 改列為變化版。一次買足，停損 40%，停利由 30% 降到 15%。台股 90.5%、+16.9%，美股 96.3%、+18.9%，九段時期都在 88% 以上。比較 12 種出場，帳戶結果幾乎相同，關鍵在選股與大盤條件。每日查詢工具支援 S1。|
 |2026-12-24|v1.25|**H2 新增建議買法：一次買足，加上 B80 的大盤條件**。台股 94.2%、+16.1%，美股 97.8%、+15.9%，帳戶年化由 5.7% 提高到 9.4%（2011 年起），2001–2013 年由 7.3% 提高到 12.3%，最大回撤由 −34% 縮小到 −19%。E1 一次買足在長期大盤資料較差，不改。|
 |2026-12-24|v1.24|**B80 新增一次買足版**。分批買平時有三分之二的錢閒著，以全部預算計算每筆只有 +7.1%。改成一次買足，台股 87.3%、+18.9%，美股 93.5%、+22.1%，九段時期都在 81% 以上，帳戶年化由 4.7% 提高到 10.2%，最大回撤由 −12.7% 變 −22.3%。它沒有通過事前的挑選標準，是看過結果後列入的。漲上去時補滿沒有比較好，不採用。|
