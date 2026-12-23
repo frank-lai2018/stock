@@ -1,6 +1,6 @@
 # I_Brooks 台股策略總表
 
-**更新日期** 2026-12-24　｜　**文件版本** v1.42　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
+**更新日期** 2026-12-24　｜　**文件版本** v1.43　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
 
 > **重要更正**　原主策略（B3＋強勢族群＋投信成本線）拿到沒看過的年份測試沒有通過。2006–2010 年勝率 **45.5%**、每筆 **+6.02%**，2011–2015 年 **37.8%**、**−0.75%**。先前公布的 67.73%、+11.96% 只在 2016 年以後成立，**建議停用**。[詳細結果](brooks_research/goal80/main_oos.md)
 
@@ -329,8 +329,20 @@ C1 對帳戶的幫助在台股約每年 1 至 2 個百分點，在其他市場�
 1. **觸發**　加權指數收盤較近 250 日最高收盤回落 25% 以上。回落縮小到 5% 以內後才重新啟用。
 2. **第二批，建議**　觸發後月收盤先跌破 20 個月 EMA，之後第一次月收盤站回。隔日開盤平分買 S1 名單前 20 檔，或直接買 0050。
 3. **第一批，可做可不做**　觸發後，指數收盤首次站上 60 日均線。隔日開盤等額買 20 檔。條件為近 20 日均成交額 2,000 萬元以上、股價 10 元以上，依成交額大與股價淨值比低兩項百分位相加排序。開盤鎖漲停則順延，最多等 5 日。
-4. **賣出**　漲 30% 全數賣出，或選擇漲 50% 才賣。沒碰到就在第 720 個交易日收盤賣出。不設停損。
+4. **賣出**　漲 30% 全數賣出，沒碰到就在第 720 個交易日收盤賣出，不設停損。第二批也可以依偏好改用下面兩種。
 5. **資金**　和 S1 共用一個帳戶，每批用當時的現金、最多淨值的三成，見[策略怎麼搭配](#策略怎麼搭配)。
+
+### 第二批的三種賣法
+
+59 次進場的平均。依事前的挑選規則仍以漲 30% 為準，另外兩種供不同偏好選擇。
+
+|賣法|勝率|每筆平均|平均抱幾天|單檔最差|
+|---|---:|---:|---:|---:|
+|**漲 30% 賣，現行**|82.0%|+18.3%|375|−91.9%|
+|**勝率優先：S1 整套出場**，有停損|**87.1%**|+14.9%|314|−56.1%|
+|**每筆優先：漲 50% 賣**，最長 960 日|80.4%|**+30.3%**|606|−87.9%|
+
+漲 30% 版加上每週 40% 停損，為 81.4%、+17.7%，單檔最差縮小到 −56.1%，代價很小。[八種比較](brooks_research/goal80/c1_second.md#怎麼賣)
 
 ### 第一批，2000 年以來 8 次大跌
 
@@ -575,7 +587,7 @@ C1 對帳戶的幫助在台股約每年 1 至 2 個百分點，在其他市場�
 |**B80 買法**|[一次買足或分批](brooks_research/goal80/book_press.md) · [一次買足逐筆](brooks_research/goal80/b80_full_trades.csv) · [9 種買法](brooks_research/goal80/b80_press.csv) · [帳戶](brooks_research/goal80/b80_press_account.csv)|
 |**B80 停利**|[建議版，停利遞減](brooks_research/goal80/book_fade.md) · [提高目標](brooks_research/goal80/book_goal.md) · [建議版逐筆](brooks_research/goal80/b80_fade_trades.csv) · [高報酬版逐筆](brooks_research/goal80/b80_high_trades.csv) · [含下市公司的逐期結果](brooks_research/goal80/b80_tw_full.csv) · [最近進場](brooks_research/goal80/b80_fade_recent.csv)|
 |**買點與第二個理由**|[完整報告](brooks_research/goal80/book_timing.md) · [48 項結果](brooks_research/goal80/book_timing.csv)|
-|**C1 第二批，月線站回均線**|[驗證報告](brooks_research/goal80/c1_second.md) · [59 次進場](brooks_research/goal80/c1_second_all.csv) · [新市場明細](brooks_research/goal80/c1_new.csv) · [帳戶](brooks_research/goal80/c1_new_account.csv)|
+|**C1 第二批，月線站回均線**|[驗證報告](brooks_research/goal80/c1_second.md) · [59 次進場](brooks_research/goal80/c1_second_all.csv) · [新市場明細](brooks_research/goal80/c1_new.csv) · [八種賣法](brooks_research/goal80/c1_exit_summary.csv) · [帳戶](brooks_research/goal80/c1_new_account.csv)|
 |**C1 在其他市場**|[驗證報告](brooks_research/goal80/c1_world.md) · [四種時機](brooks_research/goal80/c1_world.csv) · [選股比較](brooks_research/goal80/c1_picks.csv) · [帳戶](brooks_research/goal80/c1_half.csv)|
 |**C1 補強**|[下市公司、停利與加碼](brooks_research/goal80/book_c1.md) · [12 組比較](brooks_research/goal80/c1_fade.csv) · [含下市公司逐筆](brooks_research/goal80/c1_gone_trades.csv)|
 |**大跌後的進場時機**|[完整報告](brooks_research/goal80/book_second.md) · [9 個市場每一次大跌](brooks_research/goal80/second_events.csv) · [台股個股](brooks_research/goal80/second_stocks.csv)|
@@ -628,6 +640,7 @@ python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80   # B80 分批
 
 |日期|版本|內容|
 |---|---|---|
+|2026-12-24|v1.43|比較 C1 第二批的八種賣法。依事前規則仍是漲 30% 賣（82.0%、+18.3%）。新增兩個選項：勝率優先用 S1 整套出場為 87.1%、+14.9%，每筆優先漲 50% 才賣為 80.4%、+30.3%，平均抱 606 日。|
 |2026-12-24|v1.42|新增「每月照做」流程表。`s1.py` 新增 `--hold`，一次列出全部持股的停利價、停損價、下次調降的日子與該做的事。持股檔不會進 git。策略規則不變。|
 |2026-12-24|v1.41|檢驗書中的「20 根均線缺口」：大盤月線連續 20 個月以上沒碰均線，第一次碰到要不要買。66% 會先回到前高，符合書中說法，**但不是好買點**。買大盤漲 30% 賣為 80.0%、+14.8%，不如同指數平時的 81.7%、+16.7%，買 S1 名單為 76.6%、+13.8%。維持現行規則，等跌破再站回才買。|
 |2026-12-24|v1.40|檢驗台股與美股共用一個 S1 帳戶。台股不能買才買美股，年化由 13.0%、9.7% 變 13.4%、11.4%，最大回撤不變，**未達事前標準，只列為選項**。各放一半或兩邊一起買都比較差。|
