@@ -25,16 +25,16 @@ def signed(v):
     return f"{v:+.1f}".replace("-","−") if round(v,1) else "0.0"
 
 
-def growth(c):
-    """One unit of money in the median account, on a log scale, week by week."""
+def growth(c,lines=(("etf",ETF,"0050"),("none",WITHOUT,"沒有"),("now",WITH,"有規則"))):
+    """One unit of money in the median account, on a log scale, week by week. The lines are given from the lowest end to the highest."""
     lo,hi = np.log(.8),np.log(20)
     x = c.groupby(c.day.dt.to_period("W")).tail(1).reset_index(drop=True)
     px = 100*(x.day-c.day.iloc[0]).dt.days/(c.day.iloc[-1]-c.day.iloc[0]).days
     y = lambda v: 100*(hi-np.log(v))/(hi-lo)
-    assert np.exp(lo)<x[["now","none","etf"]].min().min() and x[["now","none","etf"]].max().max()<np.exp(hi)
+    keys = [k for k,_,_ in lines]
+    assert np.exp(lo)<x[keys].min().min() and x[keys].max().max()<np.exp(hi) and c[keys].iloc[-1].is_monotonic_increasing
     grid = "".join(f'<line x1="0" x2="100" y1="{y(v):.2f}" y2="{y(v):.2f}"/>' for v in (1,2,5,10,20))
-    out = [f'<figure class="growth" role="img" aria-label="一塊錢從 2017 年放到 2026 年：有這條規則變成 {c.now.iloc[-1]:.1f} 倍，沒有是 {c.none.iloc[-1]:.1f} 倍，0050 是 {c.etf.iloc[-1]:.1f} 倍"><svg viewBox="0 0 100 100" preserveAspectRatio="none">{grid}']
-    lines = (("etf",ETF,"0050"),("none",WITHOUT,"沒有"),("now",WITH,"有規則"))
+    out = [f'<figure class="growth" role="img" aria-label="一塊錢從 2017 年放到 2026 年：{"，".join(f"{name} {c[k].iloc[-1]:.1f} 倍" for k,_,name in lines[::-1])}"><svg viewBox="0 0 100 100" preserveAspectRatio="none">{grid}']
     out += [f'<path stroke="{colour}" d="M'+"L".join(f"{a:.2f},{y(b):.2f}" for a,b in zip(px,x[k]))+'"/>' for k,colour,_ in lines]
     out.append("</svg>"+"".join(f'<span class="y" style="top:{y(v):.1f}%">{v} 倍</span>' for v in (1,2,5,10,20)))
     first = [c.day[c.day.dt.year==t].iloc[0] for t in range(2017,2027,3)]
