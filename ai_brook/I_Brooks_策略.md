@@ -1,6 +1,6 @@
 # I_Brooks 台股策略總表
 
-**更新日期** 2026-12-24　｜　**文件版本** v1.43　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
+**更新日期** 2026-12-24　｜　**文件版本** v1.44　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
 
 > **重要更正**　原主策略（B3＋強勢族群＋投信成本線）拿到沒看過的年份測試沒有通過。2006–2010 年勝率 **45.5%**、每筆 **+6.02%**，2011–2015 年 **37.8%**、**−0.75%**。先前公布的 67.73%、+11.96% 只在 2016 年以後成立，**建議停用**。[詳細結果](brooks_research/goal80/main_oos.md)
 
@@ -130,7 +130,7 @@ C1 對帳戶的幫助在台股約每年 1 至 2 個百分點，在其他市場�
 
 第一批合計 87.4%、+13.5%，第二批 85.2%、+13.0%。2015–2022 年進場的第二批只有 78.0%、+8.4%。只有現存的成分股，絕對數字偏樂觀，和隨機的差距比較可信。[第一批報告](brooks_research/goal80/s1_abroad.md) · [第二批報告](brooks_research/goal80/s1_abroad2.md)
 
-**帳戶的長處是少跌，不是多賺**　台股三段、美股與 13 個海外市場共 17 個樣本，S1 帳戶的最大回撤**全部小於當地大盤**，為 −14% 至 −43%，大盤為 −32% 至 −73%，年化則互有高低。比較過同時持有 10、20、40 檔與每月買進上限，結果相差不多，維持 20 檔。想更安穩可以改成 40 檔、每月最多買 3 檔，回撤較小但賺得較慢。[帳戶設定](brooks_research/goal80/s1_slots.md)
+**帳戶的長處是少跌，不是多賺**　台股三段、美股與 13 個海外市場共 17 個樣本，S1 帳戶的最大回撤**全部小於當地大盤**，為 −14% 至 −43%，大盤為 −32% 至 −73%，年化則互有高低。比較過同時持有 10、20、40 檔與每月買進上限，結果相差不多，維持 20 檔。想更安穩可以改成 40 檔、每月最多買 3 檔，回撤較小但賺得較慢。同產業檔數不必設上限，設 3 或 4 檔在台股幾乎沒有差別。[帳戶設定](brooks_research/goal80/s1_slots.md)
 
 ### 怎麼調整
 
@@ -579,7 +579,7 @@ C1 對帳戶的幫助在台股約每年 1 至 2 個百分點，在其他市場�
 |**大盤第一次碰到月均線**|[完整報告](brooks_research/goal80/touch.md) · [15 個指數](brooks_research/goal80/touch_index.csv) · [個股](brooks_research/goal80/touch_stock.csv)|
 |**和目前大盤有關的檢查**|[完整報告](brooks_research/goal80/now_checks.md) · [差一點滿 20 個月](brooks_research/goal80/now_runs.csv) · [大跌時要不要等](brooks_research/goal80/now_events.csv) · [E1 與大盤條件](brooks_research/goal80/e1_when_groups.csv)|
 |**大盤轉壞時要不要賣 S1**|[完整報告](brooks_research/goal80/s1_hold.md) · [全部結果](brooks_research/goal80/s1_hold.csv) · [台股每一次](brooks_research/goal80/s1_hold_tw.csv)|
-|**S1 帳戶設定，和大盤比較**|[完整報告](brooks_research/goal80/s1_slots.md) · [12 組設定](brooks_research/goal80/s1_slots.csv) · [和當地大盤比較](brooks_research/goal80/s1_accounts_world.csv)|
+|**S1 帳戶設定，和大盤比較**|[完整報告](brooks_research/goal80/s1_slots.md) · [12 組設定](brooks_research/goal80/s1_slots.csv) · [和當地大盤比較](brooks_research/goal80/s1_accounts_world.csv) · [同產業上限](brooks_research/goal80/sector.csv)|
 |**S1 在六個新市場**|[驗證報告](brooks_research/goal80/s1_abroad.md) · [各市場](brooks_research/goal80/abroad.csv) · [12 種出場](brooks_research/goal80/abroad_exits.csv)|
 |**台股與美股共用帳戶**|[完整報告](brooks_research/goal80/two_markets.md) · [全部結果](brooks_research/goal80/two_markets.csv)|
 |**S1 與 C1 的搭配**|[完整報告](brooks_research/goal80/s1_mix.md) · [共用帳戶](brooks_research/goal80/s1_c1.csv) · [閒錢放哪裡](brooks_research/goal80/s1_idle.csv) · [與大盤混合](brooks_research/goal80/s1_mix.csv)|
@@ -640,6 +640,7 @@ python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80   # B80 分批
 
 |日期|版本|內容|
 |---|---|---|
+|2026-12-24|v1.44|檢驗 S1 帳戶同一產業最多 3、4、6 檔，**沒有達到標準，不設上限**。台股幾乎沒有差別，美股上限 3 檔時回撤小 3.9 個百分點。|
 |2026-12-24|v1.43|比較 C1 第二批的八種賣法。依事前規則仍是漲 30% 賣（82.0%、+18.3%）。新增兩個選項：勝率優先用 S1 整套出場為 87.1%、+14.9%，每筆優先漲 50% 才賣為 80.4%、+30.3%，平均抱 606 日。|
 |2026-12-24|v1.42|新增「每月照做」流程表。`s1.py` 新增 `--hold`，一次列出全部持股的停利價、停損價、下次調降的日子與該做的事。持股檔不會進 git。策略規則不變。|
 |2026-12-24|v1.41|檢驗書中的「20 根均線缺口」：大盤月線連續 20 個月以上沒碰均線，第一次碰到要不要買。66% 會先回到前高，符合書中說法，**但不是好買點**。買大盤漲 30% 賣為 80.0%、+14.8%，不如同指數平時的 81.7%、+16.7%，買 S1 名單為 76.6%、+13.8%。維持現行規則，等跌破再站回才買。|
