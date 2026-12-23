@@ -11,7 +11,7 @@ import numpy as np,pandas as pd,psycopg2
 from dotenv import dotenv_values
 
 root=Path(__file__).resolve().parent
-cache=root/'cache'
+cache=root/'cache';cache.mkdir(exist_ok=True)   # a fresh clone has no cache folder
 END=os.environ.get('GOAL_END','2026-12-22')   # worker processes inherit the variable
 FIELDS=['open','high','low','close','amount','adj_factor']
 

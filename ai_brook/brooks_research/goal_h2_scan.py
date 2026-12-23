@@ -60,11 +60,10 @@ if __name__=='__main__':
                     w=[k for k in a if k[0]==e_ or (e_=='11–23' and k[0]!='01–10')];r,d,u=(np.concatenate([k[j] for k in w]).astype(float) for j in (1,2,3));o.append(dict(停利=c,加碼=f'跌{v*100:.0f}%' if v else '不加碼',時期=e_,**stats(r,d,u)))
         q=pd.DataFrame(o);q.to_csv(OUT/'h2_add.csv',index=False,encoding='utf-8-sig',float_format='%.4f');print(q.round(1).to_string(index=False));b=q[(q.時期=='11–16')&(q.均值>=10)].sort_values('勝率',ascending=False);print('依規則挑選，2011–2016 勝率前四');print(b.head(4).round(2).to_string(index=False))
     if what=='now':
-        # Month ends after a 25% index fall and before the first close above the 60-day average, as in December 2026.
-        state=crash_state()
-        g=[(t.date.iloc[0],new_paths(t.i.to_numpy(),int(k))) for k,t in z[m0&(z.L>=H).to_numpy()].groupby('t')];y,E=early(z);g=[(y.cal[t],M) for t,_,M in E]+g;days=sorted(state);near=lambda d:state[days[np.searchsorted(days,d,side='right')-1]];o=[]
-        for d,M in g:
-            a,c=near(d)
-            for nm,(cv,x) in {'H1':('固定30',0.),'H2':('乙',.15),'高報酬版':('戊',.15)}.items():
-                r,k,u,_=play(*M,CURVES[cv],x);l=np.where(np.isfinite(M[1]),M[1],M[3]);low=np.nanmin(np.where(np.arange(l.shape[1])[None]<k[:,None],l,np.nan),axis=1);o.append(pd.DataFrame(dict(規則=nm,date=d,狀態='大跌未確認' if a and not c else '大跌已確認' if a else '其他',起點=a or '',r=r,k=k,u=u,low=low)))
-        q=pd.concat(o);f=lambda w:pd.Series(dict(月數=w.date.nunique(),n=len(w),勝率=(w.r>0).mean()*100,均值=w.r.mean()*100,最差=w.r.min()*100,天數=w.k.mean(),加碼比例=(w.u==2).mean()*100,曾跌逾30=(w.low<=.7).mean()*100));t=q.groupby(['規則','狀態'],sort=False).apply(f,include_groups=False);print(t.round(1).to_string());t.to_csv(OUT/'h2_crash_state.csv',encoding='utf-8-sig',float_format='%.4f');w=q[(q.狀態=='大跌未確認')&(q.規則!='H1')];print('\n大跌未確認的月底，依事件');print(w.groupby(['規則','起點'],sort=False).apply(f,include_groups=False).round(1).to_string());print(sorted(w.date.unique()));print('最近狀態',days[-1],state[days[-1]])
+        # The published rule by the state of the index at the month end of the purchase, 2001 to 2022.
+        from goal_data import dates
+        cal=[str(d) for d in dates];n=len(cal);y,ends,pick,path,_,_=old_setup();x=z[m0];S=[(y.cal[t],path(t,pick(t),LIMIT),y.cal[t+1:t+LIMIT+1]) for t in ends if t+LIMIT<y.n]+[(cal[int(t)],new_paths(g.i.to_numpy(),int(t),LIMIT),cal[int(t)+1:int(t)+LIMIT+1]) for t,g in x.groupby('t') if int(t)+LIMIT<n];st=crash_state();D=np.array(sorted(st));o=[]
+        for d,M,days in S:
+            a,c=st[D[np.searchsorted(D,d,side='right')-1]];l=np.where(np.isfinite(M[1]),M[1],M[3])
+            for nm in FINAL:r,k,u,_=h2(M,days,nm);low=np.nanmin(np.where(np.arange(l.shape[1])[None]<k[:,None],l,np.nan),axis=1);o.append(pd.DataFrame(dict(規則=nm,date=d,era='01–10' if d<'2010-12' else '11–22',狀態='大跌未確認' if a and not c else '大跌已確認' if a else '其他',起點=a or '',r=r,k=k,u=u,low=low)))
+        q=pd.concat(o);f=lambda w:pd.Series(dict(月數=w.date.nunique(),n=len(w),勝率=(w.r>0).mean()*100,均值=w.r.mean()*100,最差=w.r.min()*100,天數=w.k.mean(),加碼比例=(w.u==2).mean()*100,**{f'曾跌逾{v}':(w.low<=1-v/100).mean()*100 for v in (15,30,50)}));t=q.groupby(['規則','狀態'],sort=False).apply(f,include_groups=False);print(t.round(1).to_string());t.to_csv(OUT/'h2_crash_state.csv',encoding='utf-8-sig',float_format='%.4f');print(q[(q.狀態=='大跌未確認')&(q.規則=='H2')].groupby('起點').apply(f,include_groups=False).round(1).to_string());print(q[q.規則=='H2'].groupby('era').apply(f,include_groups=False).round(1).to_string());print('最近狀態',D[-1],st[D[-1]])

@@ -1,6 +1,6 @@
 """Is averaging down worth it? The added unit alone, waiting for a dip instead, every stock, each year, and C1.
 
-Usage: python goal_h2_checks.py second|dip|all|year|c1|c1_trades|c1_account|y2000
+Usage: python goal_h2_checks.py second|dip|all|year|c1|c1_trades|c1_account|y2000|offset 0|5|10|15|show
 """
 import sys
 from goal_steps import *
@@ -49,23 +49,28 @@ if __name__=='__main__':
             for nm in E3[:2]:r0=play(*M,CURVES[nm])[0];r1,_,u,_=play(*M,CURVES[nm],.15);rows.append(dict(停利=nm,時期=tag,n=len(i),原勝=(r0>0).sum(),加勝=(r1>0).sum(),原和=r0.sum(),加和=r1.sum(),加權和=(r1*u).sum(),份=u.sum(),加碼=(u==2).sum()))
         g=pd.DataFrame(rows).groupby(['停利','時期']).sum();print('全部合格股票，每三個月取一個月底');print(pd.DataFrame(dict(n=g.n,原勝率=g.原勝/g.n*100,加碼後勝率=g.加勝/g.n*100,原均值=g.原和/g.n*100,加碼後均值=g.加和/g.n*100,資金加權=g.加權和/g.份*100,加碼比例=g.加碼/g.n*100)).round(1).to_string())
     if what=='year':
-        # H1 against the chosen rule, entry year by entry year, then resampling whole years.
-        rows=[];x,_=picks_new();x=x[x.L>=H]
-        def work(M,day):
-            r0,d0,_,_=play(*M,CURVES['固定30']);one,d3,_,_=play(*M,CURVES['乙']);a,d1,u,_=play(*M,CURVES['乙'],.15);b,d2,v,_=play(*M,CURVES['戊'],.15);rows.append(pd.DataFrame(dict(date=day,原=r0,單乙=one,乙=a,戊=b,原天=d0,單乙天=d3,乙天=d1,戊天=d2,乙份=u,戊份=v)))
-        for t,g in x.groupby('t'):work(new_paths(g.i.to_numpy(),int(t)),g.date.iloc[0])
-        q1=pd.concat(rows);rows.clear();y,ends,pick,path,_,_=old_setup()
-        for t in ends:work(path(t,pick(t)),y.cal[t])
-        q0=pd.concat(rows);q1['src']='new';q0['src']='old';q=pd.concat([q0,q1],ignore_index=True);q['y']=np.where((q.src=='new')&(q.date<'2011'),'2011',q.date.str[:4]);q.to_pickle(cache/'h2_years.pkl')
-        g=q.groupby('y');T=pd.DataFrame({f'{k}勝率':g[k].agg(lambda v:(v>0).mean()*100) for k in ('原','乙','戊')}|{f'{k}均值':g[k].mean()*100 for k in ('原','乙','戊')});print(T.round(0).astype(int).T.to_string());T.to_csv(OUT/'h2_by_year.csv',encoding='utf-8-sig',float_format='%.4f')
-        up=lambda k:(int((T[k+'勝率']>T['原勝率']+.01).sum()),int((T[k+'勝率']<T['原勝率']-.01).sum()));print('進場年度',len(T),'乙＋加碼勝率較高/較低',up('乙'),'戊＋加碼',up('戊'))
-        rng=np.random.default_rng(7)
-        for src,z in (('2001–2010',q[q.src=='old']),('2011–2023',q[q.src=='new']),('全部',q)):
-            ys=sorted(z.y.unique());S={k:z[z.y==k] for k in ys};n_=np.array([len(S[k]) for k in ys]);agg={k:(np.array([(S[a][k]>0).sum() for a in ys]),np.array([S[a][k].sum() for a in ys])) for k in ('原','單乙','乙','戊')};pick=rng.integers(0,len(ys),(5000,len(ys)));N_=n_[pick].sum(1)
-            for k in ('單乙','乙','戊'):
-                dw=(agg[k][0][pick].sum(1)-agg['原'][0][pick].sum(1))/N_*100;dm=(agg[k][1][pick].sum(1)-agg['原'][1][pick].sum(1))/N_*100;w=agg[k][0][pick].sum(1)/N_*100;u=z[k+'份'] if k!='單乙' else 1
-                print(src,k,f"n={len(z)} 勝率 {(z[k]>0).mean()*100:.1f}%（年度重抽95% {np.percentile(w,2.5):.1f}～{np.percentile(w,97.5):.1f}） 均值 {z[k].mean()*100:+.1f}% 虧損平均 {z[k][z[k]<=0].mean()*100:.1f}% 天數 {z[k+'天'].mean():.0f} 資金加權 {((z[k]*u).sum()/(u.sum() if k!='單乙' else len(z)))*100:+.1f}% 加碼 {((u==2).mean()*100 if k!='單乙' else 0):.0f}% | 對原H1 勝率差 {(z[k]>0).mean()*100-(z['原']>0).mean()*100:+.1f}（{np.percentile(dw,2.5):+.1f}～{np.percentile(dw,97.5):+.1f}） 均值差 {(z[k].mean()-z['原'].mean())*100:+.1f}（{np.percentile(dm,2.5):+.1f}～{np.percentile(dm,97.5):+.1f}）")
-            print(src,'原',f"勝率 {(z['原']>0).mean()*100:.1f}% 均值 {z['原'].mean()*100:+.1f}% 虧損平均 {z['原'][z['原']<=0].mean()*100:.1f}% 天數 {z['原天'].mean():.0f}")
+        # The published rule against H1 and the first H2, entry year by entry year, on months with a full holding period.
+        NM=['原版 H1','H2 前一版','H2','高報酬版'];rows=[];n=len(dates);x,_=picks_new();cal=[str(d) for d in dates]
+        def work(M,days,tag,day):
+            S=tuple(v[:,:H] for v in M);R=[play(*S,CURVES['固定30']),play(*S,CURVES['乙'],.15),h2(M,days),h2(M,days,'高報酬版')];rows.append(pd.DataFrame({**dict(date=day,era=tag),**{f'{a}{k}':R[k][j] for k in range(4) for j,a in enumerate('rdu')}}))
+        y,ends,pick,path,_,_=old_setup()
+        for t in ends:
+            if t+LIMIT<y.n:work(path(t,pick(t),LIMIT),y.cal[t+1:t+LIMIT+1],'01–10',y.cal[t])
+        for t,g in x.groupby('t'):
+            t=int(t)
+            if t+LIMIT<n:work(new_paths(g.i.to_numpy(),t,LIMIT),cal[t+1:t+LIMIT+1],era(np.array([cal[t]]))[0],cal[t])
+        q=pd.concat(rows,ignore_index=True);q['y']=np.where((q.era!='01–10')&(q.date<'2011'),'2011',q.date.str[:4]);q.to_pickle(cache/'h2_years.pkl')
+        def line(v,k):r,d,u=(v[f'{a}{k}'].to_numpy(float) for a in 'rdu');return {**stats(r,d,u),'淨賺≥9%':(r>=.09).mean()*100,'期滿比例':(d>=(LIMIT if k>1 else H)).mean()*100}
+        o=[dict(做法=NM[k],時期=e,**line(q if e=='合計' else q[q.era==e],k)) for k in range(4) for e in ('01–10','11–16','17–19','20–23','合計')];t=pd.DataFrame(o);print(t.round(1).to_string(index=False));t.to_csv(OUT/'h2_by_era.csv',index=False,encoding='utf-8-sig',float_format='%.4f')
+        g=q.groupby('y');T=pd.DataFrame({f'{NM[k]}勝率':g[f'r{k}'].agg(lambda v:(v>0).mean()*100) for k in range(4)}|{f'{NM[k]}均值':g[f'r{k}'].mean()*100 for k in range(4)});T['筆數']=g.size();print(T.round(0).astype(int).T.to_string());T.to_csv(OUT/'h2_by_year.csv',encoding='utf-8-sig',float_format='%.4f')
+        for k in (2,3):w=T[f'{NM[k]}勝率']-T['原版 H1勝率'];print(NM[k],'勝率較高／相同／較低的年度',int((w>.01).sum()),int((w.abs()<=.01).sum()),int((w<-.01).sum()))
+        rng=np.random.default_rng(7);Y=sorted(q.y.unique());S={v:q[q.y==v] for v in Y};c=np.array([len(S[v]) for v in Y]);p=rng.integers(0,len(Y),(5000,len(Y)));den=c[p].sum(1);A={k:((np.array([(S[v][f'r{k}']>0).sum() for v in Y])[p].sum(1)/den*100),(np.array([S[v][f'r{k}'].sum() for v in Y])[p].sum(1)/den*100)) for k in range(4)};ci=lambda v:f'{np.percentile(v,2.5):+.1f}～{np.percentile(v,97.5):+.1f}'
+        for k in (2,3):print(NM[k],'勝率95%',ci(A[k][0]),'｜對原版 H1 勝率差',ci(A[k][0]-A[0][0]),'均值差',ci(A[k][1]-A[0][1]),'｜對前一版 勝率差',ci(A[k][0]-A[1][0]),'均值差',ci(A[k][1]-A[1][1]))
+        for k in (2,3):v=q[q[f'u{k}']==2][f'r{k}'];w=q[q[f'u{k}']==1][f'r{k}'];print(NM[k],f'加碼 {len(v)} 筆 {(v>0).mean()*100:.1f}% {v.mean()*100:+.1f}%｜未加碼 {len(w)} 筆 {(w>0).mean()*100:.1f}% {w.mean()*100:+.1f}%')
+        # Paper loss on the way, against the first cost.
+        o=[]
+        for r in ('01–10','11–23'):v=q[(q.era=='01–10')==(r=='01–10')];o.append(dict(時期=r,筆數=len(v)))
+        print(pd.DataFrame(o).to_string(index=False))
     if what=='c1':
         import goal_final as gf
         gf.g8.ex=gf.pull("select stock_id::int stock_id,action_date::text action_date,prev_close/ref_price f from corp_action where kind='div' and action_date between '2008-07-01' and '2010-01-04' and stock_id ~ '^[1-9][0-9]{3}$' and prev_close>0 and ref_price>0")
@@ -99,29 +104,25 @@ if __name__=='__main__':
         q.to_csv(OUT/'c1_h2_trades.csv',index=False,encoding='utf-8-sig',float_format='%.4f');print('C1 SQL 逐筆重算',m,'筆，不符',bad,'，順延進場',gone);g=q.groupby(['rule','signal']).net_pct.agg(勝率=lambda v:(v>0).mean()*100,均值='mean',最差='min');print(g.unstack(0).round(1).to_string());print(q.groupby('rule').agg(n=('net_pct','size'),勝率=('net_pct',lambda v:(v>0).mean()*100),均值=('net_pct','mean'),天數=('sessions','mean'),加碼=('units',lambda v:(v==2).mean()*100)).round(1).to_string());print(q.groupby(['rule','status']).size().to_string())
     if what=='y2000':
         # The dot-com bust. Prices start on 2000-01-04, so the high uses 100 to 250 sessions instead of a full year.
-        y,ends,pick,path,A,C=old_setup();v=np.isfinite(A['close']);r=np.full_like(C,np.nan);r[:,1:]=C[:,1:]/C[:,:-1]-1;m=pd.Series(y.cal).str[:7];months=[k for k in m.index[m.ne(m.shift(-1))] if 100<=k<250];rows=[];base=[]
-        for t in months:
-            w=slice(0,t+1);amt=np.nanmean(np.nan_to_num(A['value'][:,t-19:t+1]),axis=1);good=(v[:,w].mean(axis=1)>=.98)&(amt>=2e7)&((np.abs(r[:,t-59:t+1])>.105).sum(axis=1)<1)&np.isfinite(A['open'][:,t+1]);i=np.flatnonzero(good);depth=1-C[i,t]/np.nanmax(C[i][:,w],axis=1);vol=np.nanstd(r[i,t-59:t+1],axis=1);s=pd.Series(-depth).rank(pct=True)+pd.Series(-vol).rank(pct=True);g=i[np.argsort(-s.to_numpy(),kind='stable')[:10]]
-            for tag,k in (('H1 選股',g),('全部合格股票',i)):
-                M=path(t,k);l=np.where(np.isfinite(M[1]),M[1],M[3])
-                for nm,(cv,x) in {'原 H1':('固定30',0.),'H2':('乙',.15),'高報酬版':('戊',.15)}.items():
-                    q,d,u,_=play(*M,CURVES[cv],x);low=np.nanmin(np.where(np.arange(l.shape[1])[None]<d[:,None],l,np.nan),axis=1);rows.append(pd.DataFrame(dict(池=tag,規則=nm,月底=y.cal[t],r=q,d=d,u=u,low=low,停=bool(paused([y.cal[t]])[0]))))
-        q=pd.concat(rows);f=lambda w:pd.Series(dict(n=len(w),勝率=(w.r>0).mean()*100,均值=w.r.mean()*100,虧損平均=w.r[w.r<=0].mean()*100,最差=w.r.min()*100,天數=w.d.mean(),加碼比例=(w.u==2).mean()*100,曾跌逾30=(w.low<=.7).mean()*100));t=q.groupby(['池','規則'],sort=False).apply(f,include_groups=False);print('2000 年 6 至 12 月底進場，僅存活公司');print(t.round(1).to_string());t.to_csv(OUT/'h2_2000.csv',encoding='utf-8-sig',float_format='%.4f');print('大跌未確認的月底',sorted(q[q.停].月底.unique()));print(q[(q.池=='H1 選股')].groupby(['停','規則'],sort=False).r.agg(n='size',勝率=lambda v:(v>0).mean()*100,均值=lambda v:v.mean()*100).round(1).to_string());print(q[(q.池=='H1 選股')].groupby(['規則','月底'],sort=False).r.agg(勝率=lambda v:(v>0).mean()*100,均值=lambda v:v.mean()*100).round(0).unstack(0).to_string());i=y.idx;print('指數 2000-06-30',round(i[y.cal.index('2000-06-30')]),'最低',round(np.nanmin(i[months[0]:months[0]+720])))
-    if what=='c1_account':
-        # Main strategy plus C1 on at most 60% of equity since 2016. With averaging down each stock starts at half its budget.
-        from goal_c1 import legs_main,account,triggers,index,ma60,chosen,factors,CASES,matrix
-        from goal_h2_sim import yearly,deepest,span
-        n=len(dates);start=int(np.searchsorted(dates,'2016-01-04'));S=[u for u in (next((u for u in range(t,n-1) if index[u]>ma60[u]),None) for t in triggers(.25) if t>=start) if u];main=legs_main();w=span(dates[start],dates[-1]);o=[]
-        def legs(nm,x,cap=.6):
-            out=[];busy=[]
-            for t in S:
-                i=chosen(factors(t),CASES['大型低淨值比']);L=min(H,n-1-t);M=new_paths(i,t,L);r,d,u,_=play(*M,CURVES[nm],x);h,l,op,c=M;W=max(0,cap-sum(v for e,v in busy if e>t))/len(r)
-                for k in range(len(r)):
-                    one=W/2 if x else W;m=COST(c[k,:d[k]]);a=np.full(d[k],one)
-                    if u[k]==2:
-                        j=int((l[k]<=(1-x)*(1+EPS)).argmax());p2=min(op[k,j],1-x);avg=2/(1+1/p2);m[j:]=COST(c[k,j:d[k]]/avg);a[j:]=W
-                    m[-1]=r[k];out.append((t+1,np.diff(np.nan_to_num(m)*a,prepend=0.),1.));busy.append((t+1+d[k],W))
-            return out
-        for nm,x,tag in ((None,0,'只用主策略'),('固定30',0.,'主策略＋C1 漲30%賣'),('乙',.15,'主策略＋C1 用 H2 出場'),('戊',.15,'主策略＋C1 用高報酬版')):
-            nav,h=account(main+(legs(nm,x) if nm else []),start);o.append(dict(做法=tag,期末=nav[-1]*1e6,年化=yearly(nav,w),最大回撤=deepest(nav)))
-        q=pd.DataFrame(o);print([str(dates[t]) for t in S]);print(q.round(1).to_string(index=False));q.to_csv(OUT/'c1_h2_account.csv',index=False,encoding='utf-8-sig',float_format='%.4f')
+        from goal_h2_report import dotcom
+        y,_,_,path,A,C=old_setup();rows=[]
+        for t,i in dotcom(y,A,C).items():
+            days=y.cal[t+1:t+LIMIT+1];stop=bool(unconfirmed([y.cal[t]])[0])
+            for tag,k in (('H2 選股',i[:10]),('全部合格股票',i)):
+                M=path(t,k,LIMIT);l=np.where(np.isfinite(M[1]),M[1],M[3])
+                for nm,(q,d,u,_) in {'原版 H1':play(*(v[:,:H] for v in M),CURVES['固定30']),'H2 前一版':play(*(v[:,:H] for v in M),CURVES['乙'],.15),'H2':h2(M,days),'高報酬版':h2(M,days,'高報酬版')}.items():low=np.nanmin(np.where(np.arange(l.shape[1])[None]<d[:,None],l,np.nan),axis=1);rows.append(pd.DataFrame(dict(池=tag,規則=nm,月底=y.cal[t],停=stop,r=q,d=d,u=u,low=low)))
+        q=pd.concat(rows);f=lambda w:pd.Series(dict(n=len(w),勝率=(w.r>0).mean()*100,均值=w.r.mean()*100,虧損平均=w.r[w.r<=0].mean()*100,最差=w.r.min()*100,天數=w.d.mean(),加碼比例=(w.u==2).mean()*100,曾跌逾30=(w.low<=.7).mean()*100));t=q.groupby(['池','規則'],sort=False).apply(f,include_groups=False);print('2000 年 6 至 12 月底進場，僅存活公司');print(t.round(1).to_string());t.to_csv(OUT/'h2_2000.csv',encoding='utf-8-sig',float_format='%.4f');v=q[q.池=='H2 選股'];print('大跌未確認的月底',sorted(v[v.停].月底.unique()));print(v.groupby(['停','規則'],sort=False).apply(f,include_groups=False).round(1).to_string());print(v.groupby(['規則','月底'],sort=False).r.agg(勝率=lambda k:(k>0).mean()*100,均值=lambda k:k.mean()*100).round(0).unstack(0).to_string());i=y.idx;print('指數 2000-06-30',round(i[y.cal.index('2000-06-30')]),'其後最低',round(np.nanmin(i[y.cal.index('2000-06-30'):y.cal.index('2000-06-30')+LIMIT])))
+    if what=='offset':
+        # Is the month end special? The same rule some sessions later. Give the delay as the second argument, or show.
+        if sys.argv[2]=='show':
+            q=pd.concat([pd.read_pickle(cache/f'h2_offset_{w}.pkl') for w in (0,5,10,15)]);t=q.groupby(['延後','era']).r.agg(勝率=lambda v:(v>0).mean()*100,均值=lambda v:v.mean()*100).unstack();t.columns=[b+a for a,b in t.columns];t['總勝率']=q.groupby('延後').r.agg(lambda v:(v>0).mean()*100);t['總均值']=q.groupby('延後').r.mean()*100;t['筆數']=q.groupby('延後').size();print(t.round(1).to_string());t.to_csv(OUT/'h2_offset.csv',encoding='utf-8-sig',float_format='%.4f');sys.exit()
+        from goal_lib import ok,fill,close,daily
+        w=int(sys.argv[2]);n=len(dates);cal=[str(d) for d in dates];mm=pd.Series(cal).str[:7];ends=[int(k) for k in mm.index[mm.ne(mm.shift(-1))] if 250<=k<n-1];y,old,pick,path,_,_=old_setup();rows=[]
+        for t in ends:
+            t+=w
+            if t+LIMIT>=n:continue
+            i=np.flatnonzero(ok[:,t]);i=i[fill(i,t)[1]>0];c=close[i,t-249:t+1];s_=pd.Series(-(1-c[:,-1]/np.nanmax(c,axis=1))).rank(pct=True).fillna(0)+pd.Series(-np.nanstd(daily[i,t-59:t+1],axis=1)).rank(pct=True).fillna(0);g=i[np.argsort(-s_.to_numpy(),kind='stable')[:10]];r,d,_,_=h2(new_paths(g,t,LIMIT),cal[t+1:t+LIMIT+1]);rows.append(pd.DataFrame(dict(延後=w,era=era(np.array([cal[t]]))[0],r=r,d=d)))
+        for t in old:
+            t+=w
+            if t+LIMIT<y.n:r,d,_,_=h2(path(t,pick(t),LIMIT),y.cal[t+1:t+LIMIT+1]);rows.append(pd.DataFrame(dict(延後=w,era='01–10',r=r,d=d)))
+        pd.concat(rows).to_pickle(cache/f'h2_offset_{w}.pkl');print(w,'完成')
