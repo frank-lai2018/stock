@@ -196,6 +196,18 @@ def gaps(close):
     return out
 
 
+def late_start(close, official, least=3):
+    """(stock, month) on the official list before the first price of a stock. One or two months are normal: the list runs a little ahead of the listing.
+    More means that its early history is missing, mostly from before it moved to the other market."""
+    first = {s: str(q.first_valid_index().to_period("M")) for s, q in close.items() if q.notna().any()}
+    out = []
+    for s, months in official.items():
+        early = [m for m in months if m < first.get(s, "9")]
+        if len(early) >= least:
+            out += [(s, m) for m in early]
+    return out
+
+
 def plan():
     """What has to be fetched. Counts only, no returns."""
     import research_lin_growth as g
@@ -204,14 +216,20 @@ def plan():
     industry = g.read_csv(g.DATA, "sector").set_index("stock_id").industry
     from research_lin_ai import TECH_INDUSTRIES
     ours = set(industry.index[industry.isin(TECH_INDUSTRIES)])
-    have, missing = set(), []
+    have, closes = set(), []
     for folder in (g.DATA / "early", g.DATA):
         bar = g.read_csv(folder, "bars", ["trade_date"])
         have |= set(bar.stock_id)
-        bar = bar[bar.stock_id.isin(tech | ours)]
-        missing += gaps(bar.pivot(index="trade_date", columns="stock_id", values="adj_close").sort_index())
+        closes.append(bar[bar.stock_id.isin(tech | ours)].pivot(index="trade_date", columns="stock_id", values="adj_close").sort_index())
+    missing, late = [], []
+    on = x[x.stock.isin((tech | ours) & have)].assign(ym=x.month.dt.strftime("%Y-%m"))
+    for close in closes:
+        missing += gaps(close)
+        a, z = close.index[[0, -1]].strftime("%Y-%m")
+        late += late_start(close, on[on.ym.between(a, z)].groupby("stock").ym.agg(list))
     rows = [(s, "", "absent") for s in sorted(tech - have)]
     rows += [(*k, "gap") for k in sorted(set(missing))]
+    rows += [(*k, "late") for k in sorted(set(late))]
     d = pd.DataFrame(rows, columns=["stock", "month", "why"])
     d.to_csv(CACHE / "plan.csv", index=False)
     print(d.groupby("why").agg(rows=("stock", "size"), stocks=("stock", "nunique")).to_string(), flush=True)
@@ -251,7 +269,7 @@ def fetch_listed():
     """The public price source also holds emerging-market prices from before the listing; this says where to cut."""
     x = archive()
     d = pd.read_csv(CACHE / "plan.csv", dtype=str)
-    x = x[x.stock.isin(d[d.why == "absent"].stock)].sort_values("month").groupby("stock").first()
+    x = x[x.stock.isin(d[d.why != "gap"].stock)].sort_values("month").groupby("stock").first()
     x = x[x.month >= pd.Timestamp(FIRST) - pd.DateOffset(months=1)]
     rows = []
     for s, q in x.iterrows():
@@ -263,10 +281,10 @@ def fetch_listed():
 def fetch_prices():
     FM.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(CACHE / "plan.csv", dtype=str)
-    absent, gap = [sorted(d[d.why == k].stock.unique()) for k in ("absent", "gap")]
+    absent, gap, late = [sorted(d[d.why == k].stock.unique()) for k in ("absent", "gap", "late")]
     jobs = [("TaiwanStockPrice", s) for s in absent]
     jobs += [("TaiwanStockInstitutionalInvestorsBuySell", s) for s in absent]
-    jobs += [("TaiwanStockPrice", s) for s in gap]
+    jobs += [("TaiwanStockPrice", s) for s in dict.fromkeys(gap + late)]
     for k, (dataset, s) in enumerate(jobs, 1):
         rows = finmind(dataset, s, FIRST, LAST)
         print(k, len(jobs), dataset[11:20], s, len(rows), flush=True)
