@@ -1,0 +1,5 @@
+﻿variant,e2_gain,e2_win,e2_risk,e2_periods,full_gain,full_risk,no_two,wide,passed
+half,True,True,True,False,False,True,False,True,False
+third,True,True,True,True,False,True,False,True,False
+either,True,True,True,False,False,True,False,False,False
+cut,True,True,False,False,False,True,False,False,False
