@@ -1,3 +1,5 @@
+import contextlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -83,6 +85,52 @@ class FetchTest(unittest.TestCase):
         c.loc["2020-04-02":"2020-04-29", "c"] = np.nan                     # still two prices in the month
         self.assertEqual(f.gaps(c), [("a", "2020-03")])
 
+    def test_early_history_is_missing_when_the_list_is_months_ahead_of_the_first_price(self):
+        days = pd.date_range("2020-01-01", "2020-06-30")
+        c = pd.DataFrame(1., index=days, columns=["a", "b", "c", "d"])
+        c.loc[:"2020-04-14", "a"] = np.nan                                 # listed all along, first price in April
+        c.loc[:"2020-03-10", "b"] = np.nan                                 # two months: the list runs ahead of the listing
+        c["d"] = np.nan                                                    # not a single price
+        every = [f"2020-0{k}" for k in range(1, 7)]
+        got = f.late_start(c, {"a": every, "b": every, "c": every, "d": every[3:], "e": every[4:]})
+        self.assertEqual(got, [("a", m) for m in every[:3]] + [("d", m) for m in every[3:]])
+
+    def test_the_plan_keeps_the_three_kinds_apart(self):
+        import research_lin_growth as g
+        every = [f"2020-{k:02d}-01" for k in range(1, 7)]
+        x = archive([(m, s, s, "半導體業" if s != "5555" else "水泥工業", 1., 1.) for s in ("1111", "2222", "3333", "4444", "5555") for m in every])
+        days = pd.date_range("2020-01-01", "2020-06-30")
+        c = pd.DataFrame(1., index=days, columns=["1111", "2222", "4444", "5555"])
+        c.loc["2020-03", "1111"] = np.nan
+        c.loc[:"2020-04-14", ["2222", "5555"]] = np.nan
+        bars = c.rename_axis("trade_date").reset_index().melt("trade_date", var_name="stock_id", value_name="adj_close").dropna()
+        def tables(folder, name, *_):
+            if name == "sector":
+                return pd.DataFrame(dict(stock_id=["1111", "2222"], industry=["半導體業", "水泥工業"]))
+            return bars if Path(folder).name != "early" else bars[bars.stock_id != "4444"]
+        with tempfile.TemporaryDirectory() as folder, patch.object(f, "CACHE", Path(folder)), patch.object(f, "FIRST", "2020-01-01"), patch.object(g, "read_csv", side_effect=tables):
+            x.to_pickle(Path(folder) / "archive.pkl")
+            with contextlib.redirect_stdout(io.StringIO()):
+                f.plan()
+            got = pd.read_csv(Path(folder) / "plan.csv", dtype=str)
+        self.assertEqual({k: sorted(set(d.stock)) for k, d in got.groupby("why")}, dict(absent=["3333"], gap=["1111"], late=["2222", "4444"]))
+        self.assertEqual(list(got[got.stock == "2222"].month), ["2020-01", "2020-02", "2020-03"])      # both spans, listed once; cement is left alone
+        self.assertEqual(len(got[got.stock == "4444"]), 6)                                             # one of the two spans has nothing at all
+
+    def test_which_companies_are_asked_for(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(f, "CACHE", Path(folder)), patch.object(f, "FM", Path(folder)):
+            pd.DataFrame([("1", "", "absent"), ("2", "2020-01", "gap"), ("2", "2019-01", "late"), ("3", "2019-01", "late"), ("3", "2019-02", "late")],
+                         columns=["stock", "month", "why"]).to_csv(Path(folder) / "plan.csv", index=False)
+            with patch.object(f, "finmind", return_value=[]) as asked, contextlib.redirect_stdout(io.StringIO()):
+                f.fetch_prices()
+            self.assertEqual([(c.args[0][11:16], c.args[1]) for c in asked.call_args_list], [("Price", "1"), ("Insti", "1"), ("Price", "2"), ("Price", "3")])
+            x = archive([(m, s, s, "半導體業", 1., 1.) for s, m in (("1", "2015-03-01"), ("1", "2015-04-01"), ("2", "2016-01-01"), ("3", "2011-04-01"), ("4", "2016-01-01"))])
+            with patch.object(f, "archive", return_value=x), patch.object(f, "first_day", side_effect=lambda s, month, market: month + pd.Timedelta(days=9)), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                f.fetch_listed()
+            got = pd.read_csv(Path(folder) / "listed.csv", dtype=str)
+        self.assertEqual(list(got.itertuples(index=False, name=None)), [("1", "2015-03-10"), ("2", "2016-01-10")])      # the third was listed before the data starts
+
     def test_saved_answers_are_not_fetched_again(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(f, "FM", Path(folder)), \
                 patch.object(f, "get", return_value='{"status":200,"data":[{"a":1}]}'.encode()) as get:
@@ -109,6 +157,18 @@ class PriceTest(unittest.TestCase):
         np.testing.assert_allclose(got.h, [15.5, 16.5])
         np.testing.assert_allclose(got.amt, [300, 320])                    # turnover and volume are never rescaled
         np.testing.assert_allclose(got.vol, [7, 7])
+
+    def test_patch_fills_everything_before_the_first_price(self):
+        nan = np.nan
+        public = self.frame([18, 19, 30, nan, 40, 42])
+        got = q.patch(self.frame([nan, nan, nan, nan, 20, 21]), public, start=self.days[4])
+        self.assertEqual(list(got.index), list(self.days[:3]))
+        np.testing.assert_allclose(got.c, [9, 9.5, 15])
+        self.assertEqual(len(q.patch(self.frame([nan, nan, 5, nan, 20, 21]), self.frame([18, 19, 30, 32, 40, 42]), start=self.days[2])), 2)      # a hole later on is not its business
+        both = q.patch(self.frame([nan, 10, nan, nan, 20, 21]), self.frame([18, 20, 30, 32, 40, 42]), {"2020-02"}, self.days[1])
+        self.assertEqual(list(both.index), [self.days[0], self.days[2], self.days[3]])
+        whole = q.patch(self.frame([nan] * 6), public, start=self.days[-1] + pd.Timedelta(days=1))                 # nothing to match: its own level
+        np.testing.assert_allclose(whole.c, [18, 19, 30, 40, 42])
 
     def test_patch_never_touches_existing_prices(self):
         got = q.patch(self.frame([1, 2, 3, 4, 5, 6]), self.frame([9, 9, 9, 9, 9, 9]), {"2020-02"})
@@ -416,6 +476,87 @@ class MarketTest(unittest.TestCase):
         wild = m.b.copy()
         wild.loc[self.days[51]:, (slice(None), "3333")] *= np.linspace(1, 9, 39)[:, None]
         np.testing.assert_array_equal(q.regime(wild, m.tw, m.member)[1], a)
+
+    def test_selling_needs_both_indexes_below_their_lines(self):
+        m = self.step("labels")
+        above, bear, gap = q.regime(m.b, m.tw, m.member)
+        np.testing.assert_array_equal(bear, ~above & ~(gap > 0))
+        self.assertTrue(np.isnan(gap[:59]).all() and np.isfinite(gap[59:]).all())
+        up = m.b.copy()
+        up["c"] = up["c"] * np.linspace(1, 3, 90)[:, None]
+        self.assertGreater(q.regime(up, m.tw, m.member)[2][-1], gap[-1])
+
+
+    def test_flows_are_rebuilt_when_the_companies_change(self):
+        frame = pd.concat({"c": pd.DataFrame(1., index=self.days, columns=["1", "2"])}, axis=1)
+        def prepare(cache, labels):
+            made.append(labels)
+            shape = pd.read_pickle(cache / f"{labels[0]}.pkl").c.shape
+            np.savez(cache / f"{labels[0]}_chips.npz", f_net=np.full(shape, float(len(made))))
+        made = []
+        with tempfile.TemporaryDirectory() as folder, patch.object(q, "CACHE", Path(folder)), patch.object(q.pf.data, "prepare_chips", side_effect=prepare):
+            self.assertEqual(q.chips_of(frame, "old").iloc[0, 0], 1)
+            self.assertEqual(q.chips_of(frame, "old").iloc[0, 0], 1)                       # same companies: kept
+            wide = pd.concat({"c": pd.DataFrame(1., index=self.days, columns=["1", "2", "3"])}, axis=1)
+            got = q.chips_of(wide, "old")
+        self.assertEqual((len(made), list(got.columns), got.iloc[0, 2]), (2, ["1", "2", "3"], 2))
+
+    def test_exit_days_of_every_step_on_the_completed_data(self):
+        m = self.step("revenue")
+        m.bear, m.t0 = np.zeros(90, bool), 5
+        flags = {s: np.isin(np.arange(90), days) for s, days in zip(q.STEPS, ([1, 7], [7, 8], [], [], []))}
+        seen = []
+        def account(m, s, legs, ranks):
+            seen.append(m.bear.sum())
+            return pd.DataFrame(dict(segment="x", cagr=[1., 2., 9.], mdd=[-1., -2., -3.])), None, None
+        t = pd.DataFrame(dict(layer=[0], stock=["1111"], day=[self.days[9]]))
+        with patch.object(q, "market", return_value=m) as asked, patch.object(q.pd, "read_pickle", side_effect=lambda p: dict(bear=flags[Path(p).stem.split("_")[-1]])), \
+                patch.object(q, "candidates", return_value=(None, None)), patch.object(q, "trades", return_value=(t, [])), patch.object(q, "measure", side_effect=account):
+            got = q.swapped("2017-26")
+        self.assertEqual(asked.call_args.args, ("2017-26", "revenue"))
+        self.assertEqual(seen, [2, 2, 0, 0, 0])
+        self.assertEqual(list(got.exit_days_of), list(q.STEPS))
+        self.assertEqual(list(got.different_days), [1, 2, 0, 0, 0])                        # day 1 lies before the account starts
+        self.assertEqual(set(got.cagr), {2.})
+
+
+    def test_trades_moved_by_a_single_exit_day(self):
+        trade = lambda rows: pd.DataFrame(rows, columns=["stock", "i", "exit", "ret"])
+        flags = lambda *on: np.isin(np.arange(90), on)
+        old = trade([("1", 10, 41, .10), ("2", 10, 60, .30), ("3", 10, 50, .20), ("4", 10, 61, .0)])
+        new = trade([("1", 10, 41, .10), ("2", 10, 41, .04), ("3", 10, 41, .02), ("5", 10, 41, .5), ("4", 10, 62, .1)])
+        book = {s: dict(days=self.days, t0=5, gap=np.arange(90.), bear=flags(2, 30), trades=dict(Q=old, E2=old[:1])) for s in q.STEPS}
+        for s in q.STEPS[2:]:
+            book[s] = dict(days=self.days, t0=5, gap=-np.arange(90.), bear=flags(30, 40), trades=dict(Q=new, E2=new[:1]))      # day 2 is before the account starts
+        with patch.object(q, "LABEL", {"2017-26": "new"}), patch.object(q.pd, "read_pickle", side_effect=lambda p: book[Path(p).stem.split("_")[-1]]):
+            got = q.flips()
+        self.assertEqual(len(got), 1)
+        x = got.iloc[0]
+        self.assertEqual((x.step, x.day, x.sell, x.Q_moved, x.E2_moved), ("companies", self.days[40].date(), True, 2, 0))
+        self.assertEqual((x.gap_before, x.gap_after), (40, -40))
+        self.assertAlmostEqual(x.Q_before, 25)
+        self.assertAlmostEqual(x.Q_after, 3)
+
+
+    def test_trades_behind_a_step(self):
+        day = self.days[:4]
+        frame = lambda rows: pd.DataFrame(rows, columns=["stock", "day", "name", "ret", "taken"])
+        old = frame([("1", day[0], "甲", .5, .2), ("2", day[1], "乙", .1, 1.), ("3", day[2], "丙", -.4, 1.)])
+        new = frame([("1", day[0], "甲", .5, 1.), ("2", day[1], "乙", .1, .9), ("4", day[3], "丁", 1., .3)])
+        book = {s: dict(trades=dict(Q=old)) for s in q.STEPS[:4]} | {"revenue": dict(trades=dict(Q=new))}
+        with patch.object(q, "LABEL", {"2017-26": "new"}), patch.object(q.pd, "read_pickle", side_effect=lambda p: book[Path(p).stem.split("_")[-1]]):
+            got = q.movers(top=3)
+        got = got[got.step == "revenue"]
+        self.assertEqual(set(got.stock[:2]), {"1", "3"})                                    # 40 points each; the fourth trade adds 30
+        np.testing.assert_allclose(got.effect, [40, 40, 30])
+        self.assertEqual(list(got.name[got.stock == "4"]), ["丁"])
+
+    def test_counts_of_what_was_put_back(self):
+        plan = pd.DataFrame([("1", None, "absent"), ("2", "2020-01", "gap"), ("2", "2020-02", "gap"), ("3", "2019-01", "late")], columns=["stock", "month", "why"])
+        with patch.object(q, "read_cache", return_value=plan), patch.object(q, "reductions", return_value={"7": [("a", 2.), ("b", 3.)], "8": [("c", 2.)]}):
+            got = q.repairs().set_index("kind")
+        self.assertEqual(got.companies.to_dict(), dict(absent=1, gap=1, late=1, reductions=2))
+        self.assertEqual(got.months.to_dict(), dict(absent=0, gap=2, late=1, reductions=3))
 
 
 class TradeTest(unittest.TestCase):

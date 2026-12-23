@@ -16,6 +16,7 @@ import research_lin_round26 as r26
 import research_lin_round27 as r27
 import research_lin_round40 as b40
 import research_lin_round43_fetch as fetch
+from research_lin_ai import TECH_INDUSTRIES
 from research_lin_round29_sim import book
 
 r, FULL, PERIODS, LABEL = b40.r, b40.FULL, b40.PERIODS, b40.LABEL
@@ -96,10 +97,13 @@ def rescaled(days, ids):
     return level
 
 
-def patch(mine, public, months):
-    """Cells of whole missing months, put on the price level of the next day the database has."""
-    empty = mine.c.isna() & public.c.notna() & mine.index.strftime("%Y-%m").isin(months)
-    level = (mine.c / public.c).bfill().ffill()
+def patch(mine, public, months=(), start=None):
+    """Cells of whole missing months, and of everything before `start`, put on the price level of the next day the database has."""
+    here = mine.index.strftime("%Y-%m").isin(list(months))
+    if start is not None:
+        here |= mine.index < start
+    empty = mine.c.isna() & public.c.notna() & here
+    level = (mine.c / public.c).bfill().ffill().fillna(1.)                       # 1: the database has no price at all in this span
     out = public.where(empty)
     out[["o", "h", "l", "c"]] = out[["o", "h", "l", "c"]].mul(level, axis=0)
     return out.dropna(subset=["c"])
@@ -177,14 +181,17 @@ def assemble(key):
     ref = pd.read_pickle(r12.CACHE / f"{key}.pkl")
     assert ref["dates"].equals(days)
     plan = pd.read_csv(CACHE / "plan.csv", dtype=str)
-    absent = list(plan[plan.why == "absent"].stock)
+    absent, late = [list(dict.fromkeys(plan[plan.why == k].stock)) for k in ("absent", "late")]
     folder = g.DATA / "early" if label == "old" else g.DATA
     x = fetch.archive()
     then = set(x[x.tech & (x.month >= fetch.FIRST)].stock)
+    today = g.read_csv(g.DATA, "sector").set_index("stock_id").industry
     raw = g.read_csv(folder, "bars", ["trade_date"])
     raw = raw[raw.stock_id.isin(then - set(b.c.columns) - set(absent))]
     raw.columns = ["day", "stock", *FIELDS]
+    empty = set(late) - set(b.c.columns) - set(raw.stock)                        # not a single price in this span
     other = raw.pivot(index="day", columns="stock").reindex(days)
+    other = other.reindex(columns=pd.MultiIndex.from_product([FIELDS, sorted({*other.c.columns, *empty})])).astype(float)
     other_flow = chips_of(other, label)
     tools = corporate()
     listed = dict(read_cache("listed").itertuples(index=False, name=None))
@@ -201,20 +208,24 @@ def assemble(key):
         for f in FIELDS:
             data[f][s] = q[f]
     filled = pd.DataFrame(False, index=days, columns=ids)
-    agree = []
-    for s, m in plan[plan.why == "gap"].groupby("stock").month:
-        if s not in filled or data["c"][s].notna().sum() == 0:
+    agree, gap = [], plan[plan.why == "gap"].groupby("stock").month.agg(set)
+    for s in sorted({*gap.index, *late} & set(ids)):
+        mine, months = pd.DataFrame({f: data[f][s] for f in FIELDS}), gap.get(s, set())
+        begin = mine.c.first_valid_index()
+        if begin is None and s not in late:
             continue
-        mine = pd.DataFrame({f: data[f][s] for f in FIELDS})
-        public = adjusted(s, days, tools)
-        agree.append(compare_source(key, s, mine, public, set(m)))
-        cells = patch(mine, public, set(m))
+        begin = begin or days[-1] + pd.Timedelta(days=1)
+        public = adjusted(s, days, tools, listed.get(s))
+        agree.append(compare_source(key, s, mine[begin:], public[begin:], months))
+        cells = patch(mine, public, months, begin if s in late else None)
+        cells = cells[cells.index < left.get(s, "9999")]
         filled.loc[cells.index, s] = True
         for f in FIELDS:
             data[f].loc[cells.index, s] = cells[f]
     level = rescaled(days, ids)
     level[list(new)] = 1.                                                    # already in their adjusted prices
-    origin = np.where(pd.Index(ids).isin(b.c.columns), "ours", np.where(pd.Index(ids).isin(list(new)), "absent", "other"))
+    ours = {*b.c.columns, *(s for s in empty if today.get(s) in TECH_INDUSTRIES)}
+    origin = np.where(pd.Index(ids).isin(ours), "ours", np.where(pd.Index(ids).isin(list(new)), "absent", "other"))
     names = x.sort_values("month").groupby("stock").name.last()
     tw = pd.read_csv(r.prev.r17.r16.OUT / "twse.csv", parse_dates=["date"]).set_index("date").price.reindex(days).ffill()
     pd.to_pickle(dict(days=days, ids=pd.Index(ids), t0=int(ref["t0"]), tw=tw, origin=origin, data=data, flow=flow.to_numpy(float),
@@ -227,9 +238,10 @@ def chips_of(frame, label):
     """Foreign net buying of companies that are in the database under another label today."""
     folder = CACHE / "other"
     folder.mkdir(exist_ok=True)
-    frame.to_pickle(folder / f"{label}.pkl")
-    target = folder / f"{label}_chips.npz"
-    if not target.exists():
+    source, target = folder / f"{label}.pkl", folder / f"{label}_chips.npz"
+    known = target.exists() and pd.read_pickle(source).columns.equals(frame.columns)
+    frame.to_pickle(source)
+    if not known:
         pf.data.prepare_chips(cache=folder, labels=(label,))
     with np.load(target) as f:
         net = f["f_net"]
@@ -281,7 +293,7 @@ def market(key, step):
     m = SimpleNamespace(key=key, step=step, days=d.days, ids=ids, t0=d.t0, tw=d.tw, b=b, member=member, y=y, y3=y3, high=high.astype(bool),
                         flow=d.flow[:, cols], origin=d.origin[cols], names=d.names[cols])
     m.silent = then & (m.origin == "absent") & ~(np.isfinite(y) & np.isfinite(y3))      # listed, but its revenue cannot be found any more
-    m.above, m.bear = regime(b, d.tw, member)
+    m.above, m.bear, m.gap = regime(b, d.tw, member)
     m.close = b.c.ffill().to_numpy()
     m.arrays = g.market_arrays(b)
     has = b.c.notna().to_numpy()
@@ -290,12 +302,13 @@ def market(key, step):
 
 
 def regime(b, tw, member):
-    """TAIEX above its season line; and both TAIEX and the equal-weight index of the electronics on the list below theirs."""
+    """TAIEX above its season line; both TAIEX and the equal-weight index of the electronics on the list below theirs; and how far that index is from its line, in percent."""
     above = tw > tw.rolling(60, min_periods=40).mean()
     liquid = b.amt.rolling(20).mean() >= 20e6
     ret = b.c.pct_change(fill_method=None).where(liquid.shift(1, fill_value=False) & member)
     eq = (1 + ret.mean(axis=1).fillna(0)).cumprod()
-    return above.to_numpy(), (~above & ~(eq > eq.rolling(60).mean())).to_numpy()
+    line = eq.rolling(60).mean()
+    return above.to_numpy(), (~above & ~(eq > line)).to_numpy(), (100 * (eq / line - 1)).to_numpy()
 
 
 def ai_list():
@@ -412,7 +425,7 @@ def work(case):
     if step == STEPS[-1]:
         s, legs = trades(m, *candidates(m, True), "Q")
         rows.append(measure(m, s, legs, 2 * s.layer.to_numpy() + luck(s, FEW))[0].assign(rule="Q", setting="assumed"))
-    pd.to_pickle(dict(rows=pd.concat(rows, ignore_index=True).assign(step=step, account=key), trades=kept, curve=curve, bear=m.bear, above=m.above,
+    pd.to_pickle(dict(rows=pd.concat(rows, ignore_index=True).assign(step=step, account=key), trades=kept, curve=curve, bear=m.bear, above=m.above, gap=m.gap,
                       members=m.member.sum(axis=1), days=m.days, t0=m.t0), CACHE / f"done_{key}_{step}.pkl")
     print(key, step, {rule: len(s) for rule, s in kept.items()}, flush=True)
 
@@ -444,6 +457,19 @@ def mirror(case):
                 keep &= ~((j == c) & (i >= on[a]) & (i <= m.last[a]))
         d, *_ = measure(m, s, legs, 2 * s.layer.to_numpy() + u, keep=keep)
         out.append(d.groupby("segment")[["cagr", "mdd"]].median().reset_index().assign(set=n, banned=int((~keep).sum())))
+    return pd.concat(out)
+
+
+def swapped(key):
+    """Added after seeing the results: the completed data with the market-exit days of each step. How much hangs on a handful of days?"""
+    m, out = market(key, STEPS[-1]), []
+    own = m.bear
+    for step in STEPS:
+        m.bear = pd.read_pickle(CACHE / f"done_{key}_{step}.pkl")["bear"]
+        s, legs = trades(m, *candidates(m), "Q")
+        d, *_ = measure(m, s, legs, 2 * s.layer.to_numpy() + luck(s, FEW))
+        d = d.groupby("segment")[["cagr", "mdd"]].median().reset_index()
+        out.append(d.assign(exit_days_of=step, different_days=int((m.bear != own)[m.t0:].sum())))
     return pd.concat(out)
 
 
@@ -594,6 +620,46 @@ def touched():
     return pd.DataFrame(out)
 
 
+def flips():
+    """Added after seeing the results: the days on which the market-exit flag changes from one step to the next, and the open trades this moves."""
+    out = []
+    for key in LABEL:
+        z = {s: pd.read_pickle(CACHE / f"done_{key}_{s}.pkl") for s in STEPS}
+        for a, b in zip(STEPS, STEPS[1:]):
+            for k in np.flatnonzero(z[a]["bear"] != z[b]["bear"]):
+                if k < z[b]["t0"]:
+                    continue
+                row = dict(account=key, step=b, day=z[b]["days"][k].date(), sell=bool(z[b]["bear"][k]), gap_before=z[a]["gap"][k], gap_after=z[b]["gap"][k])
+                for rule in ("Q", "E2"):
+                    p, q = [z[s]["trades"][rule].set_index(["stock", "i"])[["exit", "ret"]] for s in (a, b)]
+                    t = p.join(q, how="inner", rsuffix="_new")
+                    t = t[(t.exit != t.exit_new) & (t[["exit", "exit_new"]].min(axis=1) == k + 1)]
+                    row |= {f"{rule}_moved": len(t), f"{rule}_before": 100 * t.ret.mean(), f"{rule}_after": 100 * t.ret_new.mean()}
+                out.append(row)
+    return pd.DataFrame(out)
+
+
+def movers(rule="Q", top=8):
+    """Added after seeing the results: the trades behind the change from one step to the next. Effect = return times the share of orderings that bought it."""
+    out = []
+    for key in LABEL:
+        z = {s: pd.read_pickle(CACHE / f"done_{key}_{s}.pkl")["trades"][rule] for s in STEPS}
+        for a, b in zip(STEPS, STEPS[1:]):
+            p, q = [z[s].set_index(["stock", "day"])[["name", "ret", "taken"]] for s in (a, b)]
+            t = p.join(q, how="outer", lsuffix="_before", rsuffix="_after")
+            t["name"] = t.pop("name_after").fillna(t.pop("name_before"))
+            t["effect"] = 100 * ((t.taken_after * t.ret_after).fillna(0) - (t.taken_before * t.ret_before).fillna(0))
+            out.append(t.loc[t.effect.abs().sort_values(ascending=False, kind="stable").index[:top]].reset_index().assign(account=key, step=b))
+    return pd.concat(out)
+
+
+def repairs():
+    """What was put back: companies and company-months."""
+    d = read_cache("plan").groupby("why").agg(companies=("stock", "nunique"), months=("month", "count"))
+    n = sum(len(v) for v in reductions().values())
+    return pd.concat([d, pd.DataFrame(dict(companies=len(reductions()), months=n), index=["reductions"])]).rename_axis("kind").reset_index()
+
+
 def missing_trades(rule="Q"):
     """Trades in missing companies under the completed data: how often they were bought and how they ended."""
     out = []
@@ -617,6 +683,9 @@ def summarize():
     save(coverage(), "coverage")
     save(touched(), "touched")
     save(missing_trades(), "missing_trades")
+    save(flips(), "flips")
+    save(movers(), "movers")
+    save(repairs(), "repairs")
     flags = []
     for key in LABEL:
         z = {q: pd.read_pickle(CACHE / f"done_{key}_{q}.pkl") for q in STEPS}
@@ -646,6 +715,7 @@ def run(stage, workers):
             list(pool.map(work, [(k, s) for k in reversed(LABEL) for s in STEPS]))
         if stage in ("all", "mirror"):
             step = SETS // 4
+            save(pd.concat(pool.map(swapped, LABEL)), "exit_days")
             list(pool.map(mirror_job, [(k, a, step + (a < 0)) for k in LABEL for a in (-1, *range(step, SETS, step))]))
     if stage in ("all", "summary"):
         s = summarize()

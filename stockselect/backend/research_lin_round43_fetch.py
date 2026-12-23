@@ -389,7 +389,7 @@ def reductions():
     corp = pd.read_csv(root / "CorpActions" / "corp_actions.csv", dtype={"stock_id": str}, parse_dates=["date"], encoding="utf-8-sig")
     known = {s: list(d.date) for s, d in corp.groupby("stock_id")}
     d = pd.read_csv(CACHE / "plan.csv", dtype=str)
-    absent, gap = [set(d[d.why == k].stock) for k in ("absent", "gap")]
+    absent, gap, late = [set(d[d.why == k].stock) for k in ("absent", "gap", "late")]
     industry = g.read_csv(g.DATA, "sector").set_index("stock_id").industry
     x = archive()
     tech = set(x[x.tech & (x.month >= FIRST)].stock) | set(industry.index[industry.isin(TECH_INDUSTRIES)])
@@ -398,6 +398,8 @@ def reductions():
         bar = g.read_csv(folder, "bars", ["trade_date"])
         closes.append(bar[bar.stock_id.isin(tech - absent)].pivot(index="trade_date", columns="stock_id", values="adj_close").sort_index())
     days = closes[0].index.union(closes[1].index)
+    start = pd.concat([c.apply(pd.Series.first_valid_index) for c in closes], axis=1).min(axis=1)      # first price in the database
+    today = set(industry.index[industry.isin(TECH_INDUSTRIES)])
     found = {}
     for c in closes:
         for s in c.columns:
@@ -410,13 +412,15 @@ def reductions():
                     rows = pd.concat([rows, public_rows(s)]).drop_duplicates("day")
                     rows = rows[(rows.day >= c.index[p]) & (rows.day <= c.index[q])]
                 for r in resumptions(rows, days, known.get(s, ())):
-                    found[s, r["day"]] = r | dict(stock=s, origin="ours" if s in industry.index[industry.isin(TECH_INDUSTRIES)] else "other")
+                    found[s, r["day"]] = r | dict(stock=s, origin="ours" if s in today else "other")
     first, left = pd.read_csv(CACHE / "listed.csv", dtype={"stock": str}, parse_dates=["day"]).set_index("stock").day, managed()
-    for s in sorted(absent):
+    for s in sorted(absent | late):
         rows = public_rows(s)
         rows = rows[(rows.day >= first.get(s, pd.Timestamp(FIRST))) & (rows.day < left.get(s, pd.Timestamp(LAST) + pd.Timedelta(days=1)))]
+        if s in late:
+            rows = rows[rows.day <= start[s]]
         for r in resumptions(rows, days, known.get(s, ())):
-            found[s, r["day"]] = r | dict(stock=s, origin="absent")
+            found[s, r["day"]] = r | dict(stock=s, origin="absent" if s in absent else "ours" if s in today else "other")
     out = []
     for (s, day), r in sorted(found.items(), key=lambda q: (q[0][1], q[0][0])):
         path = root / "Fundamentals" / s / f"{s}_shareholding.csv"
