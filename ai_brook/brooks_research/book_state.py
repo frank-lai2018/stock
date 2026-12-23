@@ -1,6 +1,6 @@
 """第十一階段：長走勢結束後，何時才適合再買。
 
-用法：python book_state.py world | stocks | account 0/1 | accshow
+用法：python book_state.py world | stocks | ten | near | account 0/1 | final
 """
 import sys,time
 from book_robust import *
@@ -65,3 +65,12 @@ if __name__=='__main__':
         t=pd.DataFrame(o);print(t.round(1).to_string(index=False));t.to_csv(OUT/'b80_final.csv',index=False,encoding='utf-8-sig',float_format='%.2f');q=pd.DataFrame([dict(市場=m,年=k,**f(x)) for (m,k),x in y.groupby(['市場',y.date.str[:4]])]);q.to_csv(OUT/'b80_by_year.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
         for m,v in q.groupby('市場'):print(m,'逐年勝率',' '.join(f'{a[2:]}:{b:.0f}' for a,b in zip(v.年,v.勝率)));print('  低於 80%：',v[v.勝率<80][['年','筆數','勝率','每筆平均']].round(0).values.tolist())
         w=y[y.市場=='台股'];print('台股淨賺 9% 以上的比例',round((w.r>=.09).mean()*100,1))
+    if sys.argv[1]=='near':
+        # 鄰近設定：走勢 16、20、24 個月，結束後等 0 至 16 個月，看 B80 是否只在 10 個月有效
+        z=pd.read_pickle(cache/'book_state.pkl');tw=pd.read_csv(cache/'index_1997.csv');p=Panel('us');z['段']=np.where(z.市場=='台股',np.where(z.date<'2011','台 01–10','台 11–24'),np.where(z.date<'2005','美 85–04','美 05–24'));o=[]
+        for k in (16,20,24):
+            for w in (0,4,6,8,10,12,14,16):
+                G={'台股':pd.Series(can_buy(tw.trade_date.to_numpy(str),tw.close,k,w),index=tw.trade_date),'美股':pd.Series(can_buy(p.dates,p.index,k,w),index=p.dates)};ok=np.zeros(len(z),bool)
+                for m in G:q=(z.市場==m).to_numpy();ok[q]=G[m].reindex(z.date[q]).to_numpy(bool)
+                y=z[ok];o.append(dict(走勢月數=k,等待月數=w,**{b:f'{(v.r>0).mean()*100:.1f}/{v.r.mean()*100:+.1f}' for b,v in y.groupby('段')},**{m:f'{(v.r>0).mean()*100:.1f}/{v.r.mean()*100:+.1f}' for m,v in y.groupby('市場')},**{m+'保留月份':round(v.date.nunique()/z[z.市場==m].date.nunique()*100) for m,v in y.groupby('市場')}))
+        t=pd.DataFrame(o);print(t.to_string(index=False));t.to_csv(OUT/'b80_wait.csv',index=False,encoding='utf-8-sig')
