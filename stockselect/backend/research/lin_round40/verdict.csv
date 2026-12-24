@@ -1,0 +1,3 @@
+﻿order,passed,failed,single,beat,periods,risk,reversed,settings
+amount,False,single|beat|periods|settings,False,False,False,True,True,False
+taste,False,single|beat|periods|risk|settings,False,False,False,False,True,False

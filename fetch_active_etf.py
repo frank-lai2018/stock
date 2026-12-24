@@ -15,6 +15,7 @@ r"""fetch_active_etf.py — 抓主動式 ETF 每日持股（各投信官網公�
            所以要核對「資料日期」。
   cathay   國泰 Excel：GET cwapi.cathaysite.com.tw/api/ETF/DownloadETFWeightExcel?FundCode=EA&SearchDate=2026-09-24，
            日期＝持股日；沒資料回空白內容。要完整 Chrome UA（Akamai 擋 python-requests）。
+           2026-12-11 起整台主機（連 robots.txt）都回 HTTP 403，持股停在 12/10；不繞過，每次只試一個請求等它恢復。
   fubon    富邦 HTML：GET websys.fsit.com.tw/FubonETF/Trade/Assets.aspx?stkId=00405A&ddate=2026/09/24&lan=TW，
            ddate＝持股日；伺服器回「≤ ddate 的最近一天」，要核對「資料日期」。robots.txt 只開放 /FubonETF。
   kgi      凱基 HTML 片段：POST www.kgifund.com.tw/Fund/RedemptionVC（fundID=J024&queryDate=2026/09/29）：
@@ -41,7 +42,9 @@ r"""fetch_active_etf.py — 抓主動式 ETF 每日持股（各投信官網公�
 
 防呆：
   - 入庫用「檔案內容」解析出的持股日，不信任請求日期；同一 (ETF, 持股日) 重抓整批覆蓋（冪等）。
-  - 每次都回頭檢查近 --gap-days 個交易日，缺哪天就用日期參數補哪天（漏抓自動補）。
+  - 每次都回頭檢查近 --gap-days 個交易日，缺哪天就用日期參數補哪天（漏抓自動補）；官網停擺更久時，恢復後從最後一份
+    持股的隔天全部補回。
+  - 官網回 HTTP 403（拒絕程式讀取）就停：不重試，這次執行也不再對同一家送請求。
   - 原始檔存 <資料根目錄>\ETF_HOLD\<ETF>\<持股日>.xlsx|json，解析規則改了可以重跑。
   - 同一家投信的請求依序送、每次間隔 --delay 秒；不同投信並行。
 
@@ -606,13 +609,15 @@ class Adapter:
 
     def __init__(self, delay):
         self.delay = max(delay, self.min_delay)
+        self.refused = False
         self.s = requests.Session()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "zh-TW,zh;q=0.9"})
         if self.system_trust:
             self.s.mount("https://", _SystemTrust())
 
     def _req(self, method, url, none_on=(), **kw):
-        """200 回 response；none_on 裡的狀態碼（凱基沒資料回 500）直接回 None、不重試；其他錯誤重試 3 次後丟 FetchError。"""
+        """200 回 response；none_on 裡的狀態碼（凱基沒資料回 500）直接回 None、不重試；403 是官網拒絕，記下後立刻放棄；
+        其他錯誤重試 3 次後丟 FetchError。"""
         last = None
         for attempt in range(3):
             time.sleep(self.delay)
@@ -622,6 +627,9 @@ class Adapter:
                     return r
                 if r.status_code in none_on:
                     return None
+                if r.status_code == 403:
+                    self.refused = True
+                    raise FetchError(f"{url} → HTTP 403（官網拒絕程式讀取，這次不再嘗試）")
                 last = f"HTTP {r.status_code}"
             except requests.RequestException as e:
                 last = str(e)[:100]
@@ -1064,11 +1072,15 @@ def run_group(adapter_name, funds, args, trading_days, list_dates):
                     days = [d for d in trading_days if d >= start]
                 else:
                     days = trading_days[-args.gap_days:]
+                    if stored:                            # 停擺超過 gap_days 天，恢復後也要把中間全部補回來
+                        days = sorted({*days, *(d for d in trading_days if d > max(stored))})
                 missing = [d for d in days if d not in stored and (ld is None or d >= ld)]
                 if missing:
                     log(f"  {fund.etf_id} 要補 {len(missing)} 個持股日（{missing[0]} ~ {missing[-1]}）")
                 miss_n = 0
                 for i, as_of in enumerate(missing, 1):
+                    if ad.refused:
+                        break
                     req = ad.request_date_for(as_of, trading_days)
                     if req is None:
                         continue                          # 最後一個交易日的清單日還不知道，交給下面的「最新」
@@ -1086,14 +1098,15 @@ def run_group(adapter_name, funds, args, trading_days, list_dates):
                 if missing and miss_n:
                     log(f"    {fund.etf_id} 有 {miss_n} 個日期官網沒有資料（上市前、尚未公布或超過保存期限）")
             # 2) 最新一份
-            try:
-                got = ad.fetch_latest(fund)
-            except FetchError as e:
-                log(f"  {fund.etf_id} 最新持股抓取失敗：{e}")
-                got = None
+            got = None
+            if not ad.refused:
+                try:
+                    got = ad.fetch_latest(fund)
+                except FetchError as e:
+                    log(f"  {fund.etf_id} 最新持股抓取失敗：{e}")
             if got:
                 take(got, "最新")
-            elif not args.dry_run:
+            elif not args.dry_run and not ad.refused:
                 log(f"  {fund.etf_id} 沒抓到最新持股（還沒公布？）")
             if not args.dry_run:
                 latest = max(stored) if stored else None
@@ -1170,6 +1183,9 @@ def main():
             import build_etf_flow
             conn = psycopg2.connect(args.dsn)
             try:
+                late = [e for e, v in added.items() if len(v) > build_etf_flow.RECENT]   # 一次補回很多天的，整段重算
+                if late:
+                    build_etf_flow.run(conn, etf_ids=late, full=True, report=False)
                 build_etf_flow.run(conn, etf_ids=[f.etf_id for f in funds], full=bool(args.backfill or args.since))
             finally:
                 conn.close()

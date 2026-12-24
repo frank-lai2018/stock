@@ -102,6 +102,101 @@ class NightlyOperationsTest(unittest.TestCase):
         self.assertEqual(nightly.missing_trading_days(date(2026,10,30),loaded,closed,days=10),[date(2026,10,27)])
         self.assertEqual(next(job[0] for job in nightly.plan_jobs(date(2026,11,2),{},None)),"backfill")
 
+    def test_incomplete_chips_are_judged_by_database_rows(self):
+        rows=[(date(2026,7,17),2269,1879,1846,1970),(date(2026,8,17),2268,2209,2203,2204),(date(2026,8,18),2257,0,0,0),
+              (date(2026,12,21),2270,2173,2215,884),(date(2026,12,22),2268,2042,2215,2196)]
+        short=nightly.incomplete_chips(rows)
+        self.assertEqual(list(short),[date(2026,7,17),date(2026,8,18),date(2026,12,21)])   # 九成（2042/2268）以上算完整
+        self.assertEqual(len(short[date(2026,7,17)]),3)                             # 只少 ETF 也要抓到
+        self.assertEqual(short[date(2026,8,18)],["法人 0/2257 檔","融資 0/2257 檔","外資持股 0/2257 檔"])
+        self.assertEqual(short[date(2026,12,21)],["外資持股 884/2270 檔"])
+
+    def test_chip_counts_cover_fourteen_days_up_to_the_given_day(self):
+        with patch("psycopg2.connect") as connect:
+            cursor=connect.return_value.cursor.return_value
+            self.assertIs(nightly.chip_counts(date(2026,12,23),"test-dsn"),cursor.fetchall.return_value)
+        sql,params=cursor.execute.call_args.args
+        self.assertIn("trade_date > %s AND trade_date <= %s",sql)
+        self.assertEqual(params,(date(2026,12,9),date(2026,12,23)))
+        order=[sql.index(table) for table in nightly.CHIP_TABLES]
+        self.assertEqual(order,sorted(order))                                       # 筆數欄位與名稱對得上
+        connect.return_value.close.assert_called_once()
+
+    def refill(self,*counts):
+        ran=[]
+        with patch.object(nightly,"chip_counts",side_effect=counts) as query,redirect_stdout(io.StringIO()) as shown,\
+             patch.object(nightly,"run_cmd",side_effect=lambda cmd,cwd=None:ran.append(cmd) or 0):
+            code=nightly.refill_chips(date(2026,12,22),"test-dsn")
+        self.assertEqual({call.args for call in query.call_args_list},{(date(2026,12,22),"test-dsn")})
+        return code,ran,shown.getvalue()
+
+    def test_refill_fetches_only_the_incomplete_days(self):
+        good=[(date(2026,12,18),2268,2162,2216,2197),(date(2026,12,21),2268,2173,2215,2196),(date(2026,12,22),2268,2115,2215,2196)]
+        bad=[good[0],(date(2026,12,21),2268,2173,2215,884),good[2]]
+        code,ran,_=self.refill(bad,good)
+        self.assertEqual(code,0)
+        self.assertEqual([(Path(cmd[1]).name,cmd[2:]) for cmd in ran],[("update_chips.py",["--date","2026-12-21","--dsn","test-dsn"])])
+        self.assertEqual(self.refill(good)[:2],(0,[]))
+        self.assertEqual(self.refill([])[:2],(0,[]))                                # 休市期間沒有股價，不必抓
+
+    def test_refill_reports_failure_even_when_the_download_exits_normally(self):
+        bad=[(date(2026,12,21),2268,0,0,0),(date(2026,12,22),2268,2115,2215,0)]
+        half=[(date(2026,12,21),2268,2173,2215,2196),bad[1]]
+        code,ran,shown=self.refill(bad,half)
+        self.assertEqual((code,len(ran)),(1,2))
+        self.assertIn("已補齊 1 天",shown)
+        self.assertIn("2026-12-22 仍不完整：外資持股 0/2268 檔",shown)
+
+    def test_chips_check_runs_right_after_daily_and_only_warns(self):
+        planned=[job[0] for job in nightly.plan_jobs(date(2026,12,23),{},None) if job[2]]
+        self.assertEqual(planned[:3],["backfill","daily","chips"])
+        self.assertEqual([job[0] for job in nightly.plan_jobs(date(2026,12,23),{},"chips") if job[2]],["chips"])
+        sent=[]
+        results=[("daily",True),("chips",False),("quarterly",True),("refresh",True)]
+        with patch.object(nightly,"run_cmd",return_value=0),redirect_stdout(io.StringIO()),\
+             patch.object(nightly,"run_line_notify",side_effect=lambda dsn,day,done,extra,strategy="breakout":sent.append(extra) or 0):
+            nightly.capture_and_notify("test-dsn",date(2026,12,23),results)
+        self.assertTrue(dict(results)["decision"])                                  # 選股照常保存
+        self.assertEqual([extra[extra.index("--warning-jobs")+1] for extra in sent],["chips","chips"])
+
+    def test_manual_chips_run_touches_nothing_else(self):
+        ran=[]
+        with patch.object(nightly,"refill_chips",side_effect=lambda *a:ran.append(a) or 0),patch.object(nightly,"load_state",return_value={}),\
+             patch.object(nightly,"recording"),patch.object(nightly,"run_cmd",side_effect=AssertionError),\
+             patch.object(nightly,"refresh_snapshot",side_effect=AssertionError),patch.object(nightly,"capture_and_notify",side_effect=AssertionError),\
+             patch("sys.argv",["nightly.py","--only","chips","--date","2026-08-20","--dsn","postgresql://test@localhost/test"]),redirect_stdout(io.StringIO()):
+            nightly.main()
+        self.assertEqual(ran,[(date(2026,8,20),"postgresql://test@localhost/test")])
+
+    def test_lagging_etf_is_reminded_at_intervals_not_every_night(self):
+        def notices(lag):
+            rows=[("00400A",date(2026,12,10),lag),("00981A",date(2026,12,23),0),("00987A",date(2026,12,22),1)]
+            with patch.object(nightly,"stale_etfs",return_value=rows),redirect_stdout(io.StringIO()) as shown:
+                return nightly.etf_notices(date(2026,12,23),"test-dsn"),shown.getvalue()
+        self.assertEqual([lag for lag in range(15) if notices(lag)[0]],[3,8,13])
+        self.assertEqual(notices(3)[0],["主動 ETF 持股（00400A 停在 12/10）"])
+        self.assertIn("00400A 持股停在 2026-12-10，落後 9 個交易日",notices(9)[1])      # log 每晚都看得到
+        self.assertNotIn("00987A",notices(9)[1])                                       # 晚一天公布是常態
+        with patch.object(nightly,"stale_etfs",side_effect=RuntimeError),redirect_stdout(io.StringIO()):
+            self.assertEqual(nightly.etf_notices(date(2026,12,23),"test-dsn"),[])       # 檢查失敗不可中斷排程
+
+    def test_lagging_etf_reaches_line_although_the_job_succeeded(self):
+        notice="主動 ETF 持股（00400A 停在 12/10）"
+        sent=[]
+        with patch.object(nightly,"run_cmd",return_value=0),redirect_stdout(io.StringIO()),\
+             patch.object(nightly,"run_line_notify",side_effect=lambda dsn,day,done,extra,strategy="breakout":sent.append(extra) or 0):
+            nightly.capture_and_notify("test-dsn",date(2026,12,23),[("daily",True),("chips",False),("etfhold",True),("refresh",True)],notices=[notice])
+        self.assertEqual([extra[extra.index("--warning-jobs")+1] for extra in sent],["chips,"+notice]*2)
+        dsn="postgresql://test@localhost/test"
+        with patch.object(nightly,"run_cmd",return_value=0),patch.object(nightly,"load_state",return_value={}),patch.object(nightly,"recording"),\
+             patch.object(nightly,"track"),patch.object(nightly,"refresh_snapshot",return_value=(True,None)),\
+             patch.object(nightly,"etf_notices",return_value=[notice]) as check,patch.object(nightly,"capture_and_notify") as capture,\
+             patch("sys.argv",["nightly.py","--only","etfhold","--date","2026-12-23","--dsn",dsn]),redirect_stdout(io.StringIO()):
+            nightly.main()
+        check.assert_called_once_with(date(2026,12,23),dsn)
+        self.assertEqual(capture.call_args.kwargs["notices"],[notice])
+        self.assertEqual(capture.call_args.args[2],[("etfhold",True),("refresh",True)])
+
     def test_one_empty_market_is_not_treated_as_a_holiday(self):
         with patch.object(update_prices,"http_get",return_value=b""), \
              patch.object(update_prices,"parse_twse_daily",return_value={"2330":[]}), \

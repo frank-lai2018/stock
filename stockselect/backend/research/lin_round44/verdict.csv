@@ -1,0 +1,7 @@
+﻿way,returns,drawdown,single,steady,worst_spell,worst_change,spread,spread_now,passed
+two,False,False,False,False,2017-09-26,-0.81709916,2.32833351,1.98440008,False
+three,False,False,False,True,2018-03-02,-4.71858934,1.25072359,1.98440008,False
+deep1,False,False,False,True,2017-08-14,-0.18705436,0.92434053,1.98440008,False
+deep2,False,False,False,True,2018-03-02,-5.09700659,0.08026514,1.98440008,False
+half,False,True,False,True,2017-09-26,-1.04140432,1.68163037,1.98440008,False
+drop10,False,False,False,True,2023-09-21,-1.99049026,0.45227381,1.98440008,False

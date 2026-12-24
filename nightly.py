@@ -19,6 +19,9 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
                還原價以上市櫃官方表為主（fetch_corp_actions.py，每晚 9 個請求），還原因子有變的股票自動整段重灌。
                官方休市表判定應開市、且已過 20:00 時，上市或上櫃任一邊沒資料不當成休市：每 10 分鐘重試、
                最多 3 次，仍沒有就失敗（必要工作失敗 → LINE 改發更新告警）。
+  chips      排在 daily 後：用資料庫實際筆數核對近 14 天（含當晚）的法人／融資／外資持股，低於當日有股價檔數
+               九成的日期重抓一次，仍不完整就標失敗（非必要工作，LINE 日報列警告），隔晚再試。更早的缺口手動補：
+               python nightly.py --only chips --date 2026-08-20   （核對該日往前 14 天）
   holderdist 每晚檢查 update_holderdist.py（集保股權分散；TDCC 週資料，idempotent 自動抓最新週 + 存快照）。
   revenue    每月 11~20 號跑 update_revenue.py（月營收；cheap，順便補晚申報者）。
   quarterly  每晚跑 update_fundamentals_opendata.py（TWSE/櫃買 opendata 當期財報，全市場
@@ -39,6 +42,7 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   etfhold    每晚固定跑 fetch_active_etf.py（主動式 ETF 每日持股 → 算進出 etf_flow；13 家投信官網，
                冪等、自動補近 10 個交易日的缺口）。各家傍晚到晚上才陸續公布，run_nightly.bat 在整套跑完後
                會再補抓一次：python nightly.py --only etfhold --skip-refresh（晚上 9 點後執行）。說明見 主動ETF追蹤設計.md。
+               某檔持股落後滿 3 個交易日時 LINE 日報會提醒，之後每 5 個交易日再提醒一次。
   etfbacktest 每週第一次執行時跑 backtest_etf_flow.py（主動 ETF 進出訊號回測＋持股籃策略回測；約 20 秒，
                狀態檔防重）。不限週日：平日才執行 nightly 也會每週更新一次。
   tpexchain  每月第一個晚上跑 fetch_tpex_chain.py（櫃買產業價值鏈 → 族群 L2；約 1 分鐘，狀態檔防重）。
@@ -57,6 +61,8 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   lin_forward LINE 通知之後跑 stockselect/backend/research_lin_forward.py daily（強哥雙策略第十一輪，約 1 分鐘）：
                唯讀重建 .local/lin_forward 快取（/lin-screener 網頁讀這份）、登錄當日名單、對帳 15% 移動停利／
                雙破季線清倉，寫 research/lin_forward/。daily 失敗就略過（不用不完整行情登錄 append-only 紀錄）。
+               寫完後接著更新研究基準（research_lin_forward_q.py：電子九業 Q＋三層排序、三成後放寬停利）的
+               q_*.csv 與 q_latest.md；這段失敗時雙引擎紀錄仍完整，只是本工作會標成失敗。
                研究用，不發 LINE；手動補跑：python nightly.py --only lin_forward
   brooks     lin_forward 之後跑 ai_brook/brooks_research/monthly.py（Brooks 月選，約 10 秒）：更新大盤狀態、S1 名單與
                已存名單的結果，寫 stockselect/backend/.local/brooks/latest.json（/brooks 網頁讀這份）。每月最後一個
@@ -87,6 +93,7 @@ from datetime import date, datetime, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_FILE = os.path.join(HERE, "nightly_state.json")
 DAILY = os.path.join(HERE, "daily_update.py")
+CHIPS = os.path.join(HERE, "update_chips.py")                  # 法人／融資／PER／外資持股（by-date 全市場）
 REVENUE = os.path.join(HERE, "update_revenue.py")
 FUND = os.path.join(HERE, "update_fundamentals.py")
 FUND_OPEN = os.path.join(HERE, "update_fundamentals_opendata.py")   # 財報走 TWSE/櫃買 opendata（便宜）
@@ -129,13 +136,16 @@ def save_state(state):
 # FINMIND_MAX_PER_HOUR=550）就得睡到視窗釋放 → 平常上班日晚上跑不完，一律排週日。
 #   capreduction / dividend 各 1 資料集 ≈ 2,300 次 ≈ 4~5hr（兩者同日跑則共用額度，會接著排隊）
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
-JOBS = ["backfill", "daily", "broker_inbox", "market_activity", "main_cost", "broker_rankings",
+JOBS = ["backfill", "daily", "chips", "broker_inbox", "market_activity", "main_cost", "broker_rankings",
         "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
         "renko", "wave_cost", "backtest", "walkforward", "lin_forward", "brooks"]   # --only / --skip 可指定的工作名
 # 決策與 LINE 通知之後才跑，不拖延日報。main_cost 逐檔連線約 15 分鐘，排最後才不會耽誤或連累前兩項
 POST_NOTIFY = ("broker_rankings", "lin_forward", "brooks", "main_cost")
-BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
+BACKFILL_DAYS = 14                                # backfill、chips 回看的日曆天數（約 10 個交易日）
+CHIP_TABLES = {"inst_trades": "法人", "margin_trading": "融資", "shareholding": "外資持股"}
+ETF_LAG, ETF_REMIND = 3, 5                         # 主動 ETF 持股落後幾個交易日開始在 LINE 提醒、之後隔幾個交易日再提醒
+CHIP_SHARE = 0.9                                  # 籌碼檔數低於當日有股價檔數的九成 = 沒抓完整（近 18 個月正常日最低 94%；只少 ETF 時約 81～87%）
 
 HEAVY_DAY = {"capreduction": 6, "dividend": 6}   # 6=週日（季報已改走 opendata，不再是重工作）
 HEAVY_NAME = {"capreduction": "減資", "dividend": "股利"}
@@ -190,6 +200,7 @@ def plan_jobs(d, state, only, skip=()):
     # daily：每晚都跑
     run = only in (None, "daily")
     jobs.append(("daily", "每晚固定（休市日自動跳過；應開市卻沒資料會重試，仍沒有則失敗）", run, {}))
+    jobs.append(("chips", f"核對近 {BACKFILL_DAYS} 天法人／融資／外資持股，沒抓完整的日期重抓（非必要工作）", only in (None, "chips"), {}))
     jobs.append(("broker_inbox", "掃描官方分點 CSV 收件夾自動入庫並歸檔（無檔案時立即跳過）", only in (None, "broker_inbox"), {}))
     jobs.append(("market_activity", "官方借券／當沖，更新最近三交易日（含修訂）", only in (None, "market_activity"), {}))
 
@@ -420,6 +431,75 @@ def backfill(d, dsn, closed=closed_reason):
     return rc
 
 
+def chip_counts(d, dsn):
+    """d 往前 BACKFILL_DAYS 天（含 d）每個有股價的交易日：(日期, 有股價檔數, 各籌碼表檔數…)，表的順序同 CHIP_TABLES。"""
+    import psycopg2
+    counts = ", ".join(f"(SELECT count(*) FROM {table} x WHERE x.trade_date = p.trade_date)" for table in CHIP_TABLES)
+    conn = psycopg2.connect(dsn)
+    try:
+        cur = conn.cursor()
+        cur.execute(f"""SELECT p.trade_date, p.n, {counts}
+                        FROM (SELECT trade_date, count(*) AS n FROM price_daily
+                              WHERE trade_date > %s AND trade_date <= %s GROUP BY trade_date) p
+                        ORDER BY 1""", (d - timedelta(days=BACKFILL_DAYS), d))
+        return cur.fetchall()
+    finally:
+        conn.close()
+
+
+def incomplete_chips(rows):
+    """{日期: [沒抓完整的資料與檔數]}；rows 格式見 chip_counts。"""
+    short = {day: [f"{name} {n}/{priced} 檔" for name, n in zip(CHIP_TABLES.values(), counts) if n < CHIP_SHARE * priced]
+             for day, priced, *counts in rows}
+    return {day: items for day, items in short.items() if items}
+
+
+def refill_chips(d, dsn):
+    """籌碼沒抓完整的交易日逐日重抓一次，重抓後仍不完整才算失敗。
+    update_chips.py 某天抓失敗只印訊息、結束碼仍是 0，所以一律看資料庫實際筆數，不看結束碼。"""
+    short = incomplete_chips(chip_counts(d, dsn))
+    if not short:
+        print(f"    近 {BACKFILL_DAYS} 天的法人、融資、外資持股都完整")
+        return 0
+    for day, items in short.items():
+        print(f"    {day} 沒抓完整：{'、'.join(items)} → 重抓")
+        run_cmd([sys.executable, CHIPS, "--date", day.isoformat(), "--dsn", dsn])
+    left = incomplete_chips(chip_counts(d, dsn))
+    print(f"    已補齊 {len(short.keys() - left.keys())} 天")
+    for day, items in left.items():
+        print(f"    ⚠️ {day} 仍不完整：{'、'.join(items)}（明晚會再試，持續 {BACKFILL_DAYS} 天）")
+    return 1 if left else 0
+
+
+def stale_etfs(d, dsn):
+    """已支援的主動 ETF 各自的 (代號, 最新持股日, 之後到 d 為止又過了幾個交易日)。"""
+    import psycopg2
+    conn = psycopg2.connect(dsn)
+    try:
+        cur = conn.cursor()
+        cur.execute("""SELECT e.etf_id, s.last, (SELECT count(*) FROM market_index m WHERE m.index_id = 'TWSE'
+                                                 AND m.trade_date > s.last AND m.trade_date <= %s)
+                       FROM etf_fund e JOIN (SELECT etf_id, max(as_of) AS last FROM etf_snapshot GROUP BY etf_id) s USING (etf_id)
+                       WHERE e.is_active AND e.adapter IS NOT NULL ORDER BY e.etf_id""", (d,))
+        return cur.fetchall()
+    finally:
+        conn.close()
+
+
+def etf_notices(d, dsn):
+    """主動 ETF 持股停止更新時抓取程式仍算成功，要另外提醒。log 每晚都印；回傳給 LINE 的只在落後滿 ETF_LAG 個交易日
+    當晚和之後每 ETF_REMIND 個交易日，免得同一句話天天出現。"""
+    try:
+        behind = [(etf, last, lag) for etf, last, lag in stale_etfs(d, dsn) if lag >= ETF_LAG]
+    except Exception as exc:
+        print("    主動 ETF 持股落後檢查失敗", type(exc).__name__)
+        return []
+    for etf, last, lag in behind:
+        print(f"    ⚠️ {etf} 持股停在 {last}，落後 {lag} 個交易日")
+    due = [f"{etf} 停在 {last:%m/%d}" for etf, last, lag in behind if (lag - ETF_LAG) % ETF_REMIND == 0]
+    return [f"主動 ETF 持股（{'、'.join(due)}）"] if due else []
+
+
 def build_cmd(job, d, dsn, extra):
     if job == "main_cost":
         return [sys.executable, os.path.join(BACKTEST_DIR, "update_main_cost.py"), "--date", str(d), "--dsn", dsn]
@@ -491,8 +571,8 @@ def clean_dsn(dsn):
     return dsn
 
 
-def capture_and_notify(dsn, requested_date, results, notify=True):
-    """刷新後使用同次決策快照發送；通知失敗不撤銷已保存的決策。"""
+def capture_and_notify(dsn, requested_date, results, notify=True, notices=()):
+    """刷新後使用同次決策快照發送；通知失敗不撤銷已保存的決策。notices 是工作成功但仍要列在 LINE 警告的事。"""
     prerequisites = {"daily", "quarterly", "revenue", "refresh", "decision"}
     failures = [job for job, success in results if job in prerequisites and not success]
     if not failures:
@@ -517,7 +597,7 @@ def capture_and_notify(dsn, requested_date, results, notify=True):
                     paper_rc = 1
                 results.append(("paper_account", paper_rc == 0))
             if notify and rc == 0:
-                warnings = [job for job, success in results if job not in prerequisites and not success]
+                warnings = [job for job, success in results if job not in prerequisites and not success] + list(notices)
                 original_rc = run_line_notify(dsn, requested_date, results,
                                               ["--snapshot", snapshot, "--warning-jobs", ",".join(warnings)])
                 lin_rc = run_line_notify(dsn, requested_date, results,
@@ -571,7 +651,7 @@ def main():
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     if skip - set(JOBS):
         raise SystemExit(f"--skip 有無效工作名：{sorted(skip - set(JOBS))}；可選：{JOBS}")
-    if args.only in (*POST_NOTIFY, "broker_inbox"):
+    if args.only in (*POST_NOTIFY, "broker_inbox", "chips"):
         args.skip_refresh = True
     notify = not (args.only or args.skip_refresh or args.skip_line or skip & {"daily", "quarterly", "revenue"})
 
@@ -603,7 +683,7 @@ def main():
 
     with recording(d) as journal:
         print("\n開始執行：")
-        results = []
+        results, notices = [], []
         for job, extra in to_run:
             if job in POST_NOTIFY:
                 continue  # 需要當日決策掃描，並避免延遲原本的 LINE 通知
@@ -612,6 +692,8 @@ def main():
                 cwd = BACKTEST_DIR if job in ("backtest", "renko", "wave_cost", "walkforward") else HERE
                 if job == "backfill":
                     rc = backfill(d, args.dsn)
+                elif job == "chips":
+                    rc = refill_chips(d, args.dsn)
                 else:
                     if job == "daily":
                         extra = {**extra, "flags": daily_flags(d)}
@@ -621,6 +703,8 @@ def main():
                 print(f"    例外：{msg}")
             ok = rc == 0
             results.append((job, ok))
+            if job == "etfhold":
+                notices += etf_notices(d, args.dsn)
             if ok and job in ("quarterly", "dividend", "capreduction", "backtest", "tpexchain", "etfbacktest", "walkforward"):   # 成功才記狀態，避免跨夜重跑
                 state[job] = extra["label"]
                 state.setdefault("last_run", {})[job] = f"{args.date} {datetime.now():%H:%M:%S}"
@@ -635,7 +719,7 @@ def main():
                 step["returncode"], step["error"] = (0 if ok else 1), err
             results.append(("refresh", ok))
             print("    → " + ("已刷新 ✓" if ok else f"刷新失敗（{err}）；若尚未建視圖請先跑 stockselect/sql/mv_stock_snapshot.sql"))
-            capture_and_notify(args.dsn, d, results, notify=notify)
+            capture_and_notify(args.dsn, d, results, notify=notify, notices=notices)
 
         if any(job == "broker_rankings" for job, _ in to_run):
             print("\n----- broker_rankings -----")

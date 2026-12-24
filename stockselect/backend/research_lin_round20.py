@@ -48,7 +48,7 @@ def signals(b, tw, t0):
         top = high.loc[d + pd.Timedelta(days=3)]
         mask = ok.iloc[i] & (b.c.iloc[i] > top) & (b.c.iloc[i] > opening)
         rows.extend((i, j) for j in np.flatnonzero(mask))
-    x = pd.DataFrame(rows, columns=["i", "j"])
+    x = pd.DataFrame(rows, columns=["i", "j"]).astype(int)      # 一檔都沒有時也要是整數欄
     x["stock"] = b.c.columns[x.j]
     x["ext"] = b.c.to_numpy()[x.i, x.j] / ma.to_numpy()[x.i, x.j] - 1
     return x
