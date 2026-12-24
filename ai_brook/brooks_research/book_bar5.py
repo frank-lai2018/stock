@@ -9,7 +9,7 @@ from book_bar2 import *
 from book_basket import G44
 from book_mix import quality
 OUT=Path(__file__).resolve().parent/'goal80'
-RULE={'E0':'現行目標 30→15%','E1':'月 K 空頭且有賺','E2':'月 K 空頭且賺 10%','E3':'週 K 空頭且賺 10%','E4':'日 K 空頭且賺 10%','E5':'達標後等週 K 空頭','E6':'達標後等月 K 空頭','E7':'每檔各自，月 K 空頭且有賺','N1':'等日 K 多頭才買','N2':'等週 K 多頭才買'};MAX=960
+RULE={'E0':'現行目標 30→15%','E1':'月 K 空頭且有賺','E2':'月 K 空頭且賺 10%','E3':'週 K 空頭且賺 10%','E4':'日 K 空頭且賺 10%','E5':'達標後等週 K 空頭','E6':'達標後等月 K 空頭','E7':'每檔各自，月 K 空頭且有賺','N1':'等日 K 多頭才買','N2':'等週 K 多頭才買'};MAX=960;DAY={}
 def path(p,f,i,s,L=MAX+2):
     """s 日收盤後決定、隔日開盤買進的整籃，之後每天的 開、高、低、收，相對於買價。"""
     a=s+1;e=p.o[i,a].astype(float)[:,None];return [(x[i,a:a+L]/e) for x in f]
@@ -47,6 +47,7 @@ def run5(nm):
             s=t+int(w[0]);i=I[b][p.can[I[b],s+1]]
             if len(i)<10:continue
             y=path(p,f,i,s);O2,B2=y[0].mean(0),y[3].mean(0);g=np.resize(G44,len(B2));g[MAX:]=9;X[k][t]=(s,*leave5(B2,O2,B2>=(1+g)*(1-EPS)))
+        if t+961<n:DAY[(nm,mo[t])]=(B[:MAX+2].astype('float32'),O[:MAX+2].astype('float32'),bd[:MAX+2])
         if t+961<n:R.append(dict(樣本=nm,月份=mo[t],**{f'{k}{c}':v for k in RULE if t in X[k] and X[k][t][3] for c,v in (('',X[k][t][2]-1),('日',X[k][t][3]),('深',X[k][t][1].min()-1))}))
     A=[]
     for s in [me[m] for m in z['ends'] if m in me and me[m]<last][:12:3]:
@@ -60,7 +61,7 @@ def run5(nm):
                 if d and e+d<=last:nav[a:a+d-1]=cash*v[:d-1];cash*=w;free=e+d;nav[free-s:]=cash
                 else:m=min(len(v),last-e);nav[a:a+m]=cash*v[:m];nav[a+m:]=nav[a+m-1];break
             y=(pd.Timestamp(p.dates[last])-pd.Timestamp(p.dates[s])).days/365.25;a,b=quality(nav,y);A.append(dict(樣本=nm,做法=k,起始=p.dates[s][:7],年化=a,回撤=b,籃數=cnt))
-    pd.to_pickle((pd.DataFrame(R),pd.DataFrame(A)),cache/f'bar_basket_{S20.index(nm)}.pkl')
+    pd.to_pickle((pd.DataFrame(R),pd.DataFrame(A)),cache/f'bar_basket_{S20.index(nm)}.pkl');pd.to_pickle({k:v for k,v in DAY.items() if k[0]==nm},cache/f'bar_path_{S20.index(nm)}.pkl')   # 每籃的走勢與日 K 空頭訊號，第八十二階段使用
 if __name__=='__main__':
     if not CRT:sys.exit(__doc__)
     table();t0=time.time()
