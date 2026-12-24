@@ -12,3 +12,5 @@ growth/continuous_trades.csv
 growth/test_trades.csv
 gi_protect/curves.csv
 gi_protect/monthly.csv
+# 個人持股，不進 git
+positions.csv

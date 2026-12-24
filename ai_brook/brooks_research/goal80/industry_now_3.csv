@@ -1,0 +1,12 @@
+﻿產業,連續,結束後,月數,檔數,允許
+Consumer Staples,14,51,564,32,True
+Health Care,17,54,564,60,True
+Materials,19,21,564,23,True
+Communication Services,2,2,518,22,False
+Consumer Discretionary,3,3,562,48,False
+Real Estate,3,9,562,29,False
+Utilities,3,3,564,30,False
+Energy,20,20,562,22,False
+Financials,38,56,564,76,False
+Information Technology,48,56,564,76,False
+Industrials,51,54,564,83,False
