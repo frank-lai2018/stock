@@ -1,0 +1,363 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究 60｜換掉我們訂的數字</title><style>
+*{box-sizing:border-box}body{margin:0;color:#183338;background:#e9f1ef;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:36px 5% 88px;border-top:6px solid #08685e}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.4}h1+p{color:#536969;font-size:15px}
+h2{font-size:23px;margin:42px 0 16px;padding-top:18px;border-top:1px solid #bccfcc}h3{font-size:19px}
+a,strong{color:#006157}li{margin-bottom:14px}pre,.scroll{overflow:auto}pre{background:#edf3f2;padding:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #dfebe7;text-align:right}th{background:#163c43;color:white}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left}td:first-child{background:white}
+tr:hover td{background:#e0f4ef}aside{padding:16px;background:#f3f7f6}section{display:none;margin-top:14px}
+input{position:absolute;opacity:0}label{display:inline-block;cursor:pointer;margin:3px;padding:6px 12px;border-radius:5px;border:1px solid #8bb2ac;font-size:15px}
+input:checked+label{background:#046359;color:white}input:focus-visible+label{outline:3px solid #dab33b}
+.bar{display:grid;grid-template-columns:50px 1fr 76px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right;color:#17363b}.bar span{height:22px;position:relative;background:linear-gradient(90deg,transparent 49.9%,#95b0aa 50%,transparent 50.1%)}
+.bar b{position:absolute;top:4px;height:14px}
+@media print{main{padding:0}table{font-size:10px}td,th{padding:4px}label,input{display:none}section{display:block}aside{padding:0}}
+.rows{margin:20px 0;font-size:15px}.rows h4{margin:14px 0 2px;font-size:15px}.rows h4 em{display:inline-block;width:10px;height:10px;margin-right:8px}
+.row{display:grid;grid-template-columns:230px 1fr 40px;align-items:center;column-gap:16px}.row i{position:relative;display:block;height:28px;font-style:normal}.row b{font-weight:400;text-align:right}
+.row i *{position:absolute;box-sizing:border-box}.row u{top:0;bottom:0;width:1px;background:#8fa9a4}.row s{top:9px;height:10px;border-radius:4px;opacity:.28}
+.row i em{top:8px;width:12px;height:12px;margin-left:-6px;border:2.5px solid;border-radius:50%}.row small{top:4px;transform:translateX(-50%);white-space:nowrap;color:#526c6e;font-size:13px}
+td:nth-child(2),th:nth-child(2){text-align:left!important}@media(max-width:600px){.row{grid-template-columns:1fr 40px}.row i{grid-area:2/1/3/3}}
+figure{margin:28px 0;background:#f4f8f7;padding:20px;border-radius:10px}
+figcaption{font-weight:700;margin-bottom:10px}figure p{color:#466161;margin:8px 0;font-size:14px}
+.bar{grid-template-columns:136px 1fr 62px;margin:6px 0}.bar span{background:linear-gradient(90deg,transparent calc(50% - 1px),#86a6a1 0,#86a6a1 calc(50% + 1px),transparent 0)}
+.bar b{border-radius:2px}.bar span b.pos{background:#087568}.bar span b.neg{background:#b45729}
+.scroll{margin:12px 0 26px}code{overflow-wrap:anywhere}a{text-underline-offset:3px}
+@media(max-width:580px){main{padding:20px 4% 60px}figure{padding:12px 8px}.bar{grid-template-columns:102px 1fr 48px;font-size:13px;gap:5px}label{font-size:13px;padding:6px}td,th{padding:7px}}
+@media print{figure{break-inside:avoid}figure section{display:none!important}figure section:first-of-type{display:block!important}figcaption:after{content:"（2017–26）"}}
+td:nth-child(2),th:nth-child(2){text-align:right!important}td{font-variant-numeric:tabular-nums}
+.earn{display:grid;grid-template-columns:200px 1fr;align-items:center;padding:0}.earn span{font-size:15px}.earn i{position:relative;display:flex;align-items:center;gap:8px;height:30px;font-style:normal;font-size:15px;color:#17363b;font-variant-numeric:tabular-nums}
+.earn i b{height:16px;border-radius:0 4px 4px 0;background:#2a78d6}.earn i.plain b{background:#9db3b0}.earn i u{position:absolute;top:0;bottom:0;width:2px;background:#163c43}.earn i em{position:relative;font-style:normal;background:#f4f8f7;padding:0 4px}
+.earn i small{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:#17363b}
+.rows{padding:16px 20px}.rows figcaption+p{margin-bottom:14px}.row{grid-template-columns:200px 1fr 104px;padding:4px 0}.row u{background:#d5dfdc}.row u.zero{background:#5d7f79}.row i{height:44px}.row s{top:7px;background:#2a78d6}.row i em{top:6px;border-color:#2a78d6;background:#2a78d6}
+.row s.other{top:27px;background:#c8792b}.row i em.other{top:26px;border-color:#c8792b;background:#c8792b}.row i em.no{background:#f4f8f7}.row b{font-variant-numeric:tabular-nums;white-space:nowrap;line-height:21px}.row b span{display:block}.head i{height:24px}
+@media(max-width:600px){.earn{grid-template-columns:1fr}.earn i{height:26px}.earn i.axis{display:none}.row{grid-template-columns:1fr 104px}.head i:empty,.head span:empty,.head b:empty{display:none!important}}.hist{padding:16px 20px}.hist h4,.apart h4{margin:18px 0 0;font-size:15px}.cols{position:relative;display:grid;grid-template-columns:repeat(14,1fr);column-gap:2px;align-items:end;height:190px;border-bottom:2px solid #5d7f79;font-variant-numeric:tabular-nums}
+.cols b{position:relative;display:block;font-weight:400;border-radius:4px 4px 0 0;background:#2a78d6}.cols b.other{background:#c8792b}.cols b span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);z-index:1;padding:0 3px;background:#f4f8f7;font-size:13px;line-height:18px;color:#466161}
+.cols u{position:absolute;top:0;bottom:0;border-left:2px solid #17363b}.cols u.etf{border-left-style:dashed;border-color:#5d7f79}.cols u small{position:absolute;top:-2px;left:6px;white-space:nowrap;font-size:14px;color:#17363b;background:#f4f8f7;padding:0 2px}.cols u.left small{left:auto;right:6px}
+.edges{position:relative;height:22px;font-size:14px;color:#466161;font-variant-numeric:tabular-nums}.edges span{position:absolute;transform:translateX(-50%)}.edges span:first-child{transform:none}.edges span:last-child{transform:translateX(-100%)}
+.apart{padding:16px 20px}.pair{display:grid;grid-template-columns:200px 1fr;align-items:center;padding:5px 0}.pair span{font-size:15px}.pair i{display:flex;align-items:center;gap:8px;height:19px;font-style:normal;font-size:14px;color:#17363b;font-variant-numeric:tabular-nums}.pair i b{height:12px;border-radius:0 4px 4px 0;background:#2a78d6}.pair i.other b{background:#c8792b}.pair i.none{color:#5d7371}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;background:#2a78d6;margin:0 5px 0 0}.key.other{background:#c8792b;margin-left:12px}
+@media(max-width:600px){.pair{grid-template-columns:1fr}.cols{height:160px}.cols b span{font-size:11px}.cols u small,.edges{font-size:12px}}</style></head><body><main><h1>第六十輪｜研究基準贏 0050，大半是剛好挑到好數字</h1>
+<p>2026 年 12 月 25 日 · 台灣電子股，2012 年到 2026 年 12 月 18 日 · 標準在計算前寫定 · 不是投資建議</p>
+<p><strong>研究基準該期待每年兩成二，不是上一輪說的三成。</strong> 星期幾看、突破看幾週、跌多少停損、最多買幾檔，這些數字都是我們訂的，不是強哥說的。這輪把 12 個數字一起改，看報酬還剩多少。</p>
+<ul>
+<li><strong>研究基準是剛好挑到好數字。</strong> 每個數字最多往旁邊移一格，隨機抽 500 組。2017 到 2026 年，排在中間的每年賺 22.4%；現行的 34.3% 贏過其中 99%。</li>
+<li><strong>正式策略看不出運氣。</strong> 排在中間的每年 22.8%，現行的 24.4% 贏過 71%。</li>
+<li><strong>換過數字，兩套都只比 0050 多賺一點。</strong> 0050 含息每年 21.3%。500 組裡大約六成贏過它；數字改得更多，只剩三成六。</li>
+<li><strong>最要緊的是每週哪一天看。</strong> 週四最好、週一最差，每年差 10 到 12 點。</li>
+<li><strong>這輪不改規則。</strong> 下一輪先查週四比較好，是真的還是巧合。</li>
+</ul>
+<figure class="hist" role="img" aria-label="小改 500 組數字，兩套規則每年各賺多少，現行的排在哪裡"><figcaption>12 個數字各動一點，每年賺多少？</figcaption><p>2017 到 2026 年，已扣成本。每根是賺這麼多的組數，共 500 組。實線是現行的數字，虛線是 0050 含息。</p><h4>研究基準</h4><div class="cols"><b style="height:1.8%" title="研究基準，每年 10% 到 12%：3 組"><span>3</span></b><b style="height:5.5%" title="研究基準，每年 12% 到 14%：9 組"><span>9</span></b><b style="height:12.2%" title="研究基準，每年 14% 到 16%：20 組"><span>20</span></b><b style="height:26.2%" title="研究基準，每年 16% 到 18%：43 組"><span>43</span></b><b style="height:39.7%" title="研究基準，每年 18% 到 20%：65 組"><span>65</span></b><b style="height:56.7%" title="研究基準，每年 20% 到 22%：93 組"><span>93</span></b><b style="height:51.3%" title="研究基準，每年 22% 到 24%：84 組"><span>84</span></b><b style="height:31.1%" title="研究基準，每年 24% 到 26%：51 組"><span>51</span></b><b style="height:27.5%" title="研究基準，每年 26% 到 28%：45 組"><span>45</span></b><b style="height:24.4%" title="研究基準，每年 28% 到 30%：40 組"><span>40</span></b><b style="height:16.5%" title="研究基準，每年 30% 到 32%：27 組"><span>27</span></b><b style="height:7.9%" title="研究基準，每年 32% 到 34%：13 組"><span>13</span></b><b style="height:3.1%" title="研究基準，每年 34% 到 36%：5 組"><span>5</span></b><b style="height:1.2%" title="研究基準，每年 36% 到 38%：2 組"><span>2</span></b><u class="etf left" style="left:40.3%"><small>0050 21.3%</small></u><u class=left style="left:86.7%"><small>現行 34.3%</small></u></div><div class="edges"><span style="left:0.0%">10%</span><span style="left:14.3%">14%</span><span style="left:28.6%">18%</span><span style="left:42.9%">22%</span><span style="left:57.1%">26%</span><span style="left:71.4%">30%</span><span style="left:85.7%">34%</span><span style="left:100.0%">38%</span></div><h4>正式策略</h4><div class="cols"><b class=other style="height:1.2%" title="正式策略，每年 10% 到 12%：2 組"><span>2</span></b><b class=other style="height:4.9%" title="正式策略，每年 12% 到 14%：8 組"><span>8</span></b><b class=other style="height:22.0%" title="正式策略，每年 14% 到 16%：36 組"><span>36</span></b><b class=other style="height:32.3%" title="正式策略，每年 16% 到 18%：53 組"><span>53</span></b><b class=other style="height:28.1%" title="正式策略，每年 18% 到 20%：46 組"><span>46</span></b><b class=other style="height:39.1%" title="正式策略，每年 20% 到 22%：64 組"><span>64</span></b><b class=other style="height:70.8%" title="正式策略，每年 22% 到 24%：116 組"><span>116</span></b><b class=other style="height:72.0%" title="正式策略，每年 24% 到 26%：118 組"><span>118</span></b><b class=other style="height:24.4%" title="正式策略，每年 26% 到 28%：40 組"><span>40</span></b><b class=other style="height:6.7%" title="正式策略，每年 28% 到 30%：11 組"><span>11</span></b><b class=other style="height:3.7%" title="正式策略，每年 30% 到 32%：6 組"><span>6</span></b><b class=other style="height:0.0%" title="正式策略，每年 32% 到 34%：0 組"></b><b class=other style="height:0.0%" title="正式策略，每年 34% 到 36%：0 組"></b><b class=other style="height:0.0%" title="正式策略，每年 36% 到 38%：0 組"></b><u class="etf left" style="left:40.3%"><small>0050 21.3%</small></u><u style="left:51.5%"><small>現行 24.4%</small></u></div><div class="edges"><span style="left:0.0%">10%</span><span style="left:14.3%">14%</span><span style="left:28.6%">18%</span><span style="left:42.9%">22%</span><span style="left:57.1%">26%</span><span style="left:71.4%">30%</span><span style="left:85.7%">34%</span><span style="left:100.0%">38%</span></div></figure><h2>一、怎麼測</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>我們訂的數字</th>
+<th style="text-align:right">現行</th>
+<th style="text-align:right">小改可以換成</th>
+<th style="text-align:right">大改可以換成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每週哪一天看</td>
+<td style="text-align:right">週四</td>
+<td style="text-align:right">週三、五</td>
+<td style="text-align:right">週一、二、三、五</td>
+</tr>
+<tr>
+<td>要突破前幾週的高點</td>
+<td style="text-align:right">12 週</td>
+<td style="text-align:right">10、15 週</td>
+<td style="text-align:right">8、10、15、18 週</td>
+</tr>
+<tr>
+<td>要站上幾日均線</td>
+<td style="text-align:right">50 日</td>
+<td style="text-align:right">40、60 日</td>
+<td style="text-align:right">30、40、60、70 日</td>
+</tr>
+<tr>
+<td>每天成交多少才買</td>
+<td style="text-align:right">2,000 萬元</td>
+<td style="text-align:right">1,500、3,000 萬元</td>
+<td style="text-align:right">1,000、1,500、3,000、4,000 萬元</td>
+</tr>
+<tr>
+<td>近三個月營收成長多少</td>
+<td style="text-align:right">20%</td>
+<td style="text-align:right">15、25%</td>
+<td style="text-align:right">10、15、25、30%</td>
+</tr>
+<tr>
+<td>四項型態符合幾項（只有研究基準）</td>
+<td style="text-align:right">2 項</td>
+<td style="text-align:right">不動</td>
+<td style="text-align:right">1、3 項</td>
+</tr>
+<tr>
+<td>外資連買幾天的先買（只有研究基準）</td>
+<td style="text-align:right">3 天</td>
+<td style="text-align:right">2、4 天</td>
+<td style="text-align:right">1、2、4、5 天</td>
+</tr>
+<tr>
+<td>營收創幾個月新高的先買（只有研究基準）</td>
+<td style="text-align:right">24 個月</td>
+<td style="text-align:right">18、30 個月</td>
+<td style="text-align:right">12、18、30、36 個月</td>
+</tr>
+<tr>
+<td>大盤看幾日均線</td>
+<td style="text-align:right">60 日</td>
+<td style="text-align:right">50、70 日</td>
+<td style="text-align:right">40、50、70、80 日</td>
+</tr>
+<tr>
+<td>比買價跌多少停損</td>
+<td style="text-align:right">20%</td>
+<td style="text-align:right">15、25%</td>
+<td style="text-align:right">10、15、25、30%</td>
+</tr>
+<tr>
+<td>從高點回落多少賣</td>
+<td style="text-align:right">15%</td>
+<td style="text-align:right">12、18%</td>
+<td style="text-align:right">10、12、18、22%</td>
+</tr>
+<tr>
+<td>最多買幾檔</td>
+<td style="text-align:right">10 檔</td>
+<td style="text-align:right">8、12 檔</td>
+<td style="text-align:right">6、8、12、15 檔</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>小改 500 組。</strong> 每個數字留在原位，或往旁邊移一格。</li>
+<li><strong>大改 1,000 組。</strong> 每個數字從所有選擇裡隨機挑。</li>
+<li><strong>每組跑 200 種買進順序，取中間的結果。</strong> 前面各輪跑 1,000 種，所以現行的 34.3% 和之前寫的 34.1% 差一點。</li>
+</ul>
+<h2>二、數字一起改，還剩多少？</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>每年報酬，已扣成本</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔，2017–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0050 含息</td>
+<td style="text-align:right">10.3%</td>
+<td style="text-align:right">13.4%</td>
+<td style="text-align:right">42.2%</td>
+<td style="text-align:right">21.3%</td>
+<td style="text-align:right">−34.0%</td>
+</tr>
+<tr>
+<td>研究基準，現行</td>
+<td style="text-align:right">11.3%</td>
+<td style="text-align:right">23.9%</td>
+<td style="text-align:right">61.7%</td>
+<td style="text-align:right">34.3%</td>
+<td style="text-align:right">−25.3%</td>
+</tr>
+<tr>
+<td>研究基準，小改的中間</td>
+<td style="text-align:right">10.2%</td>
+<td style="text-align:right">16.9%</td>
+<td style="text-align:right">37.0%</td>
+<td style="text-align:right">22.4%</td>
+<td style="text-align:right">−30.7%</td>
+</tr>
+<tr>
+<td>研究基準，大改的中間</td>
+<td style="text-align:right">9.8%</td>
+<td style="text-align:right">14.1%</td>
+<td style="text-align:right">33.3%</td>
+<td style="text-align:right">19.2%</td>
+<td style="text-align:right">−31.8%</td>
+</tr>
+<tr>
+<td>正式策略，現行</td>
+<td style="text-align:right">12.0%</td>
+<td style="text-align:right">14.8%</td>
+<td style="text-align:right">50.8%</td>
+<td style="text-align:right">24.4%</td>
+<td style="text-align:right">−25.4%</td>
+</tr>
+<tr>
+<td>正式策略，小改的中間</td>
+<td style="text-align:right">9.5%</td>
+<td style="text-align:right">13.2%</td>
+<td style="text-align:right">46.4%</td>
+<td style="text-align:right">22.8%</td>
+<td style="text-align:right">−27.7%</td>
+</tr>
+<tr>
+<td>正式策略，大改的中間</td>
+<td style="text-align:right">7.0%</td>
+<td style="text-align:right">10.6%</td>
+<td style="text-align:right">40.7%</td>
+<td style="text-align:right">19.1%</td>
+<td style="text-align:right">−29.7%</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>贏過 0050 的比例</th>
+<th style="text-align:right">小改，2017–26</th>
+<th style="text-align:right">大改，2017–26</th>
+<th style="text-align:right">小改，三個時期都贏</th>
+<th style="text-align:right">大改，三個時期都贏</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究基準</td>
+<td style="text-align:right">60%</td>
+<td style="text-align:right">36%</td>
+<td style="text-align:right">18%</td>
+<td style="text-align:right">8%</td>
+</tr>
+<tr>
+<td>正式策略</td>
+<td style="text-align:right">63%</td>
+<td style="text-align:right">36%</td>
+<td style="text-align:right">13%</td>
+<td style="text-align:right">5%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>一次只改一個，看不出全貌。</strong> 研究基準只改一個數字，平均每年少 2.8 點；全部小改就少 12 點。</li>
+<li><strong>早幾年沒有這麼好看。</strong> 2012 到 2016 年，研究基準現行的數字只贏過小改的 62%。</li>
+<li><strong>現行多賺的，一半出在 2024 年以後。</strong> 單檔差最多的是聯亞，小改平均只賺到現行的 59%。</li>
+<li><strong>跌得也比較深。</strong> 小改的中間，研究基準最大回檔 −30.7%，正式策略 −27.7%，還是比 0050 的 −34.0% 淺。</li>
+<li><strong>為什麼研究基準比較嚴重？</strong> 它的規則是前面各輪用這組數字，從很多做法裡挑出來的，留下來的自然特別適合這組數字。正式策略定得早，挑得少。這是我的解讀，沒有另外驗證。</li>
+</ul>
+<h2>三、星期幾最要緊，多數數字差不多</h2>
+<figure class="apart" role="img" aria-label="每個數字最好和最差的選擇，每年差幾點"><figcaption>哪個數字最要緊？</figcaption><p><s class="key"></s>研究基準<s class="key other"></s>正式策略。同一個數字，最好和最差的選擇每年差幾點；其他 11 個數字隨機。2017 到 2026 年。</p><div class="pair"><span>每週哪一天看</span><div><i title="研究基準，每週哪一天看：最好是週四，每年 24.3%；最差是週一，每年 14.0%"><b style="width:74.0%"></b>10.4</i><i class=other title="正式策略，每週哪一天看：最好是週四，每年 24.1%；最差是週一，每年 11.7%"><b style="width:88.4%"></b>12.4</i></div></div><div class="pair"><span>從高點回落多少賣</span><div><i title="研究基準，從高點回落多少賣：最好是22%，每年 21.6%；最差是10%，每年 16.8%"><b style="width:34.2%"></b>4.8</i><i class=other title="正式策略，從高點回落多少賣：最好是22%，每年 23.0%；最差是10%，每年 14.4%"><b style="width:61.6%"></b>8.6</i></div></div><div class="pair"><span>最多買幾檔</span><div><i title="研究基準，最多買幾檔：最好是8 檔，每年 20.0%；最差是15 檔，每年 19.0%"><b style="width:7.3%"></b>1.0</i><i class=other title="正式策略，最多買幾檔：最好是6 檔，每年 21.0%；最差是15 檔，每年 16.9%"><b style="width:29.3%"></b>4.1</i></div></div><div class="pair"><span>大盤看幾日均線</span><div><i title="研究基準，大盤看幾日均線：最好是40 日，每年 20.0%；最差是70 日，每年 19.3%"><b style="width:5.6%"></b>0.8</i><i class=other title="正式策略，大盤看幾日均線：最好是70 日，每年 20.5%；最差是50 日，每年 17.5%"><b style="width:21.9%"></b>3.1</i></div></div><div class="pair"><span>每天成交多少才買</span><div><i title="研究基準，每天成交多少才買：最好是1,000 萬元，每年 20.6%；最差是4,000 萬元，每年 17.7%"><b style="width:20.9%"></b>2.9</i><i class=other title="正式策略，每天成交多少才買：最好是1,000 萬元，每年 20.1%；最差是4,000 萬元，每年 17.5%"><b style="width:18.8%"></b>2.6</i></div></div><div class="pair"><span>近三個月營收成長多少</span><div><i title="研究基準，近三個月營收成長多少：最好是20%，每年 20.6%；最差是30%，每年 17.9%"><b style="width:19.7%"></b>2.8</i><i class=other title="正式策略，近三個月營收成長多少：最好是10%，每年 19.6%；最差是30%，每年 18.2%"><b style="width:9.6%"></b>1.3</i></div></div><div class="pair"><span>外資連買幾天的先買</span><div><i title="研究基準，外資連買幾天的先買：最好是2 天，每年 20.4%；最差是5 天，每年 18.3%"><b style="width:14.7%"></b>2.1</i><i class="none">正式策略沒用到</i></div></div><div class="pair"><span>比買價跌多少停損</span><div><i title="研究基準，比買價跌多少停損：最好是30%，每年 19.8%；最差是25%，每年 19.2%"><b style="width:4.3%"></b>0.6</i><i class=other title="正式策略，比買價跌多少停損：最好是30%，每年 19.8%；最差是10%，每年 17.8%"><b style="width:14.5%"></b>2.0</i></div></div><div class="pair"><span>要突破前幾週的高點</span><div><i title="研究基準，要突破前幾週的高點：最好是15 週，每年 20.2%；最差是8 週，每年 18.5%"><b style="width:12.2%"></b>1.7</i><i class=other title="正式策略，要突破前幾週的高點：最好是15 週，每年 19.4%；最差是12 週，每年 18.2%"><b style="width:8.6%"></b>1.2</i></div></div><div class="pair"><span>要站上幾日均線</span><div><i title="研究基準，要站上幾日均線：最好是70 日，每年 19.9%；最差是30 日，每年 19.2%"><b style="width:5.0%"></b>0.7</i><i class=other title="正式策略，要站上幾日均線：最好是40 日，每年 19.7%；最差是30 日，每年 18.2%"><b style="width:10.2%"></b>1.4</i></div></div><div class="pair"><span>營收創幾個月新高的先買</span><div><i title="研究基準，營收創幾個月新高的先買：最好是24 個月，每年 20.0%；最差是36 個月，每年 18.9%"><b style="width:7.4%"></b>1.0</i><i class="none">正式策略沒用到</i></div></div><div class="pair"><span>四項型態符合幾項</span><div><i title="研究基準，四項型態符合幾項：最好是3 項，每年 19.9%；最差是1 項，每年 19.1%"><b style="width:6.3%"></b>0.9</i><i class="none">正式策略沒用到</i></div></div></figure><div class="scroll"><table>
+<thead>
+<tr>
+<th>大改的平均，每年報酬，2017–26</th>
+<th style="text-align:right">週一</th>
+<th style="text-align:right">週二</th>
+<th style="text-align:right">週三</th>
+<th style="text-align:right">週四</th>
+<th style="text-align:right">週五</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究基準</td>
+<td style="text-align:right">14.0%</td>
+<td style="text-align:right">21.5%</td>
+<td style="text-align:right">18.6%</td>
+<td style="text-align:right">24.3%</td>
+<td style="text-align:right">19.2%</td>
+</tr>
+<tr>
+<td>正式策略</td>
+<td style="text-align:right">11.7%</td>
+<td style="text-align:right">17.5%</td>
+<td style="text-align:right">17.8%</td>
+<td style="text-align:right">24.1%</td>
+<td style="text-align:right">23.0%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>星期幾就占了差別的四到五成。</strong> 1,000 組之間的高低，研究基準有 38%、正式策略有 51% 可以用星期幾解釋。</li>
+<li><strong>如果週四真的比較好，期待可以高一點。</strong> 小改裡維持週四的有 185 組，中間的研究基準每年 27.2%，正式策略 24.1%，都大約九成贏過 0050。</li>
+<li><strong>從高點回落多少賣，排第二。</strong> 從 10% 放寬到 22%，研究基準每年從 16.8% 升到 21.6%，正式策略從 14.4% 升到 23.0%。好處集中在 2024 年以後的大多頭，<a href="lin_round12_20261221.md">第十二輪</a>也看過。</li>
+<li><strong>強哥圖卡上的<a href="lin_round49_20261224.md">停損 10%</a>沒有比較好。</strong> 大改裡用 10% 停損的，研究基準平均每年 19.4%，用 20% 的是 19.6%；正式策略是 17.8% 和 18.9%。</li>
+</ul>
+<h2>四、照過去的成績挑數字，以後有用嗎？</h2>
+<p>從大改的 1,000 組裡，挑出前一段最好的 100 組，看後一段比全部平均多賺多少。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>規則</th>
+<th style="text-align:right">用哪一段挑</th>
+<th style="text-align:right">看哪一段</th>
+<th style="text-align:right">挑的時候每年多</th>
+<th style="text-align:right">後來每年多</th>
+<th style="text-align:right">固定星期幾再挑，後來每年多</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究基準</td>
+<td style="text-align:right">2012–16</td>
+<td style="text-align:right">2017–26</td>
+<td style="text-align:right">7.8 點</td>
+<td style="text-align:right">2.8 點</td>
+<td style="text-align:right">0.5 點</td>
+</tr>
+<tr>
+<td>研究基準</td>
+<td style="text-align:right">2017–23</td>
+<td style="text-align:right">2024–26</td>
+<td style="text-align:right">9.4 點</td>
+<td style="text-align:right">4.1 點</td>
+<td style="text-align:right">2.7 點</td>
+</tr>
+<tr>
+<td>正式策略</td>
+<td style="text-align:right">2012–16</td>
+<td style="text-align:right">2017–26</td>
+<td style="text-align:right">8.1 點</td>
+<td style="text-align:right">2.2 點</td>
+<td style="text-align:right">0.0 點</td>
+</tr>
+<tr>
+<td>正式策略</td>
+<td style="text-align:right">2017–23</td>
+<td style="text-align:right">2024–26</td>
+<td style="text-align:right">9.1 點</td>
+<td style="text-align:right">9.8 點</td>
+<td style="text-align:right">3.4 點</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>照事前的標準，算有用。</strong> 四次都比較好，後來平均每年多 4.7 點，大約是挑的時候的一半。</li>
+<li><strong>換一種切法，剩得更少。</strong> 把 15 年隨機分成兩半，用一半挑、看另一半，做 500 次。挑的時候每年多 8 點左右，後來研究基準只多 1.6 點，正式策略 2.7 點。</li>
+<li><strong>但幾乎全是星期幾的功勞。</strong> 這一段是看過結果後才查的。把星期幾固定再挑，剩 0.0 到 3.4 點；連「從高點回落多少賣」也固定，剩 0.4 到 1.5 點。</li>
+<li><strong>所以下一輪只測星期幾。</strong> 停損幾成、幾日均線、幾檔這些，單獨再測沒有意義。</li>
+</ul>
+<h2>五、前面各輪的結論，還能信嗎？</h2>
+<ul>
+<li><strong>一檔一檔比的，影響比較小。</strong> 例如營收有成長比較會漲。這種比法不用停損、檔數和買進順序，看的是同一天所有候選股。不過也都只看週四。</li>
+<li><strong>比帳戶報酬的，要打折。</strong> 前面都用同一組數字比兩種做法，差幾點可能只是剛好。</li>
+<li><strong>以後測規則，改成在小改的 500 組數字上一起比。</strong> 大多數組合都變好才算數，不再只看現行那一組。</li>
+</ul>
+<h2>六、猜測和限制</h2>
+<ul>
+<li><strong>這次幾乎都猜錯。</strong> 只猜對正式策略看不出運氣。我以為研究基準只有一點運氣、換數字也九成贏 0050，結果都不是；也沒想到星期幾最要緊。</li>
+<li><strong>1,500 組用的是同一段歷史，買的股票大半重疊。</strong> 如果整段歷史剛好適合買突破，這輪看不出來。</li>
+<li><strong>正式策略的 AI 名單是事後挑的。</strong> 換數字量不到這份運氣，所以它的 22.8% 可能還是偏高。</li>
+<li><strong>選擇的範圍是我訂的。</strong> 大約是現行的一半到一倍半。</li>
+<li><strong>核對。</strong> 用現行數字跑，標記和帳戶跟存檔完全相同；把後一段報酬隨機分給別組 1,000 次，誤判成有用 12 次；另寫一套程式從股價重算，2,072 項全部相符。</li>
+</ul>
+<p><strong>下一步：第六十一輪，週四為什麼比較好？</strong> 用還沒按星期幾看過的非電子股，和每一筆突破來查。如果是巧合，就換成不靠星期幾的做法，例如每天都看。</p>
+<p><a href="lin_round60/design.md">事前設計</a> · <a href="lin_round59_20261225.md">上一輪</a> · <a href="lin_round60/settings.csv">1,501 組數字</a> · <a href="lin_round60/results.csv">每組的結果</a> · <a href="lin_round60/spread.csv">現行的排在哪</a> · <a href="lin_round60/chosen.csv">照過去挑</a> · <a href="lin_round60/held.csv">固定數字再挑</a> · <a href="lin_round60/by_choice.csv">每個選擇的平均</a> · <a href="lin_round60/weight.csv">每個數字多要緊</a> · <a href="lin_round60/by_day.csv">小改按星期幾分</a> · <a href="lin_round60/alone.csv">只改一個數字</a> · <a href="lin_round60/halves.csv">隨機分兩半</a> · <a href="lin_round60/years.csv">每一年</a> · <a href="lin_round60/stocks.csv">每檔股票的貢獻</a> · <a href="lin_round60/shuffled.csv">隨機配對</a> · <a href="lin_round60/audit.csv">核對結果</a></p>
+<p>在 backend 目錄執行，須先備妥第四十三、五十二、五十九輪本機快取。</p>
+<pre><code>python -X utf8 research_lin_round60.py prepare
+python -X utf8 research_lin_round60.py check
+python -X utf8 research_lin_round60.py all
+python -X utf8 research_lin_round60.py summary
+python -X utf8 research_lin_round60.py after
+python -X utf8 research_lin_round60_audit.py
+python -X utf8 research_lin_round60_html.py
+python -X utf8 -m unittest discover -s tests -p &quot;test_research_lin_round60.py&quot;
+</code></pre>
+</main></body></html>
