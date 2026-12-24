@@ -1,0 +1,38 @@
+﻿round,what,holds,corrected,other_way,result
+43,研究基準沒有虛胖,True,True,True,照舊
+43,倖存者偏差不明顯,True,True,True,照舊
+43,研究基準 2017–26 贏 0050,True,True,True,照舊
+43,研究基準 2012–16 贏 0050,True,True,True,照舊
+43,研究基準回檔比 0050 淺,True,True,True,照舊
+43,三成後放寬停利，三期都領先,False,True,True,改判
+44,研究基準看大盤出場有用,True,True,True,照舊
+44,連兩天轉弱才賣,False,False,False,照舊
+44,連三天轉弱才賣,False,False,False,照舊
+44,跌破季線 1% 才賣,False,False,False,照舊
+44,跌破季線 2% 才賣,False,False,False,照舊
+44,先賣一半,False,False,False,照舊
+44,電子股跌一成才賣,False,False,False,照舊
+45,研究基準：留低點沒破的,False,False,False,照舊
+45,研究基準：留季線上的,False,False,False,照舊
+45,研究基準：留沒賠錢的,False,False,False,照舊
+45,研究基準：留賺兩成的,False,False,False,照舊
+45,研究基準：留比電子股強的,False,False,False,照舊
+45,研究基準：留外資買超的,False,False,False,照舊
+45,正式策略：留低點沒破的,False,False,False,照舊
+45,正式策略：留季線上的,False,False,False,照舊
+45,正式策略：留沒賠錢的,False,False,False,照舊
+45,正式策略：留賺兩成的,False,True,False,看不穩，維持原結論
+45,正式策略：留比電子股強的,False,False,False,照舊
+45,正式策略：留外資買超的,False,False,False,照舊
+46,研究基準：跌破頸線才出場,False,False,False,照舊
+46,研究基準：買賣都看頸線,False,False,False,照舊
+46,研究基準：破頸線後等反彈再賣,False,False,False,照舊
+46,研究基準：站回頸線才再買,False,False,False,照舊
+46,研究基準：留盤中低點沒破的,False,False,False,照舊
+46,正式策略：跌破頸線才出場,False,False,False,照舊
+46,正式策略：買賣都看頸線,False,False,False,照舊
+46,正式策略：破頸線後等反彈再賣,False,False,False,照舊
+46,正式策略：站回頸線才再買,False,False,False,照舊
+46,正式策略：留盤中低點沒破的,False,False,False,照舊
+47,隨機名單看頸線出場比較好,False,False,False,照舊
+48,同業一起突破，先買創高最多的,False,False,False,照舊

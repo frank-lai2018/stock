@@ -1,0 +1,315 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究 53｜補好漏洞後重算</title><style>
+*{box-sizing:border-box}body{margin:0;color:#183338;background:#e9f1ef;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:36px 5% 88px;border-top:6px solid #08685e}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.4}h1+p{color:#536969;font-size:15px}
+h2{font-size:23px;margin:42px 0 16px;padding-top:18px;border-top:1px solid #bccfcc}h3{font-size:19px}
+a,strong{color:#006157}li{margin-bottom:14px}pre,.scroll{overflow:auto}pre{background:#edf3f2;padding:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #dfebe7;text-align:right}th{background:#163c43;color:white}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left}td:first-child{background:white}
+tr:hover td{background:#e0f4ef}aside{padding:16px;background:#f3f7f6}section{display:none;margin-top:14px}
+input{position:absolute;opacity:0}label{display:inline-block;cursor:pointer;margin:3px;padding:6px 12px;border-radius:5px;border:1px solid #8bb2ac;font-size:15px}
+input:checked+label{background:#046359;color:white}input:focus-visible+label{outline:3px solid #dab33b}
+.bar{display:grid;grid-template-columns:50px 1fr 76px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right;color:#17363b}.bar span{height:22px;position:relative;background:linear-gradient(90deg,transparent 49.9%,#95b0aa 50%,transparent 50.1%)}
+.bar b{position:absolute;top:4px;height:14px}
+@media print{main{padding:0}table{font-size:10px}td,th{padding:4px}label,input{display:none}section{display:block}aside{padding:0}}
+.rows{margin:20px 0;font-size:15px}.rows h4{margin:14px 0 2px;font-size:15px}.rows h4 em{display:inline-block;width:10px;height:10px;margin-right:8px}
+.row{display:grid;grid-template-columns:230px 1fr 40px;align-items:center;column-gap:16px}.row i{position:relative;display:block;height:28px;font-style:normal}.row b{font-weight:400;text-align:right}
+.row i *{position:absolute;box-sizing:border-box}.row u{top:0;bottom:0;width:1px;background:#8fa9a4}.row s{top:9px;height:10px;border-radius:4px;opacity:.28}
+.row i em{top:8px;width:12px;height:12px;margin-left:-6px;border:2.5px solid;border-radius:50%}.row small{top:4px;transform:translateX(-50%);white-space:nowrap;color:#526c6e;font-size:13px}
+td:nth-child(2),th:nth-child(2){text-align:left!important}@media(max-width:600px){.row{grid-template-columns:1fr 40px}.row i{grid-area:2/1/3/3}}
+figure{margin:28px 0;background:#f4f8f7;padding:20px;border-radius:10px}
+figcaption{font-weight:700;margin-bottom:10px}figure p{color:#466161;margin:8px 0;font-size:14px}
+.bar{grid-template-columns:136px 1fr 62px;margin:6px 0}.bar span{background:linear-gradient(90deg,transparent calc(50% - 1px),#86a6a1 0,#86a6a1 calc(50% + 1px),transparent 0)}
+.bar b{border-radius:2px}.bar span b.pos{background:#087568}.bar span b.neg{background:#b45729}
+.scroll{margin:12px 0 26px}code{overflow-wrap:anywhere}a{text-underline-offset:3px}
+@media(max-width:580px){main{padding:20px 4% 60px}figure{padding:12px 8px}.bar{grid-template-columns:102px 1fr 48px;font-size:13px;gap:5px}label{font-size:13px;padding:6px}td,th{padding:7px}}
+@media print{figure{break-inside:avoid}figure section{display:none!important}figure section:first-of-type{display:block!important}figcaption:after{content:"（2017–26）"}}
+td:nth-child(2),th:nth-child(2){text-align:right!important}td{font-variant-numeric:tabular-nums}
+.words td:nth-child(2),.words th:nth-child(2){text-align:left!important}.words td{white-space:normal}.words td:first-child{white-space:nowrap}
+.pair{display:grid;grid-template-columns:230px 1fr 1fr;gap:0 24px;align-items:center;padding:7px 0}.pair p{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:#17363b;font-variant-numeric:tabular-nums}
+.pair p em{display:block;height:14px;border-radius:0 4px 4px 0;background:#2a78d6}.pair p+p em{background:#c8792b}.pair.top,.pair.top p{font-size:13px;color:#526c6e}.pair.top{padding:0}.pair.main span{font-weight:700}
+.pair.list{padding:14px 0 2px;font-weight:700;display:block}
+.year{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;padding:3px 0;font-size:14px}.year i{position:relative;display:block;height:14px;background:linear-gradient(90deg,transparent calc(50% - 1px),#86a6a1 0,#86a6a1 calc(50% + 1px),transparent 0)}
+.year em{position:absolute;top:0;height:14px;border-radius:2px;background:#2a78d6}.year em.less{background:#c8792b}.year b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.pair{grid-template-columns:1fr 1fr;gap:2px 14px}.pair>span{grid-column:1/-1}.pair.top>span{display:none}}</style></head><body><main><h1>第五十三輪｜補好漏洞後重算：舊結論幾乎不變，正式策略照舊看大盤出場</h1>
+<p>2026 年 12 月 25 日 · 台灣電子股，2012 年到 2026 年 12 月 18 日 · 十格帳戶，已扣成本 · 標準在計算前寫定 · 不是投資建議</p>
+<p><strong>漏洞補好後，37 項舊結論有 35 項不變。正式策略「大盤轉弱就全部賣掉」也留著，因為少跌很多，代價不高。</strong></p>
+<ul>
+<li><strong>看大盤出場是划算的保險。</strong> 正式策略 2017 到 2026 年，每年少賺 2.1 點，最大回檔少 7 點。如果改成不看大盤、只放 75% 的錢，跌得一樣深，每年只賺 20.2%；看大盤有 24.4%。</li>
+<li><strong>不是 AI 名單造成的。</strong> 換成 500 份隨機名單，看大盤反而每年多賺 0.7 點，90% 的名單跌得比較淺。</li>
+<li><strong>跌破頸線才出場，還是不採用。</strong> 補好漏洞後，兩輪的標準照樣沒全過。</li>
+<li><strong>只有一項改判。</strong> 研究基準賺三成後放寬停利，三個時期又都領先。它本來就在前瞻紀錄裡，繼續記。</li>
+<li><strong>另一項看不穩，維持原結論。</strong> 正式策略「大盤轉弱時，留下賺兩成以上的」，一種補法剛好過關，另一種沒過。</li>
+</ul>
+<h2>一、37 項舊結論，變了什麼？</h2>
+<p><a href="lin_round52_20261225.md">上一輪</a>發現，農曆年整週休市後，程式會連續 12 週一檔都不買。第四十三到四十八輪都用到這段算法，所以用當時的程式、亂數和標準全部重跑，只換掉這一處。補法有兩種：整週休市的那週不算一週（主要），或照日曆算 12 週、只跳過空白那週。兩種都和原本不同，才算改判。</p>
+<div class="scroll words"><table>
+<thead>
+<tr>
+<th>輪次</th>
+<th style="text-align:right">判定什麼</th>
+<th style="text-align:right">幾項</th>
+<th style="text-align:right">不變</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="lin_round43_20261224.md">第 43 輪</a></td>
+<td style="text-align:right">研究基準的六句話</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td><a href="lin_round44_20261224.md">第 44 輪</a></td>
+<td style="text-align:right">大盤轉弱就全部賣掉，和六種改法</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td><a href="lin_round45_20261224.md">第 45 輪</a></td>
+<td style="text-align:right">大盤轉弱時只賣弱的，六種分法、兩套規則</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td><a href="lin_round46_20261224.md">第 46 輪</a></td>
+<td style="text-align:right">跌破頸線才出場等五種做法、兩套規則</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td><a href="lin_round47_20261224.md">第 47 輪</a></td>
+<td style="text-align:right">換 500 份隨機名單，看頸線出場</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td><a href="lin_round48_20261224.md">第 48 輪</a></td>
+<td style="text-align:right">同業一起突破，先買創高最多的</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>改判的一項：研究基準賺三成後，停利從回落 15% 放寬到 20%。</strong> 三個時期又都領先：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>每年報酬</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔，2017–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原本 15%</td>
+<td style="text-align:right">11.5%</td>
+<td style="text-align:right">23.9%</td>
+<td style="text-align:right">62.0%</td>
+<td style="text-align:right">34.1%</td>
+<td style="text-align:right">−25.1%</td>
+</tr>
+<tr>
+<td>賺三成後放寬到 20%</td>
+<td style="text-align:right">11.7%</td>
+<td style="text-align:right">25.5%</td>
+<td style="text-align:right">70.0%</td>
+<td style="text-align:right">37.4%</td>
+<td style="text-align:right">−24.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>2012–16 年只多 0.2 點，差距很小。</p>
+<p><strong>看不穩的一項：正式策略遇到大盤轉弱，只賣賺不到兩成的。</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>標準</th>
+<th style="text-align:right">補漏洞前</th>
+<th style="text-align:right">補好後</th>
+<th style="text-align:right">補好後，另一種補法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>三個時期都沒有少賺</td>
+<td style="text-align:right">+0.9、+2.9、+3.3 點</td>
+<td style="text-align:right">+1.4、+2.8、+3.6 點</td>
+<td style="text-align:right">+1.4、+2.8、+3.5 點</td>
+</tr>
+<tr>
+<td>回檔最多深 1 點</td>
+<td style="text-align:right">最差深 1.22 點，沒過</td>
+<td style="text-align:right">最差深 0.88 點</td>
+<td style="text-align:right">最差深 1.22 點，沒過</td>
+</tr>
+<tr>
+<td>不靠單一次事件</td>
+<td style="text-align:right">最差剩 −0.14 點，沒過</td>
+<td style="text-align:right">最差剩 +0.10 點</td>
+<td style="text-align:right">最差剩 +0.02 點</td>
+</tr>
+<tr>
+<td>挑得比 95% 的抽籤好</td>
+<td style="text-align:right">贏過 92.5%，沒過</td>
+<td style="text-align:right">贏過 99.0%</td>
+<td style="text-align:right">贏過 98.5%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>過不過都只差一點點。</strong> 而且好處幾乎都靠 2023 年 5 月那一次，把那次改回全部賣，每年只剩多 0.1 點。</li>
+<li><strong>研究基準用同一招沒有用。</strong> 2012–16 年每年少 1.8 點，2017–26 年差不多。</li>
+<li><strong>下一步要換名單再驗。</strong> AI 名單是事後整理的，很多本來就是大漲股，少賣一點當然好看。</li>
+</ul>
+<h2>二、主要數字，補漏洞前後</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>每年報酬，前 → 後</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔，2017–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究基準</td>
+<td style="text-align:right">11.5% → 11.5%</td>
+<td style="text-align:right">25.0% → 23.9%</td>
+<td style="text-align:right">46.8% → 62.0%</td>
+<td style="text-align:right">31.0% → 34.1%</td>
+<td style="text-align:right">−26.1% → −25.1%</td>
+</tr>
+<tr>
+<td>研究基準，不看大盤</td>
+<td style="text-align:right">14.4% → 15.3%</td>
+<td style="text-align:right">19.8% → 18.5%</td>
+<td style="text-align:right">28.5% → 43.1%</td>
+<td style="text-align:right">22.3% → 25.3%</td>
+<td style="text-align:right">−33.6% → −32.6%</td>
+</tr>
+<tr>
+<td>研究基準，看頸線</td>
+<td style="text-align:right">15.2% → 14.0%</td>
+<td style="text-align:right">22.0% → 20.4%</td>
+<td style="text-align:right">30.7% → 46.5%</td>
+<td style="text-align:right">24.6% → 27.7%</td>
+<td style="text-align:right">−33.2% → −30.7%</td>
+</tr>
+<tr>
+<td>正式策略</td>
+<td style="text-align:right">12.1% → 11.8%</td>
+<td style="text-align:right">15.7% → 14.7%</td>
+<td style="text-align:right">40.8% → 50.8%</td>
+<td style="text-align:right">22.6% → 24.4%</td>
+<td style="text-align:right">−24.3% → −25.0%</td>
+</tr>
+<tr>
+<td>正式策略，不看大盤</td>
+<td style="text-align:right">16.9% → 16.4%</td>
+<td style="text-align:right">18.8% → 18.2%</td>
+<td style="text-align:right">44.3% → 48.7%</td>
+<td style="text-align:right">25.9% → 26.6%</td>
+<td style="text-align:right">−28.5% → −32.0%</td>
+</tr>
+<tr>
+<td>正式策略，看頸線</td>
+<td style="text-align:right">15.5% → 14.7%</td>
+<td style="text-align:right">20.5% → 19.9%</td>
+<td style="text-align:right">45.6% → 51.5%</td>
+<td style="text-align:right">27.5% → 28.5%</td>
+<td style="text-align:right">−24.6% → −28.1%</td>
+</tr>
+<tr>
+<td>0050 含息</td>
+<td style="text-align:right">10.3%</td>
+<td style="text-align:right">13.4%</td>
+<td style="text-align:right">42.2%</td>
+<td style="text-align:right">21.3%</td>
+<td style="text-align:right">−34.0%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>多出來的都在 2024–26 年。</strong> <a href="lin_round52_20261225.md">上一輪</a>查過，研究基準多賺的全部來自 2026 年，所以這是更正，不代表規則變強。</li>
+<li><strong>看頸線的好處變小。</strong> 正式策略 2024–26 年只多 0.3 點，2017–26 年的最大回檔還深 2.9 點。換 500 份隨機名單，只有 60% 比較好（要八成），<a href="lin_round47_20261224.md">第 47 輪</a>的結論不變。</li>
+</ul>
+<h2>三、正式策略要不要看大盤賣股票？</h2>
+<p><a href="lin_round44_20261224.md">第 44 輪</a>發現，「大盤轉弱就全部賣掉」對研究基準有用，正式策略卻每年少賺。這輪先訂好標準再決定：如果它只是讓你少跌，就和更簡單的辦法比，也就是不看大盤、只放一部分錢，讓最大回檔一樣深。</p>
+<figure role="img" aria-label="看大盤、不看大盤、少放一點錢的每年報酬和最大回檔"><figcaption>同樣少跌，看大盤比少放錢划算</figcaption><p>2017 到 2026 年，十格帳戶，已扣成本。第三種的投入比例，是調到和第一種跌得一樣深。</p><div class="pair top"><span></span><p>每年報酬</p><p>途中最多跌掉</p></div><div class="pair list">正式策略的 AI 名單</div><div class="pair main" title="看大盤，轉弱全部賣：每年 24.4%，最多跌 −25.0%"><span>看大盤，轉弱全部賣</span><p><em style="width:50.5%"></em>24.4%</p><p><em style="width:38.8%"></em>−25.0%</p></div><div class="pair" title="不看大盤：每年 26.6%，最多跌 −32.0%"><span>不看大盤</span><p><em style="width:54.9%"></em>26.6%</p><p><em style="width:49.6%"></em>−32.0%</p></div><div class="pair" title="不看大盤，只放 75% 的錢：每年 20.2%，最多跌 −25.0%"><span>不看大盤，只放 75% 的錢</span><p><em style="width:41.7%"></em>20.2%</p><p><em style="width:38.8%"></em>−25.0%</p></div><div class="pair list">500 份隨機名單，取中間那份</div><div class="pair main" title="看大盤，轉弱全部賣：每年 21.3%，最多跌 −28.7%"><span>看大盤，轉弱全部賣</span><p><em style="width:44.1%"></em>21.3%</p><p><em style="width:44.4%"></em>−28.7%</p></div><div class="pair" title="不看大盤：每年 20.4%，最多跌 −33.3%"><span>不看大盤</span><p><em style="width:42.1%"></em>20.4%</p><p><em style="width:51.7%"></em>−33.3%</p></div><div class="pair" title="不看大盤，只放 85% 的錢：每年 17.2%，最多跌 −28.7%"><span>不看大盤，只放 85% 的錢</span><p><em style="width:35.6%"></em>17.2%</p><p><em style="width:44.4%"></em>−28.7%</p></div></figure><div class="scroll"><table>
+<thead>
+<tr>
+<th>正式策略，每年報酬</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔，2017–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>看大盤</td>
+<td style="text-align:right">11.8%</td>
+<td style="text-align:right">14.7%</td>
+<td style="text-align:right">50.8%</td>
+<td style="text-align:right">24.4%</td>
+<td style="text-align:right">−25.0%</td>
+</tr>
+<tr>
+<td>不看大盤</td>
+<td style="text-align:right">16.4%</td>
+<td style="text-align:right">18.2%</td>
+<td style="text-align:right">48.7%</td>
+<td style="text-align:right">26.6%</td>
+<td style="text-align:right">−32.0%</td>
+</tr>
+<tr>
+<td>不看大盤，少放錢</td>
+<td style="text-align:right">10.8%</td>
+<td style="text-align:right">13.4%</td>
+<td style="text-align:right">36.8%</td>
+<td style="text-align:right">20.2%</td>
+<td style="text-align:right">−25.0%</td>
+</tr>
+</tbody>
+</table></div>
+<p>「少放錢」的比例，每個時期各自調到和看大盤跌得一樣深。</p>
+<ul>
+<li><strong>三個時期都少跌。</strong> 最大回檔少 6 到 7 點。</li>
+<li><strong>划算的程度，主要看 2024 年以後。</strong> 和少放錢相比，2024–26 年每年多 14 點，前兩個時期只多 1 點左右。</li>
+<li><strong>隨機名單也是這樣。</strong> 看大盤每年 21.3%、回檔 −28.7%；不看是 20.4%、−33.3%。62% 的名單看大盤賺得比較多。</li>
+<li><strong>代價是反彈年會少賺很多。</strong> 2013、2015、2017、2023、2024 年，大盤跌破季線又漲回去，看大盤的那年少賺 14 到 32 點。15 年裡 8 年比較好、7 年比較差。</li>
+<li><strong>時機可能是運氣。</strong> 把賣出日期一起移到別的日子，做 200 次，真實日期只贏過 93%，沒到事前訂的 95%。</li>
+</ul>
+<figure role="img" aria-label="正式策略看大盤出場，每年多賺或少賺幾點"><figcaption>看大盤出場，每一年多賺或少賺幾點？</figcaption><p>正式策略。向右是看大盤賺得多，向左是賺得少。</p><div class="year" title="2012 年：看大盤 6.5%，不看大盤 1.4%"><span>2012</span><i><em class="more" style="left:50.00%;width:6.54%"></em></i><b>+5.1</b></div><div class="year" title="2013 年：看大盤 9.4%，不看大盤 39.6%"><span>2013</span><i><em class="less" style="left:11.28%;width:38.72%"></em></i><b>−30.1</b></div><div class="year" title="2014 年：看大盤 18.9%，不看大盤 13.5%"><span>2014</span><i><em class="more" style="left:50.00%;width:6.62%"></em></i><b>+5.1</b></div><div class="year" title="2015 年：看大盤 22.9%，不看大盤 36.6%"><span>2015</span><i><em class="less" style="left:31.84%;width:18.16%"></em></i><b>−14.1</b></div><div class="year" title="2016 年：看大盤 2.6%，不看大盤 −2.5%"><span>2016</span><i><em class="more" style="left:50.00%;width:7.02%"></em></i><b>+5.5</b></div><div class="year" title="2017 年：看大盤 13.3%，不看大盤 44.2%"><span>2017</span><i><em class="less" style="left:8.59%;width:41.41%"></em></i><b>−32.2</b></div><div class="year" title="2018 年：看大盤 −13.2%，不看大盤 −16.7%"><span>2018</span><i><em class="more" style="left:50.00%;width:4.46%"></em></i><b>+3.5</b></div><div class="year" title="2019 年：看大盤 30.5%，不看大盤 32.9%"><span>2019</span><i><em class="less" style="left:47.01%;width:2.99%"></em></i><b>−2.3</b></div><div class="year" title="2020 年：看大盤 18.7%，不看大盤 17.6%"><span>2020</span><i><em class="more" style="left:50.00%;width:1.58%"></em></i><b>+1.2</b></div><div class="year" title="2021 年：看大盤 33.1%，不看大盤 28.9%"><span>2021</span><i><em class="more" style="left:50.00%;width:5.35%"></em></i><b>+4.2</b></div><div class="year" title="2022 年：看大盤 −17.8%，不看大盤 −26.8%"><span>2022</span><i><em class="more" style="left:50.00%;width:11.60%"></em></i><b>+9.0</b></div><div class="year" title="2023 年：看大盤 57.6%，不看大盤 86.7%"><span>2023</span><i><em class="less" style="left:11.87%;width:38.13%"></em></i><b>−29.7</b></div><div class="year" title="2024 年：看大盤 39.9%，不看大盤 57.9%"><span>2024</span><i><em class="less" style="left:27.12%;width:22.88%"></em></i><b>−17.8</b></div><div class="year" title="2025 年：看大盤 56.6%，不看大盤 31.1%"><span>2025</span><i><em class="more" style="left:50.00%;width:32.04%"></em></i><b>+24.9</b></div><div class="year" title="2026 年：看大盤 55.4%，不看大盤 56.5%"><span>2026</span><i><em class="less" style="left:48.76%;width:1.24%"></em></i><b>−1.0</b></div></figure><h2>四、猜錯的地方和限制</h2>
+<ul>
+<li><strong>決定猜錯了。</strong> 我事前猜「價錢差不多剛好，兩種名單不一致，看不出來」。結果兩種名單都支持留著。「最多兩三項改判」猜對，只有一項。</li>
+<li><strong>這是更正，不是新證據。</strong> 還是同一段歷史，而且看過很多次。</li>
+<li><strong>名單換了 500 份，大盤還是同一個。</strong> 2012 年以來只有 92 次轉弱。</li>
+<li><strong>少放錢的算法很理想。</strong> 每天都調回固定比例，不計手續費，也不計現金利息。</li>
+<li><strong>先確認程式再看結果。</strong> 保留舊算法重跑一次，53 張舊表格一個數字都沒有變。補好漏洞後，16,000 個帳戶結果和上一輪另一套程式相同。</li>
+<li><strong>核對。</strong> 另寫一套程式從股價重算，416 項全部相符。</li>
+</ul>
+<p><strong>下一步：</strong> <a href="lin_round54_20261225.md">第五十四輪</a>測「正式策略先買營收創新高的」。<a href="lin_round55_20261225.md">第五十五輪</a>把「大盤轉弱時，留下賺兩成以上的」換成 500 份隨機名單，看是不是 AI 名單造成的。</p>
+<p><a href="lin_round53/design.md">事前設計</a> · <a href="lin_round53/judgements.csv">37 項判定</a> · <a href="lin_round53/conditions.csv">單項標準</a> · <a href="lin_round53/accounts.csv">主要帳戶</a> · <a href="lin_round53/middles.csv">看大盤划不划算</a> · <a href="lin_round53/lists.csv">每份名單</a> · <a href="lin_round53/dates.csv">移動日期</a> · <a href="lin_round53/years.csv">逐年</a> · <a href="lin_round53/audit.csv">核對結果</a></p>
+<p>在 backend 目錄執行，須先備妥第四十三到四十八、五十二輪本機快取。</p>
+<pre><code>python -X utf8 research_lin_round53.py rerun --closed blank
+python -X utf8 research_lin_round53.py rerun --closed skip
+python -X utf8 research_lin_round53.py check
+python -X utf8 research_lin_round53.py second
+python -X utf8 research_lin_round53.py rerun --closed calendar
+python -X utf8 research_lin_round53.py summary
+python -X utf8 research_lin_round53_audit.py
+python -X utf8 research_lin_round53_html.py
+python -X utf8 -m unittest discover -s tests -p &quot;test_research_lin_round53.py&quot;
+</code></pre>
+</main></body></html>
