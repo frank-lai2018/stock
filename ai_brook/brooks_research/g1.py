@@ -12,7 +12,7 @@ import sys,time,json,urllib.request,urllib.parse
 from pathlib import Path
 import numpy as np,pandas as pd
 ROOT=Path(__file__).resolve().parent;NOW=ROOT/'cache'/'etfs_now';FWD=ROOT/'goal80'/'forward';EPS=1e-7
-NET=lambda g:g*.999/1.001-1-.006;GOAL=np.repeat([.30,.25,.20,.20,.15,.15,.15,.15],120);STOP=.60
+NET=lambda g:g*.999/1.001-1-.006;GOAL=np.repeat([.30,.25,.20,.20,.15,.15,.15,.15],120);STOP=0   # 整籃不停損，見 goal80/nostop.md
 ETF=dict(EWA='澳洲',EWC='加拿大',EWD='瑞典',EWG='德國',EWH='香港',EWI='義大利',EWJ='日本',EWK='比利時',EWL='瑞士',EWM='馬來西亞',EWN='荷蘭',EWO='奧地利',EWP='西班牙',EWQ='法國',EWS='新加坡',EWU='英國',EWW='墨西哥',EWY='韓國',EWT='台灣',EWZ='巴西',EZA='南非',FXI='中國',ECH='智利',EIS='以色列',THD='泰國',TUR='土耳其',EPI='印度',VNM='越南',EPU='秘魯',EIDO='印尼',EPOL='波蘭',EPHE='菲律賓',ENZL='紐西蘭',EIRL='愛爾蘭',EDEN='丹麥',EFNL='芬蘭',NORW='挪威',GREK='希臘',ARGT='阿根廷',KSA='沙烏地',SPY='美國 S&P 500',IWM='美國小型股')
 DEV=set('EWA EWC EWD EWG EWH EWI EWJ EWK EWL EWN EWO EWP EWQ EWS EWU ENZL EIRL EDEN EFNL NORW EIS SPY IWM EWT EWY'.split())   # 成熟市場
 def update():
@@ -75,7 +75,7 @@ def main(a):
         return
     d,Q,pick,own=look(R,day);end=(pd.Timestamp(d)+pd.offsets.BDay(1)).month!=pd.Timestamp(d).month or (d<D[-1] and D[int(np.searchsorted(D,d))+1][:7]!=d[:7]);nm=lambda v:'、'.join(f'{s} {ETF[s]}' for s in v) if v else '沒有';print(f"資料日 {d}　允許且合格 {int((Q.允許&Q.合格).sum())} 檔"+('' if end else '（今天不是月底，只是預覽）'))
     if pick:
-        em=sum(s not in DEV for s in pick);print('G1 名單：'+nm(pick));print('只選成熟市場（保守版，建議）：'+nm(own)+('' if len(own)>=3 else f'。只有 {len(own)} 檔，不到 3 檔，先不要買'));print('買法：下一個美股交易日開盤等額買進，平均漲 30%（半年內）→25→20→15% 就全部賣出，每週收盤平均跌 40% 停損，最長 960 個交易日。')
+        em=sum(s not in DEV for s in pick);print('G1 名單：'+nm(pick));print('只選成熟市場（保守版，建議）：'+nm(own)+('' if len(own)>=3 else f'。只有 {len(own)} 檔，不到 3 檔，先不要買'));print('買法：下一個美股交易日開盤等額買進，平均漲 30%（半年內）→25→20→15% 就全部賣出，不停損，最長 960 個交易日。')
         if em>=3:print(f'名單中 {em} 檔是新興市場。過去 3 檔以上時只有 83.3%、+12.8%，新興市場單獨看只有 63.3%、+0.9%。')
     else:print('允許的不到 3 檔，不要買。')
     print(Q.sort_values(['允許','合格','連續月數'],ascending=[False,False,True]).to_string(index=False))

@@ -7,7 +7,7 @@
     python s1.py 2026-12-31 --save            把月底名單存進 goal80/forward/，存過的月份不會再改
     python s1.py --track                      已存名單目前的結果
     python s1.py --hold                       一次檢查手上全部持股，讀取 positions.csv，欄位為 代號,買進日,策略,買價
-                                              策略填 S1、C1，或整籃一起賣的 S1籃、C1籃、C1籃30、C1籃50、G1台籃
+                                              策略填 S1、C1，或整籃一起賣的 S1籃、S1籃40、C1籃、C1籃30、C1籃50、G1台籃
 正式名單以每月最後一個交易日收盤後為準，其他日期只是預覽。大盤大跌後會提示 C1 第一批與第二批的狀態。
 同時列出 G1 台股版：用台股掛牌的海外 ETF，從大盤條件允許的市場買前 3 個，規則見 goal80/g1tw.md。
 """
@@ -18,8 +18,8 @@ from goal_snapshot import pull
 from goal_status import series,market,months_above
 KEEP=Path(__file__).resolve().parent/'goal80'/'forward';NET=lambda g:g*.999/1.001-1-.006
 GOAL=np.repeat([.30,.25,.20,.20,.15,.15,.15,.15],120);STOP=.60
-# 整籃一起賣的規則：(目標, 停損)。同一買進日、同一策略的股票視為一籃，以等額平均計算
-CRATE={'S1籃':(GOAL,STOP),'C1籃':(GOAL,STOP),'C1籃30':(np.full(720,.30),0),'C1籃50':(np.full(960,.50),0),'G1台籃':(GOAL,STOP)}
+# 整籃一起賣的規則：(目標, 停損)。同一買進日、同一策略的股票視為一籃，以等額平均計算。整籃不停損（goal80/nostop.md），S1籃40 保留 40% 停損
+CRATE={'S1籃':(GOAL,0),'S1籃40':(GOAL,STOP),'C1籃':(GOAL,0),'C1籃30':(np.full(720,.30),0),'C1籃50':(np.full(960,.50),0),'G1台籃':(GOAL,0)}
 WORLD={'台灣':['0050'],'美國':['00646'],'日本':['00661','00657'],'上海':['006207'],'深圳':['00639'],'香港':['00700'],'印度':['00652'],'歐洲':['00709'],'越南':['00885']}
 def prices(days):
     """最近一段交易日的還原收盤、原始收盤、成交額與開高低，欄為日期、列為股票。"""
@@ -127,7 +127,7 @@ def main(a):
     if money:t['可買股數']=(money*.05/t.收盤).astype(int)
     print(t.drop(columns='淨值比').round(2).to_string(index=False));print('實際以買進價計算：停損 60%（只看每週最後交易日收盤），停利半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15%，最長 960 個交易日。')
     two,note=second_batch(index,day)
-    if note:print('C1 第二批：'+note+('。隔日開盤用最多三成淨值平分買上面的 S1 名單 20 檔，當成一籃一起賣：整籃平均達到 S1 的停利（半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15%）就全部賣，每週收盤平均跌 40% 停損，最長 960 個交易日。也可以直接買 0050，用同樣的賣法' if two else ''))
+    if note:print('C1 第二批：'+note+('。隔日開盤用最多三成淨值平分買上面的 S1 名單 20 檔，當成一籃一起賣：整籃平均達到 S1 的停利（半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15%）就全部賣，不停損，最長 960 個交易日。也可以直接買 0050，用同樣的賣法' if two else ''))
     T,G=world(day,index);print(f'\nG1 台股版：{len(T)} 個市場中允許 {int(T.允許.sum())} 個。'+('隔日開盤等額買 '+'、'.join(f'{a} {b}（{c}）' for a,b,c in zip(G.代號,G.名稱,G.市場))+'，當成一籃，賣法和 S1 籃相同。'+('名單有中國時過去只有 78% 獲利，可以跳過這個月。' if G.市場.isin(['上海','深圳']).any() else '') if len(G) else '不到 2 個，不要買。'));print(T.to_string(index=False))
     if ok==day:print('\n**今天是 C1 第一批的訊號。** 這一批在其他市場常失敗，可做可不做，最多用三成淨值。隔日開盤平分買下列 20 檔，漲 30% 賣，最長 720 個交易日');print(C.round(2).to_string(index=False))
     if '--save' in a:
