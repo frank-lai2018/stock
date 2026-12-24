@@ -3,7 +3,8 @@
 用法：
     python s1.py                              最近一個交易日的大盤狀態與 S1 名單
     python s1.py 2026-12-31                   指定日期
-    python s1.py 2026-12-31 --money 1000000   依總資金列出每檔可買股數（每檔 5%）
+    python s1.py 2026-12-31 --money 1000000   依總資金列出每檔可買股數。整籃用七成資金平分，各自管理每檔 5%
+    python s1.py 2026-12-31 --count 10        整籃只買前 10 檔（10 到 20 之間都可以，見 goal80/wait_and_size.md）
     python s1.py 2026-12-31 --save            把月底名單存進 goal80/forward/，存過的月份不會再改
     python s1.py --track                      已存名單目前的結果
     python s1.py --hold                       一次檢查手上全部持股，讀取 positions.csv，欄位為 代號,買進日,策略,買價
@@ -113,7 +114,9 @@ def hold(path,index):
         out.append({'策略':plan,'買進日':r.get('買進日',day),'檔數':r.get('檔數',len(codes)),'第幾日':r.get('天數',''),'整籃平均%':round((r['平均']-1)*100,1) if '平均' in r else '','賺錢檔數':r.get('賺錢',''),'明天目標%':round(r['明天目標']*100) if '明天目標' in r else '','停損%':round((stop-1)*100) if stop else '','剩幾日':r.get('剩幾日',''),'該做的事':act+('。沒有成交價：'+'、'.join(r['沒買到']) if r.get('沒買到') else '')})
     if out:print('\n整籃一起賣的部位。以等額平均計算，收盤達標才賣，個別股票不單獨停利停損');print(pd.DataFrame(out).to_string(index=False))
 def main(a):
-    index=series(None);money=float(a[a.index('--money')+1]) if '--money' in a else None;day=next((x for x in a if len(x)==10 and x[4]=='-'),index.index[-1]);pd.set_option('display.unicode.east_asian_width',True);pd.set_option('display.width',200)
+    index=series(None);money=float(a[a.index('--money')+1]) if '--money' in a else None;count=int(a[a.index('--count')+1]) if '--count' in a else 20
+    if not 10<=count<=20:sys.exit('--count 要在 10 到 20 之間。少於 10 檔時，最差一籃會賠八成以上')
+    day=next((x for x in a if len(x)==10 and x[4]=='-'),index.index[-1]);pd.set_option('display.unicode.east_asian_width',True);pd.set_option('display.width',200)
     if '--hold' in a:
         f=KEEP.parents[1]/'positions.csv'
         if not f.exists():sys.exit(f'請先建立 {f}，第一列為 代號,買進日,策略,買價，例如 2412,2026-11-02,S1,130.5。這個檔案不會進 git')
@@ -127,9 +130,9 @@ def main(a):
                     after=[x for x in index.index if x>d]
                     if after:r=crate(v.stock_id.tolist(),after[0],index,plan);print(f"  整籃 {plan}　{d}：{r['狀態']}　{r.get('日期','')}　淨報酬 {r['淨報酬']*100:+.1f}%　第 {r['天數']} 日" if '淨報酬' in r else f"  整籃 {plan}　{d}：{r['狀態']}")
         return
-    index=index[index.index<=day];day=index.index[-1];allow,why,on,ok,close,ema,ma=verdict(index,day);S,C,n=pick(day,index);print(f'資料日 {day}　加權指數 {close:,.0f}　20 個月均線 {ema:,.0f}　60 日線 {ma:,.0f}');end=months_end(day);print('S1 新部位：'+('可以買。' if allow else '不要買。')+why+('' if end else '（今天不是月底，以今天的收盤代替）'));print('大跌狀態：'+('沒有觸發' if on is None else f'{on} 觸發，'+(f'{ok} 站上 60 日線' if ok else '還沒站上 60 日線')));print(f'\nS1 名單，{n} 檔合格股票中的前 20 名。隔日開盤買，每檔資金 5%');t=S.copy();t['停損價約']=t.收盤*STOP;t['半年內停利約']=t.收盤*1.30
-    if money:t['可買股數']=(money*.05/t.收盤).astype(int)
-    print(t.drop(columns='淨值比').round(2).to_string(index=False));print('實際以買進價計算：停損 60%（只看每週最後交易日收盤），停利半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15%，最長 960 個交易日。')
+    index=index[index.index<=day];day=index.index[-1];allow,why,on,ok,close,ema,ma=verdict(index,day);S,C,n=pick(day,index);print(f'資料日 {day}　加權指數 {close:,.0f}　20 個月均線 {ema:,.0f}　60 日線 {ma:,.0f}');end=months_end(day);print('S1 新部位：'+('可以買。' if allow else '不要買。')+why+('' if end else '（今天不是月底，以今天的收盤代替）'));print('大跌狀態：'+('沒有觸發' if on is None else f'{on} 觸發，'+(f'{ok} 站上 60 日線' if ok else '還沒站上 60 日線')));print(f'\nS1 名單，{n} 檔合格股票中的前 {count} 名。隔日開盤等額買');t=S.head(count).copy();t['停損價約']=t.收盤*STOP;t['半年內停利約']=t.收盤*1.30
+    if money:t['整籃股數']=(money*.7/count/t.收盤).astype(int);t['各自管理股數']=(money*.05/t.收盤).astype(int)
+    print(t.drop(columns='淨值比').round(2).to_string(index=False));print(f'整籃一起賣（建議）：最多用七成資金平分買 {count} 檔，平均漲幅半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15% 就隔天開盤全部賣，不停損，最長 960 個交易日，每月看一次就夠。');print('每檔各自管理：最多 20 檔、每檔 5%，用同樣的停利，盤中碰到就賣。每週最後一個交易日收盤低於買價 60% 就停損。上表的停損價與停利價只用在這種做法。')
     two,note=second_batch(index,day)
     if note:print('C1 第二批：'+note+('。隔日開盤用最多三成淨值平分買上面的 S1 名單 20 檔，當成一籃一起賣：整籃平均達到 S1 的停利（半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15%）就全部賣，不停損，最長 960 個交易日。也可以直接買 0050，用同樣的賣法' if two else ''))
     T,G=world(day,index);print(f'\nG1 台股版：{len(T)} 個市場中允許 {int(T.允許.sum())} 個。'+('隔日開盤等額買 '+'、'.join(f'{a} {b}（{c}）' for a,b,c in zip(G.代號,G.名稱,G.市場))+'，當成一籃，賣法和 S1 籃相同。'+('名單有中國時過去只有 78% 獲利，可以跳過這個月。' if G.市場.isin(['上海','深圳']).any() else '') if len(G) else '不到 2 個，不要買。'));print(T.to_string(index=False))
