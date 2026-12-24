@@ -1,0 +1,655 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究 50｜標題不標了，是賣掉了嗎</title><style>
+*{box-sizing:border-box}body{margin:0;color:#183338;background:#e9f1ef;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:36px 5% 88px;border-top:6px solid #08685e}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.4}h1+p{color:#536969;font-size:15px}
+h2{font-size:23px;margin:42px 0 16px;padding-top:18px;border-top:1px solid #bccfcc}h3{font-size:19px}
+a,strong{color:#006157}li{margin-bottom:14px}pre,.scroll{overflow:auto}pre{background:#edf3f2;padding:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #dfebe7;text-align:right}th{background:#163c43;color:white}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left}td:first-child{background:white}
+tr:hover td{background:#e0f4ef}aside{padding:16px;background:#f3f7f6}section{display:none;margin-top:14px}
+input{position:absolute;opacity:0}label{display:inline-block;cursor:pointer;margin:3px;padding:6px 12px;border-radius:5px;border:1px solid #8bb2ac;font-size:15px}
+input:checked+label{background:#046359;color:white}input:focus-visible+label{outline:3px solid #dab33b}
+.bar{display:grid;grid-template-columns:50px 1fr 76px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right;color:#17363b}.bar span{height:22px;position:relative;background:linear-gradient(90deg,transparent 49.9%,#95b0aa 50%,transparent 50.1%)}
+.bar b{position:absolute;top:4px;height:14px}
+@media print{main{padding:0}table{font-size:10px}td,th{padding:4px}label,input{display:none}section{display:block}aside{padding:0}}
+.rows{margin:20px 0;font-size:15px}.rows h4{margin:14px 0 2px;font-size:15px}.rows h4 em{display:inline-block;width:10px;height:10px;margin-right:8px}
+.row{display:grid;grid-template-columns:230px 1fr 40px;align-items:center;column-gap:16px}.row i{position:relative;display:block;height:28px;font-style:normal}.row b{font-weight:400;text-align:right}
+.row i *{position:absolute;box-sizing:border-box}.row u{top:0;bottom:0;width:1px;background:#8fa9a4}.row s{top:9px;height:10px;border-radius:4px;opacity:.28}
+.row i em{top:8px;width:12px;height:12px;margin-left:-6px;border:2.5px solid;border-radius:50%}.row small{top:4px;transform:translateX(-50%);white-space:nowrap;color:#526c6e;font-size:13px}
+td:nth-child(2),th:nth-child(2){text-align:left!important}@media(max-width:600px){.row{grid-template-columns:1fr 40px}.row i{grid-area:2/1/3/3}}
+figure{margin:28px 0;background:#f4f8f7;padding:20px;border-radius:10px}
+figcaption{font-weight:700;margin-bottom:10px}figure p{color:#466161;margin:8px 0;font-size:14px}
+.bar{grid-template-columns:136px 1fr 62px;margin:6px 0}.bar span{background:linear-gradient(90deg,transparent calc(50% - 1px),#86a6a1 0,#86a6a1 calc(50% + 1px),transparent 0)}
+.bar b{border-radius:2px}.bar span b.pos{background:#087568}.bar span b.neg{background:#b45729}
+.scroll{margin:12px 0 26px}code{overflow-wrap:anywhere}a{text-underline-offset:3px}
+@media(max-width:580px){main{padding:20px 4% 60px}figure{padding:12px 8px}.bar{grid-template-columns:102px 1fr 48px;font-size:13px;gap:5px}label{font-size:13px;padding:6px}td,th{padding:7px}}
+@media print{figure{break-inside:avoid}figure section{display:none!important}figure section:first-of-type{display:block!important}figcaption:after{content:"（2017–26）"}}
+td:nth-child(2),th:nth-child(2){text-align:right!important}.rows{padding:16px 20px}.row{grid-template-columns:230px 1fr 40px}
+.moves .row{grid-template-columns:110px 1fr}.moves .row i{height:30px}.moves .row s{left:0;top:5px;height:20px;opacity:1;border-radius:0 4px 4px 0;background:#0f8a6b}.moves .row:hover s{background:#0b6b53}
+.moves .row em{all:unset;position:absolute;top:0;line-height:30px;margin-left:8px;font-weight:700;color:#17363b}.moves .row u{background:#8fa9a4}
+.luck{background:#dfe8e6}.row i .luck{top:0;bottom:0;height:auto;border-radius:0;opacity:1;background:#dbe6e3}
+.words td{white-space:normal}.words td:nth-child(2),.words th:nth-child(2){text-align:center!important}.words td:nth-child(n+3),.words th:nth-child(n+3){text-align:left!important}
+.words td:first-child{min-width:190px}.words td:nth-child(n+3){min-width:260px}
+.tags td:nth-child(n+2),.tags th:nth-child(n+2){text-align:left!important}.t1,.t0{display:inline-block;width:11px;height:11px;margin-right:4px;border:1px solid #0f8a6b;border-radius:2px;background:#0f8a6b}.t0{background:white;border-color:#a9bab6}
+@media(max-width:600px){.row{grid-template-columns:1fr 40px}.moves .row{grid-template-columns:88px 1fr;font-size:14px;column-gap:8px}.moves .row i{grid-area:auto}.words td:first-child{min-width:112px}.words td:nth-child(n+3){min-width:210px}}</style></head><body><main><h1>第五十輪｜標題突然不標某檔股票，是他賣掉了嗎？</h1>
+<p>2026 年 12 月 24 日 · 295 場直播的標題 · 251 次「不標了」、76 檔股票 · 三個問題在看股價前寫定 · 不是投資建議</p>
+<p><strong>不一定。他拿掉的多半是當天下跌的股票，跟著賣也沒有比較好。</strong> 使用者提供線索：強哥不會秀停損單，只會暗示；標題原本固定標某檔股票，有一天突然不標了，就是加碼單賣掉或已經出清。這輪檢查這個暗示準不準，能不能當賣點。正式策略和每晚追蹤都沒有改。</p>
+<ul>
+<li><strong>當天下跌的，比較容易被拿掉。</strong> 當天跌 3% 以上的，每 100 次有 32 次被拿掉；漲停的只有 5 次。</li>
+<li><strong>拿掉之後沒有比較弱。</strong> 從隔天開盤起 20 個交易日，平均漲 5.9%；條件最像的股票漲 6.1%，還在標的漲 5.6%。</li>
+<li><strong>照扣訊單買、不標就賣，扣成本後平均每筆賠 1.2%。</strong> 115 筆只有 33% 賺錢，0050 在同一段日子平均漲 0.6%。</li>
+<li><strong>真的出清，標籤會消失；反過來不成立。</strong> 已知三次「獲利出清」，之後都不再標。但不標的股票，有 25% 下一場就標回來，52% 在五場內標回來。</li>
+</ul>
+<p><strong>看到他不標，不必急著跟著賣。</strong></p>
+<h2>一、三個問題的答案</h2>
+<div class="scroll words"><table>
+<thead>
+<tr>
+<th>問題</th>
+<th style="text-align:right">通過</th>
+<th style="text-align:right">結果</th>
+<th style="text-align:right">事前訂的標準</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>看得出他什麼時候會拿掉標籤？</td>
+<td style="text-align:right">✓</td>
+<td style="text-align:right">14 項裡有 9 項</td>
+<td style="text-align:right">至少一項明顯和還在標的股票不同，拿掉台積電、前後兩半都成立</td>
+</tr>
+<tr>
+<td>不標之後，股票比較弱？</td>
+<td style="text-align:right">✗</td>
+<td style="text-align:right">比同類股 −0.22 點（−4.00 至 +3.56）；比還在標的 −0.40 點（−6.10 至 +5.29）</td>
+<td style="text-align:right">之後 20 個交易日，比同類股、比還在標的股票都低，兩個 95% 範圍都整段低於零</td>
+</tr>
+<tr>
+<td>扣訊單買、不標就賣，有優勢？</td>
+<td style="text-align:right">✗</td>
+<td style="text-align:right">−0.65 點（−3.87 至 +2.57）</td>
+<td style="text-align:right">和同類股的差距，95% 範圍整段大於零</td>
+</tr>
+</tbody>
+</table></div>
+<h2>二、他拿掉的是什麼樣的股票？</h2>
+<p>「固定有標」是指前一場有標，而且前五場至少三場有標。這種股票今晚沒標，就算一次「不標了」。</p>
+<figure class="rows moves" role="img" aria-label="依當天漲跌分組，固定有標的股票當晚沒標的比例"><figcaption>當天下跌的，比較容易被拿掉</figcaption><p>原本固定有標的股票，當晚標題沒標的比例。依當天漲跌分組，共 1,226 次。</p><div class="row" title="跌 5% 以上：180 次裡 52 次沒標"><span>跌 5% 以上</span><i><u style="left:0"></u><s style="width:72.2%"></s><em style="left:72.2%">29%</em></i></div><div class="row" title="跌 3–5%：106 次裡 39 次沒標"><span>跌 3–5%</span><i><u style="left:0"></u><s style="width:92.0%"></s><em style="left:92.0%">37%</em></i></div><div class="row" title="跌 1–3%：201 次裡 53 次沒標"><span>跌 1–3%</span><i><u style="left:0"></u><s style="width:65.9%"></s><em style="left:65.9%">26%</em></i></div><div class="row" title="漲跌 1% 以內：219 次裡 43 次沒標"><span>漲跌 1% 以內</span><i><u style="left:0"></u><s style="width:49.1%"></s><em style="left:49.1%">20%</em></i></div><div class="row" title="漲 1–3%：197 次裡 32 次沒標"><span>漲 1–3%</span><i><u style="left:0"></u><s style="width:40.6%"></s><em style="left:40.6%">16%</em></i></div><div class="row" title="漲 3–5%：101 次裡 13 次沒標"><span>漲 3–5%</span><i><u style="left:0"></u><s style="width:32.2%"></s><em style="left:32.2%">13%</em></i></div><div class="row" title="漲 5% 以上：112 次裡 14 次沒標"><span>漲 5% 以上</span><i><u style="left:0"></u><s style="width:31.2%"></s><em style="left:31.2%">12%</em></i></div><div class="row" title="漲停：110 次裡 5 次沒標"><span>漲停</span><i><u style="left:0"></u><s style="width:11.4%"></s><em style="left:11.4%">5%</em></i></div></figure><p>上面的比例是看到結果後才加的。事前寫定的比法是：每晚把固定有標的股票排在一起，看不標的那檔排第幾。</p>
+<figure class="rows" role="img" aria-label="不標的那檔在他自己名單裡的平均名次"><figcaption>不標的那檔，在他當晚的名單裡排第幾？</figcaption><p>圓點是平均名次。灰色區塊是隨便抽一檔也會出現的範圍，圓點在灰色外面才算有差別。</p><h4><em style="background:#0f8a6b"></em>看得出差別</h4><div class="row" title="當天漲跌：平均名次 31；抽籤的範圍是 44 至 56"><span>當天漲跌</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:31.0%;border-color:#0f8a6b;background:#0f8a6b"></em></i><b>31</b></div><div class="row" title="離 60 日最高價：平均名次 34；抽籤的範圍是 44 至 56"><span>離 60 日最高價</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:33.5%;border-color:#0f8a6b;background:#0f8a6b"></em></i><b>34</b></div><div class="row" title="離 5 日均線：平均名次 34；抽籤的範圍是 44 至 56"><span>離 5 日均線</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:34.0%;border-color:#0f8a6b;background:#0f8a6b"></em></i><b>34</b></div><div class="row" title="開始標到今晚的漲跌：平均名次 37；抽籤的範圍是 44 至 56"><span>開始標到今晚的漲跌</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:37.3%;border-color:#0f8a6b;background:#0f8a6b"></em></i><b>37</b></div><div class="row" title="開始標以來從最高收盤跌多少：平均名次 38；抽籤的範圍是 44 至 56"><span>開始標以來從最高收盤跌多少</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:37.8%;border-color:#0f8a6b;background:#0f8a6b"></em></i><b>38</b></div><div class="row" title="近 5 日漲跌：平均名次 40；抽籤的範圍是 44 至 56"><span>近 5 日漲跌</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:40.2%;border-color:#0f8a6b;background:#0f8a6b"></em></i><b>40</b></div><div class="row" title="已經標了幾場：平均名次 41；抽籤的範圍是 44 至 56"><span>已經標了幾場</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:40.9%;border-color:#0f8a6b;background:#0f8a6b"></em></i><b>41</b></div><div class="row" title="離 20 日均線：平均名次 42；抽籤的範圍是 44 至 56"><span>離 20 日均線</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:42.2%;border-color:#0f8a6b;background:#0f8a6b"></em></i><b>42</b></div><div class="row" title="近 20 日漲跌：平均名次 42；抽籤的範圍是 44 至 56"><span>近 20 日漲跌</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:42.3%;border-color:#0f8a6b;background:#0f8a6b"></em></i><b>42</b></div><h4><em style="background:#8b9a98"></em>看不出差別</h4><div class="row" title="當天成交量是平常幾倍：平均名次 45；抽籤的範圍是 44 至 56"><span>當天成交量是平常幾倍</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:44.9%;border-color:#8b9a98;background:#8b9a98"></em></i><b>45</b></div><div class="row" title="近 20 日融資增加幅度：平均名次 45；抽籤的範圍是 44 至 56"><span>近 20 日融資增加幅度</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:44.9%;border-color:#8b9a98;background:#8b9a98"></em></i><b>45</b></div><div class="row" title="近 5 日投信買超占成交量：平均名次 46；抽籤的範圍是 44 至 56"><span>近 5 日投信買超占成交量</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:45.6%;border-color:#8b9a98;background:#8b9a98"></em></i><b>46</b></div><div class="row" title="近 5 日外資買超占成交量：平均名次 53；抽籤的範圍是 44 至 56"><span>近 5 日外資買超占成交量</span><i><s class="luck" style="left:44%;width:12%"></s><u style="left:50%"></u><em style="left:52.8%;border-color:#8b9a98;background:#8b9a98"></em></i><b>53</b></div><div class="row" title="收盤跌破前 10 日最低價：平均名次 50；抽籤的範圍是 48 至 52"><span>收盤跌破前 10 日最低價</span><i><s class="luck" style="left:48%;width:4%"></s><u style="left:50%"></u><em style="left:50.0%;border-color:#8b9a98;background:#8b9a98"></em></i><b>50</b></div><div class="row" title=""><span></span><i><small style="left:4%">最低 0</small><small style="left:50%">50 和名單裡其他股票一樣</small><small style="left:95%">最高 100</small></i><b></b></div></figure><ul>
+<li><strong>差別最大的是當天漲跌。</strong> 不標的那檔，當天漲跌的中位數是 −1.7%，還在標的是 +1.1%。它有 35% 是當晚名單裡最弱的一檔；隨便抽只會有 21%。</li>
+<li><strong>離高點比較遠，也漲得比較少。</strong> 不標的離 60 日最高價 −13.3%，還在標的 −6.7%；從開始標到當晚漲 +8.7%，還在標的漲 +18.4%。</li>
+<li><strong>前一天幾乎看不出來。</strong> 用前一個交易日的收盤重算，漲跌和均線位置都回到抽籤範圍，只剩離高點較遠還有差別。他是當天轉弱才拿掉。</li>
+<li><strong>不是等跌破低點才拿掉。</strong> 不標的那晚，只有 5% 跌破前 10 日最低價，還在標的也有 4%。</li>
+<li><strong>成交量、外資、投信、融資都看不出差別。</strong></li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>比較項目</th>
+<th style="text-align:right">不標的</th>
+<th style="text-align:right">還在標的</th>
+<th style="text-align:right">名次</th>
+<th style="text-align:right">抽籤的範圍</th>
+<th style="text-align:right">拿掉台積電</th>
+<th style="text-align:right">前半</th>
+<th style="text-align:right">後半</th>
+<th style="text-align:right">有差別</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>當天漲跌</td>
+<td style="text-align:right">−1.7%</td>
+<td style="text-align:right">+1.1%</td>
+<td style="text-align:right">31</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">33</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">✓</td>
+</tr>
+<tr>
+<td>離 60 日最高價</td>
+<td style="text-align:right">−13.3%</td>
+<td style="text-align:right">−6.7%</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">31</td>
+<td style="text-align:right">✓</td>
+</tr>
+<tr>
+<td>離 5 日均線</td>
+<td style="text-align:right">−0.6%</td>
+<td style="text-align:right">+2.2%</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">33</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">✓</td>
+</tr>
+<tr>
+<td>開始標到今晚的漲跌</td>
+<td style="text-align:right">+8.7%</td>
+<td style="text-align:right">+18.4%</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">✓</td>
+</tr>
+<tr>
+<td>開始標以來從最高收盤跌多少</td>
+<td style="text-align:right">−6.7%</td>
+<td style="text-align:right">−2.6%</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">✓</td>
+</tr>
+<tr>
+<td>近 5 日漲跌</td>
+<td style="text-align:right">+1.8%</td>
+<td style="text-align:right">+6.0%</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">✓</td>
+</tr>
+<tr>
+<td>已經標了幾場</td>
+<td style="text-align:right">6 場</td>
+<td style="text-align:right">10 場</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">✓</td>
+</tr>
+<tr>
+<td>離 20 日均線</td>
+<td style="text-align:right">+5.3%</td>
+<td style="text-align:right">+9.4%</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">✓</td>
+</tr>
+<tr>
+<td>近 20 日漲跌</td>
+<td style="text-align:right">+16.9%</td>
+<td style="text-align:right">+21.0%</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">✓</td>
+</tr>
+<tr>
+<td>當天成交量是平常幾倍</td>
+<td style="text-align:right">0.82 倍</td>
+<td style="text-align:right">0.91 倍</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>近 20 日融資增加幅度</td>
+<td style="text-align:right">+1.8%</td>
+<td style="text-align:right">+3.9%</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>近 5 日投信買超占成交量</td>
+<td style="text-align:right">+0.1%</td>
+<td style="text-align:right">+0.7%</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>近 5 日外資買超占成交量</td>
+<td style="text-align:right">+0.4%</td>
+<td style="text-align:right">−0.2%</td>
+<td style="text-align:right">53</td>
+<td style="text-align:right">44 至 56</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">56</td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>收盤跌破前 10 日最低價</td>
+<td style="text-align:right">5%</td>
+<td style="text-align:right">4%</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">48 至 52</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">51</td>
+<td style="text-align:right"></td>
+</tr>
+</tbody>
+</table></div>
+<p>名次 0 最低、100 最高，50 代表和名單裡其他股票一樣。跌破低點列的是比例，其他是中位數。</p>
+<h2>三、這是賣掉了，還是只是那天比較弱？</h2>
+<p>這一節都是看到結果後才補的，只作說明。證據偏向後者：</p>
+<p><strong>很快標回來的，和很久不標的，當天一樣弱。</strong> 一、兩場後就標回來的，比較不可能是真的賣掉。如果「不標」主要代表賣出，這兩種應該不一樣，但看起來差不多：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>不標之後</th>
+<th style="text-align:right">次數</th>
+<th style="text-align:right">當天下跌的比例</th>
+<th style="text-align:right">當天漲跌中位數</th>
+<th style="text-align:right">離 60 日高點</th>
+<th style="text-align:right">當天漲跌名次</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1、2 場後就標回來</td>
+<td style="text-align:right">91</td>
+<td style="text-align:right">65%</td>
+<td style="text-align:right">−1.2%</td>
+<td style="text-align:right">−11.4%</td>
+<td style="text-align:right">27</td>
+</tr>
+<tr>
+<td>3 到 10 場後標回來</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">68%</td>
+<td style="text-align:right">−2.1%</td>
+<td style="text-align:right">−12.8%</td>
+<td style="text-align:right">24</td>
+</tr>
+<tr>
+<td>超過 10 場沒再標</td>
+<td style="text-align:right">83</td>
+<td style="text-align:right">60%</td>
+<td style="text-align:right">−1.4%</td>
+<td style="text-align:right">−12.7%</td>
+<td style="text-align:right">31</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>漲了就放回來。</strong> 標回來的那天，股票的漲幅中位數是 +5.1%，33% 收在漲停附近。</p>
+<p><strong>已知的賣出，只有出清看得出來。</strong> 他秀過 14 次賣出簡訊。以「賣出後第三場起，連續十場都不再標」來看，出清 3 次全部符合；賣一半 9 次只有 3 次，占 33%，和標過的股票平常自然消失的 37% 沒有差別。</p>
+<div class="scroll tags"><table>
+<thead>
+<tr>
+<th>賣出日</th>
+<th style="text-align:right">股票</th>
+<th style="text-align:right">賣法</th>
+<th style="text-align:right">前 5 場</th>
+<th style="text-align:right">當晚起 12 場</th>
+<th style="text-align:right">之後不再標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025-07-04</td>
+<td style="text-align:right">創意 3443</td>
+<td style="text-align:right">出清</td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right">是</td>
+</tr>
+<tr>
+<td>2025-07-04</td>
+<td style="text-align:right">原相 3227</td>
+<td style="text-align:right">出清</td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right">是</td>
+</tr>
+<tr>
+<td>2026-03-12</td>
+<td style="text-align:right">台虹 8039</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right">是</td>
+</tr>
+<tr>
+<td>2026-06-10</td>
+<td style="text-align:right">凌華 6166</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right">是</td>
+</tr>
+<tr>
+<td>2026-06-25</td>
+<td style="text-align:right">力積電 6770</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right">否</td>
+</tr>
+<tr>
+<td>2026-06-30</td>
+<td style="text-align:right">華邦電 2344</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right">否</td>
+</tr>
+<tr>
+<td>2026-07-16</td>
+<td style="text-align:right">南電 8046</td>
+<td style="text-align:right">出清</td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right">是</td>
+</tr>
+<tr>
+<td>2026-08-14</td>
+<td style="text-align:right">晶豪科 3006</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right">是</td>
+</tr>
+<tr>
+<td>2026-08-14</td>
+<td style="text-align:right">南亞科 2408</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right">否</td>
+</tr>
+<tr>
+<td>2026-09-01</td>
+<td style="text-align:right">大立光 3008</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right">否</td>
+</tr>
+<tr>
+<td>2026-11-13</td>
+<td style="text-align:right">聯發科 2454</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right">否</td>
+</tr>
+<tr>
+<td>2026-11-13</td>
+<td style="text-align:right">穩懋 3105</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right">否</td>
+</tr>
+<tr>
+<td>2026-12-10</td>
+<td style="text-align:right">創意 3443</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b></td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right">還太近</td>
+</tr>
+<tr>
+<td>2026-12-10</td>
+<td style="text-align:right">世芯-KY 3661</td>
+<td style="text-align:right">賣一半</td>
+<td style="text-align:right"><b class="t0" role="img" aria-label="沒標"></b><b class="t0" role="img" aria-label="沒標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right"><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b><b class="t1" role="img" aria-label="有標"></b></td>
+<td style="text-align:right">還太近</td>
+</tr>
+</tbody>
+</table></div>
+<p><b class="t1" role="img" aria-label="有標"></b> 有標，<b class="t0" role="img" aria-label="沒標"></b> 沒標。</p>
+<p><strong>確定還抱著的時候，也會少標。</strong> 從買進到他後來又說「持股續抱」或賣出，兩個月內的有 13 段、共 97 場直播，其中 15% 沒標，最長連缺 3 場。所以少標一、兩場，看不出他賣了沒有。</p>
+<h2>四、不標之後，股價怎麼走？</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>算法</th>
+<th style="text-align:right">次數</th>
+<th style="text-align:right">不標的</th>
+<th style="text-align:right">同類股</th>
+<th style="text-align:right">相差</th>
+<th style="text-align:right">95% 範圍</th>
+<th style="text-align:right">還在標的</th>
+<th style="text-align:right">相差</th>
+<th style="text-align:right">95% 範圍</th>
+<th style="text-align:right">0050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主要算法</td>
+<td style="text-align:right">237</td>
+<td style="text-align:right">+5.87%</td>
+<td style="text-align:right">+6.09%</td>
+<td style="text-align:right">−0.22</td>
+<td style="text-align:right">−4.00 至 +3.56</td>
+<td style="text-align:right">+5.59%</td>
+<td style="text-align:right">−0.40</td>
+<td style="text-align:right">−6.10 至 +5.29</td>
+<td style="text-align:right">+4.38%</td>
+</tr>
+<tr>
+<td>改看 5 日</td>
+<td style="text-align:right">249</td>
+<td style="text-align:right">+1.02%</td>
+<td style="text-align:right">+0.60%</td>
+<td style="text-align:right">+0.42</td>
+<td style="text-align:right">−0.95 至 +1.80</td>
+<td style="text-align:right">+1.22%</td>
+<td style="text-align:right">−0.21</td>
+<td style="text-align:right">−2.11 至 +1.70</td>
+<td style="text-align:right">+0.67%</td>
+</tr>
+<tr>
+<td>改看 10 日</td>
+<td style="text-align:right">245</td>
+<td style="text-align:right">+2.70%</td>
+<td style="text-align:right">+2.32%</td>
+<td style="text-align:right">+0.38</td>
+<td style="text-align:right">−1.81 至 +2.57</td>
+<td style="text-align:right">+2.92%</td>
+<td style="text-align:right">−0.29</td>
+<td style="text-align:right">−3.30 至 +2.71</td>
+<td style="text-align:right">+1.62%</td>
+</tr>
+<tr>
+<td>改看 40 日</td>
+<td style="text-align:right">225</td>
+<td style="text-align:right">+14.70%</td>
+<td style="text-align:right">+11.59%</td>
+<td style="text-align:right">+3.11</td>
+<td style="text-align:right">−4.32 至 +10.54</td>
+<td style="text-align:right">+17.68%</td>
+<td style="text-align:right">−4.81</td>
+<td style="text-align:right">−13.54 至 +3.92</td>
+<td style="text-align:right">+10.70%</td>
+</tr>
+<tr>
+<td>到再標回來為止，最多 20 日</td>
+<td style="text-align:right">237</td>
+<td style="text-align:right">+3.52%</td>
+<td style="text-align:right">+2.00%</td>
+<td style="text-align:right">+1.52</td>
+<td style="text-align:right">−0.07 至 +3.10</td>
+<td style="text-align:right">+2.46%</td>
+<td style="text-align:right">+1.03</td>
+<td style="text-align:right">−2.26 至 +4.32</td>
+<td style="text-align:right">+1.57%</td>
+</tr>
+<tr>
+<td>連缺 3 場才算</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">+7.43%</td>
+<td style="text-align:right">+7.26%</td>
+<td style="text-align:right">+0.17</td>
+<td style="text-align:right">−3.82 至 +4.16</td>
+<td style="text-align:right">+4.57%</td>
+<td style="text-align:right">+3.19</td>
+<td style="text-align:right">−3.08 至 +9.46</td>
+<td style="text-align:right">+4.38%</td>
+</tr>
+<tr>
+<td>拿掉標題快寫滿的晚上</td>
+<td style="text-align:right">225</td>
+<td style="text-align:right">+5.88%</td>
+<td style="text-align:right">+5.97%</td>
+<td style="text-align:right">−0.09</td>
+<td style="text-align:right">−4.07 至 +3.89</td>
+<td style="text-align:right">+5.37%</td>
+<td style="text-align:right">−0.22</td>
+<td style="text-align:right">−6.19 至 +5.76</td>
+<td style="text-align:right">+4.44%</td>
+</tr>
+<tr>
+<td>前 5 場有 4 場標</td>
+<td style="text-align:right">156</td>
+<td style="text-align:right">+3.18%</td>
+<td style="text-align:right">+5.81%</td>
+<td style="text-align:right">−2.63</td>
+<td style="text-align:right">−5.55 至 +0.29</td>
+<td style="text-align:right">+3.18%</td>
+<td style="text-align:right">−0.77</td>
+<td style="text-align:right">−6.58 至 +5.04</td>
+<td style="text-align:right">+4.50%</td>
+</tr>
+<tr>
+<td>前 10 場有 5 場標</td>
+<td style="text-align:right">173</td>
+<td style="text-align:right">+4.83%</td>
+<td style="text-align:right">+5.91%</td>
+<td style="text-align:right">−1.08</td>
+<td style="text-align:right">−4.82 至 +2.65</td>
+<td style="text-align:right">+4.68%</td>
+<td style="text-align:right">+0.15</td>
+<td style="text-align:right">−5.54 至 +5.85</td>
+<td style="text-align:right">+4.54%</td>
+</tr>
+<tr>
+<td>前一場有標就算</td>
+<td style="text-align:right">552</td>
+<td style="text-align:right">+7.50%</td>
+<td style="text-align:right">+6.50%</td>
+<td style="text-align:right">+1.00</td>
+<td style="text-align:right">−2.14 至 +4.14</td>
+<td style="text-align:right">+7.20%</td>
+<td style="text-align:right">+0.24</td>
+<td style="text-align:right">−4.75 至 +5.23</td>
+<td style="text-align:right">+5.00%</td>
+</tr>
+</tbody>
+</table></div>
+<p>從隔天開盤算起，不扣成本。「同類股」是當晚條件最像的五檔，「還在標的」是同一晚固定有標、照樣有標的股票。有些晚上沒有這種股票可比（主要算法少 22 次），所以這一欄不能直接和「不標的」相減。第一列是事前寫定的算法，其他只作說明。</p>
+<ul>
+<li><strong>換算法也一樣。</strong> 十種算法裡，沒有一種能說不標之後明顯比同類股弱。</li>
+<li><strong>賣了等他標回來再買，平均少賺 3.5%。</strong> 從不標的隔天賣出，等到標回來的隔天（最多等 20 個交易日），股票平均漲了 3.5%，而且還要多付一次交易成本。</li>
+<li><strong>差距小的分不出來。</strong> 只有 17 個月、237 次，大約要差 4 到 6 個百分點才看得出來。</li>
+</ul>
+<h2>五、扣訊單買、不標就賣</h2>
+<p>扣訊單第一次秀出來的隔天開盤買，之後第一場沒標它的直播，隔天開盤賣。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>做法</th>
+<th style="text-align:right">筆數</th>
+<th style="text-align:right">抱幾個交易日</th>
+<th style="text-align:right">每筆</th>
+<th style="text-align:right">扣成本後</th>
+<th style="text-align:right">賺錢的比例</th>
+<th style="text-align:right">同類股</th>
+<th style="text-align:right">相差</th>
+<th style="text-align:right">95% 範圍</th>
+<th style="text-align:right">0050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>觀眾：少標一場就賣</td>
+<td style="text-align:right">115</td>
+<td style="text-align:right">3 日</td>
+<td style="text-align:right">−0.40%</td>
+<td style="text-align:right">−1.20%</td>
+<td style="text-align:right">33%</td>
+<td style="text-align:right">+0.25%</td>
+<td style="text-align:right">−0.65</td>
+<td style="text-align:right">−3.87 至 +2.57</td>
+<td style="text-align:right">+0.59%</td>
+</tr>
+<tr>
+<td>觀眾：連缺 3 場才賣</td>
+<td style="text-align:right">115</td>
+<td style="text-align:right">6 日</td>
+<td style="text-align:right">−1.00%</td>
+<td style="text-align:right">−1.80%</td>
+<td style="text-align:right">32%</td>
+<td style="text-align:right">+0.90%</td>
+<td style="text-align:right">−1.90</td>
+<td style="text-align:right">−6.72 至 +2.93</td>
+<td style="text-align:right">+1.30%</td>
+</tr>
+<tr>
+<td>會員：少標一場就賣</td>
+<td style="text-align:right">117</td>
+<td style="text-align:right">4 日</td>
+<td style="text-align:right">+4.29%</td>
+<td style="text-align:right">+3.48%</td>
+<td style="text-align:right">56%</td>
+<td style="text-align:right">+2.30%</td>
+<td style="text-align:right">+1.99</td>
+<td style="text-align:right">−0.33 至 +4.31</td>
+<td style="text-align:right">+1.28%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>平均不如固定抱 20 日。</strong> 同一批單子不看標題、固定抱 20 個交易日，不扣成本平均賺 1.7%；不標就賣是 −0.4%。</li>
+<li><strong>會員那一列只能當上限。</strong> 會員在買進當天收盤買。他秀出來的單子 95% 當時已經在賺，虧錢的多半看不到。</li>
+<li><strong>有 2 筆沒有對照。</strong> 秀出來那晚漲停，找不到三檔同樣漲停的同類股。加回去共 117 筆，扣成本後平均每筆 −1.09%，結論不變。</li>
+<li><strong>還有 7 筆到最後都還在標，</strong> 用最後一天收盤價結算。</li>
+</ul>
+<p><a href="lin_round38_20261223.md">第三十八輪</a>已經算過單看標題的做法：進標題就買、離開標題就賣，輸給 0050。這輪改用扣訊單的買點，結果還是一樣。</p>
+<h2>六、資料和限制</h2>
+<ul>
+<li><strong>標題是給觀眾看的，不是帳本。</strong> 拿掉標籤的晚上，96% 同時有新名字出現，也可能只是換成當天的話題股。</li>
+<li><strong>不是標題放不下。</strong> 標題上限 100 字，拿掉標籤的晚上只有 6% 接近寫滿。</li>
+<li><strong>真正的賣出紀錄太少。</strong> 他只秀過 14 次賣出，而且全部是獲利了結，沒辦法直接算「不標」有幾成是真的賣掉。</li>
+<li><strong>只有一年半，而且多頭居多。</strong> 空頭時他拿掉標籤，後面的走勢可能不同。</li>
+<li><strong>設計檔裡的 29% 和 55%</strong> 用的是比較嚴的「固定有標」；這份報告的 25% 和 52% 用的是正式定義。</li>
+<li><strong>核對。</strong> 另寫一套程式，直接從標題和每日股價重算次數、名次、兩種差距和整套報酬，結果一致。</li>
+</ul>
+<p><strong>下一步：把他的進場和出場寫成規則，放到更長的歷史檢驗。</strong> 第四十九輪找到他買的是漲勢強、成交大、創新高的股票；這輪看到股票當天下跌、低於 5 日線時，他比較容易不再提。第五十一輪會把兩邊寫成固定規則，用 2012 到 2024 年的資料看有沒有用。</p>
+<p><a href="lin_round50/design.md">事前設計</a> · <a href="lin_round49_20261224.md">上一輪</a> · <a href="lin_round50/verdict.csv">三項判定</a> · <a href="lin_round50/lists.csv">每晚的名單</a> · <a href="lin_round50/exits_summary.csv">名次</a> · <a href="lin_round50/after.csv">不標之後</a> · <a href="lin_round50/whole.csv">整套買賣</a> · <a href="lin_round50/proof.csv">已知的買賣和標籤</a> · <a href="lin_round50/audit.csv">核對結果</a></p>
+<p>在 backend 目錄執行，須先備妥第三十八與四十九輪本機快取。</p>
+<pre><code>python -X utf8 research_lin_round50.py
+python -X utf8 research_lin_round50_audit.py
+python -X utf8 research_lin_round50_html.py
+python -X utf8 -m unittest discover -s tests -p &quot;test_research_lin_round50.py&quot;
+</code></pre>
+</main></body></html>

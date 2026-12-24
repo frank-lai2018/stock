@@ -1,0 +1,4 @@
+﻿key,question,value,passed
+exits,看得出他的出場條件,9.00000000,True
+after,不標了是有用的賣出訊號,-0.21726558,False
+whole,扣訊單買、不標就賣有優勢,-0.64861593,False
