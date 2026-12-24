@@ -4,8 +4,8 @@
 """
 import sys
 if len(sys.argv)<2:sys.exit(__doc__)
-IND=sys.argv[1:];sys.argv=['book_sector.py','_']
-from book_sector import groups_of
+IND=sys.argv[1:];sys.argv=['book_samesector.py','_']
+from book_samesector import groups_of
 sys.argv=['book_lots.py','_']
 from book_lots import *
 T_=lambda v:f'{(np.asarray(v,float)>0).mean()*100:.1f}/{np.mean(v)*100:+.1f}' if len(v) else '—';W_=lambda v:(np.asarray(v,float)>0).mean()*100 if len(v) else np.nan
