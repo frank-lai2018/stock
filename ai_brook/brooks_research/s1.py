@@ -77,7 +77,8 @@ def crate(codes,first,index,plan,entry=None):
     n=len(cal)-1;return {**out,'狀態':'持有中','日期':cal[n],'淨報酬':NET(B[n]),'天數':n+1,'平均':B[n],'賺錢':int(sum(z.iloc[n]>1.008 for z in C)),'明天目標':goal[min(n+1,N-1)],'剩幾日':N-n-1}
 def hold(path,index):
     """檢查手上的部位：今天的停利價、停損價與該做的事。策略可填 S1 或 C1，空白視為 S1。買價空白時用買進日開盤價。"""
-    z=pd.read_csv(path,dtype=str,encoding='utf-8-sig').rename(columns=lambda c:c.strip());z=z[z.代號.notna()];plan_=z.get('策略',pd.Series('',index=z.index)).fillna('').str.strip().str.replace('Ｃ','C').str.replace('Ｓ','S').str.upper();box=z[plan_.isin(CRATE)].assign(策略=plan_);z=z[~plan_.isin(CRATE)];odd=sorted(set(plan_)-set(CRATE)-{'','S1','C1'})
+    z=pd.read_csv(path,dtype=str,encoding='utf-8-sig').rename(columns=lambda c:c.strip());z=z[z.代號.notna()];plan_=z.get('策略',pd.Series('',index=z.index)).fillna('').str.strip().str.replace('Ｃ','C').str.replace('Ｓ','S').str.upper();box=z[plan_.isin(CRATE)].assign(策略=plan_);z=z[~plan_.isin(CRATE)];far=int((plan_=='G1籃').sum());z=z[plan_.reindex(z.index)!='G1籃'];odd=sorted(set(plan_)-set(CRATE)-{'','S1','C1','G1籃'})
+    if far:print(f'另有 {far} 檔 G1籃 的海外 ETF，請用 python g1.py --hold 檢查')
     if odd:sys.exit(f'看不懂的策略：{odd}。可填 S1、C1、'+'、'.join(CRATE))
     n=pull("select stock_id,name from stock",dtype=str).drop_duplicates('stock_id').set_index('stock_id').name;rows=[]
     for r in z.to_dict('records'):

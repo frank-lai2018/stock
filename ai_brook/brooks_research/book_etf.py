@@ -149,3 +149,36 @@ if __name__=='__main__':
                 if t+961<N:r.update(籃=COST(x),日=d,深=B[:d].min()-1,名單=' '.join(nm[q] for q in c),隨機勝=np.mean([COST(go(rng.choice(C,min(5,len(C)),replace=False))[0])>0 for _ in range(3)]),不看條件=COST(go(s1_rank(M,E,t)[:5])[0]))
             R.append(r)
         z=pd.DataFrame(R);z.to_csv(OUT/'etf_long.csv',index=False,encoding='utf-8-sig',float_format='%.4f');pd.to_pickle(dict(dates=cal,we=we,K=K,M=M),cache/'book_etf_long.pkl');x=z[z.籃.notna()];print('月份',len(z),'可買',len(x),T_(x.籃),'最差',round(x.籃.min()*100,1),'日',round(x.日.mean()),'深中位',round(x.深.median()*100,1),'隨機 5 個',round(x.隨機勝.mean()*100,1),'不看條件',T_(x.不看條件));print(' '.join(f'{k}:{W_(v.籃):.0f}/{v.籃.mean()*100:+.0f}({len(v)})' for k,v in x.groupby(x.月份.str[:4])));print('虧損的月份',' '.join(f'{a.月份}:{a.籃*100:.0f}' for a in x[x.籃<=0].itertuples()))
+    if EF[0]=='alone':
+        # 亥之五十五
+        def stat(nav,a,b):return quality(np.asarray(nav,float),(pd.Timestamp(b)-pd.Timestamp(a)).days/365.25)
+        U=pd.read_pickle(cache/'book_etf.pkl');W=pd.read_pickle(cache/'book_etf_long.pkl');codes,D,A,last,px,ok,we_,me,S=ready();n=len(D);R=[];ret=np.zeros_like(last);ret[:,1:]=last[:,1:]/last[:,:-1]-1;own=np.zeros(ok.shape,bool);cur=np.zeros(len(codes),bool);ms=set(int(t) for t in me)
+        for t in range(n):
+            own[:,t]=cur
+            if t in ms:cur=ok[:,t]
+        ew=np.where(own.sum(0)>0,np.nansum(np.where(own,np.nan_to_num(ret),0),0)/np.maximum(own.sum(0),1),0);K={t:(B,O) for t,(B,O,_) in U['K'].items()};E=sorted(K);j=codes.index('SPY')
+        for s in [t for t in E if D[t]>='2002-12'][:12:3]:
+            nav,k=solo(K,U['we'],n-1,s,E);R+=[dict(資料='ETF，美元',做法='國家籃',起始=D[s][:7],**dict(zip(('年化','回撤'),stat(nav,D[s],D[-1]))),籃數=k),dict(資料='ETF，美元',做法='一直持有 SPY',起始=D[s][:7],**dict(zip(('年化','回撤'),stat(last[j,s:]/last[j,s],D[s],D[-1])))),dict(資料='ETF，美元',做法='等額持有全部 ETF',起始=D[s][:7],**dict(zip(('年化','回撤'),stat(np.cumprod(1+np.r_[0,ew[s+1:]]),D[s],D[-1]))))]
+        cal,M,L=W['dates'],W['M'],W['K'];F=sorted(L);q=np.zeros_like(M);q[:,1:]=np.nan_to_num(M[:,1:]/M[:,:-1]-1);has=np.isfinite(M);has=np.c_[has[:,:1],has[:,1:]&has[:,:-1]];ex=np.where(has,q,0).sum(0)/np.maximum(has.sum(0),1);sp=world()[1].index('標普 500')
+        for s in F[:12:3]:
+            nav,k=solo(L,W['we'],len(cal)-1,s,F);R+=[dict(資料='34 個指數',做法='國家籃',起始=cal[s][:7],**dict(zip(('年化','回撤'),stat(nav,cal[s],cal[-1]))),籃數=k),dict(資料='34 個指數',做法='一直持有標普 500',起始=cal[s][:7],**dict(zip(('年化','回撤'),stat(M[sp,s:]/M[sp,s],cal[s],cal[-1])))),dict(資料='34 個指數',做法='等額持有全部指數',起始=cal[s][:7],**dict(zip(('年化','回撤'),stat(np.cumprod(1+np.r_[0,ex[s+1:]]),cal[s],cal[-1]))))]
+        # 各放一半，新台幣。2002-12 以前的國家籃用指數版
+        fx=pd.read_csv(cache/'fx/ntd.csv').set_index('date').fx;f=fx.reindex(sorted(set(fx.index)|set(D))).ffill().reindex(D).to_numpy();net=lambda x:x*.999/1.001-.006;P={}
+        for t,(B,O) in L.items():
+            if cal[t][:7]<'2002-12':x,d,h=leave(B,O,W['we'][t+1:t+1+len(B)]);P[cal[t][:7]]=(cal[t+1:t+1+d],np.r_[net(B[:d-1]),net(x)])
+        for t,(B,O) in K.items():
+            if D[t][:7]>='2002-12':x,d,h=leave(B,O,U['we'][t+1:t+1+len(B)]);v=net(B[:d])*f[t+1:t+1+d]/f[t+1];v[-1]=(net(x) if h<4 else net(B[d-1]))*f[t+d]/f[t+1];P[D[t][:7]]=(D[t+1:t+1+d],v)
+        def sleeve(first,days):
+            """國家籃在台股日曆上的淨值，用前一天以前的海外收盤。"""
+            out=np.ones(len(days));cash=1.;free='';k=0
+            for m in sorted(P):
+                dd,v=P[m]
+                if m<first or dd[0]<=free:continue
+                i=np.searchsorted(dd,days,side='left')-1;g=i>=0;out[g]=cash*v[np.minimum(i[g],len(v)-1)];cash*=v[-1];free=dd[-1];k+=1
+            return out,k
+        for nm in ('台股old','台股new'):
+            z=load_(nm);last_=z['last'];good=set(z['m'].t[z['m'].good]);KT={t:v for t,v in z['K'].items() if t in good};E=sorted(KT);X=sorted(z['K']);T=np.asarray(z['dates']).astype(str)
+            for s in [t for t in X if t<last_][:12:3]:
+                a,ka=solo(KT,z['we'],last_,s,E);b,kb=sleeve(T[s][:7],T[s:last_+1])
+                for lab,nav,k in (('只做台股 S1 籃',a,ka),('只做國家籃，台幣',b,kb),('各放一半',(a+b)/2,ka+kb)):R.append(dict(資料=nm,做法=lab,起始=T[s][:7],**dict(zip(('年化','回撤'),stat(nav,T[s],T[last_]))),籃數=k))
+        a=pd.DataFrame(R);a['比']=a.年化/a.回撤.abs();a.to_csv(OUT/'etf_alone.csv',index=False,encoding='utf-8-sig',float_format='%.2f');g=a.groupby(['資料','做法'],sort=False)[['年化','回撤','籃數']].mean();g['比']=g.年化/g.回撤.abs();print(g.round(2).to_string());c1=all(g.loc[(k,'國家籃'),'回撤']>max(g.loc[(k,x),'回撤'] for x in o) and g.loc[(k,'國家籃'),'比']>max(g.loc[(k,x),'比'] for x in o) for k,o in (('ETF，美元',('一直持有 SPY','等額持有全部 ETF')),('34 個指數',('一直持有標普 500','等額持有全部指數'))));c2=all(g.loc[(k,'各放一半'),'回撤']>=g.loc[(k,'只做台股 S1 籃'),'回撤']+3 and g.loc[(k,'各放一半'),'比']>=g.loc[(k,'只做台股 S1 籃'),'比'] for k in ('台股old','台股new'));print('(a)',c1,'(b)',c2)
