@@ -14,15 +14,18 @@ CUT=['不認賠','週強','月','月強','120日'];BAR=['週強','月','月強']
 PERIOD={'挑選':('2001','2016'),'驗證一':('1993','2001'),'驗證二':('2016','2099')}
 name=lambda t:t[0] if t[0]=='無' else f'{t[0]}{t[1]*100:.0f}%'
 # ---------- 整籃 K 棒 ----------
-def baskets(p,f,rows):
-    """每籃一列的開高低收與訊號。rows 為 [(股票, 決定日)]，買進前用同樣股票的每日平均漲跌往前接 650 日。"""
+def series(p,f,rows):
+    """每籃一列的開高低收。rows 為 [(股票, 決定日)]，買進前用同樣股票的每日平均漲跌往前接 650 日。"""
     n=p.n;Q=[np.full((len(rows),n),np.nan,'float32') for _ in range(4)]
     for b,(i,t) in enumerate(rows):
         w=path(p,f,i,t)
         for q,x in zip(Q,w):q[b,t+1:t+1+x.shape[1]]=x.mean(0)
         a=max(t-649,1);pre=p.last[i,a-1:t].astype(float);r=[np.nanmean(x[i,a:t+1]/pre,axis=0) for x in f];c=np.nancumprod(r[3]);c=c/c[-1]*float((p.last[i,t]/p.o[i,t+1].astype(float)).mean());base=c/r[3]
         for q,x in zip(Q,r):q[b,a:t+1]=base*x
-    q=SimpleNamespace(o=Q[0],h=Q[1],l=Q[2],c=Q[3],dates=p.dates,S=len(rows),n=n);up,dn,last_={},{},{}
+    return SimpleNamespace(o=Q[0],h=Q[1],l=Q[2],c=Q[3],dates=p.dates,S=len(rows),n=n)
+def baskets(p,f,rows):
+    """整籃 K 棒，以及日、週、月的多頭與空頭訊號。"""
+    n=p.n;q=series(p,f,rows);up,dn,last_={},{},{}
     for k in 'DWM':
         ((u,_),(v,_)),end=both(q,k);put=lambda m:(lambda y:(y.__setitem__((slice(None),end),m),y)[1])(np.zeros((len(rows),n),bool));up[k]=put(np.logical_or.reduce(list(u.values())));dn[k]=put(np.logical_or.reduce(list(v.values())));dn[k+'強']=put(v['強勢']|v['連二']);last_[k]=np.isin(np.arange(n),end)
     return q,up,dn,last_
