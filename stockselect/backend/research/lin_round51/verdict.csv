@@ -1,0 +1,5 @@
+﻿key,question,value,low,high,passed,answer,etf,risk,settings,luck
+taste,他會買的那種股票比較會漲,0.11503211,-0.32549062,0.55555483,False,分不出來,,,,
+cut,跌破買進價就丟比較好,-0.96134558,-1.04450074,-0.87819041,False,比較差,,,,
+account_hold,帳戶：抱滿 20 日,5.42983687,,,False,沒過,False,False,False,False
+account_cut,帳戶：跌破買進價就賣,-21.08333291,,,False,沒過,False,False,False,False

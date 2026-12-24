@@ -1,0 +1,355 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究 51｜照他的買法買 13 年</title><style>
+*{box-sizing:border-box}body{margin:0;color:#183338;background:#e9f1ef;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:36px 5% 88px;border-top:6px solid #08685e}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.4}h1+p{color:#536969;font-size:15px}
+h2{font-size:23px;margin:42px 0 16px;padding-top:18px;border-top:1px solid #bccfcc}h3{font-size:19px}
+a,strong{color:#006157}li{margin-bottom:14px}pre,.scroll{overflow:auto}pre{background:#edf3f2;padding:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #dfebe7;text-align:right}th{background:#163c43;color:white}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left}td:first-child{background:white}
+tr:hover td{background:#e0f4ef}aside{padding:16px;background:#f3f7f6}section{display:none;margin-top:14px}
+input{position:absolute;opacity:0}label{display:inline-block;cursor:pointer;margin:3px;padding:6px 12px;border-radius:5px;border:1px solid #8bb2ac;font-size:15px}
+input:checked+label{background:#046359;color:white}input:focus-visible+label{outline:3px solid #dab33b}
+.bar{display:grid;grid-template-columns:50px 1fr 76px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right;color:#17363b}.bar span{height:22px;position:relative;background:linear-gradient(90deg,transparent 49.9%,#95b0aa 50%,transparent 50.1%)}
+.bar b{position:absolute;top:4px;height:14px}
+@media print{main{padding:0}table{font-size:10px}td,th{padding:4px}label,input{display:none}section{display:block}aside{padding:0}}
+.rows{margin:20px 0;font-size:15px}.rows h4{margin:14px 0 2px;font-size:15px}.rows h4 em{display:inline-block;width:10px;height:10px;margin-right:8px}
+.row{display:grid;grid-template-columns:230px 1fr 40px;align-items:center;column-gap:16px}.row i{position:relative;display:block;height:28px;font-style:normal}.row b{font-weight:400;text-align:right}
+.row i *{position:absolute;box-sizing:border-box}.row u{top:0;bottom:0;width:1px;background:#8fa9a4}.row s{top:9px;height:10px;border-radius:4px;opacity:.28}
+.row i em{top:8px;width:12px;height:12px;margin-left:-6px;border:2.5px solid;border-radius:50%}.row small{top:4px;transform:translateX(-50%);white-space:nowrap;color:#526c6e;font-size:13px}
+td:nth-child(2),th:nth-child(2){text-align:left!important}@media(max-width:600px){.row{grid-template-columns:1fr 40px}.row i{grid-area:2/1/3/3}}
+figure{margin:28px 0;background:#f4f8f7;padding:20px;border-radius:10px}
+figcaption{font-weight:700;margin-bottom:10px}figure p{color:#466161;margin:8px 0;font-size:14px}
+.bar{grid-template-columns:136px 1fr 62px;margin:6px 0}.bar span{background:linear-gradient(90deg,transparent calc(50% - 1px),#86a6a1 0,#86a6a1 calc(50% + 1px),transparent 0)}
+.bar b{border-radius:2px}.bar span b.pos{background:#087568}.bar span b.neg{background:#b45729}
+.scroll{margin:12px 0 26px}code{overflow-wrap:anywhere}a{text-underline-offset:3px}
+@media(max-width:580px){main{padding:20px 4% 60px}figure{padding:12px 8px}.bar{grid-template-columns:102px 1fr 48px;font-size:13px;gap:5px}label{font-size:13px;padding:6px}td,th{padding:7px}}
+@media print{figure{break-inside:avoid}figure section{display:none!important}figure section:first-of-type{display:block!important}figcaption:after{content:"（2017–26）"}}
+td:nth-child(2),th:nth-child(2){text-align:right!important}.rows{padding:16px 20px}.rows figcaption+p{margin-bottom:14px}
+.row{grid-template-columns:190px 1fr 62px}.row s{background:#2a78d6}.row i em{border-color:#2a78d6;background:#2a78d6}.row u{background:#d5dfdc}.row u.zero{background:#5d7f79}
+.row.off s{background:#6f8583}.row.off i em{border-color:#6f8583;background:white}.row b{font-variant-numeric:tabular-nums}.head b{font-size:13px;color:#526c6e}
+.traits .row{grid-template-columns:190px 58px 1fr 56px}.traits .row span+b{text-align:center}
+.words td{white-space:normal}.words td:nth-child(2),.words th:nth-child(2){text-align:center!important}.words td:nth-child(n+3),.words th:nth-child(n+3){text-align:left!important}
+.words td:first-child{min-width:190px}.words td:nth-child(n+3){min-width:260px}
+.plot{position:relative;height:290px;margin:18px 128px 40px 40px;font-size:13px}.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.plot path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.plot span{position:absolute;white-space:nowrap;color:#526c6e}.plot hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid #d5dfdc}.plot .x{top:100%;margin-top:6px;transform:translateX(-50%)}
+.plot .y{right:100%;margin-right:8px;transform:translateY(-50%)}.plot .end{left:100%;margin-left:10px;transform:translateY(-50%);color:#17363b;line-height:1.3}.plot .end em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+@media(max-width:600px){.row{grid-template-columns:1fr 62px}.traits .row{grid-template-columns:1fr 44px 56px}.traits .row i{grid-area:2/1/3/4}.head i:empty,.head span:empty,.head b:empty{display:none!important}.traits .head b{grid-row:1;grid-column:2}.traits .head b:last-child{grid-column:3}.words td:first-child{min-width:112px}.words td:nth-child(n+3){min-width:210px}.plot{margin-right:112px;margin-left:40px}}</style></head><body><main><h1>第五十一輪｜照強哥的買法買 13 年，會贏嗎？</h1>
+<p>2026 年 12 月 24 日 · 電子股 2012 年到 2025 年 5 月 · 3,257 個交易日 · 三個問題在看股價前寫定 · 不是投資建議</p>
+<p><strong>不會。</strong> 他買進前一晚的股票長什麼樣，可以寫成規則。拿到他開始秀單子之前的 13 年去試，挑到的股票和隨便一檔電子股差不多，扣成本後輸 0050。</p>
+<ul>
+<li><strong>挑股沒有優勢。</strong> 抱 20 個交易日，他那種股票平均漲 1.25%，同一天全部候選股平均 1.13%，只多 0.12 個百分點，分不出是不是運氣。</li>
+<li><strong>放進帳戶輸 0050。</strong> 2017 年到 2025 年 6 月，照他的口味買每年賺 5.4%，0050 是 16.2%；途中最多跌掉 55%，0050 是 34%。</li>
+<li><strong>跌破買進價就賣，更差。</strong> 每換一次股平均少賺 0.96 個百分點。將近九成的買進會碰到這條線，平均第 2.4 天就碰到。</li>
+<li><strong>最近一年半特別適合他。</strong> 2025 年 6 月底以後，他那種股票 20 日比其他電子股多漲 3.0 個百分點；在那之前的 13 年，同樣長的時間最多只有 1.6。</li>
+</ul>
+<p><strong>「像強哥會買的」不能單獨當成買進理由。</strong></p>
+<h2>一、三個問題的答案</h2>
+<div class="scroll words"><table>
+<thead>
+<tr>
+<th>問題</th>
+<th style="text-align:right">通過</th>
+<th style="text-align:right">結果</th>
+<th style="text-align:right">事前訂的標準</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>他會買的那種股票，之後比較會漲？</td>
+<td style="text-align:right">✗</td>
+<td style="text-align:right">多 0.12 點（−0.33 至 +0.56），三個時期一負兩正</td>
+<td style="text-align:right">97.5% 範圍整段大於零，三個時期都是正的</td>
+</tr>
+<tr>
+<td>跌破買進價就換股，比抱滿 20 日好？</td>
+<td style="text-align:right">✗</td>
+<td style="text-align:right">每次少 0.96 點（−1.04 至 −0.88），三個時期都比較差</td>
+<td style="text-align:right">同上</td>
+</tr>
+<tr>
+<td>放進帳戶，抱滿 20 日贏 0050？</td>
+<td style="text-align:right">✗</td>
+<td style="text-align:right">2017–2025/06 每年 5.4%，0050 是 16.2%</td>
+<td style="text-align:right">三個時期都贏 0050；最大回檔不比 0050 深；換三種設定仍贏；也都贏過隨便挑</td>
+</tr>
+<tr>
+<td>放進帳戶，跌破就賣贏 0050？</td>
+<td style="text-align:right">✗</td>
+<td style="text-align:right">2017–2025/06 每年 −21.1%</td>
+<td style="text-align:right">同上</td>
+</tr>
+</tbody>
+</table></div>
+<h2>二、他的買法寫成什麼規則？</h2>
+<p><strong>買什麼。</strong> 用他 109 筆扣訊單，每一筆都回到買進前一晚，看他為什麼挑這檔、不挑另外平均五百多檔電子股。學到的重點依序是：成交金額大、離 20 日線遠、外資近五日買超、當天上漲、月營收創兩年新高。規則只看得到這類公開資料。</p>
+<p><strong>像不像他。</strong> 拿沒學過的月份考它，他真正買的股票有 40% 排在前 20 名，亂猜只有 4%。以資料最後一天（12 月 18 日）為例，規則認為他最可能買的前四檔是盟立、世芯-KY、力旺、穩懋，後三檔都是他最近十場直播標過的。這只說明規則像他，不是推薦。</p>
+<p><strong>什麼時候賣。</strong> 第五十輪裡，他超過十場沒再標的股票，最明顯的共同點是「比第一次標的時候低」：40% 是這樣，照樣標著的只有 16%。所以寫成「收盤低於買進價，隔天開盤賣」。這是最像他不再提的樣子，不等於他真的賣了。</p>
+<h2>三、他那種股票，之後比較會漲嗎？</h2>
+<figure class="rows" role="img" aria-label="他那種股票比全部候選股多漲幾點，依時期"><figcaption>他那種股票，比其他電子股多漲幾點？</figcaption><p>隔天開盤買、抱 20 個交易日。圓點是平均，橫條是 97.5% 範圍；碰到 0 就分不出是不是運氣。空心那列是規則學習的期間。</p><div class="row" title="13 年合計：多 +0.12 點，範圍 −0.33 至 +0.56"><span>13 年合計</span><i><u class=zero style="left:22.2%"></u><u style="left:44.4%"></u><u style="left:66.7%"></u><u style="left:88.9%"></u><s style="left:18.6%;width:calc(28.4% - 18.6%)"></s><em style="left:23.5%"></em></i><b>+0.12</b></div><div class="row" title="2012–16：多 −0.11 點，範圍 −0.65 至 +0.43"><span>2012–16</span><i><u class=zero style="left:22.2%"></u><u style="left:44.4%"></u><u style="left:66.7%"></u><u style="left:88.9%"></u><s style="left:15.0%;width:calc(27.0% - 15.0%)"></s><em style="left:21.0%"></em></i><b>−0.11</b></div><div class="row" title="2017–23：多 +0.20 點，範圍 −0.54 至 +0.95"><span>2017–23</span><i><u class=zero style="left:22.2%"></u><u style="left:44.4%"></u><u style="left:66.7%"></u><u style="left:88.9%"></u><s style="left:16.2%;width:calc(32.8% - 16.2%)"></s><em style="left:24.5%"></em></i><b>+0.20</b></div><div class="row" title="2024–2025/05：多 +0.48 點，範圍 −1.25 至 +2.21"><span>2024–2025/05</span><i><u class=zero style="left:22.2%"></u><u style="left:44.4%"></u><u style="left:66.7%"></u><u style="left:88.9%"></u><s style="left:8.3%;width:calc(46.8% - 8.3%)"></s><em style="left:27.5%"></em></i><b>+0.48</b></div><div class="row off" title="2025/06 以後（不算數）：多 +3.01 點，範圍 −0.55 至 +6.57"><span>2025/06 以後（不算數）</span><i><u class=zero style="left:22.2%"></u><u style="left:44.4%"></u><u style="left:66.7%"></u><u style="left:88.9%"></u><s style="left:16.2%;width:calc(95.2% - 16.2%)"></s><em style="left:55.7%"></em></i><b>+3.01</b></div><div class="row head"><span></span><i><small style="left:22.2%">0</small><small style="left:44.4%">+2</small><small style="left:66.7%">+4</small><small style="left:88.9%">+6</small></i><b></b></div></figure><div class="scroll"><table>
+<thead>
+<tr>
+<th>時期</th>
+<th style="text-align:right">他那種股票</th>
+<th style="text-align:right">全部候選股</th>
+<th style="text-align:right">多幾點</th>
+<th style="text-align:right">97.5% 範圍</th>
+<th style="text-align:right">扣成本後</th>
+<th style="text-align:right">0050</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13 年合計</td>
+<td style="text-align:right">+1.25%</td>
+<td style="text-align:right">+1.13%</td>
+<td style="text-align:right">+0.12</td>
+<td style="text-align:right">−0.33 至 +0.56</td>
+<td style="text-align:right">+0.45%</td>
+<td style="text-align:right">+1.17%</td>
+</tr>
+<tr>
+<td>2012–16</td>
+<td style="text-align:right">+0.54%</td>
+<td style="text-align:right">+0.65%</td>
+<td style="text-align:right">−0.11</td>
+<td style="text-align:right">−0.65 至 +0.43</td>
+<td style="text-align:right">−0.26%</td>
+<td style="text-align:right">+0.85%</td>
+</tr>
+<tr>
+<td>2017–23</td>
+<td style="text-align:right">+1.78%</td>
+<td style="text-align:right">+1.58%</td>
+<td style="text-align:right">+0.20</td>
+<td style="text-align:right">−0.54 至 +0.95</td>
+<td style="text-align:right">+0.98%</td>
+<td style="text-align:right">+1.14%</td>
+</tr>
+<tr>
+<td>2024–2025/05</td>
+<td style="text-align:right">+1.10%</td>
+<td style="text-align:right">+0.62%</td>
+<td style="text-align:right">+0.48</td>
+<td style="text-align:right">−1.25 至 +2.21</td>
+<td style="text-align:right">+0.29%</td>
+<td style="text-align:right">+2.44%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>三個時期沒有一致。</strong> 2012–16 還比其他電子股少 0.11 點。</li>
+<li><strong>扣掉成本就輸 0050。</strong> 平均剩 0.45%，0050 在同樣的 20 個交易日平均漲 1.17%。</li>
+<li><strong>換挑法、換天數也一樣。</strong> 改成每晚只挑分數最高的 3、10 或 20 檔，或改抱 5、10、40、60 日，範圍全都碰到零。</li>
+</ul>
+<h3>為什麼合起來沒用？</h3>
+<figure class="rows traits" role="img" aria-label="他買進時看重的條件，和這些條件長期有沒有用"><figcaption>他看重的條件，長期有用嗎？</figcaption><p>「他買的」是他買進的股票在當晚全部電子股裡平均排第幾，100 最高、50 沒有偏好。右邊是 2012 年起，每晚該條件最高的一成（是非題取「是」的），20 日比其他候選股多漲幾點。</p><div class="row head"><span></span><b>他買的</b><i></i><b>多幾點</b></div><div class="row" title="成交金額（20 日平均）：他買的平均排第 84；最高的一成長期多 −0.07 點，範圍 −0.64 至 +0.50"><span>成交金額（20 日平均）</span><b>84</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:12.0%;width:calc(50.2% - 12.0%)"></s><em style="left:31.1%"></em></i><b>−0.07</b></div><div class="row" title="離 20 日均線多遠：他買的平均排第 82；最高的一成長期多 +0.50 點，範圍 −0.03 至 +1.02"><span>離 20 日均線多遠</span><b>82</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:32.5%;width:calc(67.3% - 32.5%)"></s><em style="left:49.9%"></em></i><b>+0.50</b></div><div class="row" title="近 20 日漲跌：他買的平均排第 79；最高的一成長期多 +0.60 點，範圍 +0.03 至 +1.18"><span>近 20 日漲跌</span><b>79</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:34.4%;width:calc(72.6% - 34.4%)"></s><em style="left:53.5%"></em></i><b>+0.60</b></div><div class="row" title="近 5 日漲跌：他買的平均排第 74；最高的一成長期多 +0.25 點，範圍 −0.14 至 +0.63"><span>近 5 日漲跌</span><b>74</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:28.7%;width:calc(54.5% - 28.7%)"></s><em style="left:41.6%"></em></i><b>+0.25</b></div><div class="row" title="離 60 日最高價多遠：他買的平均排第 73；最高的一成長期多 +0.40 點，範圍 −0.03 至 +0.83"><span>離 60 日最高價多遠</span><b>73</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:32.3%;width:calc(61.0% - 32.3%)"></s><em style="left:46.6%"></em></i><b>+0.40</b></div><div class="row" title="當天漲跌：他買的平均排第 67；最高的一成長期多 +0.03 點，範圍 −0.23 至 +0.29"><span>當天漲跌</span><b>67</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:25.7%;width:calc(43.1% - 25.7%)"></s><em style="left:34.4%"></em></i><b>+0.03</b></div><div class="row" title="當天成交量是平常幾倍：他買的平均排第 65；最高的一成長期多 +0.05 點，範圍 −0.13 至 +0.23"><span>當天成交量是平常幾倍</span><b>65</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:28.9%;width:calc(41.1% - 28.9%)"></s><em style="left:35.0%"></em></i><b>+0.05</b></div><div class="row" title="近 5 日外資買超占成交量：他買的平均排第 64；最高的一成長期多 −0.05 點，範圍 −0.36 至 +0.25"><span>近 5 日外資買超占成交量</span><b>64</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:21.5%;width:calc(41.8% - 21.5%)"></s><em style="left:31.7%"></em></i><b>−0.05</b></div><div class="row" title="月營收創兩年新高：他買的平均排第 62；最高的一成長期多 +0.57 點，範圍 +0.06 至 +1.09"><span>月營收創兩年新高</span><b>62</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:35.3%;width:calc(69.6% - 35.3%)"></s><em style="left:52.5%"></em></i><b>+0.57</b></div><div class="row" title="收盤創 60 日新高：他買的平均排第 61；最高的一成長期多 +0.50 點，範圍 −0.09 至 +1.09"><span>收盤創 60 日新高</span><b>61</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:30.2%;width:calc(69.6% - 30.2%)"></s><em style="left:49.9%"></em></i><b>+0.50</b></div><div class="row" title="留下上升缺口：他買的平均排第 55；最高的一成長期多 +0.20 點，範圍 −0.17 至 +0.57"><span>留下上升缺口</span><b>55</b><i><u style="left:0.0%"></u><u class=zero style="left:33.3%"></u><u style="left:66.7%"></u><s style="left:27.6%;width:calc(52.5% - 27.6%)"></s><em style="left:40.0%"></em></i><b>+0.20</b></div><div class="row head"><span></span><b></b><i><small style="left:0.0%">−1</small><small style="left:33.3%">0</small><small style="left:66.7%">+1</small></i><b></b></div></figure><p>這一節只作說明。11 個條件拆開看是事前就列好的；和他的偏好並排，以及最後的三乘三表格，是看過結果後補的。</p>
+<ul>
+<li><strong>他最看重的成交金額，長期沒有幫助。</strong> 成交金額最大的一成，之後和其他電子股差不多；外資買超最多的一成也是。</li>
+<li><strong>有一點幫助的是漲勢和營收。</strong> 近 20 日漲最多、月營收創兩年新高、離 20 日線最遠、創 60 日新高、最接近 60 日高點，三個時期都比較好，多 0.4 到 0.6 點。但一次看 11 個條件，這種差距還不夠明確；最好的一個扣成本後 0.93%，也沒有贏過 0050 的 1.17%。</li>
+<li><strong>漲勢的好處偏在冷門股，他挑的是熱門股。</strong> 把候選股依成交金額和離 20 日線的距離各分三份，下表是 20 日比全部候選股多幾點。離 20 日線遠的，成交金額小的多 0.32 點，成交金額大的只多 0.07 點。這幾格的範圍也都碰到零，只能算傾向。</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>成交金額</th>
+<th style="text-align:right">離 20 日線近或在下面</th>
+<th style="text-align:right">中間</th>
+<th style="text-align:right">離 20 日線最遠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最小的三分之一</td>
+<td style="text-align:right">−0.26</td>
+<td style="text-align:right">+0.12</td>
+<td style="text-align:right">+0.32</td>
+</tr>
+<tr>
+<td>中間</td>
+<td style="text-align:right">−0.23</td>
+<td style="text-align:right">+0.00</td>
+<td style="text-align:right">+0.20</td>
+</tr>
+<tr>
+<td>最大的三分之一</td>
+<td style="text-align:right">−0.10</td>
+<td style="text-align:right">−0.13</td>
+<td style="text-align:right">+0.07</td>
+</tr>
+</tbody>
+</table></div>
+<h2>四、跌破買進價就賣，比較好嗎？</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>隔天開盤賣的條件</th>
+<th style="text-align:right">碰到的比例</th>
+<th style="text-align:right">平均第幾天碰到</th>
+<th style="text-align:right">原股續抱</th>
+<th style="text-align:right">換股（扣成本）</th>
+<th style="text-align:right">相差</th>
+<th style="text-align:right">97.5% 範圍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>收盤低於買進價</td>
+<td style="text-align:right">89%</td>
+<td style="text-align:right">2.4</td>
+<td style="text-align:right">+1.25%</td>
+<td style="text-align:right">+0.29%</td>
+<td style="text-align:right">−0.96</td>
+<td style="text-align:right">−1.04 至 −0.88</td>
+</tr>
+<tr>
+<td>當天跌 1% 以上</td>
+<td style="text-align:right">99%</td>
+<td style="text-align:right">3.0</td>
+<td style="text-align:right">+1.29%</td>
+<td style="text-align:right">+0.25%</td>
+<td style="text-align:right">−1.04</td>
+<td style="text-align:right">−1.13 至 −0.95</td>
+</tr>
+<tr>
+<td>從最高收盤跌 5% 以上</td>
+<td style="text-align:right">80%</td>
+<td style="text-align:right">8.3</td>
+<td style="text-align:right">+1.12%</td>
+<td style="text-align:right">−0.10%</td>
+<td style="text-align:right">−1.22</td>
+<td style="text-align:right">−1.42 至 −1.02</td>
+</tr>
+<tr>
+<td>當天跌 3% 以上</td>
+<td style="text-align:right">79%</td>
+<td style="text-align:right">6.3</td>
+<td style="text-align:right">+1.26%</td>
+<td style="text-align:right">+0.03%</td>
+<td style="text-align:right">−1.23</td>
+<td style="text-align:right">−1.45 至 −1.02</td>
+</tr>
+<tr>
+<td>收盤跌破 5 日線</td>
+<td style="text-align:right">100%</td>
+<td style="text-align:right">3.3</td>
+<td style="text-align:right">+1.30%</td>
+<td style="text-align:right">+0.22%</td>
+<td style="text-align:right">−1.08</td>
+<td style="text-align:right">−1.19 至 −0.98</td>
+</tr>
+<tr>
+<td>收盤低於買進價 5%</td>
+<td style="text-align:right">54%</td>
+<td style="text-align:right">6.8</td>
+<td style="text-align:right">+1.09%</td>
+<td style="text-align:right">−0.03%</td>
+<td style="text-align:right">−1.12</td>
+<td style="text-align:right">−1.36 至 −0.87</td>
+</tr>
+<tr>
+<td>收盤低於買進價 10%</td>
+<td style="text-align:right">29%</td>
+<td style="text-align:right">9.6</td>
+<td style="text-align:right">+1.17%</td>
+<td style="text-align:right">−0.11%</td>
+<td style="text-align:right">−1.28</td>
+<td style="text-align:right">−1.62 至 −0.94</td>
+</tr>
+</tbody>
+</table></div>
+<p>「相差」是賣掉後改買那一晚他會買的新股票，減去原股續抱，都算到原本的第 20 日。第一列是事前寫定的規則，其他六種只作說明。</p>
+<ul>
+<li><strong>換到的股票沒有比較好。</strong> 新買的平均漲 1.09%，原股續抱漲 1.25%。換股要多付一趟約 0.8% 的成本，所以每換一次就虧一次。</li>
+<li><strong>賠錢的後來確實弱一點，但不夠付成本。</strong> 買進後第五天收盤低於買進價的，之後到第 20 日平均漲 0.81%，高於買進價的漲 1.17%，只差 0.36 點。（看過結果後補的。）</li>
+<li><strong>放寬到跌 5%、跌 10% 才賣，一樣吃虧。</strong></li>
+<li><strong>這不是說停損沒用。</strong> 這裡只測他這種熱門股、抱 20 日的情形。正式策略的停損和從高點回落賣出，是另外的規則，不受影響。</li>
+</ul>
+<h2>五、放進帳戶</h2>
+<figure><figcaption>2017 年投入 1 元，到 2025 年 6 月變成多少</figcaption><p>照他的口味買的 1,000 個帳戶取中間值，已扣成本。縱軸每一格是兩倍。</p><div class="plot" role="img" aria-label="0050 3.57 元，抱滿 20 日 1.57 元，跌破就賣 0.13 元"><hr style="top:94.3%"><span class="y" style="top:94.3%">0.125</span><hr style="top:76.6%"><span class="y" style="top:76.6%">0.25</span><hr style="top:58.9%"><span class="y" style="top:58.9%">0.5</span><hr style="top:41.1%"><span class="y" style="top:41.1%">1</span><hr style="top:23.4%"><span class="y" style="top:23.4%">2</span><hr style="top:5.7%"><span class="y" style="top:5.7%">4</span><span class="x" style="left:11.9%">2018</span><span class="x" style="left:35.4%">2020</span><span class="x" style="left:59.0%">2022</span><span class="x" style="left:82.5%">2024</span><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0.00 41.14L0.23 40.84L0.45 40.86L0.68 41.02L0.81 40.61L1.13 40.77L1.35 40.19L1.61 39.94L1.81 40.06L2.03 40.43L2.26 40.47L2.48 39.77L2.71 39.68L2.94 39.87L3.16 39.74L3.39 39.93L3.61 39.94L3.84 39.58L4.06 39.38L4.29 38.99L4.52 39.14L4.74 38.77L5.00 38.62L5.19 38.42L5.42 38.52L5.65 37.87L5.87 37.65L6.10 37.79L6.32 37.13L6.55 37.11L6.77 37.11L7.00 36.82L7.23 37.16L7.45 37.19L7.68 36.71L7.90 36.62L8.13 36.71L8.35 36.82L8.58 37.05L8.84 37.18L9.03 36.90L9.26 36.30L9.48 36.14L9.71 36.22L9.94 36.10L10.16 36.14L10.39 36.20L10.61 35.96L10.84 36.74L11.06 37.27L11.29 37.21L11.52 37.15L11.74 36.88L11.97 36.39L12.19 36.28L12.42 35.37L12.65 35.27L12.87 35.39L13.10 37.21L13.19 37.00L13.55 36.28L13.77 36.54L14.00 36.01L14.23 35.69L14.45 36.24L14.71 35.98L14.81 36.43L15.13 36.12L15.35 36.67L15.58 37.16L15.81 37.24L16.03 36.40L16.26 36.61L16.48 36.32L16.71 36.48L16.94 36.10L17.16 36.29L17.39 36.54L17.61 36.45L17.84 36.61L18.06 35.86L18.29 35.46L18.52 34.94L18.74 34.98L18.97 34.94L19.19 35.55L19.42 35.21L19.65 34.57L19.87 34.73L20.10 34.70L20.32 34.59L20.55 34.58L20.77 35.62L21.00 36.68L21.23 36.92L21.45 38.21L21.68 37.13L21.90 37.41L22.13 37.69L22.35 38.23L22.58 37.75L22.81 38.19L23.03 38.23L23.29 38.40L23.48 38.17L23.71 39.32L23.94 38.17L24.16 38.02L24.39 37.56L24.55 37.79L25.06 37.55L25.29 36.91L25.45 36.68L25.74 37.23L25.97 36.69L26.19 36.12L26.42 36.19L26.58 35.87L26.87 35.57L27.10 35.03L27.32 35.14L27.55 34.74L27.77 35.44L28.00 36.48L28.23 36.78L28.45 36.41L28.65 36.66L28.90 36.27L29.13 35.64L29.35 35.63L29.58 35.31L29.81 35.05L30.03 34.76L30.26 34.68L30.48 35.40L30.68 35.49L30.94 35.59L31.16 35.38L31.39 35.11L31.61 34.60L31.81 34.48L32.06 34.24L32.29 34.27L32.52 34.10L32.68 33.91L32.97 33.28L33.19 33.03L33.42 32.66L33.65 31.97L33.87 32.04L34.10 31.97L34.32 32.26L34.55 31.83L34.77 30.80L35.00 30.78L35.23 30.51L35.45 30.60L35.68 30.69L35.90 30.69L36.00 30.59L36.35 31.88L36.58 31.53L36.81 31.04L37.03 31.52L37.23 32.26L37.48 32.34L37.71 34.56L37.94 36.87L38.16 35.99L38.32 36.22L38.61 35.10L38.84 33.86L39.06 34.59L39.26 33.18L39.52 33.53L39.74 33.68L39.97 33.95L40.19 33.50L40.42 32.34L40.65 32.37L40.87 32.20L41.03 31.87L41.32 31.15L41.55 30.58L41.77 29.90L42.00 29.38L42.23 28.04L42.45 27.83L42.68 27.87L42.90 28.28L43.13 28.11L43.35 28.35L43.58 28.17L43.81 27.67L44.03 28.82L44.19 28.23L44.45 27.45L44.71 27.68L44.94 27.48L45.16 28.23L45.39 27.33L45.61 26.73L45.84 25.64L46.06 25.50L46.29 24.91L46.52 24.60L46.74 24.72L46.97 24.55L47.16 23.86L47.42 22.05L47.65 21.41L47.87 20.31L48.10 22.09L48.32 20.81L48.77 20.05L49.00 21.07L49.23 21.35L49.45 20.72L49.68 21.19L49.90 20.89L50.10 20.63L50.35 20.22L50.58 19.98L50.81 19.99L51.00 19.73L51.26 19.95L51.48 21.94L51.71 21.27L51.94 20.62L52.16 20.40L52.39 20.19L52.61 20.21L52.84 20.40L53.06 20.15L53.29 20.25L53.52 19.86L53.74 20.21L53.97 20.50L54.19 19.99L54.42 20.58L54.65 21.52L54.87 20.11L55.10 19.43L55.32 19.42L55.55 19.68L55.77 19.84L56.00 20.90L56.23 20.85L56.45 20.47L56.68 20.42L56.90 20.55L57.13 20.12L57.35 19.83L57.58 19.27L57.81 20.11L58.03 19.46L58.26 19.42L58.48 19.43L58.71 19.22L58.90 18.79L59.16 18.60L59.39 17.96L59.61 18.74L59.77 18.94L60.29 18.33L60.52 18.48L60.74 19.49L60.97 19.50L61.19 20.26L61.42 19.94L61.65 19.55L61.87 19.78L62.10 20.23L62.32 20.67L62.55 20.80L62.77 21.36L63.00 21.78L63.23 22.66L63.45 22.19L63.68 22.01L63.87 21.55L64.13 21.69L64.35 22.98L64.58 23.56L64.81 25.03L65.03 24.64L65.26 24.14L65.48 23.45L65.71 23.19L65.94 22.86L66.16 22.59L66.39 22.43L66.61 22.84L66.84 24.09L67.03 24.29L67.29 24.40L67.52 25.05L67.74 26.55L67.97 25.88L68.19 26.95L68.42 27.70L68.65 28.00L68.87 27.71L69.10 25.22L69.32 24.01L69.55 23.47L69.77 23.34L70.00 23.85L70.23 24.29L70.45 24.82L70.68 24.94L70.90 24.57L71.13 23.36L71.26 23.17L71.81 21.98L72.03 21.98L72.26 22.46L72.48 22.45L72.71 22.33L72.94 22.55L73.16 22.41L73.39 21.72L73.61 21.85L73.84 21.98L74.06 22.05L74.29 22.49L74.52 22.75L74.74 22.66L74.97 22.79L75.19 21.66L75.42 20.95L75.65 20.79L75.87 20.58L76.10 19.84L76.26 20.03L76.55 20.32L76.77 20.60L77.00 19.70L77.23 20.33L77.45 19.87L77.68 20.32L77.90 20.51L78.13 21.01L78.35 20.87L78.58 20.59L78.81 20.92L79.03 20.30L79.26 21.26L79.45 21.26L79.71 20.96L79.94 20.38L80.16 20.69L80.39 21.33L80.61 20.68L80.84 20.42L81.06 19.58L81.29 19.54L81.52 19.42L81.74 19.57L81.97 19.05L82.19 19.20L82.42 18.72L82.65 19.35L82.87 19.26L83.10 18.62L83.32 18.10L83.55 18.20L83.65 18.04L84.00 17.05L84.23 16.61L84.45 16.78L84.68 14.78L84.90 15.02L85.13 14.33L85.35 14.21L85.52 14.11L85.81 13.54L86.03 15.37L86.26 14.52L86.48 14.37L86.71 13.61L86.94 12.74L87.16 12.24L87.39 12.93L87.61 11.90L87.84 10.86L88.06 9.67L88.29 9.96L88.52 9.24L88.74 8.64L88.97 9.86L89.19 10.88L89.42 11.50L89.65 11.33L89.87 10.26L90.10 10.60L90.32 10.54L90.55 11.49L90.77 10.96L91.00 10.39L91.23 9.50L91.45 10.23L91.68 9.06L91.90 8.28L92.13 8.50L92.35 9.28L92.58 8.17L92.81 9.04L93.03 8.94L93.26 9.72L93.48 8.59L93.71 8.65L93.94 9.00L94.16 8.18L94.39 8.56L94.61 8.17L94.84 8.17L95.00 7.52L95.52 7.88L95.74 8.47L95.97 7.95L96.16 8.67L96.42 9.50L96.65 10.31L96.87 9.97L97.10 10.50L97.26 10.96L97.55 12.68L97.77 13.25L98.00 12.49L98.23 11.32L98.45 11.14L98.68 9.96L98.90 10.26L99.10 10.42L99.35 10.11L99.58 9.18L99.81 9.25L100.00 8.60" stroke="#6f8583"></path><path d="M0.00 41.14L0.23 41.14L0.45 41.14L0.68 41.14L0.81 41.14L1.13 40.57L1.35 40.15L1.61 39.49L1.81 39.79L2.03 40.26L2.26 40.39L2.48 39.26L2.71 39.13L2.94 39.09L3.16 38.82L3.39 40.01L3.61 39.81L3.84 39.26L4.06 39.45L4.29 39.67L4.52 39.67L4.74 39.70L5.00 39.23L5.19 39.24L5.42 39.71L5.65 39.45L5.87 39.39L6.10 39.69L6.32 38.96L6.55 38.53L6.77 38.23L7.00 37.68L7.23 38.54L7.45 38.13L7.68 37.23L7.90 36.64L8.13 36.36L8.35 36.82L8.58 37.04L8.84 37.58L9.03 37.01L9.26 36.35L9.48 36.14L9.71 36.34L9.94 35.96L10.16 36.09L10.39 35.93L10.61 35.14L10.84 35.85L11.06 37.03L11.29 36.81L11.52 36.67L11.74 36.96L11.97 35.86L12.19 36.64L12.42 36.37L12.65 36.46L12.87 36.54L13.10 39.10L13.19 39.19L13.55 37.44L13.77 37.32L14.00 37.18L14.23 36.92L14.45 37.21L14.71 36.75L14.81 36.95L15.13 36.53L15.35 36.69L15.58 38.14L15.81 37.80L16.03 35.96L16.26 35.12L16.48 33.62L16.71 32.84L16.94 31.69L17.16 31.20L17.39 32.74L17.61 32.70L17.84 33.82L18.06 33.12L18.29 34.84L18.52 33.91L18.74 35.03L18.97 35.54L19.19 37.02L19.42 37.48L19.65 36.28L19.87 37.71L20.10 38.50L20.32 39.14L20.55 39.37L20.77 41.33L21.00 43.33L21.23 43.22L21.45 45.21L21.68 43.15L21.90 43.75L22.13 43.79L22.35 44.25L22.58 41.92L22.81 42.45L23.03 42.32L23.29 43.36L23.48 43.61L23.71 44.48L23.94 43.47L24.16 43.21L24.39 43.02L24.55 42.85L25.06 42.12L25.29 41.45L25.45 41.38L25.74 41.79L25.97 41.32L26.19 40.79L26.42 40.84L26.58 40.36L26.87 40.44L27.10 39.78L27.32 40.72L27.55 40.59L27.77 42.05L28.00 43.61L28.23 44.46L28.45 44.02L28.65 44.74L28.90 44.13L29.13 43.39L29.35 43.15L29.58 42.44L29.81 42.19L30.03 41.93L30.26 40.74L30.48 41.94L30.68 41.38L30.94 41.19L31.16 40.45L31.39 40.78L31.61 40.32L31.81 40.39L32.06 40.02L32.29 40.73L32.52 40.02L32.68 39.99L32.97 39.29L33.19 38.92L33.42 38.84L33.65 39.29L33.87 39.32L34.10 39.57L34.32 39.61L34.55 39.32L34.77 38.87L35.00 38.70L35.23 38.30L35.45 38.10L35.68 38.70L35.90 38.15L36.00 38.01L36.35 40.09L36.58 39.87L36.81 38.83L37.03 39.23L37.23 40.79L37.48 39.91L37.71 44.08L37.94 47.33L38.16 45.38L38.32 44.89L38.61 43.72L38.84 42.78L39.06 42.63L39.26 41.01L39.52 40.98L39.74 40.96L39.97 41.17L40.19 40.58L40.42 39.93L40.65 40.23L40.87 39.47L41.03 38.65L41.32 37.41L41.55 37.18L41.77 37.61L42.00 36.87L42.23 36.56L42.45 35.78L42.68 35.58L42.90 36.59L43.13 35.91L43.35 35.30L43.58 37.08L43.81 36.04L44.03 38.11L44.19 37.41L44.45 36.44L44.71 36.67L44.94 36.26L45.16 37.29L45.39 36.48L45.61 36.38L45.84 35.64L46.06 35.02L46.29 34.35L46.52 34.17L46.74 34.22L46.97 34.07L47.16 33.35L47.42 32.63L47.65 32.07L47.87 31.62L48.10 33.34L48.32 32.68L48.77 31.21L49.00 31.35L49.23 32.13L49.45 31.46L49.68 30.24L49.90 30.06L50.10 28.93L50.35 27.86L50.58 28.50L50.81 28.71L51.00 28.13L51.26 30.09L51.48 34.09L51.71 33.54L51.94 31.64L52.16 31.43L52.39 30.88L52.61 30.20L52.84 29.90L53.06 29.59L53.29 28.62L53.52 28.05L53.74 27.73L53.97 28.54L54.19 28.14L54.42 31.00L54.65 31.50L54.87 30.35L55.10 29.39L55.32 30.23L55.55 30.32L55.77 29.73L56.00 32.12L56.23 31.74L56.45 32.07L56.68 30.49L56.90 29.25L57.13 28.62L57.35 27.95L57.58 26.82L57.81 28.05L58.03 27.06L58.26 27.20L58.48 27.38L58.71 26.85L58.90 26.46L59.16 28.23L59.39 29.21L59.61 29.67L59.77 30.36L60.29 28.98L60.52 29.35L60.74 30.22L60.97 29.88L61.19 30.64L61.42 30.39L61.65 30.24L61.87 30.40L62.10 31.21L62.32 32.45L62.55 32.54L62.77 33.61L63.00 33.60L63.23 34.20L63.45 33.38L63.68 33.74L63.87 33.08L64.13 33.22L64.35 35.16L64.58 36.40L64.81 38.56L65.03 37.86L65.26 37.45L65.48 36.64L65.71 36.33L65.94 36.60L66.16 36.15L66.39 35.22L66.61 35.23L66.84 35.56L67.03 36.26L67.29 36.49L67.52 37.54L67.74 39.05L67.97 38.48L68.19 40.43L68.42 41.41L68.65 41.50L68.87 39.91L69.10 38.47L69.32 37.52L69.55 37.47L69.77 36.43L70.00 37.47L70.23 38.02L70.45 39.30L70.68 39.95L70.90 39.22L71.13 39.16L71.26 38.96L71.81 37.35L72.03 37.39L72.26 37.13L72.48 36.92L72.71 36.46L72.94 36.40L73.16 36.27L73.39 35.33L73.61 35.65L73.84 35.58L74.06 34.98L74.29 36.10L74.52 35.78L74.74 35.73L74.97 36.21L75.19 35.43L75.42 34.66L75.65 33.88L75.87 33.57L76.10 32.77L76.26 32.70L76.55 32.72L76.77 32.26L77.00 30.37L77.23 29.65L77.45 29.00L77.68 31.30L77.90 31.95L78.13 31.25L78.35 31.07L78.58 30.88L78.81 30.68L79.03 30.47L79.26 31.52L79.45 31.39L79.71 30.98L79.94 30.79L80.16 31.71L80.39 32.11L80.61 31.68L80.84 31.53L81.06 30.61L81.29 30.21L81.52 29.34L81.74 29.54L81.97 29.67L82.19 29.88L82.42 29.54L82.65 30.25L82.87 30.23L83.10 29.98L83.32 29.53L83.55 27.99L83.65 28.25L84.00 27.28L84.23 27.11L84.45 26.43L84.68 27.34L84.90 27.80L85.13 27.08L85.35 27.14L85.52 26.64L85.81 26.51L86.03 28.25L86.26 27.97L86.48 27.87L86.71 28.01L86.94 27.28L87.16 26.39L87.39 26.43L87.61 26.29L87.84 25.51L88.06 25.36L88.29 25.31L88.52 24.25L88.74 24.42L88.97 25.32L89.19 26.12L89.42 27.23L89.65 28.18L89.87 26.30L90.10 26.01L90.32 25.78L90.55 27.41L90.77 26.57L91.00 26.09L91.23 26.13L91.45 26.43L91.68 25.88L91.90 25.74L92.13 25.69L92.35 26.54L92.58 25.89L92.81 27.07L93.03 26.86L93.26 27.34L93.48 26.17L93.71 26.75L93.94 27.18L94.16 26.40L94.39 27.23L94.61 27.46L94.84 27.79L95.00 26.94L95.52 26.83L95.74 27.18L95.97 26.41L96.16 27.28L96.42 28.20L96.65 28.67L96.87 28.32L97.10 29.84L97.26 30.66L97.55 35.02L97.77 34.00L98.00 33.18L98.23 32.33L98.45 32.23L98.68 31.36L98.90 31.53L99.10 31.59L99.35 31.14L99.58 30.20L99.81 30.47L100.00 29.67" stroke="#2a78d6"></path><path d="M0.00 41.14L0.23 41.14L0.45 41.14L0.68 41.30L0.81 41.14L1.13 41.07L1.35 40.86L1.61 39.89L1.81 40.55L2.03 41.04L2.26 41.37L2.48 40.74L2.71 40.70L2.94 40.76L3.16 40.61L3.39 41.79L3.61 41.91L3.84 41.81L4.06 42.16L4.29 42.35L4.52 42.54L4.74 42.70L5.00 42.52L5.19 42.58L5.42 43.23L5.65 43.10L5.87 43.09L6.10 43.57L6.32 43.10L6.55 42.82L6.77 42.54L7.00 42.11L7.23 43.14L7.45 42.88L7.68 41.98L7.90 41.37L8.13 41.24L8.35 41.88L8.58 42.28L8.84 42.96L9.03 42.74L9.26 42.34L9.48 42.19L9.71 42.38L9.94 42.08L10.16 42.47L10.39 42.62L10.61 42.03L10.84 42.55L11.06 44.10L11.29 44.41L11.52 44.51L11.74 44.85L11.97 43.93L12.19 44.81L12.42 44.64L12.65 44.46L12.87 44.95L13.10 47.05L13.19 47.17L13.55 46.12L13.77 45.98L14.00 46.39L14.23 46.20L14.45 46.38L14.71 46.17L14.81 46.43L15.13 46.39L15.35 46.43L15.58 47.79L15.81 47.74L16.03 46.59L16.26 45.79L16.48 44.35L16.71 43.47L16.94 42.81L17.16 42.65L17.39 44.04L17.61 44.48L17.84 45.27L18.06 45.24L18.29 46.32L18.52 46.45L18.74 46.98L18.97 47.39L19.19 48.59L19.42 48.97L19.65 48.41L19.87 49.74L20.10 50.73L20.32 51.38L20.55 51.65L20.77 53.25L21.00 55.03L21.23 54.88L21.45 56.50L21.68 55.12L21.90 55.85L22.13 55.82L22.35 56.23L22.58 54.40L22.81 55.23L23.03 55.19L23.29 56.44L23.48 56.95L23.71 57.71L23.94 57.10L24.16 56.96L24.39 56.82L24.55 56.75L25.06 56.13L25.29 55.83L25.45 55.75L25.74 56.49L25.97 56.17L26.19 56.20L26.42 56.28L26.58 55.89L26.87 56.32L27.10 55.77L27.32 56.80L27.55 56.74L27.77 57.84L28.00 58.99L28.23 59.74L28.45 59.80L28.65 60.35L28.90 60.23L29.13 59.89L29.35 59.88L29.58 59.39L29.81 59.20L30.03 59.04L30.26 58.27L30.48 59.32L30.68 58.87L30.94 58.94L31.16 58.41L31.39 58.70L31.61 58.56L31.81 59.05L32.06 58.90L32.29 59.65L32.52 59.43L32.68 59.40L32.97 58.84L33.19 58.66L33.42 58.76L33.65 59.23L33.87 59.12L34.10 59.63L34.32 59.90L34.55 59.93L34.77 59.64L35.00 59.49L35.23 59.27L35.45 59.04L35.68 60.12L35.90 59.93L36.00 59.80L36.35 61.33L36.58 61.26L36.81 60.80L37.03 61.26L37.23 62.84L37.48 62.19L37.71 65.60L37.94 68.18L38.16 67.09L38.32 66.82L38.61 65.56L38.84 64.70L39.06 64.89L39.26 63.54L39.52 63.68L39.74 63.85L39.97 64.12L40.19 64.13L40.42 63.88L40.65 64.50L40.87 63.84L41.03 63.15L41.32 62.07L41.55 62.01L41.77 62.75L42.00 62.34L42.23 62.44L42.45 61.94L42.68 61.77L42.90 62.27L43.13 61.34L43.35 60.90L43.58 62.68L43.81 62.34L44.03 64.09L44.19 63.99L44.45 63.46L44.71 63.56L44.94 63.41L45.16 64.56L45.39 64.17L45.61 63.99L45.84 63.24L46.06 62.75L46.29 62.24L46.52 62.08L46.74 62.64L46.97 62.73L47.16 62.22L47.42 61.62L47.65 60.77L47.87 60.46L48.10 62.21L48.32 62.07L48.77 60.74L49.00 61.04L49.23 62.02L49.45 61.55L49.68 60.39L49.90 60.71L50.10 59.47L50.35 58.38L50.58 59.14L50.81 59.13L51.00 58.67L51.26 60.77L51.48 63.90L51.71 63.87L51.94 62.51L52.16 62.21L52.39 61.52L52.61 61.11L52.84 61.15L53.06 61.39L53.29 60.41L53.52 59.99L53.74 59.69L53.97 60.92L54.19 60.83L54.42 63.08L54.65 64.03L54.87 63.66L55.10 62.66L55.32 63.68L55.55 63.86L55.77 63.35L56.00 65.66L56.23 65.75L56.45 66.22L56.68 65.13L56.90 64.22L57.13 63.72L57.35 62.89L57.58 62.36L57.81 63.56L58.03 63.22L58.26 63.54L58.48 64.16L58.71 64.01L58.90 63.89L59.16 65.45L59.39 66.32L59.61 66.98L59.77 67.62L60.29 66.99L60.52 67.37L60.74 68.14L60.97 67.99L61.19 69.41L61.42 69.78L61.65 69.63L61.87 70.21L62.10 70.89L62.32 72.03L62.55 72.48L62.77 73.63L63.00 73.73L63.23 74.73L63.45 74.62L63.68 75.09L63.87 74.62L64.13 74.86L64.35 76.62L64.58 77.63L64.81 79.40L65.03 79.08L65.26 79.12L65.48 78.60L65.71 78.55L65.94 78.93L66.16 78.94L66.39 78.17L66.61 78.69L66.84 79.03L67.03 79.99L67.29 80.27L67.52 81.43L67.74 82.40L67.97 82.39L68.19 83.88L68.42 84.75L68.65 85.27L68.87 84.15L69.10 82.59L69.32 81.45L69.55 81.51L69.77 80.97L70.00 82.21L70.23 82.81L70.45 83.99L70.68 84.60L70.90 84.28L71.13 84.44L71.26 84.31L71.81 83.03L72.03 83.12L72.26 82.76L72.48 82.72L72.71 82.46L72.94 82.38L73.16 82.47L73.39 81.83L73.61 82.31L73.84 82.35L74.06 81.83L74.29 82.73L74.52 83.07L74.74 83.08L74.97 83.47L75.19 82.88L75.42 82.20L75.65 81.74L75.87 81.28L76.10 80.73L76.26 80.90L76.55 81.23L76.77 80.39L77.00 78.57L77.23 77.55L77.45 77.05L77.68 79.43L77.90 80.07L78.13 79.76L78.35 79.41L78.58 79.54L78.81 79.10L79.03 79.17L79.26 80.23L79.45 80.41L79.71 80.41L79.94 80.45L80.16 81.52L80.39 82.34L80.61 82.28L80.84 82.25L81.06 81.61L81.29 81.27L81.52 80.51L81.74 81.14L81.97 81.56L82.19 81.72L82.42 81.53L82.65 82.62L82.87 82.71L83.10 82.74L83.32 82.72L83.55 81.30L83.65 81.64L84.00 80.39L84.23 80.55L84.45 80.07L84.68 80.68L84.90 81.18L85.13 80.77L85.35 81.18L85.52 80.43L85.81 80.65L86.03 82.28L86.26 82.61L86.48 82.99L86.71 83.35L86.94 83.18L87.16 82.35L87.39 82.53L87.61 82.92L87.84 82.67L88.06 82.38L88.29 82.66L88.52 81.38L88.74 81.84L88.97 82.76L89.19 83.27L89.42 84.64L89.65 85.72L89.87 84.74L90.10 84.18L90.32 84.24L90.55 85.75L90.77 85.66L91.00 85.30L91.23 85.08L91.45 85.39L91.68 85.07L91.90 85.22L92.13 85.22L92.35 86.20L92.58 85.60L92.81 86.76L93.03 86.72L93.26 87.16L93.48 86.07L93.71 87.06L93.94 87.46L94.16 87.00L94.39 87.70L94.61 88.22L94.84 88.78L95.00 88.44L95.52 88.42L95.74 88.68L95.97 88.17L96.16 89.02L96.42 89.69L96.65 90.25L96.87 89.81L97.10 91.25L97.26 92.24L97.55 95.77L97.77 95.19L98.00 94.61L98.23 93.84L98.45 94.00L98.68 93.71L98.90 93.99L99.10 93.97L99.35 93.86L99.58 93.18L99.81 93.25L100.00 92.51" stroke="#c8792b"></path></svg><span class="end" style="top:8.6%"><em style="background:#6f8583"></em>0050<br><b>3.57 元</b></span><span class="end" style="top:29.7%"><em style="background:#2a78d6"></em>抱滿 20 日<br><b>1.57 元</b></span><span class="end" style="top:92.5%"><em style="background:#c8792b"></em>跌破就賣<br><b>0.13 元</b></span></div></figure><p>十格帳戶，每格約總資產的十分之一，每晚依規則算出的機率抽籤補股。1,000 個帳戶取中間值，下表是每年報酬：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>時期</th>
+<th style="text-align:right">他的口味，抱 20 日</th>
+<th style="text-align:right">他的口味，跌破就賣</th>
+<th style="text-align:right">隨便挑，抱 20 日</th>
+<th style="text-align:right">0050</th>
+<th style="text-align:right">他的口味最大回檔</th>
+<th style="text-align:right">0050 最大回檔</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2012–16</td>
+<td style="text-align:right">−5.1%</td>
+<td style="text-align:right">−31.5%</td>
+<td style="text-align:right">−4.6%</td>
+<td style="text-align:right">10.3%</td>
+<td style="text-align:right">−46.4%</td>
+<td style="text-align:right">−21.0%</td>
+</tr>
+<tr>
+<td>2017–23</td>
+<td style="text-align:right">6.7%</td>
+<td style="text-align:right">−20.2%</td>
+<td style="text-align:right">5.6%</td>
+<td style="text-align:right">13.4%</td>
+<td style="text-align:right">−54.0%</td>
+<td style="text-align:right">−34.0%</td>
+</tr>
+<tr>
+<td>2024–2025/06</td>
+<td style="text-align:right">−0.2%</td>
+<td style="text-align:right">−25.3%</td>
+<td style="text-align:right">−5.2%</td>
+<td style="text-align:right">30.4%</td>
+<td style="text-align:right">−42.2%</td>
+<td style="text-align:right">−27.5%</td>
+</tr>
+<tr>
+<td>2017–2025/06</td>
+<td style="text-align:right">5.4%</td>
+<td style="text-align:right">−21.1%</td>
+<td style="text-align:right">3.4%</td>
+<td style="text-align:right">16.2%</td>
+<td style="text-align:right">−54.7%</td>
+<td style="text-align:right">−34.0%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>1,000 個帳戶裡，只有 19 個贏過 0050。</strong> 這是 2017 年到 2025 年 6 月，抱滿 20 日的結果。</li>
+<li><strong>比隨便挑好一點，但差得不多。</strong> 隨便挑電子股每年 3.4%。</li>
+<li><strong>成本是大頭。</strong> 每 20 個交易日換一次股，一年約 114 筆，光成本每年就吃掉約 9%；跌破就賣一年約 425 筆，約 34%。</li>
+<li>改成五格、二十格，或開盤漲停就不買，結論都一樣。</li>
+</ul>
+<h2>六、那他這一年半的好成績呢？</h2>
+<p>2025 年 6 月底以後的 342 個交易日，他那種股票抱 20 日平均漲 5.7%，其他電子股 2.7%，0050 4.2%。往前 13 年拿同樣長的時間一段一段比，2,916 段裡沒有一段這麼好，最好的是 2017 年初到 2018 年 5 月的 1.6 點。</p>
+<p>有兩個可能，目前分不開：</p>
+<ul>
+<li><strong>行情剛好適合他。</strong> 成交大、漲得兇的股票，這段時間特別會漲。</li>
+<li><strong>規則本來就偏向會漲的。</strong> 它是從他秀出來的單子學的，那些單子 95% 當時已經在賺。所以這段不能當證據，也沒算進上面的判定。</li>
+</ul>
+<p>即使在這段最有利的時間，照規則買的帳戶也沒贏：換算成每年 51%，0050 是 55%。單筆扣成本後平均仍比 0050 多 0.7 點，但股價起伏大，複利算下來反而落後。</p>
+<h2>七、資料和限制</h2>
+<ul>
+<li><strong>口味是從大多頭學的。</strong> 更早的年代他未必這樣買，那時也沒有單子可以核對。</li>
+<li><strong>只有公開條件。</strong> 投信、融資、AI 題材和主動 ETF，早年沒有資料，或名單是事後才知道的，所以沒放進規則。他如果有別的消息來源，這裡看不到。</li>
+<li><strong>只有電子股。</strong> 他 119 筆買進裡有 8 筆是非電子股；另外 2 筆剛換發股票、停牌過，也沒有納入。</li>
+<li><strong>資料含後來下市的公司。</strong> 停牌或一價跌停時，順延到下一個賣得掉的開盤。</li>
+<li><strong>先確認程式再看結果。</strong> 把機率隨機發給其他股票 200 次，差距平均 −0.002 點，最大 0.07 點。</li>
+<li><strong>核對。</strong> 另寫一套程式從頭重算，74 項全部相符；帳戶用另一批抽籤，只要求接近。</li>
+</ul>
+<p><strong>這條線到此結束。</strong> 照設計，三題都沒過就不換權重、門檻或天數重試，正式策略也不改。</p>
+<p><strong>下一步：把第三十三到五十一輪收成一份總整理。</strong> 上次總整理是第三十二輪。之後又多了標題、扣訊單、大盤轉弱、頸線和這輪的長期檢驗，該合成一張表：他怎麼說、他怎麼做、哪些有用。</p>
+<p><a href="lin_round51/design.md">事前設計</a> · <a href="lin_round50_20261224.md">上一輪</a> · <a href="lin_round51/verdict.csv">判定</a> · <a href="lin_round51/taste.csv">各種挑法</a> · <a href="lin_round51/switch.csv">各種賣法</a> · <a href="lin_round51/accounts_summary.csv">帳戶</a> · <a href="lin_round51/weights.csv">規則權重</a> · <a href="lin_round51/tonight.csv">最後一天的前 20 檔</a> · <a href="lin_round51/audit.csv">核對結果</a></p>
+<p>在 backend 目錄執行，須先備妥第四十三輪本機快取。</p>
+<pre><code>python -X utf8 research_lin_round51.py --learn
+python -X utf8 research_lin_round51.py
+python -X utf8 research_lin_round51_audit.py
+python -X utf8 research_lin_round51_html.py
+python -X utf8 -m unittest discover -s tests -p &quot;test_research_lin_round51.py&quot;
+</code></pre>
+</main></body></html>
