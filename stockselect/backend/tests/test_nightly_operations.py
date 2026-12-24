@@ -47,7 +47,30 @@ class NightlyOperationsTest(unittest.TestCase):
             nightly.main()
         self.assertEqual(ran,["fetch_broker_rankings","research_lin_forward","update_main_cost"])
         planned=[job[0] for job in nightly.plan_jobs(date(2026,12,23),{},None)]
-        self.assertEqual(planned[-3:],list(nightly.POST_NOTIFY))
+        self.assertEqual(planned[-len(nightly.POST_NOTIFY):],list(nightly.POST_NOTIFY))
+
+    def test_brooks_runs_every_night_and_skips_after_failed_daily_update(self):
+        plan={job[0]:job[2] for job in nightly.plan_jobs(date(2026,12,31),{},None)}
+        self.assertTrue(plan["brooks"])
+        self.assertFalse(next(job[2] for job in nightly.plan_jobs(date(2026,12,31),{},"etfhold") if job[0]=="brooks"))
+        command=nightly.build_cmd("brooks",date(2026,12,31),"test-dsn",{})
+        self.assertTrue(Path(command[1]).is_file())
+        self.assertEqual(Path(command[1]).name,"monthly.py")
+        self.assertEqual(command[command.index("--dsn")+1],"test-dsn")
+        jobs=[(name,"",True,{}) for name in ("daily","brooks")]
+        for daily_rc,expected in ((0,["daily_update","monthly"]),(1,["daily_update"])):
+            ran=[]
+            def fake(cmd,cwd=None):
+                ran.append(Path(cmd[1]).stem)
+                return daily_rc if Path(cmd[1]).stem=="daily_update" else 0
+            with patch.object(nightly,"plan_jobs",return_value=jobs),patch.object(nightly,"load_state",return_value={}),\
+                 patch.object(nightly,"recording"),patch.object(nightly,"run_cmd",side_effect=fake),patch.object(nightly,"daily_flags",return_value=[]),\
+                 patch("sys.argv",["nightly.py","--date","2026-12-31","--dsn","postgresql://test@localhost/test","--skip-refresh"]),redirect_stdout(io.StringIO()):
+                try:
+                    nightly.main()
+                except SystemExit:
+                    pass
+            self.assertEqual(ran,expected)
 
     def test_lin_forward_skips_after_failed_daily_update(self):
         self.assertTrue(nightly.lin_forward_ready([("daily",True),("theme",False)]))

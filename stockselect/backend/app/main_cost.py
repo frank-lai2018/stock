@@ -1,21 +1,13 @@
-"""每日 Top15 淨額的長倉 FIFO 試算。只保存市場資料，不寫策略快照。
-
-歷史取自 CMoney 圖表，但它常晚一、兩個交易日才公布。之後的日期改用 nStock 前 15 大分點合計，
-兩邊定義相同（2026-12-18、12-21 核對 48 檔，張數全部一致）。nStock 只提供最新一日，所以每晚都要存。
-"""
+"""每日 Top15 淨額的長倉 FIFO，原始觀測、逐日成本與最新狀態統一保存於 PostgreSQL。"""
 from collections import deque
-from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
-import json
-from pathlib import Path
 import re
-import sqlite3
 from urllib.request import urlopen
 
-from . import db
+from . import db, main_cost_store as store
 
-PATH = Path(__file__).resolve().parents[1] / '.local/main_cost.sqlite3'
+read = store.read
 SOURCE = 'https://www.cmoney.tw/forum/stock/{}?s=main-force'
 LABELS = {
     'main_cost_near': '接近主力成本（收盤距離 ±5% 內）',
@@ -44,18 +36,21 @@ def parse_chart(body, sid):
     triples = re.findall(r'\{timestamp:([^,]+),price:([^,]+),num:([^}]+)\}', series)
     if not 10 <= len(triples) <= 500 or len(triples) != series.count('timestamp'):
         raise ValueError('主力圖表缺漏')
-    result = {}
+    chart = {}
     for triple in triples:
         ts, price, net = [refs.get(v, v) for v in triple]
-        if price == 'NaN' and net == '0':
-            continue  # 無行情日，後續按交易日曆斷開
-        if not (re.fullmatch(r'\d{13}', ts) and re.fullmatch(r'\d*\.?\d+', price)
-                and re.fullmatch(r'-?\d+', net)):
+        if not re.fullmatch(r'\d{13}', ts):
             raise ValueError('主力資料欄位異常')
         day = datetime.fromtimestamp(int(ts) / 1000, TAIPEI).date().isoformat()
-        if result and day <= next(reversed(result)):
+        if chart and day <= next(reversed(chart)):
             raise ValueError('主力資料日期重複或順序異常')
-        result[day] = [float(price), int(net)]
+        if price == 'NaN' and net == '0':
+            chart[day] = None  # 保留停牌位置以核對明細，核對後再移除。
+        elif re.fullmatch(r'\d*\.?\d+', price) and re.fullmatch(r'-?\d+', net):
+            chart[day] = [float(price), int(net)]
+        else:
+            raise ValueError('主力資料欄位異常')
+    result = {day: values for day, values in chart.items() if values is not None}
     tables = re.findall(r'<table\b.*?</table>', body, re.S)
     table = next((t for t in tables if '家數差' in t and '買賣超' in t), '')
     rows = re.findall(r'<tr\b[^>]*>(.*?)</tr>', table, re.S)
@@ -63,15 +58,17 @@ def parse_chart(body, sid):
                for v in re.findall('<td[^>]*>(.*?)</td>', row, re.S)] for row in rows if '<td' in row]
     if len(detail) < 10 or len(result) < 10:
         raise ValueError('缺少十日交叉核對表')
-    for row, day in zip(detail[:10], reversed(result)):
-        if (len(row) < 3 or row[0].replace('/', '-') != day
-                or [float(row[1]), int(row[2])] != result[day]):
+    for row, day in zip(detail[:10], reversed(chart)):
+        if len(row) < 3 or row[0].replace('/', '-') != day:
+            raise ValueError('圖表與十日明細不符')
+        values = None if row[1:3] == ['NaN', '0'] else [float(row[1]), int(row[2])]
+        if values != chart[day]:
             raise ValueError('圖表與十日明細不符')
     return result
 
 
 def fifo(days):
-    """每筆為日期、原始收盤、淨張數、成交均價、是否重新起算。缺日、股數變動不跨段。"""
+    """每筆為日期、原始收盤、淨股數、成交均價、是否重新起算。缺日、股數變動不跨段。"""
     lots = deque()
     qty = age = 0
     amount = Decimal(0)
@@ -126,36 +123,7 @@ def summarize(points):
     return data
 
 
-def read(ids=None, history=False, path=PATH):
-    if not path.exists() or ids == []:
-        return {}
-    column = 'points' if history else 'summary'
-    sql = f'SELECT sid,{column} FROM estimates'
-    if ids is not None:
-        sql += ' WHERE sid IN (' + ','.join('?' for _ in ids) + ')'
-    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as conn:
-        if not conn.execute("SELECT 1 FROM sqlite_master WHERE name='estimates'").fetchone():
-            return {}
-        return {sid: json.loads(raw) for sid, raw in conn.execute(sql, ids or [])}
-
-
-def write(sid, points, path=PATH, *, tracked=False):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    summary = summarize(points)
-    summary.update(observed_at=datetime.now(timezone.utc).isoformat(), source=SOURCE.format(sid))
-    with closing(sqlite3.connect(path, timeout=10)) as conn, conn:
-        conn.execute('CREATE TABLE IF NOT EXISTS estimates(sid TEXT PRIMARY KEY,day TEXT,summary TEXT,points TEXT)')
-        conn.execute('BEGIN IMMEDIATE')
-        old = conn.execute('SELECT summary FROM estimates WHERE sid=?', (sid,)).fetchone()
-        summary['tracked'] = tracked or bool(old and json.loads(old[0]).get('tracked'))
-        conn.execute('INSERT INTO estimates VALUES(?,?,?,?) ON CONFLICT(sid) DO UPDATE SET '
-                     'day=excluded.day,summary=excluded.summary,points=excluded.points '
-                     'WHERE excluded.day>=estimates.day',
-                     (sid, summary['date'], json.dumps(summary), json.dumps(points)))
-    return summary
-
-
-def reconcile(series, bars, actions):
+def reconcile(series, bars, actions, *, allow_partial=False):
     days = []
     reset = True
     for bar in bars:
@@ -176,66 +144,146 @@ def reconcile(series, bars, actions):
                 continue
         days.append((day, close, net, avg, reset or day in actions))
         reset = False
-    if not days or days[-1][0] != max(series):
+    if not days or (not allow_partial and days[-1][0] != max(series)):
         raise ValueError('最新行情不完整')
     return fifo(days)
 
 
-def saved_net(sid, start, end):
-    """broker_rankings 已存的同一份合計。可省去重複連線，也能補前幾日。"""
-    if not db.query("SELECT to_regclass('public.broker_flow_summary') AS t")[0]['t']:
-        return {}
-    return {str(r['trade_date']): r['net'] // 1000 for r in db.query("""
-        SELECT trade_date, top15_net_shares AS net FROM broker_flow_summary WHERE stock_id=%(id)s
-        AND source='nstock_top15' AND trade_date BETWEEN %(start)s AND %(end)s""",
-        {'id': sid, 'start': start, 'end': end})}
-
-
 def latest_net(sid, day, close):
-    import fetch_broker_rankings as rankings  # 專案根目錄，config 已加入匯入路徑
+    import fetch_broker_rankings as rankings
     with urlopen(rankings.URL.format(sid), timeout=15) as resp:
         return rankings.net_lots(resp.read(2_000_000).decode('utf8'), sid, day, close)
 
 
-def update(sid, day, path=PATH, *, tracked=False):
-    """前一交易日已有資料時只抓當日；否則先向 CMoney 補歷史。兩邊都沒有的日期記在 missing，下次再補。"""
-    if not re.fullmatch(r'[0-9]{4,6}[A-Z]?', sid):
-        raise ValueError('代號格式異常')
-    day = str(day)
-    past = read([sid], history=True, path=path).get(sid, [])
-    series = {p['date']: [p['close'], p['net']] for p in past}
-    published = str(db.query('SELECT max(trade_date) AS d FROM market_index WHERE trade_date<%(day)s',
-                             {'day': day})[0]['d'])
-    if not past or past[-1]['date'] != published or past[-1].get('missing'):
-        with urlopen(SOURCE.format(sid), timeout=15) as resp:
-            fresh = parse_chart(resp.read(3_000_000).decode('utf8'), sid)
-        published = max(fresh)
-        series = {d: v for d, v in series.items() if not min(fresh) <= d <= published}
-        series.update((d, v) for d, v in fresh.items() if d <= day)
-    params = {'id': sid, 'start': min(series), 'end': day}
-    bars = db.query("""
-        SELECT d.trade_date, p.close, p.high, p.low, p.amount, p.volume
-        FROM (SELECT DISTINCT trade_date FROM market_index WHERE trade_date BETWEEN %(start)s AND %(end)s) d
-        LEFT JOIN price_daily p ON p.stock_id=%(id)s AND p.trade_date=d.trade_date ORDER BY d.trade_date
-    """, params)
-    if not bars or str(bars[-1]['trade_date']) != day or not bars[-1]['close']:
-        raise ValueError('最新行情不完整')
-    absent = {str(b['trade_date']): b for b in bars
-              if b['volume'] and b['close'] and str(b['trade_date']) > published and str(b['trade_date']) not in series}
-    saved = saved_net(sid, min(absent), day) if absent else {}
+def source_link(sid, source):
+    if source == 'nstock_top15':
+        import fetch_broker_rankings
+        return fetch_broker_rankings.URL.format(sid)
+    if source == 'cmoney':
+        return SOURCE.format(sid)
+    return None
+
+
+def save_chart(sid, chart, bars, source='cmoney'):
+    """逐日核對原始收盤和有量交易日。遇到未來日期或異常價不寫入，不抹掉既有資料。"""
+    samples = []
+    for b in bars:
+        d = str(b['trade_date'])
+        if d not in chart or not b['volume'] or not b['close']:
+            continue
+        price, lots = chart[d]
+        if price > 0 and abs(float(b['close']) - price) <= .005:
+            samples.append((d, source, lots * 1000, b['close']))
+    if not samples:
+        raise ValueError('歷史沒有可核對的交易日')
+    store.save_observations(sid, samples)
+    return len(samples)
+
+
+def price_bars(sid, day, start=None):
+    return db.query("""
+        WITH dates AS (SELECT DISTINCT trade_date FROM market_index
+            WHERE trade_date<=%(day)s AND (%(start)s::date IS NULL OR trade_date>=%(start)s)
+            ORDER BY trade_date DESC LIMIT %(limit)s)
+        SELECT d.trade_date,p.close,p.high,p.low,p.amount,p.volume FROM dates d
+        LEFT JOIN price_daily p ON p.stock_id=%(id)s AND p.trade_date=d.trade_date
+        ORDER BY d.trade_date
+    """, {'id': sid, 'day': day, 'start': start, 'limit': 80 if start is None else None})
+
+
+def rebuild(sid, day, *, tracked=False):
+    """只使用 PostgreSQL 內的原始淨額重算，缺日不補零，保留最後有效交易日。"""
+    raw = store.observations(sid, day)
+    if not raw:
+        raise ValueError('尚無可用主力資料')
+    bars = price_bars(sid, day, raw[0]['trade_date'])
+    by_date = {str(r['trade_date']): r for r in raw}
+    series = {}
     missing = []
-    for d, bar in absent.items():
-        if d not in saved and d != day:
+    for b in bars:
+        d = str(b['trade_date'])
+        if not b['volume'] or not b['close']:
+            continue
+        r = by_date.get(d)
+        if not r or abs(float(r['raw_close']) - float(b['close'])) > .005:
             missing.append(d)
             continue
-        net = saved[d] if d in saved else latest_net(sid, bar['trade_date'], bar['close'])
-        series[d] = [float(bar['close']), net]
+        # FIFO 內部全部以股計算，僅對外顯示時換算為張。
+        series[d] = (float(r['raw_close']), r['net_shares'])
+    if not series:
+        raise ValueError('無符合行情的主力交易日')
     actions = db.query("""SELECT action_date FROM corp_action WHERE stock_id=%(id)s
-        AND action_date BETWEEN %(start)s AND %(end)s AND share_ratio IS DISTINCT FROM 1""", params)
-    points = reconcile(series, bars, {str(a['action_date']) for a in actions})
+        AND action_date BETWEEN %(start)s AND %(end)s AND share_ratio IS DISTINCT FROM 1""",
+        {'id':sid, 'start':min(series), 'end':day})
+    points = reconcile(series, bars, {str(a['action_date']) for a in actions}, allow_partial=True)
+    invalid = sorted(series.keys() - {p['date'] for p in points})
+    for p in points:
+        p['source'] = by_date[p['date']]['source']
+        for key, shares in (('net','net_shares'),('lots','inventory_shares'),('excess_sell','excess_sell_shares')):
+            p[shares] = p[key]
+            p[key] /= 1000
+    # 公開圖表的回補視窗有限。較久的缺口保留斷點，但不無限重抓。
+    if bars:
+        missing = [d for d in missing if d >= str(bars[-80:][0]['trade_date'])]
     if missing:
         points[-1]['missing'] = missing
-    return write(sid, points, path, tracked=tracked)
+    summary = summarize(points)
+    summary.update(source_name=points[-1]['source'], source=source_link(sid,points[-1]['source']),
+                   observed_at=datetime.now(timezone.utc).isoformat(), requested_day=str(day))
+    if invalid:
+        summary['invalid_price_days'] = invalid
+    return store.write(sid, points, summary, tracked, MIN_DAYS)
+
+
+def update(sid, day, *, tracked=False, offline=False, force=False, history_only=False):
+    """先保留有效歷史，再獨立補最近一日。來源晚到不偽造當日估值。"""
+    if not re.fullmatch(r'[0-9]{4,6}[A-Z]?', sid):
+        raise ValueError('代號格式異常')
+    import fetch_broker_rankings as rankings
+    day = date.fromisoformat(str(day))
+    bars = price_bars(sid, day)
+    if not bars or bars[-1]['trade_date'] != day or not bars[-1]['close'] or not bars[-1]['volume']:
+        raise ValueError('最新行情不完整')
+    store.sync_brokers(sid, day)
+    known = {r['trade_date']: r for r in store.observations(sid, day)}
+    holes = [b for b in bars if b['volume'] and b['close'] and
+             (b['trade_date'] not in known or
+              abs(float(b['close']) - float(known[b['trade_date']]['raw_close'])) > .005)]
+    history_error = None
+    warnings = []
+    need_today = any(b['trade_date'] == day for b in holes)
+    if not offline and (force or history_only or not known or any(b['trade_date'] < day for b in holes)):
+        try:
+            with urlopen(SOURCE.format(sid), timeout=15) as resp:
+                fresh = parse_chart(resp.read(3_000_000).decode('utf8'), sid)
+            history = price_bars(sid, day, min(fresh)) if min(fresh) < str(bars[0]['trade_date']) else bars
+            save_chart(sid, fresh, history)
+            if str(day) in fresh and abs(float(bars[-1]['close']) - fresh[str(day)][0]) <= .005:
+                need_today = False
+        except (OSError, ValueError, ArithmeticError) as exc:
+            if getattr(exc, 'code', None) in (401, 403, 429):
+                raise
+            history_error = str(exc)
+    if not offline and not history_only and need_today:
+        try:
+            close = bars[-1]['close']
+            net = latest_net(sid, day, close)
+            store.save_observations(sid, [(day, 'nstock_top15', net * 1000, close)])
+        except rankings.RankingPending as exc:
+            if not store.observations(sid, day):
+                raise
+            warnings.append(str(exc))
+        except (OSError, ValueError, ArithmeticError):
+            # 初次執行也要留下已通過核對的歷史；硬錯誤仍交由批次回報。
+            if store.observations(sid, day):
+                rebuild(sid, day, tracked=tracked)
+            raise
+    summary = rebuild(sid, day, tracked=tracked)
+    if history_error is not None:
+        summary['history_error'] = history_error
+    if warnings:
+        summary['warnings'] = warnings
+    return summary
 
 
 def add_to_chart(sid, rows):
@@ -262,7 +310,7 @@ def add_to_chart(sid, rows):
             row['main_cost'] = round(point['cost'] * float(row['close']) / float(raw), 6)
             reason = None
     rows[-1]['cost_info'] = {'date': day, 'days': point['days'] if point else None,
-                            'reason': reason, 'source': SOURCE.format(sid)}
+                            'reason': reason, 'source': source_link(sid, (point or {}).get('source'))}
     return rows
 
 

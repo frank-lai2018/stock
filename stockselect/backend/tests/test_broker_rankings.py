@@ -56,6 +56,15 @@ class BrokerRankingsTest(TestCase):
             with self.subTest(before=before), self.assertRaises(ValueError):
                 rankings.parse(sample().replace(before, after), '6672', DAY, 100)
 
+    def test_new_quote_requires_correct_branch_date_and_reference(self):
+        html = sample().replace('2026-12-18', '2026-12-21').replace(
+            '"當盤成交價":"100"', '"參考價":"100","當盤成交價":"102"')
+        self.assertEqual(rankings.net_lots(html, '6672', DAY, 100), 0)
+        with self.assertRaises(ValueError):
+            rankings.net_lots(html, '6672', DAY, 102)
+        with self.assertRaises(rankings.RankingPending):
+            rankings.net_lots(html.replace('F18', 'F17'), '6672', DAY, 100)
+
     def test_net_lots_accepts_a_short_side_but_not_a_wrong_total(self):
         self.assertEqual(rankings.net_lots(sample(), '6672', DAY, 100), 0)
         # 7786 於 2026-12-23 只有 12 家買超，頁面會缺少「買方」。排行匯入仍拒絕，合計可用。
