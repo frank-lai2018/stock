@@ -58,7 +58,11 @@ def refresh_main_cost(stock_id: str, user: dict = Depends(auth.require_admin)):
     if not rows:
         raise HTTPException(422, "缺少最新個股行情或不支援此類商品")
     try:
-        return main_cost.update(stock_id, rows[0]['trade_date'], tracked=True)
+        main_cost.store.ensure()
+        result = main_cost.update(stock_id, rows[0]['trade_date'], tracked=True, force=True)
+        if result['date'] != str(rows[0]['trade_date']):
+            raise ValueError('缺當日資料')
+        return result
     except (OSError, ArithmeticError, ValueError) as exc:
         raise HTTPException(502, "來源未更新或未通過行情核對，已保留原有資料") from exc
 

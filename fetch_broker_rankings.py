@@ -1,7 +1,7 @@
 """按代號收集 nStock 最近一日的分點排行，僅供本機核對，與官方完整日報分開。"""
 import argparse
 import csv
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 import hashlib
 import io
@@ -62,11 +62,20 @@ def label(value):
     return value
 
 
+class RankingPending(ValueError):
+    """分點尚未公布指定交易日，不屬於網路或解析錯誤。"""
+
+
 def _checked_page(html, sid, day, close):
     price, pairs, updated, totals = _page_data(html)
-    if price['股票代號'] != sid or price['最近交易日期'] != str(day) or updated != day.strftime('%m/%d'):
-        raise ValueError('股票、行情日或分點更新日不符')
-    if number(price['當盤成交價'], r'\d+(?:\.\d+)?') != Decimal(str(close)) or not close:
+    if price['股票代號'] != sid:
+        raise ValueError('股票代號不符')
+    quote_day = date.fromisoformat(price['最近交易日期'])
+    if updated != day.strftime('%m/%d') or not 0 <= (quote_day - day).days <= 7:
+        raise RankingPending(f'分點日期 {updated} 或報價日期 {quote_day} 未對齊 {day}')
+    # 隔日盤中報價已跳日，分點仍為前日。僅接受分點日期吻合且參考價等於原收盤。
+    check_price = price['當盤成交價'] if quote_day == day else price.get('參考價')
+    if number(check_price, r'\d+(?:\.\d+)?') != Decimal(str(close)) or not close:
         raise ValueError('與本機收盤價不符')
     return price, pairs, totals
 

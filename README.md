@@ -6,9 +6,32 @@
 
 個股 K 線預設顯示主力成本。週、月線取最後交易日，還原圖按該日還原比例換算。決策中心以原始收盤價判斷接近（±5%）、站上、向上突破及高於 5 日前。後兩者需連續有估值。勾選條件不會改寫基準績效或 LINE 訊號。
 
-每日買賣超取自 [CMoney 公開圖表](https://www.cmoney.tw/forum/stock/6672?s=main-force)，參考 [前 15 大分點差額與 FIFO 定義](https://www.cmoney.com.tw/M_Table.aspx?CMenuID=M668)。CMoney 常晚一、兩個交易日才公布，這段期間改用 [nStock](https://www.nstock.tw/) 當晚就有的前 15 大分點合計，兩者定義相同。初次通常取得 80 日，此後逐日延長。零庫存起算，淨買超以成交金額除成交股數入帳，淨賣超先扣最早部位，超額不放空。未計現金股利及稅費。缺日、買超日均價異常或股數變動重新累積，連續滿 20 日且有餘額才顯示。這是本機研究估計，無法辨識實際持股。資料存在 backend/.local/main_cost.sqlite3，未回填歷史績效。
+以每日買超前 15 個分點的買超量，減賣超前 15 個分點的賣超量，參考 [CMoney 的主力進出與 FIFO 說明](https://www.cmoney.com.tw/M_Table.aspx?CMenuID=M668)。[CMoney 公開圖表](https://www.cmoney.tw/forum/stock/6672?s=main-force) 實測約 80 個交易日，可能晚數日。圖表以十日明細核對，停牌日排除。以 [nStock 分點排行](https://www.nstock.tw/6672?status=9) 補最新交易日，核對分點日期、合計、股票及收盤。隔日盤中若報價已跳日，另要求分點日期與指定日期相同，且參考價等於該日收盤。公開頁面無法保證完整歷史與更新時間。需要更早的區間可匯入既有官方分點 CSV，或評估 [FinLab 歷史分點](https://finlab.finance/data/broker-branch-flow) 的帳號權限、資料單位與授權。免費版台股資料最後交易日為 2023-12-29，無法覆蓋其後的缺口。
 
-週一至週五 21:20 的 nightly 在原通知之後逐檔更新當日決策候選、自選股與管理員手動追蹤的股票。中間交易日若兩邊都還沒有，會先存當日數字，等來源公布再自動接續。每天約有零到兩檔因均價或收盤價核對不過而略過，只列在紀錄。網站版型改變、拒絕連線或超過 5% 未更新才算失敗，舊資料不可通過當日條件。單獨重試可在 stockselect/backend 執行 `python update_main_cost.py`，指定股票並持續追蹤用 `python update_main_cost.py --stocks 6672 --force`。如需跳過可使用 nightly 的 `--skip main_cost`。
+資料全部存在 PostgreSQL。主力成本為研究估值，無法辨識實際持股，未回填歷史績效。
+
+| 資料表 | 內容 |
+| --- | --- |
+| `main_force_daily` | 經行情核價的各來源每日淨股數。同日多來源保留原值，計算只取一份，依序為官方 CSV、CMoney、nStock、舊快取。網站整張乘 1,000 轉股。 |
+| `main_cost_daily` | 逐檔逐日採用來源、淨股數、剩餘股數、超賣股數、連續日數及每股估計成本。 |
+| `main_cost_state` | 最新有效日期、手動追蹤、摘要及近 80 個交易日待補日期。 |
+
+從零庫存起算。淨買超按全日成交金額除成交股數入帳，淨賣超先扣最早部位，超額不放空。未計現金股利、稅費。缺日、停牌、買超日均價異常或股數變動重新累積，連續滿 20 日且有餘額才顯示成本。當日淨額入庫成功仍可能沒有成本。缺日不填零，補回後依日期重算全部已存歷史。
+
+週一至週五 21:20 的 nightly 在通知和分點排行後更新決策候選、自選及手動追蹤股。退出候選後的 14 天內，仍嘗試補回原本缺日。超過 5% 當日未更新、歷史來源大規模失敗、連續 5 次硬錯誤或來源拒絕時，批次回傳失敗。來源日期落後會保留已核對資料並繼續下一檔。舊資料不可通過當日條件。
+
+於 `stockselect/backend` 執行。第一次寫入自動建表。舊 SQLite 只有在指定匯入時才會唯讀開啟。
+
+```powershell
+# 每日重試，包含補缺日
+.\.venv\Scripts\python.exe update_main_cost.py
+# 不連外，從 PostgreSQL 重建本次更新範圍
+.\.venv\Scripts\python.exe update_main_cost.py --offline
+# 重抓歷史並加入每晚追蹤
+.\.venv\Scripts\python.exe update_main_cost.py --stocks 6672 --force
+# 僅有舊檔時使用，按原始行情重新核價和計算
+.\.venv\Scripts\python.exe update_main_cost.py --import-sqlite .local\main_cost.sqlite3
+```
 
 ### 先收集個股分點排行（本機試抓）
 
