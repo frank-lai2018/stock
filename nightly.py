@@ -58,6 +58,10 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
                唯讀重建 .local/lin_forward 快取（/lin-screener 網頁讀這份）、登錄當日名單、對帳 15% 移動停利／
                雙破季線清倉，寫 research/lin_forward/。daily 失敗就略過（不用不完整行情登錄 append-only 紀錄）。
                研究用，不發 LINE；手動補跑：python nightly.py --only lin_forward
+  brooks     lin_forward 之後跑 ai_brook/brooks_research/monthly.py（Brooks 月選，約 10 秒）：更新大盤狀態、S1 名單與
+               已存名單的結果，寫 stockselect/backend/.local/brooks/latest.json（/brooks 網頁讀這份）。每月最後一個
+               交易日把名單存進 ai_brook/brooks_research/goal80/forward/，存過不再更改；當晚漏跑，下次會補存上個月底。
+               daily 失敗就略過。不發 LINE；手動補跑：python nightly.py --only brooks
 
 防重複：quarterly / dividend 是 FinMind 逐檔的重工作，用狀態檔 nightly_state.json 記錄
         「本季/本週已完成」，跨夜自動不重跑（daily / revenue 便宜則照排程窗口每晚跑）。
@@ -103,6 +107,7 @@ WAVE_COST = os.path.join(BACKTEST_DIR, "wave_cost_etl.py")    # 全市場波段�
 DECISION_CAPTURE = os.path.join(BACKTEST_DIR, "capture_daily_decisions.py")
 LINE_NOTIFY = os.path.join(BACKTEST_DIR, "notify_daily_decision.py")
 LIN_FORWARD = os.path.join(BACKTEST_DIR, "research_lin_forward.py")   # 強哥雙策略快取＋前瞻登錄對帳
+BROOKS = os.path.join(HERE, "ai_brook", "brooks_research", "monthly.py")   # Brooks 月選：狀態、月底名單、已存名單的結果
 
 
 def load_state():
@@ -127,9 +132,9 @@ def save_state(state):
 JOBS = ["backfill", "daily", "broker_inbox", "market_activity", "main_cost", "broker_rankings",
         "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
-        "renko", "wave_cost", "backtest", "walkforward", "lin_forward"]   # --only / --skip 可指定的工作名
+        "renko", "wave_cost", "backtest", "walkforward", "lin_forward", "brooks"]   # --only / --skip 可指定的工作名
 # 決策與 LINE 通知之後才跑，不拖延日報。main_cost 逐檔連線約 15 分鐘，排最後才不會耽誤或連累前兩項
-POST_NOTIFY = ("broker_rankings", "lin_forward", "main_cost")
+POST_NOTIFY = ("broker_rankings", "lin_forward", "brooks", "main_cost")
 BACKFILL_DAYS = 14                                # backfill 回看的日曆天數（約 10 個交易日）
 
 HEAVY_DAY = {"capreduction": 6, "dividend": 6}   # 6=週日（季報已改走 opendata，不再是重工作）
@@ -327,6 +332,7 @@ def plan_jobs(d, state, only, skip=()):
     jobs.append(("walkforward", "週日滾動驗證（重工作；成功後本週略過）", run, {"label": wl}))
     jobs.append(("broker_rankings", "決策與通知後更新候選與自選股當日 Top15 分點（隔日沖／官股檢查）", only in (None, "broker_rankings"), {}))
     jobs.append(("lin_forward", "決策與通知後更新強哥雙策略快取、前瞻登錄與對帳（daily 失敗則略過）", only in (None, "lin_forward"), {}))
+    jobs.append(("brooks", "更新 Brooks 月選；每月最後一個交易日存名單（daily 失敗則略過）", only in (None, "brooks"), {}))
     jobs.append(("main_cost", "決策與通知後更新候選、自選及追蹤股的主力成本（約 15 分鐘，排最後）", only in (None, "main_cost"), {}))
 
     if skip:            # --skip 最後統一蓋掉，語意單純：不管排程怎麼判，指定的就是不跑
@@ -423,6 +429,8 @@ def build_cmd(job, d, dsn, extra):
         return [sys.executable, os.path.join(HERE, "import_broker_flow.py"), "--scan-inbox", "--dsn", dsn]
     if job == "lin_forward":
         return [sys.executable, LIN_FORWARD, "daily", "--dsn", dsn]   # cwd=BACKTEST_DIR：快取路徑相對於後端
+    if job == "brooks":
+        return [sys.executable, BROOKS, "--dsn", dsn]
     di = d.isoformat()
     if job == "market_activity":
         return [sys.executable, os.path.join(HERE, "update_market_activity.py"), "--end", di, "--dsn", dsn]
@@ -649,6 +657,18 @@ def main():
                     print("強哥雙策略更新失敗", type(exc).__name__)
                     rc = 1
                 results.append(("lin_forward", rc == 0))
+
+        if any(job == "brooks" for job, _ in to_run):
+            print("\n----- brooks -----")
+            if not lin_forward_ready(results):
+                print("    daily 失敗，略過 Brooks 月選：不用不完整的行情存名單（下次執行會補存月底）")
+            else:
+                try:
+                    rc = run_cmd(build_cmd("brooks", d, args.dsn, {}), cwd=HERE)
+                except Exception as exc:
+                    print("Brooks 月選更新失敗", type(exc).__name__)
+                    rc = 1
+                results.append(("brooks", rc == 0))
 
         if any(job == "main_cost" for job, _ in to_run):
             print("\n----- main_cost -----")

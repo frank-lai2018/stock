@@ -34,6 +34,17 @@
 
 「選股與型態 → 強哥雙策略」（`/lin-screener`）提供第十一輪收斂規則的 AI 硬體週線突破（含雙破季線空頭清倉＋15% 移動停利）與右側底部觀察，支援歷史日期、最近週四、符合／跳過原因、個股連結與 CSV 匯出。API 為 `/api/lin-screener`，CLI 為 `backend/lin_screen.py`。資料更新及操作詳見[使用說明](backend/LIN_SCREEN.md)。
 
+### Brooks 月選
+
+「選股與型態 → Brooks 月選」（`/brooks`）顯示 Al Brooks 研究的主力策略 S1 現在能不能買、最早何時可以買、名單前 20 檔，以及 C1、E1、G1 的狀態。輸入總資金可以算出每檔股數，並下載 CSV。頁面不需登入，只讀每晚算好的檔案。
+
+- **每晚**　`nightly.py` 的 `brooks` 工作執行 `ai_brook/brooks_research/monthly.py`，寫 `backend/.local/brooks/latest.json`，API 為 `GET /api/brooks`。當晚 `daily` 失敗就略過。
+- **每月**　最後一個交易日把名單存進 `ai_brook/brooks_research/goal80/forward/*.csv`，第一份是 2026-12-31。存過就不再更改；當晚沒跑，下一次執行會補存上個月底。不能買的月份也會存，標示為「只對照」。這些 CSV 有進版控，記得提交。
+- **結果**　每份名單當成一籃，隔天開盤買，用 S1 的規則追蹤，列出整籃、前 10 檔與同期加權指數。
+- **手動**　`python nightly.py --only brooks`，或在 `ai_brook/brooks_research` 執行 `python monthly.py --no-save`。
+
+規則、成績與限制見 [I_Brooks_有效策略.md](../ai_brook/I_Brooks_有效策略.md)。測試為 `python -X utf8 -m unittest tests.test_brooks`。
+
 ## 1. 目標
 
 把「散在各表的台股資料」變成一套**可互動選股**的網頁工具：
