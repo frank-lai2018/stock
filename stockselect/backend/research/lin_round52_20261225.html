@@ -1,0 +1,386 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究 52｜總整理：哪幾條規則有用</title><style>
+*{box-sizing:border-box}body{margin:0;color:#183338;background:#e9f1ef;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:36px 5% 88px;border-top:6px solid #08685e}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.4}h1+p{color:#536969;font-size:15px}
+h2{font-size:23px;margin:42px 0 16px;padding-top:18px;border-top:1px solid #bccfcc}h3{font-size:19px}
+a,strong{color:#006157}li{margin-bottom:14px}pre,.scroll{overflow:auto}pre{background:#edf3f2;padding:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #dfebe7;text-align:right}th{background:#163c43;color:white}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left}td:first-child{background:white}
+tr:hover td{background:#e0f4ef}aside{padding:16px;background:#f3f7f6}section{display:none;margin-top:14px}
+input{position:absolute;opacity:0}label{display:inline-block;cursor:pointer;margin:3px;padding:6px 12px;border-radius:5px;border:1px solid #8bb2ac;font-size:15px}
+input:checked+label{background:#046359;color:white}input:focus-visible+label{outline:3px solid #dab33b}
+.bar{display:grid;grid-template-columns:50px 1fr 76px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right;color:#17363b}.bar span{height:22px;position:relative;background:linear-gradient(90deg,transparent 49.9%,#95b0aa 50%,transparent 50.1%)}
+.bar b{position:absolute;top:4px;height:14px}
+@media print{main{padding:0}table{font-size:10px}td,th{padding:4px}label,input{display:none}section{display:block}aside{padding:0}}
+.rows{margin:20px 0;font-size:15px}.rows h4{margin:14px 0 2px;font-size:15px}.rows h4 em{display:inline-block;width:10px;height:10px;margin-right:8px}
+.row{display:grid;grid-template-columns:230px 1fr 40px;align-items:center;column-gap:16px}.row i{position:relative;display:block;height:28px;font-style:normal}.row b{font-weight:400;text-align:right}
+.row i *{position:absolute;box-sizing:border-box}.row u{top:0;bottom:0;width:1px;background:#8fa9a4}.row s{top:9px;height:10px;border-radius:4px;opacity:.28}
+.row i em{top:8px;width:12px;height:12px;margin-left:-6px;border:2.5px solid;border-radius:50%}.row small{top:4px;transform:translateX(-50%);white-space:nowrap;color:#526c6e;font-size:13px}
+td:nth-child(2),th:nth-child(2){text-align:left!important}@media(max-width:600px){.row{grid-template-columns:1fr 40px}.row i{grid-area:2/1/3/3}}
+figure{margin:28px 0;background:#f4f8f7;padding:20px;border-radius:10px}
+figcaption{font-weight:700;margin-bottom:10px}figure p{color:#466161;margin:8px 0;font-size:14px}
+.bar{grid-template-columns:136px 1fr 62px;margin:6px 0}.bar span{background:linear-gradient(90deg,transparent calc(50% - 1px),#86a6a1 0,#86a6a1 calc(50% + 1px),transparent 0)}
+.bar b{border-radius:2px}.bar span b.pos{background:#087568}.bar span b.neg{background:#b45729}
+.scroll{margin:12px 0 26px}code{overflow-wrap:anywhere}a{text-underline-offset:3px}
+@media(max-width:580px){main{padding:20px 4% 60px}figure{padding:12px 8px}.bar{grid-template-columns:102px 1fr 48px;font-size:13px;gap:5px}label{font-size:13px;padding:6px}td,th{padding:7px}}
+@media print{figure{break-inside:avoid}figure section{display:none!important}figure section:first-of-type{display:block!important}figcaption:after{content:"（2017–26）"}}
+td:nth-child(2),th:nth-child(2){text-align:right!important}td{font-variant-numeric:tabular-nums}
+.rows{padding:16px 20px}.rows figcaption+p{margin-bottom:14px}.row{grid-template-columns:200px 1fr 62px}.row s{background:#2a78d6}.row i em{border-color:#2a78d6;background:#2a78d6}
+.row u{background:#d5dfdc}.row u.zero{background:#5d7f79}.row.off s{background:#6f8583}.row.off i em{border-color:#6f8583;background:white}.row b{font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:230px 1fr 1fr;gap:0 24px;align-items:center;padding:7px 0}.pair p{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:#17363b;font-variant-numeric:tabular-nums}
+.pair p em{display:block;height:14px;border-radius:0 4px 4px 0;background:#2a78d6}.pair p+p em{background:#c8792b}.pair.top{font-size:13px;color:#526c6e;padding:0}.pair.top p{font-size:13px;color:#526c6e}.pair.main span{font-weight:700}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 28px}.card{border:1px solid #d5dfdc;border-radius:10px;padding:14px 16px}.card h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.card h3 em{font-style:normal;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;background:#e9eeed;color:#42585a}.card h3 em.yes{background:#dcebfb;color:#134f94}.card h3 em.half{background:#fbeedd;color:#7d4710}
+.card dl{margin:0;display:grid;grid-template-columns:46px 1fr;gap:5px 8px;font-size:15px;line-height:1.6}.card dt{color:#526c6e}.card dd{margin:0}
+.rounds td:nth-child(2),.rounds th:nth-child(2),.rounds td:nth-child(3),.rounds th:nth-child(3){text-align:left!important}.rounds td{white-space:normal}.rounds td:first-child{white-space:nowrap}
+@media(max-width:600px){.row{grid-template-columns:1fr 62px}.head i:empty,.head span:empty,.head b:empty{display:none!important}.pair{grid-template-columns:1fr 1fr;gap:2px 14px}.pair>span{grid-column:1/-1}.pair.top>span{display:none}.cards{grid-template-columns:1fr}}</style></head><body><main><h1>第五十二輪｜總整理：強哥說的規則，哪幾條真的有用？</h1>
+<p>2026 年 12 月 25 日 · 台灣電子股，2012 年到 2026 年 12 月 18 日 · 十格帳戶，已扣成本 · 標準在計算前寫定 · 不是投資建議</p>
+<p><strong>他說的選股條件站得住：買突破、營收成長、型態強的，法人在買、營收創高的先買。但他實際買的是成交最大、漲最多的熱門股，照著買沒有用。</strong></p>
+<ul>
+<li><strong>選股和大盤規則要一起用，才贏 0050。</strong> 2017 到 2026 年，七條規則全用每年賺 34.1%，0050 是 21.3%。只用選股規則是 21.8%，途中最多跌掉 47%；只用大盤和出場規則，只有 7.2%。</li>
+<li><strong>大盤規則主要讓你少跌。</strong> 加權在季線下不買、大盤轉弱全部賣掉，都看不出能多賺。</li>
+<li><strong>他說的其他做法都沒過關。</strong> 等拉回再買、分批買、跌破頸線就跑、照標題或扣訊單買賣，都沒有比較好。</li>
+<li><strong>程式有一個漏洞，要你決定。</strong> 農曆年整週休市後，程式會連續 12 週一檔都不買，15 年裡發生 10 次。修正後，研究基準從每年 31.0% 變 34.1%，全部來自 2026 年；正式策略從 22.6% 變 24.4%。本輪用修正後的數字，正式程式還沒改，等你同意。</li>
+</ul>
+<h2>一、七條規則，各值多少？</h2>
+<p>研究基準由七條規則組成：四條決定買什麼，三條決定什麼時候買賣。這輪把 128 種開關組合全部跑一遍，算出加上某一條平均每年多賺幾點。七條加起來，剛好是「七條全用」和「隨便買電子股」的差距。</p>
+<figure class="rows" role="img" aria-label="七條規則平均每年多賺幾點"><figcaption>加上這條規則，平均每年多賺幾點？</figcaption><p>圓點是平均，橫條是 99% 範圍。實心藍色是站得住的，空心灰色是看不出來的。</p><div class="row" title="只買突破的：每年 +8.08 點，範圍 +1.87 至 +14.29，站得住"><span>只買突破的</span><i><u style="left:7.1%"></u><u style="left:25.0%"></u><u class=zero style="left:42.9%"></u><u style="left:60.7%"></u><u style="left:78.6%"></u><u style="left:96.4%"></u><s style="left:49.5%;width:calc(93.9% - 49.5%)"></s><em style="left:71.7%"></em></i><b>+8.1</b></div><div class="row" title="法人和營收創高的先買：每年 +5.48 點，範圍 +1.58 至 +9.38，站得住"><span>法人和營收創高的先買</span><i><u style="left:7.1%"></u><u style="left:25.0%"></u><u class=zero style="left:42.9%"></u><u style="left:60.7%"></u><u style="left:78.6%"></u><u style="left:96.4%"></u><s style="left:48.5%;width:calc(76.4% - 48.5%)"></s><em style="left:62.4%"></em></i><b>+5.5</b></div><div class="row" title="沒跌就續抱：每年 +4.24 點，範圍 +0.10 至 +8.38，站得住"><span>沒跌就續抱</span><i><u style="left:7.1%"></u><u style="left:25.0%"></u><u class=zero style="left:42.9%"></u><u style="left:60.7%"></u><u style="left:78.6%"></u><u style="left:96.4%"></u><s style="left:43.2%;width:calc(72.8% - 43.2%)"></s><em style="left:58.0%"></em></i><b>+4.2</b></div><div class="row" title="營收要成長：每年 +3.21 點，範圍 −0.45 至 +6.87，站得住"><span>營收要成長</span><i><u style="left:7.1%"></u><u style="left:25.0%"></u><u class=zero style="left:42.9%"></u><u style="left:60.7%"></u><u style="left:78.6%"></u><u style="left:96.4%"></u><s style="left:41.2%;width:calc(67.4% - 41.2%)"></s><em style="left:54.3%"></em></i><b>+3.2</b></div><div class="row" title="型態要強：每年 +2.04 點，範圍 +0.31 至 +3.76，站得住"><span>型態要強</span><i><u style="left:7.1%"></u><u style="left:25.0%"></u><u class=zero style="left:42.9%"></u><u style="left:60.7%"></u><u style="left:78.6%"></u><u style="left:96.4%"></u><s style="left:44.0%;width:calc(56.3% - 44.0%)"></s><em style="left:50.1%"></em></i><b>+2.0</b></div><div class="row off" title="加權在季線上才買：每年 −1.12 點，範圍 −5.70 至 +3.46，看不出來"><span>加權在季線上才買</span><i><u style="left:7.1%"></u><u style="left:25.0%"></u><u class=zero style="left:42.9%"></u><u style="left:60.7%"></u><u style="left:78.6%"></u><u style="left:96.4%"></u><s style="left:22.5%;width:calc(55.2% - 22.5%)"></s><em style="left:38.8%"></em></i><b>−1.1</b></div><div class="row off" title="大盤轉弱全部賣：每年 −2.84 點，範圍 −10.83 至 +5.14，看不出來"><span>大盤轉弱全部賣</span><i><u style="left:7.1%"></u><u style="left:25.0%"></u><u class=zero style="left:42.9%"></u><u style="left:60.7%"></u><u style="left:78.6%"></u><u style="left:96.4%"></u><s style="left:4.2%;width:calc(61.2% - 4.2%)"></s><em style="left:32.7%"></em></i><b>−2.8</b></div><div class="row head"><span></span><i><small style="left:7.1%">−10</small><small style="left:25.0%">−5</small><small style="left:42.9%">0</small><small style="left:60.7%">+5</small><small style="left:78.6%">+10</small><small style="left:96.4%">+15</small></i><b></b></div></figure><div class="scroll"><table>
+<thead>
+<tr>
+<th>規則</th>
+<th style="text-align:right">每年多幾點（範圍）</th>
+<th style="text-align:right">變好的搭配</th>
+<th style="text-align:right">最大回檔少幾點</th>
+<th style="text-align:right">單獨拿掉後</th>
+<th style="text-align:right">判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只買突破的</td>
+<td style="text-align:right">8.1（1.9 至 14.3）</td>
+<td style="text-align:right">98%</td>
+<td style="text-align:right">6.2／2.6</td>
+<td style="text-align:right">每年 −12.8 點</td>
+<td style="text-align:right">站得住</td>
+</tr>
+<tr>
+<td>法人和營收創高的先買</td>
+<td style="text-align:right">5.5（1.6 至 9.4）</td>
+<td style="text-align:right">97%</td>
+<td style="text-align:right">1.7／2.2</td>
+<td style="text-align:right">每年 −6.8 點</td>
+<td style="text-align:right">站得住</td>
+</tr>
+<tr>
+<td>沒跌就續抱</td>
+<td style="text-align:right">4.2（0.1 至 8.4）</td>
+<td style="text-align:right">84%</td>
+<td style="text-align:right">3.1／8.9</td>
+<td style="text-align:right">每年 −9.4 點</td>
+<td style="text-align:right">站得住</td>
+</tr>
+<tr>
+<td>營收要成長</td>
+<td style="text-align:right">3.2（−0.5 至 6.9）</td>
+<td style="text-align:right">91%</td>
+<td style="text-align:right">0.5／−0.5</td>
+<td style="text-align:right">每年 −7.4 點</td>
+<td style="text-align:right">站得住</td>
+</tr>
+<tr>
+<td>型態要強</td>
+<td style="text-align:right">2.0（0.3 至 3.8）</td>
+<td style="text-align:right">89%</td>
+<td style="text-align:right">1.9／2.2</td>
+<td style="text-align:right">每年 −6.2 點</td>
+<td style="text-align:right">站得住</td>
+</tr>
+<tr>
+<td>加權在季線上才買</td>
+<td style="text-align:right">−1.1（−5.7 至 3.5）</td>
+<td style="text-align:right">59%</td>
+<td style="text-align:right">6.5／0.6</td>
+<td style="text-align:right">每年 −6.2 點</td>
+<td style="text-align:right">看不出來</td>
+</tr>
+<tr>
+<td>大盤轉弱全部賣</td>
+<td style="text-align:right">−2.8（−10.8 至 5.1）</td>
+<td style="text-align:right">31%</td>
+<td style="text-align:right">9.1／4.4</td>
+<td style="text-align:right">每年 −8.9 點</td>
+<td style="text-align:right">看不出來，但少跌</td>
+</tr>
+</tbody>
+</table></div>
+<p>「最大回檔少幾點」的兩個數字是 2012–16 和 2017–26 年。「單獨拿掉後」是 2017–26 年其他六條不動，只少這一條。</p>
+<p>判定標準是事前訂的：三個時期都要多賺，64 種搭配至少 75% 變好，而且範圍整段大於零，才算站得住。選股的四條，也可以用一檔一檔比的範圍代替；營收就是這樣過的。</p>
+<ul>
+<li><strong>突破最重要，每年多 8.1 點。</strong></li>
+<li><strong>先買誰排第二，每年多 5.5 點。</strong> 主要靠營收：創兩年新高的，抱 40 天多漲 2.2 點；外資連買三天的只多 0.3 點，分不出是不是運氣。</li>
+<li><strong>沒跌就續抱，剛好過線。</strong> 跌 20% 停損、從高點回落 15% 才賣，比抱滿 40 天就賣，每年多 4.2 點。</li>
+<li><strong>型態只在帳戶裡看得出來。</strong> 一檔一檔比只多 0.2 點，分不出來。</li>
+<li><strong>大盤的兩條，要和選股規則一起用。</strong> 隨便買的時候加上它們，每年大約少 2 到 4 點；配上選股規則才不會扣分，因為賣掉後的錢有新的突破股可以買。</li>
+<li><strong>七條都留。</strong> 2017–26 年單獨拿掉任何一條，每年都少 6 到 13 點。2012–16 年有兩條例外：拿掉「轉弱全部賣」或「續抱」，每年反而多 4 到 5 點。</li>
+</ul>
+<h2>二、選股和大盤規則，缺一不可</h2>
+<figure role="img" aria-label="四個帳戶和 0050 的每年報酬與最大回檔"><figcaption>2017 到 2026 年，選股和大盤規則各用一半會怎樣？</figcaption><p>每種 1,000 個帳戶取中間值，已扣成本。</p><div class="pair top"><span></span><p>每年報酬</p><p>途中最多跌掉</p></div><div class="pair" title="隨便買電子股，抱 40 天：每年 11.3%，最多跌 −45.5%"><span>隨便買電子股，抱 40 天</span><p><em style="width:20.0%"></em>11.3%</p><p><em style="width:56.4%"></em>−45.5%</p></div><div class="pair" title="隨便買，只加大盤和出場規則：每年 7.2%，最多跌 −36.5%"><span>隨便買，只加大盤和出場規則</span><p><em style="width:12.7%"></em>7.2%</p><p><em style="width:45.3%"></em>−36.5%</p></div><div class="pair" title="只加選股規則，抱 40 天：每年 21.8%，最多跌 −47.1%"><span>只加選股規則，抱 40 天</span><p><em style="width:38.7%"></em>21.8%</p><p><em style="width:58.4%"></em>−47.1%</p></div><div class="pair main" title="七條全用（研究基準）：每年 34.1%，最多跌 −25.1%"><span>七條全用（研究基準）</span><p><em style="width:60.4%"></em>34.1%</p><p><em style="width:31.1%"></em>−25.1%</p></div><div class="pair" title="0050 含息：每年 21.3%，最多跌 −34.0%"><span>0050 含息</span><p><em style="width:37.7%"></em>21.3%</p><p><em style="width:42.1%"></em>−34.0%</p></div></figure><div class="scroll"><table>
+<thead>
+<tr>
+<th>帳戶</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔，2017–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隨便買電子股，抱 40 天</td>
+<td style="text-align:right">−1.5%</td>
+<td style="text-align:right">7.0%</td>
+<td style="text-align:right">21.3%</td>
+<td style="text-align:right">11.3%</td>
+<td style="text-align:right">−45.5%</td>
+</tr>
+<tr>
+<td>隨便買，只加大盤和出場規則</td>
+<td style="text-align:right">1.6%</td>
+<td style="text-align:right">6.7%</td>
+<td style="text-align:right">8.4%</td>
+<td style="text-align:right">7.2%</td>
+<td style="text-align:right">−36.5%</td>
+</tr>
+<tr>
+<td>只加選股規則，抱 40 天</td>
+<td style="text-align:right">17.4%</td>
+<td style="text-align:right">14.2%</td>
+<td style="text-align:right">41.7%</td>
+<td style="text-align:right">21.8%</td>
+<td style="text-align:right">−47.1%</td>
+</tr>
+<tr>
+<td>七條全用（研究基準）</td>
+<td style="text-align:right">11.5%</td>
+<td style="text-align:right">23.9%</td>
+<td style="text-align:right">62.0%</td>
+<td style="text-align:right">34.1%</td>
+<td style="text-align:right">−25.1%</td>
+</tr>
+<tr>
+<td>0050 含息</td>
+<td style="text-align:right">10.3%</td>
+<td style="text-align:right">13.4%</td>
+<td style="text-align:right">42.2%</td>
+<td style="text-align:right">21.3%</td>
+<td style="text-align:right">−34.0%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>隨便買，再怎麼躲大盤也輸。</strong> 三個時期都輸 0050。</li>
+<li><strong>只靠選股，賺得和 0050 差不多，但跌得更深。</strong> 最多跌掉 47%，0050 是 34%。</li>
+<li><strong>七條全用，三個時期都贏 0050。</strong> 最大回檔也比較淺。</li>
+</ul>
+<h2>三、程式漏洞：農曆年後 12 週，一檔都不買</h2>
+<p>規則寫的是「收盤高過前 12 週最高價」。農曆年如果整週休市，程式仍替那一週留一格空白，接下來 12 週就算不出最高價，所以一檔都沒買。2012 年以來有 10 年這樣，每次大約從 2 月停到 4、5 月；731 個週四裡有 115 個完全空白。</p>
+<p>發現時，原本的結果已經算完。所以我先寫定怎麼修、怎麼報告，才重算：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>每年報酬</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔，2017–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究基準，修正前</td>
+<td style="text-align:right">11.5%</td>
+<td style="text-align:right">25.0%</td>
+<td style="text-align:right">46.8%</td>
+<td style="text-align:right">31.0%</td>
+<td style="text-align:right">−26.1%</td>
+</tr>
+<tr>
+<td>研究基準，修正後</td>
+<td style="text-align:right">11.5%</td>
+<td style="text-align:right">23.9%</td>
+<td style="text-align:right">62.0%</td>
+<td style="text-align:right">34.1%</td>
+<td style="text-align:right">−25.1%</td>
+</tr>
+<tr>
+<td>正式策略，修正前</td>
+<td style="text-align:right">12.1%</td>
+<td style="text-align:right">15.7%</td>
+<td style="text-align:right">40.8%</td>
+<td style="text-align:right">22.6%</td>
+<td style="text-align:right">−24.3%</td>
+</tr>
+<tr>
+<td>正式策略，修正後</td>
+<td style="text-align:right">11.8%</td>
+<td style="text-align:right">14.7%</td>
+<td style="text-align:right">50.8%</td>
+<td style="text-align:right">24.4%</td>
+<td style="text-align:right">−25.0%</td>
+</tr>
+<tr>
+<td>0050 含息</td>
+<td style="text-align:right">10.3%</td>
+<td style="text-align:right">13.4%</td>
+<td style="text-align:right">42.2%</td>
+<td style="text-align:right">21.3%</td>
+<td style="text-align:right">−34.0%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>多出來的全部來自 2026 年。</strong> 研究基準 2026 年從賺 36% 變成 87%，其他年份合起來反而略少。補回來的買進，10 年裡有 7 年平均賠錢。所以這是更正，不是規則變強。</li>
+<li><strong>研究基準在 2012–16 年跌得比較深。</strong> 最大回檔從 −14.5% 變成 −18.5%，報酬沒變。</li>
+<li><strong>七條規則只有一條改判。</strong> 「沒跌就續抱」從「可能有用」變成「站得住」，其他六條不變。</li>
+<li><strong>每晚追蹤目前沒受影響。</strong> 紀錄從 2026 年 12 月開始，還沒碰過農曆年。2027 年初一是週六，應該不會整週休市。但規則不該留著這個洞，我建議修正。</li>
+<li><strong>前面各輪的數字都含這個漏洞。</strong> 下面的總表照引舊數字，哪些結論要重跑是下一輪的工作。</li>
+</ul>
+<h2>四、總表：他怎麼說、怎麼做、有沒有用</h2>
+<div class="cards"><div class="card"><h3>買突破<em class="yes">站得住</em></h3><dl><dt>他說</dt><dd>型態完成、突破頸線才買，<a href="https://www.youtube.com/watch?v=AdE_lDHgvWk&amp;t=687s">沒完成的再好也不買</a>。</dd><dt>他做</dt><dd>標題點名的股票，81% 正在創 60 日新高。但他也說，自己不是買在跌停板，就是<a href="https://www.youtube.com/watch?v=qDmtbVAi328&amp;t=650s">買在突破頸線之前</a>。</dd><dt>檢驗</dt><dd>每年多 8.1 點（1.9 至 14.3），本輪。</dd><dt>現在</dt><dd>兩套規則都用。週四收盤要高過前 12 週最高價。</dd></dl></div><div class="card"><h3>營收要成長<em class="yes">站得住</em></h3><dl><dt>他說</dt><dd>月營收創新高，加上型態完成，<a href="https://www.youtube.com/watch?v=YvuayfR25sc&amp;t=1501s">就是買進理由</a>。</dd><dt>他做</dt><dd>點名的股票有 43% 月營收創兩年新高，同一天其他大漲股是 23%。</dd><dt>檢驗</dt><dd>每年多 3.2 點（−0.5 至 6.9）。一檔一檔比，抱 40 天多 1.4 點（0.4 至 2.3），本輪。</dd><dt>現在</dt><dd>兩套規則都用。近三個月合計要比去年同期多 20% 以上。</dd></dl></div><div class="card"><h3>法人在買、營收創高的先買<em class="yes">站得住</em></h3><dl><dt>他說</dt><dd>偏好籌碼集中、<a href="https://www.youtube.com/watch?v=cibf4ZcdJXo&amp;t=690s">法人和 ETF 持有的股票</a>。</dd><dt>他做</dt><dd>點名的股票，近五天外資買超占成交量 3.3%，其他大漲股是 0.9%。</dd><dt>檢驗</dt><dd>每年多 5.5 點（1.6 至 9.4），本輪。主要靠營收創兩年新高；外資連買單獨看，分不出來。</dd><dt>現在</dt><dd>只有研究基準在用，正式策略還沒有。</dd></dl></div><div class="card"><h3>型態要強<em class="yes">站得住</em></h3><dl><dt>他說</dt><dd>長紅低點是最強支撐，<a href="https://www.youtube.com/watch?v=kN9oUD5bpSk&amp;t=836s">回檔不到長紅一半的很強</a>。</dd><dt>檢驗</dt><dd>四項特徵符合兩項才買，每年多 2.0 點（0.3 至 3.8），本輪。一檔一檔比，分不出來。</dd><dt>現在</dt><dd>只有研究基準在用。</dd></dl></div><div class="card"><h3>沒跌就續抱<em class="yes">站得住</em></h3><dl><dt>他說</dt><dd>股票不夠強，就<a href="https://www.youtube.com/watch?v=x6Z0OI2vD6A&amp;t=55s">先賣加碼單、留底倉</a>。圖卡上的停損是 10%。</dd><dt>他做</dt><dd>296 場直播只找到 14 張賣出簡訊，全部是獲利了結。</dd><dt>檢驗</dt><dd>跌 20% 停損、從高點回落 15% 才賣，每年多 4.2 點（0.1 至 8.4），本輪。跌破買進價就賣，每換一次股平均少賺 1 點，<a href="lin_round51_20261224.md">第 51 輪</a>。</dd><dt>現在</dt><dd>兩套規則都用。20% 和 15% 是研究訂的，不是他說的。</dd></dl></div><div class="card"><h3>大盤轉弱就賣<em class="half">只少跌</em></h3><dl><dt>他說</dt><dd>大盤<a href="https://www.youtube.com/watch?v=DA4u90lqfjQ&amp;t=545s">頸線沒破就是多頭</a>。</dd><dt>檢驗</dt><dd>看季線的兩條規則，都看不出能多賺。轉弱全部賣掉，讓最大回檔少 4 到 9 點，本輪。</dd><dt>現在</dt><dd>兩套規則都用。季線是研究訂的，不是他說的。正式策略因此每年少 3.2 點（<a href="lin_round44_20261224.md">第 44 輪</a>），補好漏洞後要重算。</dd></dl></div><div class="card"><h3>跌破頸線就跑<em class="no">沒過關</em></h3><dl><dt>他說</dt><dd>跌破頸線<a href="https://www.youtube.com/watch?v=7w9q4gPdaQE&amp;t=330s">一定要跑</a>。</dd><dt>檢驗</dt><dd>研究基準從每年 31.0% 掉到 24.6%，<a href="lin_round46_20261224.md">第 46 輪</a>。正式策略換 500 份隨機名單再試，四項標準全沒過，<a href="lin_round47_20261224.md">第 47 輪</a>。</dd><dt>現在</dt><dd>不用，照舊看季線。</dd></dl></div><div class="card"><h3>大盤跌時留強的<em class="no">沒過關</em></h3><dl><dt>他說</dt><dd>大盤破頸線時，<a href="https://www.youtube.com/watch?v=-E9cHDS6Grg&amp;t=1378s">自己低點沒破的股票會先漲</a>。</dd><dt>檢驗</dt><dd>拿來挑股票、看領漲、決定留誰，三種用法都沒過，最後一次是<a href="lin_round45_20261224.md">第 45 輪</a>。</dd><dt>現在</dt><dd>不用。</dd></dl></div><div class="card"><h3>等拉回、分批買<em class="no">沒過關</em></h3><dl><dt>他說</dt><dd>突破後拉回頸線，是<a href="https://www.youtube.com/watch?v=LFDXETOs4rY&amp;t=1952s">加碼做波段的位置</a>。</dd><dt>檢驗</dt><dd>四種分批買法都輸給一次買足，<a href="lin_round36_20261223.md">第 36 輪</a>。等拉回才買平均虧 2.11%，隨便挑同樣筆數虧 1.84%，<a href="lin_round37_20261223.md">第 37 輪</a>。</dd><dt>現在</dt><dd>突破隔天開盤一次買足。</dd></dl></div><div class="card"><h3>漲太多不要追<em class="no">沒過關</em></h3><dl><dt>他說</dt><dd>漲太多、<a href="https://www.youtube.com/watch?v=_G63S3p8cOM&amp;t=1391s">乖離太大不要追</a>。</dd><dt>他做</dt><dd>相反。點名的股票比 20 日線高 23.0%，同一天其他大漲股是 16.3%；叫會員買的，買進前 20 日已經漲 21%。</dd><dt>檢驗</dt><dd>排除漲太多的，每年少賺 1 到 6 點，<a href="lin_round14_20261221.md">第 14 輪</a>。</dd><dt>現在</dt><dd>不設限制。</dd></dl></div><div class="card"><h3>買最熱門的<em class="no">沒過關</em></h3><dl><dt>他說</dt><dd>沒有特別說。</dd><dt>他做</dt><dd>他最在意的就是成交金額：點名的股票平常每天 14.5 億，其他大漲股 2.5 億。</dd><dt>檢驗</dt><dd>照他的口味買 13 年，每年賺 5.4%，0050 是 16.2%，<a href="lin_round51_20261224.md">第 51 輪</a>。先買成交大的，也沒有比隨機好，<a href="lin_round40_20261224.md">第 40 輪</a>。</dd><dt>現在</dt><dd>不用。</dd></dl></div><div class="card"><h3>族群動了，買領漲的<em class="no">沒過關</em></h3><dl><dt>他說</dt><dd>族群動起來，要挑領漲的買。</dd><dt>他做</dt><dd>四次裡有三次，他點名的不是同業裡創高最多的。</dd><dt>檢驗</dt><dd>五項標準只過兩項，<a href="lin_round48_20261224.md">第 48 輪</a>。</dd><dt>現在</dt><dd>不用。</dd></dl></div><div class="card"><h3>弱市撿底部股<em class="no">沒過關</em></h3><dl><dt>他說</dt><dd>底部要看<a href="https://www.youtube.com/watch?v=djWoYQciJRM&amp;t=1460s">低點抬高、紅 K 收腳</a>。</dd><dt>檢驗</dt><dd>加進正式策略的七種方式都沒過，<a href="lin_round34_20261223.md">第 34 輪</a>。</dd><dt>現在</dt><dd>每晚只記錄，不買。</dd></dl></div><div class="card"><h3>融資大減後會轉強<em class="no">沒過關</em></h3><dl><dt>他說</dt><dd>融資大減後，<a href="https://www.youtube.com/watch?v=xsVw1I9WJv8&amp;t=737s">隔天會轉強</a>。</dd><dt>檢驗</dt><dd>只買融資減少的，每年少賺 10.15 點，<a href="lin_round20_20261222.md">第 20 輪</a>。</dd><dt>現在</dt><dd>不用。</dd></dl></div><div class="card"><h3>照標題、扣訊單買賣<em class="no">沒過關</em></h3><dl><dt>他說</dt><dd>不秀停損單；標題突然不標，就是賣掉了（你提供的線索）。</dd><dt>他做</dt><dd>第一次秀出扣訊單時，95% 已經在賺。</dd><dt>檢驗</dt><dd>照標題買，和同類股分不出高下，<a href="lin_round38_20261223.md">第 38 輪</a>。看到扣訊單隔天買，抱 20 天賺 1.7%，0050 賺 4.3%，<a href="lin_round49_20261224.md">第 49 輪</a>。不標就賣，平均每筆賠 1.2%，<a href="lin_round50_20261224.md">第 50 輪</a>。</dd><dt>現在</dt><dd>只用來了解他怎麼想，不照著買賣。</dd></dl></div></div><p>他說的話來自自動翻譯字幕和畫面，是大意，不是逐字。「本輪」是修正漏洞後的數字，其他輪照引當時的報告。</p>
+<h2>五、第三十三到五十一輪，各一句話</h2>
+<div class="scroll rounds"><table>
+<thead>
+<tr>
+<th>輪次</th>
+<th style="text-align:right">題目</th>
+<th style="text-align:right">結論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="lin_round33_20261223.md">第 33 輪</a></td>
+<td style="text-align:right">80 檔同一天打底，能算幾次驗證？</td>
+<td style="text-align:right">只能算一次。把訊號日拉開，優勢就不見</td>
+</tr>
+<tr>
+<td><a href="lin_round34_20261223.md">第 34 輪</a></td>
+<td style="text-align:right">弱市撿底部股，加進正式策略</td>
+<td style="text-align:right">七種加法都沒過</td>
+</tr>
+<tr>
+<td><a href="lin_round35_20261223.md">第 35 輪</a></td>
+<td style="text-align:right">底部突破後，等回測再買</td>
+<td style="text-align:right">看起來好，只靠敬鵬、定穎投控兩筆</td>
+</tr>
+<tr>
+<td><a href="lin_round36_20261223.md">第 36 輪</a></td>
+<td style="text-align:right">突破後分批買</td>
+<td style="text-align:right">四種都輸給一次買足</td>
+</tr>
+<tr>
+<td><a href="lin_round37_20261223.md">第 37 輪</a></td>
+<td style="text-align:right">等拉回，贏得過隨便少買幾筆嗎？</td>
+<td style="text-align:right">贏不過。底部股的買點不再測</td>
+</tr>
+<tr>
+<td><a href="lin_round38_20261223.md">第 38 輪</a></td>
+<td style="text-align:right">照他的標題買</td>
+<td style="text-align:right">和同類股分不出高下。不再測</td>
+</tr>
+<tr>
+<td><a href="lin_round39_20261223.md">第 39 輪</a></td>
+<td style="text-align:right">他到底怎麼挑股票？</td>
+<td style="text-align:right">成交最大、漲最多、又創新高的熱門股</td>
+</tr>
+<tr>
+<td><a href="lin_round40_20261224.md">第 40 輪</a></td>
+<td style="text-align:right">先買成交大的，或照他的口味排</td>
+<td style="text-align:right">都沒有比隨機好。不再測</td>
+</tr>
+<tr>
+<td><a href="lin_round41_20261224.md">第 41 輪</a></td>
+<td style="text-align:right">他挑的那種大漲股</td>
+<td style="text-align:right">比其他大漲股多賺 0.9 點，扣成本後仍沒贏 0050</td>
+</tr>
+<tr>
+<td><a href="lin_round42_20261224.md">第 42 輪</a></td>
+<td style="text-align:right">追大漲股放進帳戶</td>
+<td style="text-align:right">每年 17.0%，0050 是 21.3%。不再測</td>
+</tr>
+<tr>
+<td><a href="lin_round43_20261224.md">第 43 輪</a></td>
+<td style="text-align:right">補回下市公司和缺漏資料</td>
+<td style="text-align:right">研究基準沒有虛胖，每年 31.0%</td>
+</tr>
+<tr>
+<td><a href="lin_round44_20261224.md">第 44 輪</a></td>
+<td style="text-align:right">大盤轉弱就全部賣掉</td>
+<td style="text-align:right">研究基準有用；正式策略每年少 3.2 點</td>
+</tr>
+<tr>
+<td><a href="lin_round45_20261224.md">第 45 輪</a></td>
+<td style="text-align:right">大盤轉弱時，留強賣弱</td>
+<td style="text-align:right">六種分法都沒過。不再測</td>
+</tr>
+<tr>
+<td><a href="lin_round46_20261224.md">第 46 輪</a></td>
+<td style="text-align:right">大盤跌破頸線才出場</td>
+<td style="text-align:right">研究基準變差；正式策略多賺，但回檔沒過關</td>
+</tr>
+<tr>
+<td><a href="lin_round47_20261224.md">第 47 輪</a></td>
+<td style="text-align:right">換 500 份名單，再看頸線出場</td>
+<td style="text-align:right">四項全沒過，維持季線。不再測</td>
+</tr>
+<tr>
+<td><a href="lin_round48_20261224.md">第 48 輪</a></td>
+<td style="text-align:right">同業一起突破，先買創高最多的</td>
+<td style="text-align:right">五項只過兩項。不再測</td>
+</tr>
+<tr>
+<td><a href="lin_round49_20261224.md">第 49 輪</a></td>
+<td style="text-align:right">扣訊單：他叫會員買什麼？</td>
+<td style="text-align:right">已經漲上來的熱門股；觀眾照著買沒有贏</td>
+</tr>
+<tr>
+<td><a href="lin_round50_20261224.md">第 50 輪</a></td>
+<td style="text-align:right">標題突然不標，是賣掉了嗎？</td>
+<td style="text-align:right">之後沒有比較弱，跟著賣會賠。不再測</td>
+</tr>
+<tr>
+<td><a href="lin_round51_20261224.md">第 51 輪</a></td>
+<td style="text-align:right">照他的買法買 13 年</td>
+<td style="text-align:right">每年 5.4%，0050 是 16.2%。不再測</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一到三十二輪見<a href="lin_round32_20261222.md">上一次總整理</a>。</p>
+<h2>六、猜錯的地方和限制</h2>
+<ul>
+<li><strong>我事前猜錯了。</strong> 我猜貢獻最大的是「轉弱全部賣」和「續抱」，型態和順序看不出來。結果轉弱全部賣沒有多賺，型態和順序反而站得住。</li>
+<li><strong>站得住，不等於保證有用。</strong> 這些規則本來就是看著同一段歷史挑出來的，這次只是沒有被推翻。他的口味則是沒看報酬就寫成規則的，兩邊的起跑點不同。</li>
+<li><strong>好處靠少數大漲股。</strong> 突破、營收、型態都符合的股票，抱 40 天平均比全部候選股多漲 3.8 點。其中 13% 漲了三成以上，全部候選股是 7%；但跌 15% 以上的也比較多，18% 對 14%。</li>
+<li><strong>門檻可能還能更好，但要另外驗證。</strong> 看過結果後補查：營收只要有成長就多 2.1 點，要求 20% 多 1.4 點，要求 50% 只剩 0.5 點。突破則是看得越久越好，前 12 週多 2.4 點，前 52 週多 3.6 點。</li>
+<li><strong>歷史只有一段。</strong> 真正獨立的只有 60 季。只買電子股也是事後看好的產業，這七條拆不出這個好處。</li>
+<li><strong>先確認程式再看結果。</strong> 修正前的帳戶和第四十三、四十四輪逐一相同；拿隨機標記代替營收試 200 次，平均只差 0.01 點。</li>
+<li><strong>核對。</strong> 另寫一套程式從股價重算，265 項全部相符。</li>
+</ul>
+<p><strong>下一步：把漏洞補起來，重跑會影響決定的舊結論。</strong> 先跑三項：正式策略要不要看大盤出場、跌破頸線才出場、賺三成後放寬停利。之後再測，把「營收創高的先買」放進正式策略有沒有用。</p>
+<p><a href="lin_round52/design.md">事前設計</a> · <a href="lin_round52/addendum.md">漏洞的修法，重算前寫定</a> · <a href="lin_round51_20261224.md">上一輪</a> · <a href="lin_round52/verdict_filled.csv">七條規則</a> · <a href="lin_round52/verdict.csv">修正前</a> · <a href="lin_round52/factorial_filled.csv">128 種組合</a> · <a href="lin_round52/accounts_filled.csv">主要帳戶</a> · <a href="lin_round52/stocks_filled.csv">一檔一檔比</a> · <a href="lin_round52/holes.csv">修正前後</a> · <a href="lin_round52/hole_years.csv">逐年</a> · <a href="lin_round52/extra_looks_filled.csv">事後補查</a> · <a href="lin_round52/audit.csv">核對結果</a></p>
+<p>在 backend 目錄執行，須先備妥第四十三、四十四輪本機快取。</p>
+<pre><code>python -X utf8 research_lin_round52.py prepare
+python -X utf8 research_lin_round52.py fake
+python -X utf8 research_lin_round52.py all
+python -X utf8 research_lin_round52.py all --tail _filled
+python -X utf8 research_lin_round52.py extra --tail _filled
+python -X utf8 research_lin_round52.py holes
+python -X utf8 research_lin_round52_audit.py
+python -X utf8 research_lin_round52_html.py
+python -X utf8 -m unittest discover -s tests -p &quot;test_research_lin_round52.py&quot;
+</code></pre>
+</main></body></html>
