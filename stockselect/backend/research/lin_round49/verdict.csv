@@ -1,0 +1,5 @@
+﻿key,question,value,passed
+days,專挑大盤下跌的日子買,45.87344029,False
+stocks,有明顯的挑股條件,14.00000000,True
+after,照扣訊單買有優勢,-3.86146452,False
+necklines,頸線可以寫成程式,59.09090909,False
