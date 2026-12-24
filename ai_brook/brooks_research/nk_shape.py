@@ -1,13 +1,15 @@
 """第一百階段：型態完成、突破頸線才買的短線做法。規則見 goal80/protocol.md 的亥之一百。
 
 型態定義沿用選股系統的 stockselect/backend/app/swings.py（只算當天收盤剛突破），改成一次掃完整段歷史。
-用法：python nk_shape.py prep 樣本… | find 樣本 [第幾份/共幾份] | join 樣本… | rest 樣本… | show [組…]　樣本為 台股90、台股old、台股new、上櫃
+用法：python nk_shape.py prep 樣本… | find 樣本 [第幾份/共幾份] | join 樣本… | rest 樣本… | show [組…] | when | now　樣本為 台股90、台股old、台股new、上櫃
 prep 把成交日排緊的開高低收與成交額存成檔案，find 找出突破，join 合併並算出進出結果，
-rest 找同樣位置但沒有型態的股票當對照，show 列出結果；只寫「挑選」時不會顯示驗證樣本，寫全部四組才會存檔。
+rest 找同樣位置但沒有型態的股票當對照，show 列出結果；只寫「挑選」時不會顯示驗證樣本，寫全部四組才會存檔，
+when 比較大盤各時段、每一次空頭與過熱、換定義的穩健度，now 用資料庫查目前的大盤時段與築底頸線。
 """
 import json,sys,time
 SHP=sys.argv[1:];sys.argv=['x.py','_']
 from nk_book import *
+OUT=Path(__file__).resolve().parent/'goal80'
 NAMES={1:'W底',2:'三重底',3:'頭肩底',4:'圓弧底',5:'V型反轉',6:'杯柄',7:'箱型',8:'上升三角',9:'對稱三角',10:'下降楔形',11:'旗形'}
 VOLX={1:1.5,2:1.5,3:1.5,4:1.3,5:1.3,6:1.4,7:1.5,8:1.4,9:1.4,10:1.4,11:1.4};FLAT=.0015;FIELD=('O','H','L','C','V')
 file=lambda k,f:cache/f'nk_shelf_{k}_{f}.npy'
@@ -216,14 +218,48 @@ def show(only):
     t=pd.DataFrame(T);t['格']=[cell(v) if v['筆數'] else '—' for v in T]
     for tab,q in t.groupby('表',sort=False):
         print(f'\n表{tab}　單筆勝率/每筆淨賺（同一天同族群隨機一檔）筆數');print(q.pivot(index=['族群','做法','出場'],columns='組',values='格').reindex(index=q[['族群','做法','出場']].drop_duplicates().apply(tuple,axis=1),columns=only).to_string())
-    R=[]
-    for e,q in x[x.group=='電子'].groupby('era'):
-        for no in sorted(q['次日線築底型態'].unique()):
-            if no<1:continue
-            a,b,lo=B['日線築底型態'][no-1];v=q[q['次日線築底型態']==no];z=v['空日線築底型態'];f=lambda m:score(v[m],'8%/20日');m1,m2=f(z),f(~z&(v['後日線築底型態']<=250));R.append(dict(組=e,空頭開始=a,築底完成=b,最低收盤=lo,空頭中筆數=m1['筆數'],空頭中勝率=m1.get('勝率'),空頭中平均=m1.get('平均'),完成後筆數=m2['筆數'],完成後勝率=m2.get('勝率'),完成後平均=m2.get('平均')))
-    r=pd.DataFrame(R);print('\n每次空頭（日線築底型態，8%/20日）');print(r.round(1).to_string(index=False))
-    if len(only)==4:t.drop(columns='格').to_csv(OUT/'nk_shape.csv',index=False,encoding='utf-8-sig',float_format='%.2f');r.to_csv(OUT/'nk_shape_bear.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
-    return t,r
+    if len(only)==4:t.drop(columns='格').to_csv(OUT/'nk_shape.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
+    return t
+ERA=['挑選','驗證一','驗證二']
+def when():
+    """型態完成就買（電子股），依大盤時段比較。三段合計為 1993–2026 年，不含上櫃。"""
+    x,y,_=everything(G4);x=x[x.group=='電子'].reset_index(drop=True);ix=taiex();C=ix.to_numpy();d=ix.index.to_numpy(str);n=len(C);p=np.searchsorted(d,x.date.to_numpy(str),side='right')-1;S=ready(ix);K='日線築底型態';b,s=x['空'+K].to_numpy(),x['後'+K].to_numpy();main=x.era.isin(ERA).to_numpy();R=[]
+    M={'不管大盤':x.k>0,'空頭，還沒築底完成':b,'築底完成後 60 日內':~b&(s<=60),'築底完成後 61 至 250 日':~b&(s>60)&(s<=250),'築底完成後 250 日內':~b&(s<=250),'其他時間':~b&(s>250),'只避開空頭':~b,'S1 允許':x.allow,'S1 不允許':~x.allow,'避開過熱':x.大盤!=2,**{q:x.大盤==j for j,q in enumerate(PHASE)}}
+    for lab,m in M.items():
+        for w in ('抱20日','8%/20日','8%/40日'):R+=[dict(大盤=lab,出場=w,組=e,**score(x[np.asarray(m)&(main if e=='三段合計' else (x.era==e).to_numpy())],w)) for e in ('三段合計',*G4)]
+    t=pd.DataFrame(R);t.to_csv(OUT/'nk_shape_when.csv',index=False,encoding='utf-8-sig',float_format='%.2f');t['格']=[f'{a:.1f}/{b_:+.1f}　{int(c)}' if c>=30 else '—' for a,b_,c in zip(t.勝率,t.平均,t.筆數)];print(t[t.出場!='抱20日'].pivot(index=['大盤','出場'],columns='組',values='格').reindex(index=[(q,w) for w in ('8%/20日','8%/40日') for q in M],columns=['三段合計',*G4]).to_string())
+    w='8%/20日';go=lambda t,N:(C[t+1+N]/C[t+1]-1)*100 if t+1+N<n else np.nan;R=[];cell=lambda q,lab:(lambda v:{f'{lab}筆數':v['筆數'],f'{lab}勝率':v.get('勝率'),f'{lab}平均':v.get('平均')})(score(q,w));_,_,_,E=bear(C,S[K]);z=x[main]
+    for j,(a,c,lo) in enumerate(E):v=z[z['次'+K]==j+1];u=v['空'+K];R.append(dict(空頭開始=d[a],築底完成=d[c] if c<n else '',最低收盤=lo,完成時離低點=(C[c]/lo-1)*100 if c<n else np.nan,**{f'指數之後{N}日':go(c,N) if c<n else np.nan for N in (20,60,120,250)},**cell(v[u],'空頭中'),**cell(v[~u&(v['後'+K]<=250)],'完成後')))
+    r=pd.DataFrame(R);r.to_csv(OUT/'nk_shape_bear.csv',index=False,encoding='utf-8-sig',float_format='%.2f');print('\n每一次空頭（日線築底型態，8%/20日）');print(r.round(1).to_string(index=False));q=r[(r.空頭中筆數>0)&(r.完成後筆數>0)];print('完成後勝率較高',int((q.完成後勝率>q.空頭中勝率).sum()),'/',len(q),'｜築底完成後指數上漲',{N:f"{int((r[f'指數之後{N}日']>0).sum())}/{int(r[f'指數之後{N}日'].notna().sum())}" for N in (20,60,120,250)},'所有日上漲 %',{N:round(np.mean([C[t+1+N]>C[t+1] for t in range(250,n-N-1)])*100,1) for N in (20,60,120,250)})
+    ph=phase(ix);R=[]
+    for j in (2,3):
+        g=ph==j;no=np.cumsum(g&~np.r_[False,g[:-1]])
+        for q in range(1,no[-1]+1):
+            t=np.flatnonzero(g&(no==q));v=x[main&np.isin(p,t)]
+            if len(v)>=30:R.append(dict(時段=PHASE[j],開始=d[t[0]],結束=d[t[-1]],指數漲跌=(C[t[-1]]/C[t[0]]-1)*100,**score(v,w)))
+    r=pd.DataFrame(R);r.to_csv(OUT/'nk_shape_spell.csv',index=False,encoding='utf-8-sig',float_format='%.2f');print('\n過熱與剛轉空，逐次');print(r.round(1).to_string(index=False));R=[]
+    for drop in (.15,.20,.25):
+        for k in READY:
+            st,since,_,L=bear(C,S[k],drop);b,s=st[p],since[p]
+            for e in ERA:m=(x.era==e).to_numpy();u,v=score(x[m&b],w),score(x[m&~b&(s<=250)],w);R.append(dict(空頭=f'跌 {drop*100:.0f}%',完成=k,組=e,空頭中筆數=u['筆數'],空頭中勝率=u['勝率'],空頭中平均=u['平均'],完成後筆數=v['筆數'],完成後勝率=v['勝率'],完成後平均=v['平均']))
+    r=pd.DataFrame(R);r['差']=r.完成後勝率-r.空頭中勝率;r.to_csv(OUT/'nk_shape_vary.csv',index=False,encoding='utf-8-sig',float_format='%.2f');q=r.pivot(index=['空頭','完成'],columns='組',values='差')[ERA];print('\n完成後 250 日內減空頭中的勝率');print(q.round(1).to_string());print('高 3 個百分點以上的期數',(q>=3).sum(axis=1).value_counts().to_dict())
+def now():
+    """目前的大盤時段，以及築底完成需要站上的位置。"""
+    from goal_snapshot import pull
+    s=pull("select trade_date::text d,close::float8 c from market_index where index_id='TWSE' and close>0 order by 1").set_index('d').c;ix=taiex();ix=pd.concat([ix,s[s.index>ix.index[-1]]]);C=ix.to_numpy();d=ix.index.to_numpy(str);n=len(C);top=C[-250:].max();print(f'{d[-1]} 加權指數 {C[-1]:,.0f}，比近一年最高收盤 {top:,.0f} 低 {(1-C[-1]/top)*100:.1f}%')
+    mo=np.array([q[:7] for q in d]);end=np.r_[mo[1:]!=mo[:-1],False];c=ix[end];e=c.ewm(span=20,adjust=False).mean();up=(c>e).to_numpy()[::-1];run=int(np.argmin(up)) if not up.all() else len(up);print(f'月線時段：{PHASE[phase(ix)[-1]]}（到 {c.index[-1]} 為止連續 {run} 個月收在 20 月線上，本月底的 20 月線約 {e.iloc[-1]:,.0f}）')
+    st,since,_,E=bear(C,ready(ix)[READY[0]])
+    if not st[-1]:print(f'不在空頭。上一次築底完成在 {d[E[-1][1]]}，過了 {since[-1]} 個交易日');return
+    a,_,lo=E[-1];print(f'空頭：{d[a]} 起，最低收盤 {lo:,.0f}，還沒築底完成');g=swings_of(C)[-1][1];N={}
+    if len(g)>=2:
+        i,j=g[-2:];nk=C[i:j+1].max()
+        if 8<=j-i<=90 and abs(C[j]/C[i]-1)<=.05 and nk/min(C[i],C[j])>=1.08:N['W 底']=(nk,[i,j])
+    if len(g)==3:
+        i,j,k=g;nk=C[i:k+1].max();q=C[[i,j,k]]
+        if 6<=j-i<=60 and 6<=k-j<=60 and q.max()/q.min()<=1.05 and nk/q.min()>=1.08:N['三重底']=(nk,g)
+        if 5<=j-i<=60 and 5<=k-j<=60 and q[1]<q[0]*.98 and q[1]<q[2]*.98 and abs(q[2]/q[0]-1)<=.06 and nk/q[1]>=1.08:N['頭肩底']=(nk,g)
+    for k,(nk,w) in N.items():print(f'  可能的{k}：低點 '+'、'.join(f'{d[t]} {C[t]:,.0f}' for t in w)+f'，收盤站上頸線 {nk:,.0f} 才算完成，還差 {(nk/C[-1]-1)*100:.1f}%')
+    if not N:print('  目前沒有成形的底部')
 if __name__=='__main__':
     if not SHP:sys.exit(__doc__)
     table();t0=time.time()
@@ -234,4 +270,6 @@ if __name__=='__main__':
     if SHP[0]=='rest':
         for nm in SHP[1:]:print(nm,len(rest(nm)),round(time.time()-t0),'秒',flush=True)
     if SHP[0]=='show':show(SHP[1:] or ['挑選'])
+    if SHP[0]=='when':when()
+    if SHP[0]=='now':now()
     if SHP[0]=='find':print(SHP[1],SHP[2] if len(SHP)>2 else '',find(*SHP[1:]),round(time.time()-t0),'秒',flush=True)
