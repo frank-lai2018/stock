@@ -1,37 +1,50 @@
-"""第二十五階段：大盤轉壞時，手上的 S1 部位要抱著還是賣掉。
+"""第七十一階段：S1 籃抱到一半時的勝算。規則見 goal80/protocol.md 的亥之七十一。
 
-用法：python book_hold.py run 市場（台股old、台股new、美股、日本、英國、歐陸、香港、澳洲、加拿大）| show
+用法：python book_hold.py run
 """
 import sys
 if len(sys.argv)<2:sys.exit(__doc__)
-HOLD=sys.argv[1:];sys.argv=['book_slots.py','_']
-from book_slots import *
-from book_second import events
-def turning(dates,close):
-    """三種事件的日期位置：觸發大跌、月收盤跌破 20 個月 EMA、長走勢後第一次跌破。訊號為收盤，隔日開盤賣。"""
-    s=pd.Series(np.asarray(close,float),index=dates);m=pd.Series(s.index).str[:7].to_numpy();at=np.flatnonzero(np.r_[m[1:]!=m[:-1],False]);c=s.to_numpy()[at];e=pd.Series(c).ewm(span=20,adjust=False,min_periods=20).mean().to_numpy();below=[];long_=[];run=0
-    for k,a,b in zip(at,c,e):
-        if not np.isfinite(b):continue
-        if a>b:run+=1
-        else:
-            if run:below.append(k)
-            if run>=20:long_.append(k)
-            run=0
-    return dict(乙=np.array([k for k,_ in events(s)],int),丙=np.array(below,int),丁=np.array(long_,int))
+HO=sys.argv[1:];sys.argv=['book_wait.py','_']
+from book_wait import *
+FULL=list(LOTS)[0];DAYS=(60,120,240,480,720);BINS=[-9,-.3,-.2,-.1,0,.1,9];LAB=['跌 30% 以上','跌 20–30%','跌 10–20%','跌 0–10%','漲 0–10%','漲 10% 以上'];DROP=(.1,.2,.3,.4,.5)
+def feel(B,O):
+    """一籃在各檢查日的狀態與最後結果。x 為賣出倍數，d 為賣出日。"""
+    d,_,x,_,_=deal(B,O,FULL);r=dict(最後=net(x)-1,日=d);p=B[:960]
+    for D in DAYS:
+        live=d>D;r[f'{D}']=p[D-1]-1 if live else np.nan;r[f'{D}後']=x/p[D-1]-1 if live else np.nan
+    for q in DROP:
+        k=np.flatnonzero(p[:min(d,960)]<=1-q+1e-9);r[f'跌{int(q*100)}']=k[0]+1 if len(k) else np.nan;r[f'跌{int(q*100)}後']=x/p[k[0]]-1 if len(k) else np.nan
+    for g in (.11,.20):s,_,y,_,_=one_goal(B,O,g);r[f'目標{int(g*100)}日']=s
+    return r
+def one_goal(B,O,g):
+    k=np.flatnonzero(B[:959]>=(1+g)*(1-EPS));return (int(k[0])+2,1,O[k[0]+1],0,0) if len(k) and k[0]+1<len(O) else (960,1,B[959],0,0)
+def tables_(z,tag):
+    g=z.批=='挑選';A=[];C=[];f=lambda v:f'{(v>0).mean()*100:.0f}/{v.mean()*100:+.1f}' if len(v) else '—'
+    for D in DAYS:
+        for lo,hi,l in zip(BINS,BINS[1:],LAB):
+            m=(z[f'{D}']>lo)&(z[f'{D}']<=hi);x=z[m];a,b=x[g[m]],x[~g[m]]
+            if len(x):A.append(dict(資料=tag,第幾日=D,目前=l,籃=len(x),獲利=W_(x.最後),最後平均=x.最後.mean()*100,之後變化=x[f'{D}後'].mean()*100,還要抱=(x.日-D).mean(),挑選=f'{f(a.最後)} ({len(a)})',驗證=f'{f(b.最後)} ({len(b)})',挑選之後=a[f'{D}後'].mean()*100,驗證之後=b[f'{D}後'].mean()*100,該賣=len(a)>=50 and len(b)>=30 and a[f'{D}後'].mean()<0 and b[f'{D}後'].mean()<0))
+    for q in DROP:
+        k=f'跌{int(q*100)}';m=z[k].notna();x=z[m];a,b=x[g[m]],x[~g[m]]
+        if len(x):C.append(dict(資料=tag,曾經跌到=f'−{int(q*100)}%',比例=m.mean()*100,籃=len(x),獲利=W_(x.最後),最後平均=x.最後.mean()*100,之後變化=x[k+'後'].mean()*100,還要抱=(x.日-x[k]).mean(),挑選=f'{f(a.最後)} ({len(a)})',驗證=f'{f(b.最後)} ({len(b)})',該賣=len(a)>=50 and len(b)>=30 and a[k+'後'].mean()<0 and b[k+'後'].mean()<0))
+    return pd.DataFrame(A),pd.DataFrame(C)
 if __name__=='__main__':
-    table()
-    if HOLD[0]=='run':
-        nm=HOLD[1];p,_=sample(nm);i,t=trades(p,960);r,d,_,_,h=full(p,i,t,SPEED['中'],.40);ix=pd.read_csv(cache/'index_1997.csv').set_index('trade_date').close.reindex(p.dates).ffill().to_numpy(float) if nm[:2]=='台股' else p.index;E=turning(p.dates,ix);x=pd.DataFrame(dict(市場='台股' if nm[:2]=='台股' else nm,date=p.dates[t],r=r,days=d))
-        for k,ev in E.items():
-            q=np.searchsorted(ev,t+1,'left');z=np.where(q<len(ev),ev[np.minimum(q,max(len(ev)-1,0))] if len(ev) else p.n+9,p.n+9);op=z+1<t+d;v=r.copy();w=np.flatnonzero(op)
-            for j in w:   # 停牌就等到下一個有交易的日子
-                a=np.flatnonzero(np.isfinite(p.o[i[j],z[j]+1:z[j]+31]));px=p.o[i[j],z[j]+1+a[0]] if len(a) else p.last[i[j],z[j]+1];v[j]=COST(px/p.o[i[j],t[j]+1])
-            x[k]=v;x[k+'持有']=op;x[k+'事件']=[p.dates[c] if o else '' for c,o in zip(np.minimum(z,p.n-1),op)]
-        x.to_pickle(cache/f'book_hold_{NAMES9.index(nm)}.pkl');print(nm,len(x),{k:int(x[k+'持有'].sum()) for k in E})
-    if HOLD[0]=='show':
-        z=pd.concat([pd.read_pickle(cache/f'book_hold_{k}.pkl') for k in range(9)],ignore_index=True);f=lambda v:f'{(v>0).mean()*100:.1f}/{v.mean()*100:+.1f}';rows=[]
-        for k in '乙丙丁':
-            for m in [*z.市場.unique(),'合計']:x=z[(z.市場==m)|(m=='合計')];a=x[x[k+'持有']];rows.append(dict(做法=k,市場=m,事件數=a.groupby('市場')[k+'事件'].nunique().sum(),當時持有=len(a),抱著=f(a.r),賣掉=f(a[k]),每筆差=(a[k].mean()-a.r.mean())*100,全部抱著=f(x.r),全部賣掉=f(x[k]),全部勝率差=((x[k]>0).mean()-(x.r>0).mean())*100,全部每筆差=(x[k].mean()-x.r.mean())*100))
-        t=pd.DataFrame(rows);t.to_csv(OUT/'s1_hold.csv',index=False,encoding='utf-8-sig',float_format='%.2f');print(t.round(1).to_string(index=False))
-        for k in '乙丙丁':x=t[(t.做法==k)&(t.市場!='合計')];print(k,'每筆較高的市場',int((x.全部每筆差>0).sum()),'/ 8','合計勝率差',round(float(t[(t.做法==k)&(t.市場=='合計')].全部勝率差.iloc[0]),1))
-        a=z[(z.市場=='台股')&z.乙持有];g=a.groupby('乙事件').agg(持有=('r','size'),抱著勝率=('r',lambda v:(v>0).mean()*100),抱著平均=('r',lambda v:v.mean()*100),賣掉勝率=('乙',lambda v:(v>0).mean()*100),賣掉平均=('乙',lambda v:v.mean()*100));print('\n台股每次觸發大跌時手上的 S1');print(g.round(1).to_string());g.to_csv(OUT/'s1_hold_tw.csv',encoding='utf-8-sig',float_format='%.2f')
+    table();R=[]
+    for nm in SIX:
+        z=load_(nm);n=len(z['dates'])
+        for r in z['m'].itertuples():
+            if r.good and r.t+961<n:R.append(dict(樣本=nm,批='挑選' if nm in ALL else '驗證',月份=r.date[:7],**feel(*z['K'][r.t])))
+    z=pd.DataFrame(R);z.to_csv(OUT/'hold.csv',index=False,encoding='utf-8-sig',float_format='%.4f');tw=z[z.樣本.str[:2]=='台股'];o=[tables_(z,'17 個樣本'),tables_(tw,'台股')]
+    from book_early import series8
+    Q=[]
+    for g,S in (('驗證',{k:v[0] for k,v in series8().items()}),('挑選',indexes())):
+        for nm,s in S.items():
+            if s is None or len(s)<2500:continue
+            s=s[~s.index.duplicated()].sort_index();v=s.to_numpy(float);d=s.index.to_numpy(str);st=months(d,v);st.index=st.index.str[:7];st=st[~st.index.duplicated(keep='last')];mo=pd.Series(d).str[:7].to_numpy()
+            for t in np.flatnonzero(np.r_[mo[1:]!=mo[:-1],False]):
+                if t+961>=len(v) or mo[t] not in st.index or st.index.get_loc(mo[t])<19:continue
+                x=st.loc[mo[t]]
+                if x.run<20 and x.gap15>=10:q=v[t+1:t+963]/v[t];Q.append(dict(樣本=nm,批=g,月份=mo[t],**feel(q,q)))
+    i=pd.DataFrame(Q);o.append(tables_(i,'36 個指數'));A=pd.concat([a for a,_ in o]);C=pd.concat([c for _,c in o]);A.to_csv(OUT/'hold_time.csv',index=False,encoding='utf-8-sig',float_format='%.2f');C.to_csv(OUT/'hold_drop.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
+    for t in ('17 個樣本','台股','36 個指數'):print(A[A.資料==t].drop(columns='資料').round(1).to_string(index=False));print(C[C.資料==t].drop(columns='資料').round(1).to_string(index=False));print()
+    P=[.1,.25,.5,.75,.9];q=pd.DataFrame({k:x[c].quantile(P) for k,x,c in (('現行，17 樣本',z,'日'),('漲 11%，17 樣本',z,'目標11日'),('漲 20%，17 樣本',z,'目標20日'),('現行，台股',tw,'日'),('漲 11%，台股',tw,'目標11日'),('現行，指數',i,'日'))}).T;q.to_csv(OUT/'hold_days.csv',encoding='utf-8-sig',float_format='%.0f');print(q.round(0).to_string());print('該賣的狀況',A[A.該賣][['資料','第幾日','目前']].to_dict('records'),C[C.該賣][['資料','曾經跌到']].to_dict('records'))
