@@ -7,8 +7,9 @@
     python s1.py 2026-12-31 --save            把月底名單存進 goal80/forward/，存過的月份不會再改
     python s1.py --track                      已存名單目前的結果
     python s1.py --hold                       一次檢查手上全部持股，讀取 positions.csv，欄位為 代號,買進日,策略,買價
-                                              策略填 S1、C1，或整籃一起賣的 S1籃、C1籃、C1籃30、C1籃50
+                                              策略填 S1、C1，或整籃一起賣的 S1籃、C1籃、C1籃30、C1籃50、G1台籃
 正式名單以每月最後一個交易日收盤後為準，其他日期只是預覽。大盤大跌後會提示 C1 第一批與第二批的狀態。
+同時列出 G1 台股版：用台股掛牌的海外 ETF，從大盤條件允許的市場買前 3 個，規則見 goal80/g1tw.md。
 """
 import sys,warnings;warnings.filterwarnings('ignore')
 from pathlib import Path
@@ -18,7 +19,8 @@ from goal_status import series,market,months_above
 KEEP=Path(__file__).resolve().parent/'goal80'/'forward';NET=lambda g:g*.999/1.001-1-.006
 GOAL=np.repeat([.30,.25,.20,.20,.15,.15,.15,.15],120);STOP=.60
 # 整籃一起賣的規則：(目標, 停損)。同一買進日、同一策略的股票視為一籃，以等額平均計算
-CRATE={'S1籃':(GOAL,STOP),'C1籃':(GOAL,STOP),'C1籃30':(np.full(720,.30),0),'C1籃50':(np.full(960,.50),0)}
+CRATE={'S1籃':(GOAL,STOP),'C1籃':(GOAL,STOP),'C1籃30':(np.full(720,.30),0),'C1籃50':(np.full(960,.50),0),'G1台籃':(GOAL,STOP)}
+WORLD={'台灣':['0050'],'美國':['00646'],'日本':['00661','00657'],'上海':['006207'],'深圳':['00639'],'香港':['00700'],'印度':['00652'],'歐洲':['00709'],'越南':['00885']}
 def prices(days):
     """最近一段交易日的還原收盤、原始收盤、成交額與開高低，欄為日期、列為股票。"""
     d=pull(f"select p.stock_id,trade_date::text d,p.open::float8 o,p.high::float8 h,p.low::float8 l,p.close::float8 c,p.amount::float8 v,p.adj_factor::float8 f from price_daily p join stock s using(stock_id) where s.security_type='stock' and s.market in ('上市','上櫃') and p.stock_id ~ '^[0-9]{{4}}$' and trade_date between '{days[0]}' and '{days[-1]}'",dtype={'stock_id':str});a=d[['o','h','l','c','v','f']];d=d[(a>0).all(axis=1)&(d.h>=d[['o','c']].max(axis=1))&(d.l<=d[['o','c']].min(axis=1))];d['a']=d.c*d.f;P={k:d.pivot(index='stock_id',columns='d',values=k).reindex(columns=days) for k in ('a','c','v')};return P
@@ -40,6 +42,18 @@ def second_batch(index,day):
     if up.all():return False,'月收盤還沒跌破 20 個月均線，第二批先不動用'
     if not up[-1]:return False,'月收盤已跌破 20 個月均線，等站回再買第二批'
     now=months_end(day) and len(up)>1 and not up[-2];return now,'月收盤站回 20 個月均線，今天是第二批的訊號' if now else '第二批的訊號已經出現過'
+def world(day,index):
+    """G1 台股版：每個市場用 ETF 自己的還原價看大盤條件。回傳 (狀態表, 名單)。允許的不到 2 個時名單為空。"""
+    names="','".join(c for v in WORLD.values() for c in v);q=pull(f"select stock_id,trade_date::text d,(close*adj_factor)::float8 c,close::float8 raw from price_daily where stock_id in ('{names}') and close>0 and trade_date<='{day}' order by 2",dtype={'stock_id':str});P=q.pivot(index='d',columns='stock_id',values='c').reindex(index=[d for d in index.index if d<=day],columns=[c for v in WORLD.values() for c in v]);n=pull(f"select stock_id,name from stock where stock_id in ('{names}')",dtype=str).set_index('stock_id').name;R=[];L={}
+    for k,codes in WORLD.items():
+        x=P[codes[0]].copy()
+        for c in codes[1:]:
+            j=x.notna()&P[c].notna()   # 主要的 ETF 上市前或沒有成交時，用同指數的另一檔補
+            if j.any():x=x.fillna(P[c]*(x[j].iloc[0]/P[c][j].iloc[0]))
+        x=x[x.first_valid_index():].ffill() if x.notna().any() else x.iloc[:0]
+        if len(x)<=250 or len(set(x.index.str[:7]))<20 or not (q.stock_id==codes[0]).any():continue
+        w=months_above(x).iloc[-1];r=(x.iloc[-61:].to_numpy()[1:]/x.iloc[-61:].to_numpy()[:-1]-1);R.append(dict(市場=k,代號=codes[0],名稱=n.get(codes[0],''),連續月數=int(w.run),長走勢結束後=int(w.gap) if w.gap<900 else '',允許=bool(w.run<20 and w.gap>=10),收盤=float(q[q.stock_id==codes[0]].raw.iloc[-1]),_sd=np.std(r),_top=x.iloc[-1]/x.iloc[-250:].max()))
+    T=pd.DataFrame(R,columns=['市場','代號','名稱','連續月數','長走勢結束後','允許','收盤','_sd','_top']);c=T[T.允許.astype(bool)];k=(-c._sd).rank(pct=True)+c._top.rank(pct=True);c=c.iloc[np.argsort(-k.to_numpy(),kind='stable')[:3]] if len(c)>=2 else c.iloc[:0];return T.drop(columns=['_sd','_top']),c.drop(columns=['_sd','_top']).reset_index(drop=True)
 def follow(code,signal,index,goal=GOAL,stop=STOP,until=None,entry=None):
     """從訊號隔日開盤買進，走到現在。回傳 狀態、日期、淨報酬、天數。"""
     cal=[d for d in index.index if d>signal and (until is None or d<=until)]
@@ -102,8 +116,9 @@ def main(a):
         return hold(f,index)
     if '--track' in a:
         for f in sorted(KEEP.glob('*_signals.csv')):
-            z=pd.read_csv(f,encoding='utf-8-sig',dtype={'stock_id':str});g,s=(GOAL,STOP) if f.name[:2]=='s1' else (np.full(720,.30),0);tag={'s1':'S1','c1':'C1 第一批','c1b':'C1 第二批'}[f.name.split('_')[0]];r=[follow(c,d,index,g,s) for c,d in zip(z.stock_id,z.signal)];z[['狀態','日期','淨報酬','天數']]=r;z['淨報酬']=(z.淨報酬.astype(float)*100).round(1);z.to_csv(KEEP/f.name.replace('signals','status'),index=False,encoding='utf-8-sig');print(f'\n{tag}　資料到 {index.index[-1]}');print(z.groupby(['signal','allowed']).apply(lambda v:pd.Series(dict(檔數=len(v),停利=(v.狀態=='停利').sum(),停損=(v.狀態=='停損').sum(),持有中=v.狀態.isin(['持有中','下個交易日開盤停損']).sum(),目前賺錢=(v.淨報酬>0).sum(),平均=v.淨報酬.mean())),include_groups=False).round(1).to_string())
-            for plan in {'s1':['S1籃'],'c1':[],'c1b':['C1籃','C1籃30','C1籃50']}[f.name.split('_')[0]]:
+            if f.name=='g1_signals.csv':continue   # 海外 ETF 由 g1.py 處理
+            z=pd.read_csv(f,encoding='utf-8-sig',dtype={'stock_id':str});g,s=(GOAL,STOP) if f.name[:2] in ('s1','g1') else (np.full(720,.30),0);tag={'s1':'S1','c1':'C1 第一批','c1b':'C1 第二批','g1t':'G1 台股版'}[f.name.split('_')[0]];r=[follow(c,d,index,g,s) for c,d in zip(z.stock_id,z.signal)];z[['狀態','日期','淨報酬','天數']]=r;z['淨報酬']=(z.淨報酬.astype(float)*100).round(1);z.to_csv(KEEP/f.name.replace('signals','status'),index=False,encoding='utf-8-sig');print(f'\n{tag}　資料到 {index.index[-1]}');print(z.groupby(['signal','allowed']).apply(lambda v:pd.Series(dict(檔數=len(v),停利=(v.狀態=='停利').sum(),停損=(v.狀態=='停損').sum(),持有中=v.狀態.isin(['持有中','下個交易日開盤停損']).sum(),目前賺錢=(v.淨報酬>0).sum(),平均=v.淨報酬.mean())),include_groups=False).round(1).to_string())
+            for plan in {'s1':['S1籃'],'c1':[],'c1b':['C1籃','C1籃30','C1籃50'],'g1t':['G1台籃']}[f.name.split('_')[0]]:
                 for d,v in z.groupby('signal'):
                     after=[x for x in index.index if x>d]
                     if after:r=crate(v.stock_id.tolist(),after[0],index,plan);print(f"  整籃 {plan}　{d}：{r['狀態']}　{r.get('日期','')}　淨報酬 {r['淨報酬']*100:+.1f}%　第 {r['天數']} 日" if '淨報酬' in r else f"  整籃 {plan}　{d}：{r['狀態']}")
@@ -113,14 +128,15 @@ def main(a):
     print(t.drop(columns='淨值比').round(2).to_string(index=False));print('實際以買進價計算：停損 60%（只看每週最後交易日收盤），停利半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15%，最長 960 個交易日。')
     two,note=second_batch(index,day)
     if note:print('C1 第二批：'+note+('。隔日開盤用最多三成淨值平分買上面的 S1 名單 20 檔，當成一籃一起賣：整籃平均達到 S1 的停利（半年內 +30%、一年內 +25%、兩年內 +20%、之後 +15%）就全部賣，每週收盤平均跌 40% 停損，最長 960 個交易日。也可以直接買 0050，用同樣的賣法' if two else ''))
+    T,G=world(day,index);print(f'\nG1 台股版：{len(T)} 個市場中允許 {int(T.允許.sum())} 個。'+('隔日開盤等額買 '+'、'.join(f'{a} {b}（{c}）' for a,b,c in zip(G.代號,G.名稱,G.市場))+'，當成一籃，賣法和 S1 籃相同。'+('名單有中國時過去只有 78% 獲利，可以跳過這個月。' if G.市場.isin(['上海','深圳']).any() else '') if len(G) else '不到 2 個，不要買。'));print(T.to_string(index=False))
     if ok==day:print('\n**今天是 C1 第一批的訊號。** 這一批在其他市場常失敗，可做可不做，最多用三成淨值。隔日開盤平分買下列 20 檔，漲 30% 賣，最長 720 個交易日');print(C.round(2).to_string(index=False))
     if '--save' in a:
         KEEP.mkdir(exist_ok=True);later=series(None);later=later[later.index>day];done=len(later)>0 and later.index[0][:7]!=day[:7] or len(later)==0 and pd.Timestamp(day)+pd.offsets.BDay(1)>pd.Timestamp(day)+pd.offsets.MonthEnd(0)
-        for nm,x,good,flag in (('s1',S,done,allow),('c1',C,ok==day,True),('c1b',S,two and done,True)):
+        for nm,x,good,flag in (('s1',S,done,allow),('c1',C,ok==day,True),('c1b',S,two and done,True),('g1t',G,len(G)>0 and done,True)):
             f=KEEP/f'{nm}_signals.csv';old=pd.read_csv(f,encoding='utf-8-sig',dtype=str) if f.exists() else None
             if not good:print(f'{nm.upper()}：{day} 不是訊號日，沒有存檔') if nm=='s1' else None;continue
             if old is not None and (old.signal==day).any():print(f'{nm.upper()}：{day} 已經存過，不再更改');continue
-            z=pd.DataFrame(dict(signal=day,allowed='是' if flag else '否',reason=why if nm=='s1' else f'{on} 觸發大跌，{day} '+('站上 60 日線' if nm=='c1' else '月收盤站回 20 個月均線'),rank=np.arange(1,len(x)+1),stock_id=x.代號,name=x.名稱,close=x.收盤.round(2),recorded=pd.Timestamp.now().strftime('%Y-%m-%d %H:%M')));pd.concat([old,z.astype(str)] if old is not None else [z.astype(str)]).to_csv(f,index=False,encoding='utf-8-sig');print(f'{nm.upper()}：已存 {len(z)} 檔到 {f.name}')
+            z=pd.DataFrame(dict(signal=day,allowed='是' if flag else '否',reason=why if nm=='s1' else f'允許 {int(T.允許.sum())} 個市場' if nm=='g1t' else f'{on} 觸發大跌，{day} '+('站上 60 日線' if nm=='c1' else '月收盤站回 20 個月均線'),rank=np.arange(1,len(x)+1),stock_id=x.代號,name=x.名稱,close=x.收盤.round(2),recorded=pd.Timestamp.now().strftime('%Y-%m-%d %H:%M')));pd.concat([old,z.astype(str)] if old is not None else [z.astype(str)]).to_csv(f,index=False,encoding='utf-8-sig');print(f'{nm.upper()}：已存 {len(z)} 檔到 {f.name}')
 if __name__=='__main__':
     if any(x in ('-h','--help') for x in sys.argv):sys.exit(__doc__)
     main(sys.argv[1:])
