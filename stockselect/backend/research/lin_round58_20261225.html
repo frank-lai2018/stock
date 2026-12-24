@@ -1,0 +1,323 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究 58｜毛利率、營益率</title><style>
+*{box-sizing:border-box}body{margin:0;color:#183338;background:#e9f1ef;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:36px 5% 88px;border-top:6px solid #08685e}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.4}h1+p{color:#536969;font-size:15px}
+h2{font-size:23px;margin:42px 0 16px;padding-top:18px;border-top:1px solid #bccfcc}h3{font-size:19px}
+a,strong{color:#006157}li{margin-bottom:14px}pre,.scroll{overflow:auto}pre{background:#edf3f2;padding:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #dfebe7;text-align:right}th{background:#163c43;color:white}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left}td:first-child{background:white}
+tr:hover td{background:#e0f4ef}aside{padding:16px;background:#f3f7f6}section{display:none;margin-top:14px}
+input{position:absolute;opacity:0}label{display:inline-block;cursor:pointer;margin:3px;padding:6px 12px;border-radius:5px;border:1px solid #8bb2ac;font-size:15px}
+input:checked+label{background:#046359;color:white}input:focus-visible+label{outline:3px solid #dab33b}
+.bar{display:grid;grid-template-columns:50px 1fr 76px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right;color:#17363b}.bar span{height:22px;position:relative;background:linear-gradient(90deg,transparent 49.9%,#95b0aa 50%,transparent 50.1%)}
+.bar b{position:absolute;top:4px;height:14px}
+@media print{main{padding:0}table{font-size:10px}td,th{padding:4px}label,input{display:none}section{display:block}aside{padding:0}}
+.rows{margin:20px 0;font-size:15px}.rows h4{margin:14px 0 2px;font-size:15px}.rows h4 em{display:inline-block;width:10px;height:10px;margin-right:8px}
+.row{display:grid;grid-template-columns:230px 1fr 40px;align-items:center;column-gap:16px}.row i{position:relative;display:block;height:28px;font-style:normal}.row b{font-weight:400;text-align:right}
+.row i *{position:absolute;box-sizing:border-box}.row u{top:0;bottom:0;width:1px;background:#8fa9a4}.row s{top:9px;height:10px;border-radius:4px;opacity:.28}
+.row i em{top:8px;width:12px;height:12px;margin-left:-6px;border:2.5px solid;border-radius:50%}.row small{top:4px;transform:translateX(-50%);white-space:nowrap;color:#526c6e;font-size:13px}
+td:nth-child(2),th:nth-child(2){text-align:left!important}@media(max-width:600px){.row{grid-template-columns:1fr 40px}.row i{grid-area:2/1/3/3}}
+figure{margin:28px 0;background:#f4f8f7;padding:20px;border-radius:10px}
+figcaption{font-weight:700;margin-bottom:10px}figure p{color:#466161;margin:8px 0;font-size:14px}
+.bar{grid-template-columns:136px 1fr 62px;margin:6px 0}.bar span{background:linear-gradient(90deg,transparent calc(50% - 1px),#86a6a1 0,#86a6a1 calc(50% + 1px),transparent 0)}
+.bar b{border-radius:2px}.bar span b.pos{background:#087568}.bar span b.neg{background:#b45729}
+.scroll{margin:12px 0 26px}code{overflow-wrap:anywhere}a{text-underline-offset:3px}
+@media(max-width:580px){main{padding:20px 4% 60px}figure{padding:12px 8px}.bar{grid-template-columns:102px 1fr 48px;font-size:13px;gap:5px}label{font-size:13px;padding:6px}td,th{padding:7px}}
+@media print{figure{break-inside:avoid}figure section{display:none!important}figure section:first-of-type{display:block!important}figcaption:after{content:"（2017–26）"}}
+td:nth-child(2),th:nth-child(2){text-align:right!important}td{font-variant-numeric:tabular-nums}
+.earn{display:grid;grid-template-columns:200px 1fr;align-items:center;padding:0}.earn span{font-size:15px}.earn i{position:relative;display:flex;align-items:center;gap:8px;height:30px;font-style:normal;font-size:15px;color:#17363b;font-variant-numeric:tabular-nums}
+.earn i b{height:16px;border-radius:0 4px 4px 0;background:#2a78d6}.earn i.plain b{background:#9db3b0}.earn i u{position:absolute;top:0;bottom:0;width:2px;background:#163c43}.earn i em{position:relative;font-style:normal;background:#f4f8f7;padding:0 4px}
+.earn i small{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:#17363b}
+.rows{padding:16px 20px}.rows figcaption+p{margin-bottom:14px}.row{grid-template-columns:200px 1fr 104px;padding:4px 0}.row u{background:#d5dfdc}.row u.zero{background:#5d7f79}.row i{height:44px}.row s{top:7px;background:#2a78d6}.row i em{top:6px;border-color:#2a78d6;background:#2a78d6}
+.row s.other{top:27px;background:#c8792b}.row i em.other{top:26px;border-color:#c8792b;background:#c8792b}.row i em.no{background:#f4f8f7}.row b{font-variant-numeric:tabular-nums;white-space:nowrap;line-height:21px}.row b span{display:block}.head i{height:24px}
+@media(max-width:600px){.earn{grid-template-columns:1fr}.earn i{height:26px}.earn i.axis{display:none}.row{grid-template-columns:1fr 104px}.head i:empty,.head span:empty,.head b:empty{display:none!important}}</style></head><body><main><h1>第五十八輪｜毛利率、營益率一起上升的股票比較會漲，但放進規則沒有多賺</h1>
+<p>2026 年 12 月 25 日 · 台灣電子股和非電子股，2012 年到 2026 年 12 月 18 日 · 標準在計算前寫定 · 不是投資建議</p>
+<p><strong>強哥說對一半。</strong> 他說<a href="https://www.youtube.com/watch?v=7w9q4gPdaQE&amp;t=1387s">月增、年增不算基本面</a>，<a href="https://www.youtube.com/watch?v=7w9q4gPdaQE&amp;t=1363s">要看毛利率和營益率有沒有真的成長</a>。資料說，毛利率和營益率一起上升的股票確實比較會漲，但月營收成長的也一樣會漲。</p>
+<ul>
+<li><strong>差多少？</strong> 其他條件一樣時，之後 40 個交易日，毛利率和營益率都上升的，電子股和非電子股平均多漲 0.9 點和 1.4 點；月營收成長的多漲 1.2 點和 1.4 點。</li>
+<li><strong>兩種都沒成長的最該避開。</strong> 比同一天的候選股平均少漲 0.8 到 1.0 點。</li>
+<li><strong>兩套規則都不改。</strong> 把它加進規則，平均每年只多 0.5 點（電子股）和 0.0 點（非電子股），都可能只是運氣。四種改法都沒過關。</li>
+<li><strong>以後不再拿毛利率、營益率當買進條件測。</strong></li>
+</ul>
+<figure class="rows" role="img" aria-label="四種成長的股票，之後 40 個交易日比同一天的候選股平均多漲幾點"><figcaption>之後 40 個交易日，比同一天的候選股平均多漲幾點？</figcaption><p>上面藍色是電子股，下面橘色是非電子股。圓點是平均，橫條是 99% 範圍；空心的可能只是運氣。</p><div class="row" title="兩種都成長：電子股 +1.4 點，範圍 0.2 至 2.6；非電子股 +1.7 點，範圍 0.3 至 3.1"><span>兩種都成長</span><i><u style="left:18.2%"></u><u class=zero style="left:36.4%"></u><u style="left:54.5%"></u><u style="left:72.7%"></u><u style="left:90.9%"></u><s class="" style="left:39.6%;width:calc(83.4% - 39.6%)"></s><em class="" style="left:61.5%"></em><s class="other" style="left:42.1%;width:calc(92.7% - 42.1%)"></s><em class="other" style="left:67.4%"></em></i><b><span>電子 +1.4</span><span>非電子 +1.7</span></b></div><div class="row" title="只有月營收成長：電子股 +0.6 點，範圍 −0.2 至 1.4；非電子股 +0.9 點，範圍 −0.1 至 2.0"><span>只有月營收成長</span><i><u style="left:18.2%"></u><u class=zero style="left:36.4%"></u><u style="left:54.5%"></u><u style="left:72.7%"></u><u style="left:90.9%"></u><s class="" style="left:33.0%;width:calc(61.5% - 33.0%)"></s><em class=" no" style="left:47.2%"></em><s class="other" style="left:33.8%;width:calc(72.8% - 33.8%)"></s><em class="other no" style="left:53.3%"></em></i><b><span>電子 +0.6</span><span>非電子 +0.9</span></b></div><div class="row" title="只有毛利率、營益率上升：電子股 +0.2 點，範圍 −0.5 至 0.8；非電子股 +0.6 點，範圍 0.2 至 1.1"><span>只有毛利率、營益率上升</span><i><u style="left:18.2%"></u><u class=zero style="left:36.4%"></u><u style="left:54.5%"></u><u style="left:72.7%"></u><u style="left:90.9%"></u><s class="" style="left:28.0%;width:calc(51.7% - 28.0%)"></s><em class=" no" style="left:39.8%"></em><s class="other" style="left:40.3%;width:calc(55.9% - 40.3%)"></s><em class="other" style="left:48.1%"></em></i><b><span>電子 +0.2</span><span>非電子 +0.6</span></b></div><div class="row" title="兩種都沒有：電子股 −0.8 點，範圍 −1.3 至 −0.4；非電子股 −1.0 點，範圍 −1.5 至 −0.5"><span>兩種都沒有</span><i><u style="left:18.2%"></u><u class=zero style="left:36.4%"></u><u style="left:54.5%"></u><u style="left:72.7%"></u><u style="left:90.9%"></u><s class="" style="left:13.4%;width:calc(29.6% - 13.4%)"></s><em class="" style="left:21.5%"></em><s class="other" style="left:9.2%;width:calc(27.5% - 9.2%)"></s><em class="other" style="left:18.3%"></em></i><b><span>電子 −0.8</span><span>非電子 −1.0</span></b></div><div class="row head"><span></span><i><small style="left:18.2%">−1</small><small style="left:36.4%">0</small><small style="left:54.5%">+1</small><small style="left:72.7%">+2</small><small style="left:90.9%">+3</small></i><b></b></div></figure><h2>一、怎麼測</h2>
+<ul>
+<li><strong>上升。</strong> 最新一季的毛利率和營益率，兩個都比去年同一季高。毛利率是營收扣掉製造成本後剩幾成，營益率再扣掉管銷和研發。</li>
+<li><strong>什麼時候算知道。</strong> 官方規定的公布期限過了，隔天才能用。例如第三季是 11 月 14 日。</li>
+<li><strong>候選股。</strong> 每週四收盤時，成交金額夠大、隔天買得到的股票。電子股和非電子股分開看。</li>
+<li><strong>資料可靠。</strong> 專案資料庫和公開資訊觀測站比過 89,553 筆季報，97.8% 相差不到 0.02 個百分點；有沒有上升，99.9% 的判定相同。資料庫到 2012 年只有母公司單獨的報表，所以那幾年改用官方的合併報表。</li>
+</ul>
+<h2>二、一檔一檔比：兩種成長都有用</h2>
+<p>隔天開盤買進，抱 40 個交易日，未扣成本。只看加權指數在季線上的週四。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>比候選股平均多漲幾點（99% 範圍）</th>
+<th style="text-align:right">電子股</th>
+<th style="text-align:right">非電子股</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>兩種都成長</td>
+<td style="text-align:right">+1.4（0.2 至 2.6）</td>
+<td style="text-align:right">+1.7（0.3 至 3.1）</td>
+</tr>
+<tr>
+<td>只有月營收成長</td>
+<td style="text-align:right">+0.6（−0.2 至 1.4）</td>
+<td style="text-align:right">+0.9（−0.1 至 2.0）</td>
+</tr>
+<tr>
+<td>只有毛利率、營益率上升</td>
+<td style="text-align:right">+0.2（−0.5 至 0.8）</td>
+<td style="text-align:right">+0.6（0.2 至 1.1）</td>
+</tr>
+<tr>
+<td>兩種都沒有</td>
+<td style="text-align:right">−0.8（−1.3 至 −0.4）</td>
+<td style="text-align:right">−1.0（−1.5 至 −0.5）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>換個說法也一樣。</strong> 改和上一季比、連續兩季都上升、只看毛利率、只看營益率、兩個都要升 1 點以上，好處都還在，0.5 到 1.4 點。</li>
+<li><strong>毛利率高看不出好處，要上升才有。</strong> 毛利率排在前三分之一的公司，電子股多漲 0.3 點，非電子股少漲 0.6 點，都可能只是運氣。</li>
+<li><strong>大盤在季線下時，也看不出好處。</strong> 只多漲 0.0 點和 0.2 點。</li>
+</ul>
+<h2>三、放進帳戶：看不出來</h2>
+<p>把「毛利率和營益率都上升才買」當成第八條規則，加進<a href="lin_round52_20261225.md">第五十二輪</a>的七條，256 種搭配全部跑過。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>規則</th>
+<th style="text-align:right">帳戶每年多幾點</th>
+<th style="text-align:right">變好的搭配</th>
+<th style="text-align:right">一檔一檔比，多漲幾點</th>
+<th style="text-align:right">判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>電子股，毛利率和營益率上升</td>
+<td style="text-align:right">0.5（−2.5 至 3.5）</td>
+<td style="text-align:right">59%</td>
+<td style="text-align:right">0.9（0.1 至 1.7）</td>
+<td style="text-align:right">看不出來</td>
+</tr>
+<tr>
+<td>電子股，月營收成長</td>
+<td style="text-align:right">2.4（−1.4 至 6.2）</td>
+<td style="text-align:right">77%</td>
+<td style="text-align:right">1.2（0.2 至 2.1）</td>
+<td style="text-align:right">站得住</td>
+</tr>
+<tr>
+<td>非電子股，毛利率和營益率上升</td>
+<td style="text-align:right">0.0（−3.1 至 3.1）</td>
+<td style="text-align:right">46%</td>
+<td style="text-align:right">1.4（0.6 至 2.3）</td>
+<td style="text-align:right">看不出來</td>
+</tr>
+<tr>
+<td>非電子股，月營收成長</td>
+<td style="text-align:right">3.4（−1.5 至 8.4）</td>
+<td style="text-align:right">88%</td>
+<td style="text-align:right">1.4（0.4 至 2.4）</td>
+<td style="text-align:right">站得住</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>毛利率這條沒過。</strong> 要三個時期都多賺，而且至少 75% 的搭配變好。它兩項都沒達到。</li>
+<li><strong>比月營收有用嗎？分不出高下。</strong> 月營收那條每年多貢獻 1.9 點和 3.4 點，但範圍都包含零。</li>
+</ul>
+<h2>四、兩套規則試四種改法，都沒過關</h2>
+<p>「加上」是月營收和毛利率、營益率都要成長才買。「換掉」是只看毛利率和營益率，不看月營收。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>每年報酬，已扣成本</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔，2017–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究基準，照舊</td>
+<td style="text-align:right">11.5%</td>
+<td style="text-align:right">23.9%</td>
+<td style="text-align:right">62.0%</td>
+<td style="text-align:right">34.1%</td>
+<td style="text-align:right">−25.1%</td>
+</tr>
+<tr>
+<td>研究基準，加上</td>
+<td style="text-align:right">11.7%</td>
+<td style="text-align:right">24.1%</td>
+<td style="text-align:right">59.1%</td>
+<td style="text-align:right">33.6%</td>
+<td style="text-align:right">−24.7%</td>
+</tr>
+<tr>
+<td>研究基準，換掉</td>
+<td style="text-align:right">14.2%</td>
+<td style="text-align:right">16.7%</td>
+<td style="text-align:right">53.3%</td>
+<td style="text-align:right">26.6%</td>
+<td style="text-align:right">−25.2%</td>
+</tr>
+<tr>
+<td>正式策略，照舊</td>
+<td style="text-align:right">11.8%</td>
+<td style="text-align:right">14.7%</td>
+<td style="text-align:right">50.8%</td>
+<td style="text-align:right">24.4%</td>
+<td style="text-align:right">−25.0%</td>
+</tr>
+<tr>
+<td>正式策略，加上</td>
+<td style="text-align:right">7.2%</td>
+<td style="text-align:right">16.1%</td>
+<td style="text-align:right">53.5%</td>
+<td style="text-align:right">26.2%</td>
+<td style="text-align:right">−29.9%</td>
+</tr>
+<tr>
+<td>正式策略，換掉</td>
+<td style="text-align:right">7.2%</td>
+<td style="text-align:right">17.0%</td>
+<td style="text-align:right">68.6%</td>
+<td style="text-align:right">30.5%</td>
+<td style="text-align:right">−30.8%</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>五項標準</th>
+<th style="text-align:right">要達到</th>
+<th style="text-align:right">研究基準，加上</th>
+<th style="text-align:right">研究基準，換掉</th>
+<th style="text-align:right">正式策略，加上</th>
+<th style="text-align:right">正式策略，換掉</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多數順序賺更多</td>
+<td style="text-align:right">2017–26 年至少 75%</td>
+<td style="text-align:right">40.5% ✗</td>
+<td style="text-align:right">0.6% ✗</td>
+<td style="text-align:right">84.9% ✓</td>
+<td style="text-align:right">99.9% ✓</td>
+</tr>
+<tr>
+<td>三個時期都沒有少賺</td>
+<td style="text-align:right">最差的一期不是負的</td>
+<td style="text-align:right">−3.5 點 ✗</td>
+<td style="text-align:right">−8.3 點 ✗</td>
+<td style="text-align:right">−4.7 點 ✗</td>
+<td style="text-align:right">−4.5 點 ✗</td>
+</tr>
+<tr>
+<td>回檔沒有變深</td>
+<td style="text-align:right">最多深 1 點</td>
+<td style="text-align:right">淺 0.4 點 ✓</td>
+<td style="text-align:right">深 0.2 點 ✓</td>
+<td style="text-align:right">深 4.9 點 ✗</td>
+<td style="text-align:right">深 5.8 點 ✗</td>
+</tr>
+<tr>
+<td>不是碰巧</td>
+<td style="text-align:right">贏過 95% 的隨機刪除</td>
+<td style="text-align:right">89.0% ✗</td>
+<td style="text-align:right">67.0% ✗</td>
+<td style="text-align:right">91.5% ✗</td>
+<td style="text-align:right">97.5% ✓</td>
+</tr>
+<tr>
+<td>換名單也有用</td>
+<td style="text-align:right">至少 80% 的名單變好</td>
+<td style="text-align:right">23.8% ✗</td>
+<td style="text-align:right">51.4% ✗</td>
+<td style="text-align:right">30.2% ✗</td>
+<td style="text-align:right">65.2% ✗</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>正式策略「換掉」最好看，但不採用。</strong> 2017 年以後每年多 6.0 點，可是 2012–16 年每年少 4.5 點，最大回檔深 5.8 點，換 500 份名單只有 65% 變好。多賺的約三分之二來自 2025 年。</p>
+<h2>五、挑得比較準，帳戶為什麼沒有多賺？</h2>
+<p>這一段是看過結果後才查的，照現行賣法，扣成本後。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>每個帳戶平均，2017–26</th>
+<th style="text-align:right">每筆賺</th>
+<th style="text-align:right">買進筆數</th>
+<th style="text-align:right">錢放在股票裡的比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究基準，照舊</td>
+<td style="text-align:right">7.0%</td>
+<td style="text-align:right">530</td>
+<td style="text-align:right">65%</td>
+</tr>
+<tr>
+<td>研究基準，加上</td>
+<td style="text-align:right">7.6%</td>
+<td style="text-align:right">480</td>
+<td style="text-align:right">61%</td>
+</tr>
+<tr>
+<td>正式策略，照舊</td>
+<td style="text-align:right">6.8%</td>
+<td style="text-align:right">400</td>
+<td style="text-align:right">58%</td>
+</tr>
+<tr>
+<td>正式策略，加上</td>
+<td style="text-align:right">9.1%</td>
+<td style="text-align:right">319</td>
+<td style="text-align:right">49%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>刪掉的也會賺。</strong> 2012 到 2026 年，營收成長的電子股突破裡，毛利率和營益率沒有一起上升的，每筆平均還是賺 2.3%；一起上升的是 3.5%。不買，錢就常常閒著。</li>
+<li><strong>有些飆股，財報還沒轉好就先漲了。</strong> 賺一倍以上的突破，一起上升的有 51 筆，沒有的也有 28 筆，例如天鈺（2020 年 11 月，賺 198%）、神盾（2023 年 11 月，賺 182%）、祥碩（2014 年 4 月，賺 167%）。強哥自己也說，<a href="https://www.youtube.com/watch?v=7w9q4gPdaQE&amp;t=806s">股價會領先基本面</a>。</li>
+</ul>
+<p><strong>可以怎麼用。</strong> 自己挑股票時，月營收和毛利率都沒成長的先跳過。這是參考，沒有寫進規則；兩套規則本來就只買月營收成長的。</p>
+<h2>六、猜測和限制</h2>
+<ul>
+<li><strong>三題都猜對，但原因猜錯。</strong> 我事前猜帳戶看不出好處、贏不了月營收、四種改法都過不了，理由是財報太晚公布。結果一檔一檔比，好處還在，期限過後四週內買和更晚買也差不多。真正的原因在第五節。</li>
+<li><strong>公司常提早公布，那幾天的漲跌量不到。</strong> 這輪一律等到期限過了才算知道。</li>
+<li><strong>有些股票查不到毛利率，就不買。</strong> 電子股在 2012 到 2014 年有 7% 到 13%，多半是後來下市的；只看今天還上市的，判定一樣。非電子股一直有一成左右，多半是金融股。</li>
+<li><strong>只看兩個比率。</strong> 他也常拿<a href="https://www.youtube.com/watch?v=-E9cHDS6Grg&amp;t=1157s">產能</a>和<a href="https://www.youtube.com/watch?v=4M-WlVG-qsg&amp;t=1176s">訂單</a>當理由，這輪沒測。</li>
+<li><strong>核對。</strong> 不加毛利率時，抽查八種搭配，和第五十二、五十七輪完全相同；拿隨機標記代替毛利率，兩群各試 200 次，各誤判 1 次；另寫一套程式從股價重算，975 項全部相符。</li>
+</ul>
+<p><strong>下一步：第五十九輪，測月營收要成長多少才買。</strong> 兩套規則都要求近三個月合計比去年同期多 20%。這個數字是我們訂的，強哥沒說過；第五十二輪事後補查，發現門檻低一點可能更好，要正式驗證。</p>
+<p><a href="lin_round58/design.md">事前設計</a> · <a href="lin_round57_20261225.md">上一輪</a> · <a href="lin_round58/stocks.csv">一檔一檔比</a> · <a href="lin_round58/verdict.csv">八條規則</a> · <a href="lin_round58/against.csv">和月營收比</a> · <a href="lin_round58/accounts.csv">帳戶</a> · <a href="lin_round58/gates.csv">五項標準</a> · <a href="lin_round58/lists.csv">換名單</a> · <a href="lin_round58/breakouts.csv">每一筆突破</a> · <a href="lin_round58/by_margin.csv">有沒有上升差多少</a> · <a href="lin_round58/trades.csv">買賣差在哪</a> · <a href="lin_round58/invested.csv">錢在不在股票裡</a> · <a href="lin_round58/agreement.csv">資料庫和官方比</a> · <a href="lin_round58/fake.csv">隨機標記</a> · <a href="lin_round58/audit.csv">核對結果</a></p>
+<p>在 backend 目錄執行，須先備妥第四十三、五十二、五十六、五十七輪本機快取。</p>
+<pre><code>python -X utf8 research_lin_round58_fetch.py mops
+python -X utf8 research_lin_round58_fetch.py finmind
+python -I -X utf8 research_lin_round58_fetch.py parse
+python -X utf8 research_lin_round58_fetch.py database
+python -X utf8 research_lin_round58.py prepare
+python -X utf8 research_lin_round58.py check
+python -X utf8 research_lin_round58.py all
+python -X utf8 research_lin_round58.py summary
+python -X utf8 research_lin_round58.py after
+python -I -X utf8 research_lin_round58_audit.py pages
+python -X utf8 research_lin_round58_audit.py
+python -X utf8 research_lin_round58_html.py
+python -X utf8 -m unittest discover -s tests -p &quot;test_research_lin_round58.py&quot;
+</code></pre>
+</main></body></html>
