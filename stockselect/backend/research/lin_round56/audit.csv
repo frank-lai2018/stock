@@ -1,0 +1,1014 @@
+﻿what,program,audit,same
+electronics 突破筆數,6517,6517,True
+electronics 突破的日期和股票,一樣,一樣,True
+electronics ret 最大差異,0.0,4.9992472939131005e-09,True
+electronics ret 缺值不同的筆數,0,0,True
+electronics ran 最大差異,0.0,4.999591851628793e-09,True
+electronics ran 缺值不同的筆數,0,0,True
+electronics depth 最大差異,0.0,4.9991193407095125e-09,True
+electronics depth 缺值不同的筆數,0,0,True
+electronics cleared 不同的筆數,0,0,True
+electronics never 不同的筆數,0,0,True
+electronics record 不同的筆數,0,0,True
+electronics base 不同的筆數,0,0,True
+others 突破筆數,3168,3168,True
+others 突破的日期和股票,一樣,一樣,True
+others ret 最大差異,0.0,4.997559699404519e-09,True
+others ret 缺值不同的筆數,0,0,True
+others ran 最大差異,0.0,4.998696567781735e-09,True
+others ran 缺值不同的筆數,0,0,True
+others depth 最大差異,0.0,4.9965898085702065e-09,True
+others depth 缺值不同的筆數,0,0,True
+others cleared 不同的筆數,0,0,True
+others never 不同的筆數,0,0,True
+others record 不同的筆數,0,0,True
+others base 不同的筆數,0,0,True
+electronics year ret 全部 週四數,382.0,382,True
+electronics year ret 全部 gap,2.95408185,2.954081846942892,True
+electronics year ret 全部 low,0.3406625,0.34066250043885093,True
+electronics year ret 全部 high,5.65529417,5.655294170254326,True
+electronics year ret 2012-16 週四數,117.0,117,True
+electronics year ret 2012-16 gap,1.18927486,1.1892748588307633,True
+electronics year ret 2012-16 low,-2.62033286,-2.6203328575487137,True
+electronics year ret 2012-16 high,4.0884833,4.0884832961320985,True
+electronics year ret 2017-23 週四數,171.0,171,True
+electronics year ret 2017-23 gap,1.19067595,1.190675952438041,True
+electronics year ret 2017-23 low,-1.86100613,-1.8610061311144386,True
+electronics year ret 2017-23 high,4.09518545,4.095185445839247,True
+electronics year ret 2024-26 週四數,94.0,94,True
+electronics year ret 2024-26 gap,8.35860127,8.358601267894473,True
+electronics year ret 2024-26 low,0.77847208,0.7784720822861888,True
+electronics year ret 2024-26 high,15.55521901,15.555219008908765,True
+electronics year ret 2017-26 週四數,265.0,265,True
+electronics year ret 2017-26 gap,3.73326078,3.7332607813169263,True
+electronics year ret 2017-26 low,0.35167802,0.35167802229363804,True
+electronics year ret 2017-26 high,7.32596896,7.325968963911755,True
+electronics long ran 全部 週四數,376.0,376,True
+electronics long ran 全部 gap,-4.73350558,-4.733505581868602,True
+electronics long ran 全部 low,-7.17399853,-7.17399853316354,True
+electronics long ran 全部 high,-2.37069059,-2.370690586292678,True
+electronics long ran 2012-16 週四數,110.0,110,True
+electronics long ran 2012-16 gap,-3.8040439,-3.8040439012331784,True
+electronics long ran 2012-16 low,-7.22135693,-7.221356928202886,True
+electronics long ran 2012-16 high,-0.9181276,-0.9181275965286979,True
+electronics long ran 2017-23 週四數,173.0,173,True
+electronics long ran 2017-23 gap,-6.02960749,-6.029607495021208,True
+electronics long ran 2017-23 low,-9.93967703,-9.939677029213287,True
+electronics long ran 2017-23 high,-2.4252203,-2.4252203044046023,True
+electronics long ran 2024-26 週四數,93.0,93,True
+electronics long ran 2024-26 gap,-3.42184057,-3.4218405699814607,True
+electronics long ran 2024-26 low,-8.61687081,-8.61687081284596,True
+electronics long ran 2024-26 high,1.93924572,1.9392457228127389,True
+electronics long ran 2017-26 週四數,266.0,266,True
+electronics long ran 2017-26 gap,-5.11786943,-5.117869434762952,True
+electronics long ran 2017-26 low,-8.36223985,-8.362239846716575,True
+electronics long ran 2017-26 high,-2.12402836,-2.1240283633007904,True
+electronics long ret 全部 週四數,383.0,383,True
+electronics long ret 全部 gap,-0.9276687,-0.927668701440415,True
+electronics long ret 全部 low,-2.56047772,-2.560477724132219,True
+electronics long ret 全部 high,0.75755107,0.7575510677949262,True
+electronics long ret 2012-16 週四數,113.0,113,True
+electronics long ret 2012-16 gap,-0.51669626,-0.5166962556859419,True
+electronics long ret 2012-16 low,-3.24861598,-3.248615981396191,True
+electronics long ret 2012-16 high,2.52337129,2.523371286915388,True
+electronics long ret 2017-23 週四數,173.0,173,True
+electronics long ret 2017-23 gap,-1.05143895,-1.0514389451577342,True
+electronics long ret 2017-23 low,-3.36573004,-3.365730044795578,True
+electronics long ret 2017-23 high,1.12139814,1.1213981447525732,True
+electronics long ret 2024-26 週四數,97.0,97,True
+electronics long ret 2024-26 gap,-1.18568555,-1.1856855489369027,True
+electronics long ret 2024-26 low,-5.02281542,-5.022815419149593,True
+electronics long ret 2024-26 high,2.63044633,2.6304463255406483,True
+electronics long ret 2017-26 週四數,270.0,270,True
+electronics long ret 2017-26 gap,-1.09966828,-1.0996682805895097,True
+electronics long ret 2017-26 low,-3.20397197,-3.2039719743685406,True
+electronics long ret 2017-26 high,0.85774333,0.8577433256785579,True
+electronics year ran 全部 週四數,376.0,376,True
+electronics year ran 全部 gap,5.79638635,5.796386350970764,True
+electronics year ran 全部 low,2.69072228,2.6907222808272704,True
+electronics year ran 全部 high,9.09342475,9.093424753411027,True
+electronics year ran 2012-16 週四數,115.0,115,True
+electronics year ran 2012-16 gap,5.14738452,5.147384518311383,True
+electronics year ran 2012-16 low,1.68730035,1.687300349050222,True
+electronics year ran 2012-16 high,8.49267298,8.492672984190387,True
+electronics year ran 2017-23 週四數,171.0,171,True
+electronics year ran 2017-23 gap,3.87705935,3.8770593544916494,True
+electronics year ran 2017-23 low,0.34790251,0.3479025098748218,True
+electronics year ran 2017-23 high,7.69911372,7.69911371801337,True
+electronics year ran 2024-26 週四數,90.0,90,True
+electronics year ran 2024-26 gap,10.27238776,10.272387763790297,True
+electronics year ran 2024-26 low,0.88188332,0.8818833237215534,True
+electronics year ran 2024-26 high,20.03472805,20.034728047064544,True
+electronics year ran 2017-26 週四數,261.0,261,True
+electronics year ran 2017-26 gap,6.08234501,6.082345012870494,True
+electronics year ran 2017-26 low,2.12256341,2.12256340713237,True
+electronics year ran 2017-26 high,10.61875289,10.618752892359549,True
+electronics flat ran 全部 週四數,300.0,300,True
+electronics flat ran 全部 gap,-6.58070762,-6.5807076210579964,True
+electronics flat ran 全部 low,-9.46991607,-9.469916068966036,True
+electronics flat ran 全部 high,-3.61365697,-3.61365696825089,True
+electronics flat ran 2012-16 週四數,79.0,79,True
+electronics flat ran 2012-16 gap,-3.2624547,-3.262454697553893,True
+electronics flat ran 2012-16 low,-6.99215858,-6.992158584230837,True
+electronics flat ran 2012-16 high,0.39076941,0.3907694062994193,True
+electronics flat ran 2017-23 週四數,148.0,148,True
+electronics flat ran 2017-23 gap,-8.62292117,-8.622921167161664,True
+electronics flat ran 2017-23 low,-12.20969417,-12.209694172860372,True
+electronics flat ran 2017-23 high,-4.97780787,-4.977807870060513,True
+electronics flat ran 2024-26 週四數,73.0,73,True
+electronics flat ran 2024-26 gap,-6.03131551,-6.0313155132974625,True
+electronics flat ran 2024-26 low,-14.42734976,-14.427349761261103,True
+electronics flat ran 2024-26 high,2.31780032,2.317800316765451,True
+electronics flat ran 2017-26 週四數,221.0,221,True
+electronics flat ran 2017-26 gap,-7.76687043,-7.766870430817382,True
+electronics flat ran 2017-26 low,-11.56255809,-11.562558088691597,True
+electronics flat ran 2017-26 high,-3.89999633,-3.8999963343788067,True
+electronics flat ret 全部 週四數,305.0,305,True
+electronics flat ret 全部 gap,-0.50889769,-0.5088976865864366,True
+electronics flat ret 全部 low,-2.66032837,-2.6603283690263653,True
+electronics flat ret 全部 high,1.99101457,1.9910145671081765,True
+electronics flat ret 2012-16 週四數,80.0,80,True
+electronics flat ret 2012-16 gap,0.7171894,0.717189398228905,True
+electronics flat ret 2012-16 low,-2.14378211,-2.1437821132871506,True
+electronics flat ret 2012-16 high,3.87713602,3.8771360165617477,True
+electronics flat ret 2017-23 週四數,148.0,148,True
+electronics flat ret 2017-23 gap,-2.13775255,-2.1377525509400574,True
+electronics flat ret 2017-23 low,-4.58487348,-4.584873482220561,True
+electronics flat ret 2017-23 high,0.36219286,0.36219285548664776,True
+electronics flat ret 2024-26 週四數,77.0,77,True
+electronics flat ret 2024-26 gap,1.34803157,1.3480315749604268,True
+electronics flat ret 2024-26 low,-4.95902508,-4.959025076677351,True
+electronics flat ret 2024-26 high,8.58060727,8.58060726889083,True
+electronics flat ret 2017-26 週四數,225.0,225,True
+electronics flat ret 2017-26 gap,-0.94483976,-0.9448397611874466,True
+electronics flat ret 2017-26 low,-3.75418696,-3.754186961741197,True
+electronics flat ret 2017-26 high,2.1144607,2.114460700155818,True
+others year ret 全部 週四數,302.0,302,True
+others year ret 全部 gap,2.76313786,2.7631378584374184,True
+others year ret 全部 low,1.13338639,1.1333863860579079,True
+others year ret 全部 high,4.57486312,4.5748631177690795,True
+others year ret 2012-16 週四數,89.0,89,True
+others year ret 2012-16 gap,2.73214796,2.7321479561896416,True
+others year ret 2012-16 low,-1.09596184,-1.0959618373549362,True
+others year ret 2012-16 high,7.39994661,7.399946613471186,True
+others year ret 2017-23 週四數,137.0,137,True
+others year ret 2017-23 gap,3.86577423,3.8657742292128083,True
+others year ret 2017-23 low,2.03349623,2.033496227766826,True
+others year ret 2017-23 high,5.86755348,5.867553475329533,True
+others year ret 2024-26 週四數,76.0,76,True
+others year ret 2024-26 gap,0.81178152,0.8117815229614166,True
+others year ret 2024-26 low,-1.9745173,-1.9745172980511023,True
+others year ret 2024-26 high,3.19160385,3.1916038494734784,True
+others year ret 2017-26 週四數,213.0,213,True
+others year ret 2017-26 gap,2.77608669,2.776086690832029,True
+others year ret 2017-26 low,1.17844331,1.1784433079730856,True
+others year ret 2017-26 high,4.43117483,4.431174829256281,True
+others long ran 全部 週四數,295.0,295,True
+others long ran 全部 gap,-4.10802761,-4.108027614180094,True
+others long ran 全部 low,-6.03054824,-6.030548237638192,True
+others long ran 全部 high,-2.11571838,-2.1157183822668277,True
+others long ran 2012-16 週四數,87.0,87,True
+others long ran 2012-16 gap,-3.6243485,-3.624348500874546,True
+others long ran 2012-16 low,-6.20817206,-6.2081720549849475,True
+others long ran 2012-16 high,-1.26427026,-1.264270258210275,True
+others long ran 2017-23 週四數,138.0,138,True
+others long ran 2017-23 gap,-1.89039397,-1.8903939700358312,True
+others long ran 2017-23 low,-4.42438373,-4.424383726555207,True
+others long ran 2017-23 high,0.70321749,0.7032174925592939,True
+others long ran 2024-26 週四數,70.0,70,True
+others long ran 2024-26 gap,-9.08107798,-9.081077982029965,True
+others long ran 2024-26 low,-12.97268828,-12.972688284891122,True
+others long ran 2024-26 high,-4.67980247,-4.679802467295367,True
+others long ran 2017-26 週四數,208.0,208,True
+others long ran 2017-26 gap,-4.31033571,-4.310335704841549,True
+others long ran 2017-26 low,-6.74708999,-6.74708998881374,True
+others long ran 2017-26 high,-1.74674822,-1.7467482235283596,True
+others long ret 全部 週四數,301.0,301,True
+others long ret 全部 gap,-2.58911326,-2.589113258420115,True
+others long ret 全部 low,-4.93840898,-4.938408977503281,True
+others long ret 全部 high,-0.42303044,-0.4230304383346434,True
+others long ret 2012-16 週四數,89.0,89,True
+others long ret 2012-16 gap,-2.4894983,-2.4894982951372793,True
+others long ret 2012-16 low,-6.75460064,-6.75460063914489,True
+others long ret 2012-16 high,1.30510244,1.3051024401475404,True
+others long ret 2017-23 週四數,138.0,138,True
+others long ret 2017-23 gap,-0.92177919,-0.9217791869836446,True
+others long ret 2017-23 low,-3.09754266,-3.097542659400184,True
+others long ret 2017-23 high,1.18664226,1.186642264093981,True
+others long ret 2024-26 週四數,74.0,74,True
+others long ret 2024-26 gap,-5.81827317,-5.81827317180397,True
+others long ret 2024-26 low,-12.00170478,-12.00170477899101,True
+others long ret 2024-26 high,0.17948575,0.1794857480204169,True
+others long ret 2017-26 週四數,212.0,212,True
+others long ret 2017-26 gap,-2.63093275,-2.6309327477228144,True
+others long ret 2017-26 low,-5.44403547,-5.444035471733537,True
+others long ret 2017-26 high,-0.02717468,-0.027174681341248445,True
+others year ran 全部 週四數,297.0,297,True
+others year ran 全部 gap,6.76697629,6.766976294290884,True
+others year ran 全部 low,4.02943272,4.029432718485438,True
+others year ran 全部 high,9.54007556,9.540075559967837,True
+others year ran 2012-16 週四數,87.0,87,True
+others year ran 2012-16 gap,6.59406988,6.594069874954959,True
+others year ran 2012-16 low,1.4446589,1.4446588981391886,True
+others year ran 2012-16 high,11.88484764,11.884847642821093,True
+others year ran 2017-23 週四數,137.0,137,True
+others year ran 2017-23 gap,7.94585806,7.945858060582812,True
+others year ran 2017-23 low,4.14821835,4.148218350931108,True
+others year ran 2017-23 high,12.30264889,12.30264888994325,True
+others year ran 2024-26 週四數,73.0,73,True
+others year ran 2024-26 gap,4.7606209,4.760620903883086,True
+others year ran 2024-26 low,-0.64763531,-0.6476353103722879,True
+others year ran 2024-26 high,9.08803671,9.088036714636115,True
+others year ran 2017-26 週四數,210.0,210,True
+others year ran 2017-26 gap,6.83860895,6.838608953730051,True
+others year ran 2017-26 low,3.67600771,3.676007706170276,True
+others year ran 2017-26 high,10.13895006,10.138950057323864,True
+others flat ran 全部 週四數,249.0,249,True
+others flat ran 全部 gap,-4.44573305,-4.445733051256318,True
+others flat ran 全部 low,-6.42676288,-6.426762876967097,True
+others flat ran 全部 high,-2.60942718,-2.6094271783571785,True
+others flat ran 2012-16 週四數,73.0,73,True
+others flat ran 2012-16 gap,-4.86115073,-4.861150733396897,True
+others flat ran 2012-16 low,-8.08524573,-8.085245733325714,True
+others flat ran 2012-16 high,-2.38945674,-2.3894567407871117,True
+others flat ran 2017-23 週四數,117.0,117,True
+others flat ran 2017-23 gap,-2.18924072,-2.1892407150333257,True
+others flat ran 2017-23 low,-5.00554843,-5.005548427619236,True
+others flat ran 2017-23 high,0.2624154,0.262415397746078,True
+others flat ran 2024-26 週四數,59.0,59,True
+others flat ran 2024-26 gap,-8.40648072,-8.406480721456788,True
+others flat ran 2024-26 low,-12.0694228,-12.069422796867526,True
+others flat ran 2024-26 high,-4.85748236,-4.857482355331943,True
+others flat ran 2017-26 週四數,176.0,176,True
+others flat ran 2017-26 gap,-4.27342913,-4.273429126277555,True
+others flat ran 2017-26 low,-6.70956903,-6.709569025907452,True
+others flat ran 2017-26 high,-1.9236783,-1.9236783009320448,True
+others flat ret 全部 週四數,254.0,254,True
+others flat ret 全部 gap,-1.69492272,-1.694922717453795,True
+others flat ret 全部 low,-3.68043043,-3.6804304338022464,True
+others flat ret 全部 high,0.14137786,0.14137786028686958,True
+others flat ret 2012-16 週四數,75.0,75,True
+others flat ret 2012-16 gap,-0.44288552,-0.44288552378693474,True
+others flat ret 2012-16 low,-4.1211305,-4.121130501759643,True
+others flat ret 2012-16 high,3.05675139,3.0567513858499495,True
+others flat ret 2017-23 週四數,117.0,117,True
+others flat ret 2017-23 gap,-1.5012351,-1.5012351045032308,True
+others flat ret 2017-23 low,-4.10210915,-4.102109148615006,True
+others flat ret 2017-23 high,0.9255942,0.9255942038496519,True
+others flat ret 2024-26 週四數,62.0,62,True
+others flat ret 2024-26 gap,-3.57499111,-3.574991108425256,True
+others flat ret 2024-26 low,-7.87118229,-7.871182292685237,True
+others flat ret 2024-26 high,0.05758595,0.05758595280109932,True
+others flat ret 2017-26 週四數,179.0,179,True
+others flat ret 2017-26 gap,-2.21951931,-2.2195193069790164,True
+others flat ret 2017-26 low,-4.49933737,-4.499337366511395,True
+others flat ret 2017-26 high,-0.1470043,-0.1470042970790674,True
+electronics 1–3 週 breakouts,4194,4194,True
+electronics 1–3 週 ret,2.92049877,2.9204987652107244,True
+electronics 1–3 週 middle,-4.21883887,-4.218838870408059,True
+electronics 1–3 週 win,39.7234144,39.72341440152599,True
+electronics 1–3 週 ran,28.12230769,28.12230769101739,True
+electronics 1–3 週 ran_middle,16.27718178,16.27718177727644,True
+electronics 1–3 週 surge,16.9925175,16.992517499396573,True
+electronics 4–11 週 breakouts,926,926,True
+electronics 4–11 週 ret,3.28675854,3.286758535839919,True
+electronics 4–11 週 middle,-2.97607363,-2.9760736331649884,True
+electronics 4–11 週 win,42.00863931,42.00863930885529,True
+electronics 4–11 週 ran,26.87996447,26.879964472452343,True
+electronics 4–11 週 ran_middle,15.85632353,15.856323531267114,True
+electronics 4–11 週 surge,15.46961326,15.469613259668508,True
+electronics 12–25 週 breakouts,873,873,True
+electronics 12–25 週 ret,2.25522689,2.2552268865470912,True
+electronics 12–25 週 middle,-3.90393529,-3.9039352870936406,True
+electronics 12–25 週 win,38.48797251,38.48797250859107,True
+electronics 12–25 週 ran,22.50691883,22.50691882534577,True
+electronics 12–25 週 ran_middle,13.86883316,13.868833154885507,True
+electronics 12–25 週 surge,11.16389549,11.163895486935866,True
+electronics 26–52 週 breakouts,524,524,True
+electronics 26–52 週 ret,4.7833979,4.783397904893958,True
+electronics 26–52 週 middle,-3.76857319,-3.7685731925045762,True
+electronics 26–52 週 win,40.45801527,40.458015267175576,True
+electronics 26–52 週 ran,24.53219477,24.532194773945783,True
+electronics 26–52 週 ran_middle,13.8472555,13.847255499075795,True
+electronics 26–52 週 surge,13.48747592,13.48747591522158,True
+electronics 久盤，最深 30% 以內 breakouts,679,679,True
+electronics 久盤，最深 30% 以內 ret,1.71288922,1.712889216519864,True
+electronics 久盤，最深 30% 以內 middle,-3.24661475,-3.2466147480537777,True
+electronics 久盤，最深 30% 以內 win,39.17525773,39.175257731958766,True
+electronics 久盤，最深 30% 以內 ran,19.42472794,19.42472794338346,True
+electronics 久盤，最深 30% 以內 ran_middle,12.7585421,12.758542099957548,True
+electronics 久盤，最深 30% 以內 surge,7.60059613,7.600596125186289,True
+electronics 久盤，跌得更深 breakouts,718,718,True
+electronics 久盤，跌得更深 ret,4.61317799,4.61317798900147,True
+electronics 久盤，跌得更深 middle,-4.65223872,-4.652238716275186,True
+electronics 久盤，跌得更深 win,39.27576602,39.27576601671309,True
+electronics 久盤，跌得更深 ran,27.02759752,27.027597519722757,True
+electronics 久盤，跌得更深 ran_middle,15.68903669,15.68903669703553,True
+electronics 久盤，跌得更深 surge,16.37681159,16.3768115942029,True
+electronics 一年新高 breakouts,4977,4977,True
+electronics 一年新高 ret,3.32972913,3.3297291308561996,True
+electronics 一年新高 middle,-3.88070576,-3.8807057645623977,True
+electronics 一年新高 win,40.54651396,40.54651396423548,True
+electronics 一年新高 ran,28.64012257,28.64012257139883,True
+electronics 一年新高 ran_middle,16.65264569,16.652645692561187,True
+electronics 一年新高 surge,17.3594132,17.359413202933986,True
+electronics 沒創一年新高 breakouts,1540,1540,True
+electronics 沒創一年新高 ret,2.07491033,2.074910334630052,True
+electronics 沒創一年新高 middle,-4.17967654,-4.17967653588796,True
+electronics 沒創一年新高 win,37.98701299,37.98701298701299,True
+electronics 沒創一年新高 ran,21.28874202,21.288742018419715,True
+electronics 沒創一年新高 ran_middle,12.41854192,12.418541920422488,True
+electronics 沒創一年新高 surge,10.39307129,10.39307128580946,True
+electronics 全部 breakouts,6517,6517,True
+electronics 全部 ret,3.03320911,3.0332091145621587,True
+electronics 全部 middle,-3.96408343,-3.964083431256704,True
+electronics 全部 win,39.94169096,39.94169096209912,True
+electronics 全部 ran,26.91841525,26.918415252000848,True
+electronics 全部 ran_middle,15.64191915,15.641919145985828,True
+electronics 全部 surge,15.72788267,15.72788266500234,True
+others 1–3 週 breakouts,2049,2049,True
+others 1–3 週 ret,2.15450671,2.1545067133749005,True
+others 1–3 週 middle,-2.79992366,-2.7999236553716056,True
+others 1–3 週 win,40.55636896,40.55636896046852,True
+others 1–3 週 ran,22.50307993,22.50307993390146,True
+others 1–3 週 ran_middle,11.60310916,11.603109168188409,True
+others 1–3 週 surge,10.79881657,10.798816568047338,True
+others 4–11 週 breakouts,454,454,True
+others 4–11 週 ret,3.44006157,3.440061567723937,True
+others 4–11 週 middle,-2.22572057,-2.225720567718642,True
+others 4–11 週 win,40.969163,40.969162995594715,True
+others 4–11 週 ran,21.2864656,21.286465599017042,True
+others 4–11 週 ran_middle,11.68259597,11.682595970006048,True
+others 4–11 週 surge,11.40939597,11.409395973154362,True
+others 12–25 週 breakouts,420,420,True
+others 12–25 週 ret,1.52960976,1.5296097566314735,True
+others 12–25 週 middle,-1.8888958,-1.8888957946485208,True
+others 12–25 週 win,40.95238095,40.95238095238095,True
+others 12–25 週 ran,17.55985601,17.559856014002595,True
+others 12–25 週 ran_middle,9.86736689,9.86736688979204,True
+others 12–25 週 surge,8.06845966,8.06845965770171,True
+others 26–52 週 breakouts,245,245,True
+others 26–52 週 ret,-0.23633122,-0.23633122152175914,True
+others 26–52 週 middle,-4.14240044,-4.142400444007011,True
+others 26–52 週 win,34.28571429,34.285714285714285,True
+others 26–52 週 ran,16.49450017,16.49450017048056,True
+others 26–52 週 ran_middle,9.24670528,9.246705276648303,True
+others 26–52 週 surge,8.78661088,8.786610878661087,True
+others 久盤，最深 30% 以內 breakouts,494,494,True
+others 久盤，最深 30% 以內 ret,1.68479902,1.6847990202013934,True
+others 久盤，最深 30% 以內 middle,-1.53065329,-1.5306532852943866,True
+others 久盤，最深 30% 以內 win,42.71255061,42.71255060728745,True
+others 久盤，最深 30% 以內 ran,16.11379233,16.113792326299176,True
+others 久盤，最深 30% 以內 ran_middle,9.26576069,9.26576068729712,True
+others 久盤，最深 30% 以內 surge,6.81818182,6.8181818181818175,True
+others 久盤，跌得更深 breakouts,171,171,True
+others 久盤，跌得更深 ret,-1.44886414,-1.448864137234506,True
+others 久盤，跌得更深 middle,-8.22734677,-8.22734677128798,True
+others 久盤，跌得更深 win,26.31578947,26.31578947368421,True
+others 久盤，跌得更深 ran,20.27494613,20.274946125262904,True
+others 久盤，跌得更深 ran_middle,11.33818483,11.338184832692821,True
+others 久盤，跌得更深 surge,12.80487805,12.804878048780488,True
+others 一年新高 breakouts,2412,2412,True
+others 一年新高 ret,2.51896859,2.518968589285322,True
+others 一年新高 middle,-2.6922456,-2.692245595110243,True
+others 一年新高 win,40.29850746,40.298507462686565,True
+others 一年新高 ran,23.32493387,23.324933874437118,True
+others 一年新高 ran_middle,12.40830759,12.408307590956147,True
+others 一年新高 surge,12.02185792,12.021857923497267,True
+others 沒創一年新高 breakouts,756,756,True
+others 沒創一年新高 ret,0.64173931,0.6417393103280823,True
+others 沒創一年新高 middle,-2.47561096,-2.4756109579704533,True
+others 沒創一年新高 win,39.81481481,39.81481481481482,True
+others 沒創一年新高 ran,14.49656612,14.496566118143543,True
+others 沒創一年新高 ran_middle,8.35979471,8.359794710151746,True
+others 沒創一年新高 surge,5.10752688,5.10752688172043,True
+others 全部 breakouts,3168,3168,True
+others 全部 ret,2.07099342,2.0709934204432536,True
+others 全部 middle,-2.63480169,-2.6348016824227107,True
+others 全部 win,40.18308081,40.18308080808081,True
+others 全部 ran,21.22173003,21.22173002855738,True
+others 全部 ran_middle,11.18752884,11.18752884057368,True
+others 全部 surge,10.37463977,10.37463976945245,True
+Q now 2017-23 cagr：1000 個帳戶最大差異,0.0,4.989889390571989e-09,True
+Q now 2017-23 mdd：1000 個帳戶最大差異,0.0,4.9992792128250585e-09,True
+Q now 2017-23 entries：1000 個帳戶最大差異,0.0,0.0,True
+Q now 2024-26 cagr：1000 個帳戶最大差異,0.0,4.999520797355217e-09,True
+Q now 2024-26 mdd：1000 個帳戶最大差異,0.0,4.996255853484399e-09,True
+Q now 2024-26 entries：1000 個帳戶最大差異,0.0,0.0,True
+Q now 2017-26 cagr：1000 個帳戶最大差異,0.0,4.994063829144579e-09,True
+Q now 2017-26 mdd：1000 個帳戶最大差異,0.0,4.996255853484399e-09,True
+Q now 2017-26 entries：1000 個帳戶最大差異,0.0,0.0,True
+Q half 2017-23 cagr：200 個帳戶最大差異,0.0,4.95289143032096e-09,True
+Q half 2017-23 mdd：200 個帳戶最大差異,0.0,4.998096159170018e-09,True
+Q half 2017-23 entries：200 個帳戶最大差異,0.0,0.0,True
+Q half 2024-26 cagr：200 個帳戶最大差異,0.0,4.951630216964986e-09,True
+Q half 2024-26 mdd：200 個帳戶最大差異,0.0,4.910646111966344e-09,True
+Q half 2024-26 entries：200 個帳戶最大差異,0.0,0.0,True
+Q half 2017-26 cagr：200 個帳戶最大差異,0.0,4.983689905202482e-09,True
+Q half 2017-26 mdd：200 個帳戶最大差異,0.0,4.910646111966344e-09,True
+Q half 2017-26 entries：200 個帳戶最大差異,0.0,0.0,True
+Q year 2017-23 cagr：1000 個帳戶最大差異,0.0,4.999428426799568e-09,True
+Q year 2017-23 mdd：1000 個帳戶最大差異,0.0,4.998451430537898e-09,True
+Q year 2017-23 entries：1000 個帳戶最大差異,0.0,0.0,True
+Q year 2024-26 cagr：1000 個帳戶最大差異,0.0,4.980364565199125e-09,True
+Q year 2024-26 mdd：1000 個帳戶最大差異,0.0,4.995072799829359e-09,True
+Q year 2024-26 entries：1000 個帳戶最大差異,0.0,0.0,True
+Q year 2017-26 cagr：1000 個帳戶最大差異,0.0,4.997829705644108e-09,True
+Q year 2017-26 mdd：1000 個帳戶最大差異,0.0,4.998451430537898e-09,True
+Q year 2017-26 entries：1000 個帳戶最大差異,0.0,0.0,True
+Q two 2017-23 cagr：200 個帳戶最大差異,0.0,4.979661127890722e-09,True
+Q two 2017-23 mdd：200 個帳戶最大差異,0.0,4.940215347915e-09,True
+Q two 2017-23 entries：200 個帳戶最大差異,0.0,0.0,True
+Q two 2024-26 cagr：200 個帳戶最大差異,0.0,4.980535095455707e-09,True
+Q two 2024-26 mdd：200 個帳戶最大差異,0.0,4.984002544006216e-09,True
+Q two 2024-26 entries：200 個帳戶最大差異,0.0,0.0,True
+Q two 2017-26 cagr：200 個帳戶最大差異,0.0,4.977628975666448e-09,True
+Q two 2017-26 mdd：200 個帳戶最大差異,0.0,4.973585987499973e-09,True
+Q two 2017-26 entries：200 個帳戶最大差異,0.0,0.0,True
+Q other 2017-23 cagr：200 個帳戶最大差異,0.0,4.961990818230788e-09,True
+Q other 2017-23 mdd：200 個帳戶最大差異,0.0,4.931113295469913e-09,True
+Q other 2017-23 entries：200 個帳戶最大差異,0.0,0.0,True
+Q other 2024-26 cagr：200 個帳戶最大差異,0.0,4.984906709637471e-09,True
+Q other 2024-26 mdd：200 個帳戶最大差異,0.0,4.9458535045232566e-09,True
+Q other 2024-26 entries：200 個帳戶最大差異,0.0,0.0,True
+Q other 2017-26 cagr：200 個帳戶最大差異,0.0,4.95635710251463e-09,True
+Q other 2017-26 mdd：200 個帳戶最大差異,0.0,4.9458535045232566e-09,True
+Q other 2017-26 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 now 2017-23 cagr：1000 個帳戶最大差異,0.0,4.995877489477607e-09,True
+E2 now 2017-23 mdd：1000 個帳戶最大差異,0.0,4.961226096611426e-09,True
+E2 now 2017-23 entries：1000 個帳戶最大差異,0.0,0.0,True
+E2 now 2024-26 cagr：1000 個帳戶最大差異,0.0,4.997858127353538e-09,True
+E2 now 2024-26 mdd：1000 個帳戶最大差異,0.0,4.9992969763934525e-09,True
+E2 now 2024-26 entries：1000 個帳戶最大差異,0.0,0.0,True
+E2 now 2017-26 cagr：1000 個帳戶最大差異,0.0,4.9989594685939664e-09,True
+E2 now 2017-26 mdd：1000 個帳戶最大差異,0.0,4.9992969763934525e-09,True
+E2 now 2017-26 entries：1000 個帳戶最大差異,0.0,0.0,True
+E2 half 2017-23 cagr：200 個帳戶最大差異,0.0,4.9887827202610424e-09,True
+E2 half 2017-23 mdd：200 個帳戶最大差異,0.0,4.994308966388417e-09,True
+E2 half 2017-23 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 half 2024-26 cagr：200 個帳戶最大差異,0.0,4.9883794872584986e-09,True
+E2 half 2024-26 mdd：200 個帳戶最大差異,0.0,4.981764334388572e-09,True
+E2 half 2024-26 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 half 2017-26 cagr：200 個帳戶最大差異,0.0,4.992628532818344e-09,True
+E2 half 2017-26 mdd：200 個帳戶最大差異,0.0,4.994308966388417e-09,True
+E2 half 2017-26 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 year 2017-23 cagr：1000 個帳戶最大差異,0.0,4.9993946760196195e-09,True
+E2 year 2017-23 mdd：1000 個帳戶最大差異,0.0,4.931674624231164e-09,True
+E2 year 2017-23 entries：1000 個帳戶最大差異,0.0,0.0,True
+E2 year 2024-26 cagr：1000 個帳戶最大差異,0.0,4.995825975129264e-09,True
+E2 year 2024-26 mdd：1000 個帳戶最大差異,0.0,4.98893726330607e-09,True
+E2 year 2024-26 entries：1000 個帳戶最大差異,0.0,0.0,True
+E2 year 2017-26 cagr：1000 個帳戶最大差異,0.0,4.9962700643391145e-09,True
+E2 year 2017-26 mdd：1000 個帳戶最大差異,0.0,4.98893726330607e-09,True
+E2 year 2017-26 entries：1000 個帳戶最大差異,0.0,0.0,True
+E2 two 2017-23 cagr：200 個帳戶最大差異,0.0,4.9770001453453006e-09,True
+E2 two 2017-23 mdd：200 個帳戶最大差異,0.0,4.978851109171956e-09,True
+E2 two 2017-23 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 two 2024-26 cagr：200 個帳戶最大差異,0.0,4.996024927095277e-09,True
+E2 two 2024-26 mdd：200 個帳戶最大差異,0.0,4.988578439224511e-09,True
+E2 two 2024-26 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 two 2017-26 cagr：200 個帳戶最大差異,0.0,4.993619739934729e-09,True
+E2 two 2017-26 mdd：200 個帳戶最大差異,0.0,4.988578439224511e-09,True
+E2 two 2017-26 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 other 2017-23 cagr：200 個帳戶最大差異,0.0,4.965236222176372e-09,True
+E2 other 2017-23 mdd：200 個帳戶最大差異,0.0,4.977977141606971e-09,True
+E2 other 2017-23 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 other 2024-26 cagr：200 個帳戶最大差異,0.0,4.997036562315316e-09,True
+E2 other 2024-26 mdd：200 個帳戶最大差異,0.0,4.8767603288979444e-09,True
+E2 other 2024-26 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 other 2017-26 cagr：200 個帳戶最大差異,0.0,4.977207090917091e-09,True
+E2 other 2017-26 mdd：200 個帳戶最大差異,0.0,4.976904222075973e-09,True
+E2 other 2017-26 entries：200 個帳戶最大差異,0.0,0.0,True
+Q now 2012-16 cagr：1000 個帳戶最大差異,0.0,4.990933888393556e-09,True
+Q now 2012-16 mdd：1000 個帳戶最大差異,0.0,4.993857771751209e-09,True
+Q now 2012-16 entries：1000 個帳戶最大差異,0.0,0.0,True
+Q half 2012-16 cagr：200 個帳戶最大差異,0.0,4.998753411200596e-09,True
+Q half 2012-16 mdd：200 個帳戶最大差異,0.0,4.987317225868537e-09,True
+Q half 2012-16 entries：200 個帳戶最大差異,0.0,0.0,True
+Q year 2012-16 cagr：1000 個帳戶最大差異,0.0,4.997479763346746e-09,True
+Q year 2012-16 mdd：1000 個帳戶最大差異,0.0,4.986997481637445e-09,True
+Q year 2012-16 entries：1000 個帳戶最大差異,0.0,0.0,True
+Q two 2012-16 cagr：200 個帳戶最大差異,0.0,4.942313225342332e-09,True
+Q two 2012-16 mdd：200 個帳戶最大差異,0.0,4.794991070866672e-09,True
+Q two 2012-16 entries：200 個帳戶最大差異,0.0,0.0,True
+Q other 2012-16 cagr：200 個帳戶最大差異,0.0,4.9820947367607005e-09,True
+Q other 2012-16 mdd：200 個帳戶最大差異,0.0,4.989319180026541e-09,True
+Q other 2012-16 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 now 2012-16 cagr：1000 個帳戶最大差異,0.0,4.9911577093553205e-09,True
+E2 now 2012-16 mdd：1000 個帳戶最大差異,0.0,4.997609437396022e-09,True
+E2 now 2012-16 entries：1000 個帳戶最大差異,0.0,0.0,True
+E2 half 2012-16 cagr：200 個帳戶最大差異,0.0,4.998961244950806e-09,True
+E2 half 2012-16 mdd：200 個帳戶最大差異,0.0,3.5116940466650703e-09,True
+E2 half 2012-16 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 year 2012-16 cagr：1000 個帳戶最大差異,0.0,4.999811231698459e-09,True
+E2 year 2012-16 mdd：1000 個帳戶最大差異,0.0,4.5392951619760424e-09,True
+E2 year 2012-16 entries：1000 個帳戶最大差異,0.0,0.0,True
+E2 two 2012-16 cagr：200 個帳戶最大差異,0.0,4.979629153467613e-09,True
+E2 two 2012-16 mdd：200 個帳戶最大差異,0.0,6.118838768998103e-10,True
+E2 two 2012-16 entries：200 個帳戶最大差異,0.0,0.0,True
+E2 other 2012-16 cagr：200 個帳戶最大差異,0.0,2.850668145981672e-09,True
+E2 other 2012-16 mdd：200 個帳戶最大差異,0.0,5.311857620426963e-10,True
+E2 other 2012-16 entries：200 個帳戶最大差異,0.0,0.0,True
+Q 隨機刪除 -1 2017-23,23.22253971,23.222539712275456,True
+Q 隨機刪除 -1 2024-26,78.78958578,78.78958577901793,True
+Q 隨機刪除 -1 2017-26,37.61995926,37.619959257702284,True
+Q 隨機刪除 0 2017-23,20.9994355,20.999435504423516,True
+Q 隨機刪除 0 2024-26,63.61603197,63.61603197038058,True
+Q 隨機刪除 0 2017-26,32.47178406,32.4717840625802,True
+Q 隨機刪除 57 2017-23,18.08837097,18.08837096539183,True
+Q 隨機刪除 57 2024-26,45.64808048,45.648080478954846,True
+Q 隨機刪除 57 2017-26,25.6280541,25.628054102614062,True
+Q 隨機刪除 199 2017-23,21.28601417,21.286014170361188,True
+Q 隨機刪除 199 2024-26,50.8449296,50.844929597100574,True
+Q 隨機刪除 199 2017-26,29.47408067,29.474080671139458,True
+E2 隨機刪除 -1 2017-23,15.5755686,15.575568604528545,True
+E2 隨機刪除 -1 2024-26,62.41853614,62.418536141609636,True
+E2 隨機刪除 -1 2017-26,27.96669167,27.96669166722856,True
+E2 隨機刪除 0 2017-23,12.04068652,12.040686517309705,True
+E2 隨機刪除 0 2024-26,55.48320583,55.48320583462362,True
+E2 隨機刪除 0 2017-26,23.69848236,23.69848236422758,True
+E2 隨機刪除 57 2017-23,13.6600023,13.660002300211993,True
+E2 隨機刪除 57 2024-26,66.74996733,66.74996733357406,True
+E2 隨機刪除 57 2017-26,27.50620256,27.506202560202265,True
+E2 隨機刪除 199 2017-23,14.02837371,14.028373710172126,True
+E2 隨機刪除 199 2024-26,49.04254535,49.042545348675745,True
+E2 隨機刪除 199 2017-26,23.44435007,23.444350066806418,True
+Q 隨機刪除 -1 2012-16,7.92059933,7.920599327527544,True
+Q 隨機刪除 0 2012-16,11.63522779,11.635227794364267,True
+Q 隨機刪除 57 2012-16,12.57784488,12.577844876406598,True
+Q 隨機刪除 199 2012-16,7.08911734,7.089117342511376,True
+E2 隨機刪除 -1 2012-16,6.71260554,6.7126055367304645,True
+E2 隨機刪除 0 2012-16,10.03701837,10.0370183721734,True
+E2 隨機刪除 57 2012-16,9.67983096,9.679830960667546,True
+E2 隨機刪除 199 2012-16,6.53215578,6.532155780151038,True
+Q 名單 0 2017-23 now,14.75717705,14.757177051857894,True
+Q 名單 0 2017-23 year,11.33206617,11.332066165143384,True
+Q 名單 0 2017-23 more,-3.66900317,-3.669003173913155,True
+Q 名單 0 2017-23 deeper,-9.06294464,-9.062944641993168,True
+Q 名單 0 2024-26 now,49.53576621,49.53576620679855,True
+Q 名單 0 2024-26 year,57.26945795,57.269457954767304,True
+Q 名單 0 2024-26 more,7.97499843,7.974998426799271,True
+Q 名單 0 2024-26 deeper,-0.8843493,-0.8843493011140087,True
+Q 名單 0 2017-26 now,24.25130892,24.251308921608207,True
+Q 名單 0 2017-26 year,23.39122745,23.39122745091006,True
+Q 名單 0 2017-26 more,-0.84563719,-0.8456371883608718,True
+Q 名單 0 2017-26 deeper,-9.06294464,-9.062944641993168,True
+Q 名單 123 2017-23 now,14.15453091,14.154530910901597,True
+Q 名單 123 2017-23 year,14.09133999,14.091339986766672,True
+Q 名單 123 2017-23 more,-0.02187829,-0.021878291859700028,True
+Q 名單 123 2017-23 deeper,2.90925006,2.909250060452873,True
+Q 名單 123 2024-26 now,58.36592759,58.36592759374504,True
+Q 名單 123 2024-26 year,58.97959109,58.979591086635665,True
+Q 名單 123 2024-26 more,1.2288307,1.228830701495177,True
+Q 名單 123 2024-26 deeper,-1.21446964,-1.2144696447414844,True
+Q 名單 123 2017-26 now,25.8689126,25.868912598003433,True
+Q 名單 123 2017-26 year,26.19983217,26.199832169014215,True
+Q 名單 123 2017-26 more,0.48992763,0.4899276318352843,True
+Q 名單 123 2017-26 deeper,2.43975029,2.439750292956237,True
+Q 名單 499 2017-23 now,13.55469152,13.554691521559848,True
+Q 名單 499 2017-23 year,13.28063474,13.28063473913722,True
+Q 名單 499 2017-23 more,-0.31548182,-0.3154818167155673,True
+Q 名單 499 2017-23 deeper,2.04390443,2.0439044258013297,True
+Q 名單 499 2024-26 now,39.5707221,39.57072209662651,True
+Q 名單 499 2024-26 year,39.0471086,39.047108596992885,True
+Q 名單 499 2024-26 more,-0.58926008,-0.5892600828523982,True
+Q 名單 499 2024-26 deeper,1.4471641,1.4471641020163126,True
+Q 名單 499 2017-26 now,20.74322182,20.74322182388829,True
+Q 名單 499 2017-26 year,20.41480933,20.41480932839319,True
+Q 名單 499 2017-26 more,-0.49187333,-0.4918733282009775,True
+Q 名單 499 2017-26 deeper,0.88327361,0.8832736136884787,True
+E2 名單 0 2017-23 now,14.35126263,14.351262633911542,True
+E2 名單 0 2017-23 year,12.09526794,12.09526793812703,True
+E2 名單 0 2017-23 more,-2.55158284,-2.551582843164746,True
+E2 名單 0 2017-23 deeper,-0.31599828,-0.3159982846736895,True
+E2 名單 0 2024-26 now,36.03709619,36.037096194148866,True
+E2 名單 0 2024-26 year,41.98369079,41.983690789117475,True
+E2 名單 0 2024-26 more,6.10608825,6.106088246788037,True
+E2 名單 0 2024-26 deeper,-4.08646007,-4.086460073651919,True
+E2 名單 0 2017-26 now,20.27344729,20.27344728914945,True
+E2 名單 0 2017-26 year,20.48927596,20.489275963259235,True
+E2 名單 0 2017-26 more,-0.12322879,-0.12322878513897528,True
+E2 名單 0 2017-26 deeper,-3.55595953,-3.5559595260698433,True
+E2 名單 123 2017-23 now,7.85368214,7.853682135601536,True
+E2 名單 123 2017-23 year,9.73912336,9.73912335728907,True
+E2 名單 123 2017-23 more,1.64626205,1.6462620501597964,True
+E2 名單 123 2017-23 deeper,3.46790468,3.4679046760552996,True
+E2 名單 123 2024-26 now,59.66089482,59.66089481813749,True
+E2 名單 123 2024-26 year,62.12771761,62.12771760634797,True
+E2 名單 123 2024-26 more,3.24065407,3.2406540747569323,True
+E2 名單 123 2024-26 deeper,0.28556366,0.28556365711568965,True
+E2 名單 123 2017-26 now,21.22476845,21.22476844755836,True
+E2 名單 123 2017-26 year,23.19168787,23.191687869683008,True
+E2 名單 123 2017-26 more,1.83803154,1.8380315356928207,True
+E2 名單 123 2017-26 deeper,2.26753189,2.2675318905742916,True
+E2 名單 499 2017-23 now,12.76392195,12.763921951706624,True
+E2 名單 499 2017-23 year,9.85642891,9.856428911053394,True
+E2 名單 499 2017-23 more,-2.87744767,-2.8774476693401825,True
+E2 名單 499 2017-23 deeper,-3.73033901,-3.7303390105240677,True
+E2 名單 499 2024-26 now,48.25853007,48.25853006618905,True
+E2 名單 499 2024-26 year,53.70319298,53.70319297654831,True
+E2 名單 499 2024-26 more,5.61191376,5.611913755073196,True
+E2 名單 499 2024-26 deeper,1.70035831,1.7003583126496125,True
+E2 名單 499 2017-26 now,22.31458699,22.314586994530117,True
+E2 名單 499 2017-26 year,21.40551555,21.40551554905673,True
+E2 名單 499 2017-26 more,-0.85807008,-0.8580700826837813,True
+E2 名單 499 2017-26 deeper,-1.3249841,-1.324984104085468,True
+Q 名單 0 2012-16 now,15.42346828,15.423468275452178,True
+Q 名單 0 2012-16 year,14.82050688,14.820506876879413,True
+Q 名單 0 2012-16 more,-0.76836343,-0.7683634300571729,True
+Q 名單 0 2012-16 deeper,0.78708259,0.7870825913453778,True
+Q 名單 123 2012-16 now,9.31938728,9.319387283611347,True
+Q 名單 123 2012-16 year,8.5470305,8.547030500040753,True
+Q 名單 123 2012-16 more,-0.65931874,-0.6593187398317282,True
+Q 名單 123 2012-16 deeper,4.39947592,4.399475922498029,True
+Q 名單 499 2012-16 now,7.26875661,7.268756606834037,True
+Q 名單 499 2012-16 year,7.9795543,7.979554303956616,True
+Q 名單 499 2012-16 more,1.00913995,1.009139950178283,True
+Q 名單 499 2012-16 deeper,4.20037325,4.20037324823457,True
+E2 名單 0 2012-16 now,1.82748641,1.8274864053416606,True
+E2 名單 0 2012-16 year,6.86443916,6.864439164608238,True
+E2 名單 0 2012-16 more,5.09639599,5.096395989602753,True
+E2 名單 0 2012-16 deeper,9.65858848,9.65858847609201,True
+E2 名單 123 2012-16 now,2.12872993,2.1287299322943154,True
+E2 名單 123 2012-16 year,2.14925883,2.1492588298052895,True
+E2 名單 123 2012-16 more,0.04712034,0.047120336190131784,True
+E2 名單 123 2012-16 deeper,1.73053997,1.7305399749868702,True
+E2 名單 499 2012-16 now,9.99008277,9.99008277063631,True
+E2 名單 499 2012-16 year,9.25027487,9.250274873678698,True
+E2 名單 499 2012-16 more,-0.83416591,-0.8341659098055514,True
+E2 名單 499 2012-16 deeper,3.66771329,3.6677132892862794,True
+第一問,一年新高比較好,一年新高比較好,True
+第二問：衝得多兇,相反,相反,True
+第二問：賺不賺,看不出來,看不出來,True
+Q 標準：多數順序賺更多,90.5,90.5,True
+Q 標準：多數順序賺更多，過不過,1.0,1.0,True
+Q 標準：三個時期都沒有少賺,-3.21046445,-3.2104644450000004,True
+Q 標準：三個時期都沒有少賺，過不過,0.0,0.0,True
+Q 標準：回檔沒有變深,-1.94209057,-1.9420905700000013,True
+Q 標準：回檔沒有變深，過不過,0.0,0.0,True
+Q 標準：不是碰巧,97.0,97.0,True
+Q 標準：不是碰巧，過不過,1.0,1.0,True
+Q 標準：換名單也有用,62.8,62.8,True
+Q 標準：換名單也有用，過不過,0.0,0.0,True
+Q 決定,不改,不改,True
+E2 標準：多數順序賺更多,99.2,99.2,True
+E2 標準：多數順序賺更多，過不過,1.0,1.0,True
+E2 標準：三個時期都沒有少賺,-5.19303103,-5.19303103,True
+E2 標準：三個時期都沒有少賺，過不過,0.0,0.0,True
+E2 標準：回檔沒有變深,-1.70459233,-1.7045923250000001,True
+E2 標準：回檔沒有變深，過不過,0.0,0.0,True
+E2 標準：不是碰巧,97.5,97.5,True
+E2 標準：不是碰巧，過不過,1.0,1.0,True
+E2 標準：換名單也有用,67.6,67.60000000000001,True
+E2 標準：換名單也有用，過不過,0.0,0.0,True
+E2 決定,不改,不改,True
+electronics 隨機標籤 0 gap,-0.04089157,-0.04089157055416006,True
+electronics 隨機標籤 0 low,-2.80017322,-2.8001732180618606,True
+electronics 隨機標籤 0 high,2.02443563,2.0244356295549224,True
+electronics 隨機標籤 57 gap,0.99716868,0.997168681922885,True
+electronics 隨機標籤 57 low,-0.88279194,-0.882791944759876,True
+electronics 隨機標籤 57 high,2.86045704,2.8604570378090655,True
+electronics 隨機標籤 199 gap,0.36035488,0.3603548802388334,True
+electronics 隨機標籤 199 low,-1.66708201,-1.6670820148698793,True
+electronics 隨機標籤 199 high,2.52130557,2.5213055693069686,True
+others 隨機標籤 0 gap,-0.98813215,-0.9881321479031271,True
+others 隨機標籤 0 low,-2.71138054,-2.711380543924566,True
+others 隨機標籤 0 high,0.76456408,0.7645640840546375,True
+others 隨機標籤 57 gap,-1.05205749,-1.0520574876158528,True
+others 隨機標籤 57 low,-2.83428445,-2.83428445140826,True
+others 隨機標籤 57 high,0.60199819,0.6019981924027203,True
+others 隨機標籤 199 gap,0.34259002,0.34259002398005406,True
+others 隨機標籤 199 low,-1.47330637,-1.4733063731648401,True
+others 隨機標籤 199 high,2.38998768,2.3899876807760148,True
+electronics 原本 gap,2.95408185,2.954081846942892,True
+electronics 原本 low,0.3406625,0.34066250043885093,True
+electronics 原本 high,5.65529417,5.655294170254326,True
+electronics 原本 evenings,382,382,True
+electronics 原本 better,63.35078534,63.35078534031414,True
+electronics 漲幅最多算 100% gap,2.74981249,2.749812491745064,True
+electronics 漲幅最多算 100% low,0.27473137,0.2747313660596182,True
+electronics 漲幅最多算 100% high,5.29035782,5.290357820796825,True
+electronics 漲幅最多算 100% evenings,382,382,True
+electronics 漲幅最多算 100% better,63.35078534,63.35078534031414,True
+electronics 漲幅最多算 50% gap,2.09840563,2.098405634383961,True
+electronics 漲幅最多算 50% low,0.07057881,0.07057881346670473,True
+electronics 漲幅最多算 50% high,4.12869009,4.128690087140614,True
+electronics 漲幅最多算 50% evenings,382,382,True
+electronics 漲幅最多算 50% better,62.30366492,62.303664921465966,True
+electronics 漲幅最多算 30% gap,1.59587752,1.5958775177437823,True
+electronics 漲幅最多算 30% low,0.04955549,0.049555487979961545,True
+electronics 漲幅最多算 30% high,3.17098472,3.1709847183900606,True
+electronics 漲幅最多算 30% evenings,382,382,True
+electronics 漲幅最多算 30% better,60.47120419,60.47120418848168,True
+electronics 拿掉大贏家 5 檔 gap,2.45606159,2.4560615932990064,True
+electronics 拿掉大贏家 5 檔 low,-0.04895243,-0.048952428861020476,True
+electronics 拿掉大贏家 5 檔 high,4.98273287,4.982732869477198,True
+electronics 拿掉大贏家 5 檔 evenings,382,382,True
+electronics 拿掉大贏家 5 檔 better,63.08900524,63.089005235602095,True
+electronics 拿掉大贏家 10 檔 gap,2.92501988,2.92501988108291,True
+electronics 拿掉大贏家 10 檔 low,0.40240235,0.40240235479814956,True
+electronics 拿掉大贏家 10 檔 high,5.52852407,5.528524065476391,True
+electronics 拿掉大贏家 10 檔 evenings,380,380,True
+electronics 拿掉大贏家 10 檔 better,63.94736842,63.94736842105263,True
+electronics 拿掉大贏家 20 檔 gap,2.48792444,2.4879244384373993,True
+electronics 拿掉大贏家 20 檔 low,0.11475467,0.11475467233253228,True
+electronics 拿掉大贏家 20 檔 high,4.87948182,4.879481824188659,True
+electronics 拿掉大贏家 20 檔 evenings,379,379,True
+electronics 拿掉大贏家 20 檔 better,63.06068602,63.06068601583114,True
+electronics 不算 2012 年 gap,3.51087176,3.510871757060176,True
+electronics 不算 2012 年 low,0.96565421,0.9656542141714853,True
+electronics 不算 2012 年 high,6.21570173,6.215701728725286,True
+electronics 不算 2012 年 evenings,362,362,True
+electronics 不算 2012 年 better,64.64088398,64.64088397790056,True
+electronics 不算 2013 年 gap,3.20194627,3.201946271745658,True
+electronics 不算 2013 年 low,0.50537547,0.5053754691598649,True
+electronics 不算 2013 年 high,5.93469763,5.9346976275129215,True
+electronics 不算 2013 年 evenings,361,361,True
+electronics 不算 2013 年 better,63.15789474,63.1578947368421,True
+electronics 不算 2014 年 gap,2.66826973,2.668269732524361,True
+electronics 不算 2014 年 low,-0.06801337,-0.06801337316112605,True
+electronics 不算 2014 年 high,5.51352297,5.513522965876782,True
+electronics 不算 2014 年 evenings,351,351,True
+electronics 不算 2014 年 better,62.96296296,62.96296296296296,True
+electronics 不算 2015 年 gap,2.71522068,2.7152206838425377,True
+electronics 不算 2015 年 low,0.0398842,0.03988420046837403,True
+electronics 不算 2015 年 high,5.53588389,5.535883890276698,True
+electronics 不算 2015 年 evenings,360,360,True
+electronics 不算 2015 年 better,62.22222222,62.22222222222222,True
+electronics 不算 2016 年 gap,3.23752331,3.23752330563341,True
+electronics 不算 2016 年 low,0.50017337,0.500173374695128,True
+electronics 不算 2016 年 high,5.99446778,5.994467778617157,True
+electronics 不算 2016 年 evenings,359,359,True
+electronics 不算 2016 年 better,64.06685237,64.06685236768803,True
+electronics 不算 2017 年 gap,2.84640313,2.8464031255403857,True
+electronics 不算 2017 年 low,0.08732805,0.08732805309164246,True
+electronics 不算 2017 年 high,5.65288276,5.652882764972064,True
+electronics 不算 2017 年 evenings,353,353,True
+electronics 不算 2017 年 better,63.17280453,63.172804532577906,True
+electronics 不算 2018 年 gap,3.16266155,3.162661554250203,True
+electronics 不算 2018 年 low,0.61252541,0.6125254117005783,True
+electronics 不算 2018 年 high,5.95104252,5.9510425224179055,True
+electronics 不算 2018 年 evenings,363,363,True
+electronics 不算 2018 年 better,62.25895317,62.25895316804408,True
+electronics 不算 2019 年 gap,3.02813575,3.0281357497211507,True
+electronics 不算 2019 年 low,0.34378651,0.343786508131317,True
+electronics 不算 2019 年 high,5.87844785,5.878447848331652,True
+electronics 不算 2019 年 evenings,358,358,True
+electronics 不算 2019 年 better,63.40782123,63.40782122905028,True
+electronics 不算 2020 年 gap,3.34325594,3.3432559383203446,True
+electronics 不算 2020 年 low,0.59044744,0.590447435386234,True
+electronics 不算 2020 年 high,6.19922389,6.199223893598573,True
+electronics 不算 2020 年 evenings,351,351,True
+electronics 不算 2020 年 better,64.67236467,64.67236467236468,True
+electronics 不算 2021 年 gap,3.29926969,3.2992696937407384,True
+electronics 不算 2021 年 low,0.4529712,0.4529712040233049,True
+electronics 不算 2021 年 high,6.15884282,6.158842823562852,True
+electronics 不算 2021 年 evenings,350,350,True
+electronics 不算 2021 年 better,65.42857143,65.42857142857143,True
+electronics 不算 2022 年 gap,3.10149074,3.1014907349036744,True
+electronics 不算 2022 年 low,0.49522529,0.49522528680740086,True
+electronics 不算 2022 年 high,5.89936034,5.899360336513512,True
+electronics 不算 2022 年 evenings,370,370,True
+electronics 不算 2022 年 better,63.51351351,63.513513513513516,True
+electronics 不算 2023 年 gap,2.74561851,2.7456185080323405,True
+electronics 不算 2023 年 low,0.13523081,0.13523081138679388,True
+electronics 不算 2023 年 high,5.53359865,5.533598645396731,True
+electronics 不算 2023 年 evenings,358,358,True
+electronics 不算 2023 年 better,62.29050279,62.29050279329609,True
+electronics 不算 2024 年 gap,3.06908579,3.0690857947349413,True
+electronics 不算 2024 年 low,0.24545266,0.24545265807785815,True
+electronics 不算 2024 年 high,5.93833272,5.938332715679889,True
+electronics 不算 2024 年 evenings,353,353,True
+electronics 不算 2024 年 better,62.88951841,62.889518413597735,True
+electronics 不算 2025 年 gap,1.49461551,1.4946155117452116,True
+electronics 不算 2025 年 low,-0.73679663,-0.7367966288704846,True
+electronics 不算 2025 年 high,3.73880656,3.738806555807258,True
+electronics 不算 2025 年 evenings,349,349,True
+electronics 不算 2025 年 better,61.60458453,61.60458452722063,True
+electronics 不算 2026 年 gap,2.84188908,2.841889080782746,True
+electronics 不算 2026 年 low,0.3842588,0.38425879761676396,True
+electronics 不算 2026 年 high,5.42506864,5.425068636846192,True
+electronics 不算 2026 年 evenings,350,350,True
+electronics 不算 2026 年 better,64.0,64.0,True
+electronics 隨機標籤 evenings,200,200,True
+electronics 隨機標籤 gap,0.03481642,0.034816420599999544,True
+electronics 隨機標籤 low,-1.85601021,-1.85601021025,True
+electronics 隨機標籤 high,1.85413909,1.8541390907500017,True
+electronics 隨機標籤 better,0.0,0.0,True
+others 原本 gap,2.76313786,2.7631378584374184,True
+others 原本 low,1.13338639,1.1333863860579079,True
+others 原本 high,4.57486312,4.5748631177690795,True
+others 原本 evenings,302,302,True
+others 原本 better,58.94039735,58.94039735099338,True
+others 漲幅最多算 100% gap,2.8636884,2.863688397327889,True
+others 漲幅最多算 100% low,1.25400364,1.2540036367405776,True
+others 漲幅最多算 100% high,4.57410367,4.574103672383348,True
+others 漲幅最多算 100% evenings,302,302,True
+others 漲幅最多算 100% better,58.94039735,58.94039735099338,True
+others 漲幅最多算 50% gap,2.60864927,2.608649269843014,True
+others 漲幅最多算 50% low,1.17505292,1.1750529178228792,True
+others 漲幅最多算 50% high,4.07822886,4.07822885681701,True
+others 漲幅最多算 50% evenings,302,302,True
+others 漲幅最多算 50% better,57.61589404,57.615894039735096,True
+others 漲幅最多算 30% gap,2.08068752,2.0806875237923848,True
+others 漲幅最多算 30% low,0.89252467,0.892524673680109,True
+others 漲幅最多算 30% high,3.24952234,3.249522338611629,True
+others 漲幅最多算 30% evenings,302,302,True
+others 漲幅最多算 30% better,55.9602649,55.96026490066225,True
+others 拿掉大贏家 5 檔 gap,2.7857616,2.785761598323683,True
+others 拿掉大贏家 5 檔 low,1.17560543,1.1756054299758925,True
+others 拿掉大贏家 5 檔 high,4.54000846,4.540008459199293,True
+others 拿掉大贏家 5 檔 evenings,301,301,True
+others 拿掉大贏家 5 檔 better,59.13621262,59.136212624584715,True
+others 拿掉大贏家 10 檔 gap,2.27792656,2.2779265559340365,True
+others 拿掉大贏家 10 檔 low,0.60116643,0.6011664322157588,True
+others 拿掉大贏家 10 檔 high,4.04982128,4.049821281815559,True
+others 拿掉大贏家 10 檔 evenings,299,299,True
+others 拿掉大贏家 10 檔 better,57.52508361,57.525083612040135,True
+others 拿掉大贏家 20 檔 gap,1.8243654,1.8243653978819097,True
+others 拿掉大贏家 20 檔 low,0.19091065,0.19091064633232735,True
+others 拿掉大贏家 20 檔 high,3.59420869,3.59420868597034,True
+others 拿掉大贏家 20 檔 evenings,296,296,True
+others 拿掉大贏家 20 檔 better,55.40540541,55.4054054054054,True
+others 不算 2012 年 gap,2.941368,2.941368004757235,True
+others 不算 2012 年 low,1.23395054,1.2339505413576244,True
+others 不算 2012 年 high,4.69946844,4.699468443967902,True
+others 不算 2012 年 evenings,286,286,True
+others 不算 2012 年 better,59.44055944,59.44055944055944,True
+others 不算 2013 年 gap,2.95645031,2.9564503103356254,True
+others 不算 2013 年 low,1.30096583,1.3009658273131541,True
+others 不算 2013 年 high,4.7811944,4.78119439902252,True
+others 不算 2013 年 evenings,289,289,True
+others 不算 2013 年 better,59.16955017,59.16955017301038,True
+others 不算 2014 年 gap,2.74995188,2.749951876087917,True
+others 不算 2014 年 low,1.00395672,1.0039567200124082,True
+others 不算 2014 年 high,4.58959044,4.589590440776124,True
+others 不算 2014 年 evenings,279,279,True
+others 不算 2014 年 better,59.49820789,59.49820788530466,True
+others 不算 2015 年 gap,2.31258868,2.3125886795789676,True
+others 不算 2015 年 low,0.78394889,0.7839488904726771,True
+others 不算 2015 年 high,3.8164248,3.816424801416334,True
+others 不算 2015 年 evenings,284,284,True
+others 不算 2015 年 better,58.8028169,58.80281690140845,True
+others 不算 2016 年 gap,2.86049417,2.8604941719544263,True
+others 不算 2016 年 low,1.19863559,1.1986355948446197,True
+others 不算 2016 年 high,4.69209212,4.69209211862605,True
+others 不算 2016 年 evenings,283,283,True
+others 不算 2016 年 better,59.3639576,59.36395759717315,True
+others 不算 2017 年 gap,2.74224972,2.7422497214631094,True
+others 不算 2017 年 low,1.04055913,1.040559129922092,True
+others 不算 2017 年 high,4.62023707,4.620237071357735,True
+others 不算 2017 年 evenings,280,280,True
+others 不算 2017 年 better,59.28571429,59.285714285714285,True
+others 不算 2018 年 gap,2.94208755,2.9420875494786776,True
+others 不算 2018 年 low,1.24905562,1.2490556200324086,True
+others 不算 2018 年 high,4.74171141,4.7417114114579855,True
+others 不算 2018 年 evenings,290,290,True
+others 不算 2018 年 better,59.65517241,59.6551724137931,True
+others 不算 2019 年 gap,2.85256819,2.852568189922981,True
+others 不算 2019 年 low,1.13725962,1.1372596199792486,True
+others 不算 2019 年 high,4.68621359,4.686213589750288,True
+others 不算 2019 年 evenings,282,282,True
+others 不算 2019 年 better,58.5106383,58.51063829787234,True
+others 不算 2020 年 gap,2.48258609,2.482586089168349,True
+others 不算 2020 年 low,0.82885936,0.8288593564222605,True
+others 不算 2020 年 high,4.29723673,4.297236733354154,True
+others 不算 2020 年 evenings,283,283,True
+others 不算 2020 年 better,59.01060071,59.01060070671378,True
+others 不算 2021 年 gap,2.60187865,2.601878646020086,True
+others 不算 2021 年 low,0.8721665,0.8721664969163481,True
+others 不算 2021 年 high,4.51316098,4.513160981310937,True
+others 不算 2021 年 evenings,276,276,True
+others 不算 2021 年 better,57.60869565,57.608695652173914,True
+others 不算 2022 年 gap,2.74943907,2.749439067667263,True
+others 不算 2022 年 low,1.04877561,1.048775606646329,True
+others 不算 2022 年 high,4.61986408,4.619864083631224,True
+others 不算 2022 年 evenings,292,292,True
+others 不算 2022 年 better,58.90410959,58.9041095890411,True
+others 不算 2023 年 gap,2.41852644,2.418526442053839,True
+others 不算 2023 年 low,0.78626791,0.7862679113426658,True
+others 不算 2023 年 high,4.22859178,4.2285917831449495,True
+others 不算 2023 年 evenings,274,274,True
+others 不算 2023 年 better,57.29927007,57.2992700729927,True
+others 不算 2024 年 gap,3.08325672,3.0832567200576246,True
+others 不算 2024 年 low,1.37003206,1.3700320635758443,True
+others 不算 2024 年 high,4.89402558,4.894025575491886,True
+others 不算 2024 年 evenings,277,277,True
+others 不算 2024 年 better,59.566787,59.56678700361011,True
+others 不算 2025 年 gap,2.84297908,2.842979080639264,True
+others 不算 2025 年 low,1.1721672,1.1721671990659868,True
+others 不算 2025 年 high,4.68390047,4.683900468190772,True
+others 不算 2025 年 evenings,275,275,True
+others 不算 2025 年 better,58.90909091,58.90909090909091,True
+others 不算 2026 年 gap,2.8986552,2.8986551991635747,True
+others 不算 2026 年 low,1.16602449,1.166024492211565,True
+others 不算 2026 年 high,4.82049617,4.820496172089078,True
+others 不算 2026 年 evenings,278,278,True
+others 不算 2026 年 better,58.99280576,58.992805755395686,True
+others 隨機標籤 evenings,200,200,True
+others 隨機標籤 gap,-0.05580298,-0.05580298389999996,True
+others 隨機標籤 low,-2.21737688,-2.21737688125,True
+others 隨機標籤 high,2.04610363,2.0461036325000004,True
+others 隨機標籤 better,0.5,0.5,True
+electronics long 對自己的波動 gap,-0.07113989,-0.07113989263252814,True
+electronics long 對自己的波動 low,-0.18263492,-0.18263491509265375,True
+electronics long 對自己的波動 high,0.03557148,0.03557148269103791,True
+electronics long 對自己的波動 move,2.72404609,2.724046088538057,True
+electronics long 對自己的波動 move_rest,3.12025934,3.1202593424852823,True
+electronics long 對自己的波動 own,1.1050444,1.1050444047487296,True
+electronics long 對自己的波動 own_rest,1.16251777,1.1625177680921994,True
+electronics long 對自己的波動 evenings,376,376,True
+electronics flat 對自己的波動 gap,-0.02036105,-0.020361045013690997,True
+electronics flat 對自己的波動 low,-0.15671587,-0.15671586840635046,True
+electronics flat 對自己的波動 high,0.11592897,0.1159289728151007,True
+electronics flat 對自己的波動 move,2.27607024,2.276070235231487,True
+electronics flat 對自己的波動 move_rest,3.12958571,3.129585711319212,True
+electronics flat 對自己的波動 own,1.11564609,1.1156460929437375,True
+electronics flat 對自己的波動 own_rest,1.15436678,1.154366782821052,True
+electronics flat 對自己的波動 evenings,300,300,True
+electronics year 對自己的波動 gap,0.01370355,0.013703552051438342,True
+electronics year 對自己的波動 low,-0.14530552,-0.14530551824302598,True
+electronics year 對自己的波動 high,0.17180644,0.17180643685166566,True
+electronics year 對自己的波動 move,3.15996609,3.159966088022623,True
+electronics year 對自己的波動 move_rest,2.61021598,2.61021598283831,True
+electronics year 對自己的波動 own,1.1731901,1.1731900992799194,True
+electronics year 對自己的波動 own_rest,1.07550841,1.0755084083455038,True
+electronics year 對自己的波動 evenings,376,376,True
+others long 對自己的波動 gap,-0.14849614,-0.1484961410707856,True
+others long 對自己的波動 low,-0.2529351,-0.25293510464269353,True
+others long 對自己的波動 high,-0.04356468,-0.04356467897657363,True
+others long 對自己的波動 move,2.04939546,2.049395458494018,True
+others long 對自己的波動 move_rest,2.31245933,2.312459334099176,True
+others long 對自己的波動 own,1.0952975,1.0952974973721552,True
+others long 對自己的波動 own_rest,1.21102686,1.2110268636476336,True
+others long 對自己的波動 evenings,295,295,True
+others flat 對自己的波動 gap,-0.06699414,-0.06699413652143212,True
+others flat 對自己的波動 low,-0.17786177,-0.17786176865945164,True
+others flat 對自己的波動 high,0.0326876,0.03268759612634455,True
+others flat 對自己的波動 move,1.77289725,1.7728972499801987,True
+others flat 對自己的波動 move_rest,2.36322391,2.363223911657948,True
+others flat 對自己的波動 own,1.17200225,1.1720022489665227,True
+others flat 對自己的波動 own_rest,1.18976702,1.1897670243748588,True
+others flat 對自己的波動 evenings,249,249,True
+others year 對自己的波動 gap,0.19161591,0.19161591053556506,True
+others year 對自己的波動 low,0.06354683,0.06354683140171606,True
+others year 對自己的波動 high,0.32340621,0.3234062065586064,True
+others year 對自己的波動 move,2.3845064,2.384506400627318,True
+others year 對自己的波動 move_rest,1.86502741,1.8650274070115143,True
+others year 對自己的波動 own,1.23703652,1.2370365156181888,True
+others year 對自己的波動 own_rest,1.02706236,1.0270623590986274,True
+others year 對自己的波動 evenings,297,297,True
+等一年新高：筆數,2149,2149,True
+等一年新高：日期和股票,一樣,一樣,True
+等一年新高 ret 最大差異,0.0,4.9992472939131005e-09,True
+等一年新高 weeks 最大差異,0.0,0.0,True
+等一年新高 dearer 最大差異,0.0,4.99580998791771e-09,True
+等一年新高 ret_next 最大差異,0.0,4.9772044263818316e-09,True
+electronics 全部 等一年新高 breakouts,1445,1445,True
+electronics 全部 等一年新高 made,40.06920415,40.069204152249135,True
+electronics 全部 等一年新高 weeks,4.0,4.0,True
+electronics 全部 等一年新高 dearer,20.45431769,20.45431768580184,True
+electronics 全部 等一年新高 dearer_middle,16.41117639,16.411176391442783,True
+electronics 全部 等一年新高 never,-6.39363923,-6.393639229855154,True
+electronics 全部 等一年新高 now,15.84976765,15.849767647478263,True
+electronics 全部 等一年新高 later,6.50847804,6.508478038938047,True
+electronics 全部 等一年新高 sum_now,2.51911688,2.519116882238998,True
+electronics 全部 等一年新高 sum_later,2.60789535,2.607895352626387,True
+electronics 研究基準能買的 等一年新高 breakouts,1272,1272,True
+electronics 研究基準能買的 等一年新高 made,40.48742138,40.4874213836478,True
+electronics 研究基準能買的 等一年新高 weeks,4.0,4.0,True
+electronics 研究基準能買的 等一年新高 dearer,20.38245767,20.38245767352836,True
+electronics 研究基準能買的 等一年新高 dearer_middle,15.97645893,15.97645893061852,True
+electronics 研究基準能買的 等一年新高 never,-6.19604004,-6.196040039227153,True
+electronics 研究基準能買的 等一年新高 now,15.52737593,15.527375930300014,True
+electronics 研究基準能買的 等一年新高 later,4.90711445,4.907114449437789,True
+electronics 研究基準能買的 等一年新高 sum_now,2.59921092,2.5992109232779503,True
+electronics 研究基準能買的 等一年新高 sum_later,1.9867641,1.9867641049217464,True
+electronics 正式策略能買的 等一年新高 breakouts,515,515,True
+electronics 正式策略能買的 等一年新高 made,44.0776699,44.077669902912625,True
+electronics 正式策略能買的 等一年新高 weeks,5.0,5.0,True
+electronics 正式策略能買的 等一年新高 dearer,20.0794111,20.079411095816646,True
+electronics 正式策略能買的 等一年新高 dearer_middle,14.60677298,14.606772975475856,True
+electronics 正式策略能買的 等一年新高 never,-3.78188006,-3.781880056764995,True
+electronics 正式策略能買的 等一年新高 now,16.89458127,16.894581273969003,True
+electronics 正式策略能買的 等一年新高 later,14.42124006,14.42124005607972,True
+electronics 正式策略能買的 等一年新高 sum_now,5.33182232,5.33182231619931,True
+electronics 正式策略能買的 等一年新高 sum_later,6.35654659,6.35654658782543,True
+others 全部 等一年新高 breakouts,704,704,True
+others 全部 等一年新高 made,31.96022727,31.960227272727273,True
+others 全部 等一年新高 weeks,3.0,3.0,True
+others 全部 等一年新高 dearer,15.75713337,15.757133368537062,True
+others 全部 等一年新高 dearer_middle,12.67942015,12.679420150679066,True
+others 全部 等一年新高 never,-4.72662498,-4.7266249829973495,True
+others 全部 等一年新高 now,12.75164781,12.75164781190108,True
+others 全部 等一年新高 later,1.31874463,1.3187446308225854,True
+others 全部 等一年新高 sum_now,0.85947073,0.8594707255994489,True
+others 全部 等一年新高 sum_later,0.42147378,0.42147378115778655,True
+2012-16 Q 買賣有變的筆數,331,331,True
+2012-16 Q 每一筆的影響，最大差異,0.0,4.971768788331055e-09,True
+2012-16 E2 買賣有變的筆數,136,136,True
+2012-16 E2 每一筆的影響，最大差異,0.0,4.968975286789856e-09,True
+2017-26 Q 買賣有變的筆數,1115,1115,True
+2017-26 Q 每一筆的影響，最大差異,0.0,4.99963162536865e-09,True
+2017-26 E2 買賣有變的筆數,627,627,True
+2017-26 E2 每一筆的影響，最大差異,0.0,4.998159774949329e-09,True
