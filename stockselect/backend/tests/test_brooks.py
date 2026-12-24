@@ -73,6 +73,26 @@ class BrooksTest(unittest.TestCase):
         self.assertEqual(caught.exception.status_code, 503)
         self.assertIn("nightly.py --only brooks", caught.exception.detail)
 
+    def test_records_include_electronics_short_basket(self):
+        import pandas as pd
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as folder:
+            keep = Path(folder)
+            pd.DataFrame([
+                dict(signal="2026-12-31", allowed="否", reason="走過頭", rank="1", stock_id="2330", name="台積電", close="1000", recorded="2026-12-31 14:00"),
+                dict(signal="2026-12-31", allowed="否", reason="走過頭", rank="2", stock_id="2454", name="聯發科", close="1200", recorded="2026-12-31 14:00"),
+            ]).to_csv(keep / "s1e_signals.csv", index=False, encoding="utf-8-sig")
+            fake_s1 = SimpleNamespace(
+                KEEP=keep,
+                crate=lambda codes, first, index, plan: dict(狀態="下個交易日開盤期滿", 買進日=first, 日期="2027-07-02", 天數=121, 平均=0.98, 淨報酬=-0.028, 賺錢=0, 沒買到=[], 明細={"2330": -0.01, "2454": -0.03}),
+            )
+            idx = pd.Series([37000.0, 37100.0, 36500.0], index=["2026-12-31", "2027-01-04", "2027-07-02"])
+            recs = monthly.records(fake_s1, idx)
+            self.assertEqual(len(recs), 1)
+            self.assertEqual(recs[0]["strategy"], "S1電短")
+            self.assertEqual(recs[0]["state"], "明天開盤全部賣出")
+            self.assertEqual(recs[0]["net"], -2.8)
+
 
 if __name__ == "__main__":
     unittest.main()

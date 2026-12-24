@@ -18,8 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "stockselect" / "backend" / ".local" / "brooks" / "latest.json"
 FIRST = "2026-12-31"   # 第一份正式名單。更早的月底不補，避免把回測混進前瞻紀錄
-PLANS = {"s1": ("S1", "S1籃"), "c1b": ("C1", "C1籃"), "g1t": ("G1", "G1台籃")}
-STATE = {"持有中": "持有中", "下個交易日開盤停利": "明天開盤全部賣出", "停利": "已停利", "期滿": "已到期賣出", "等待買進": "等待買進"}
+PLANS = {"s1": ("S1", "S1籃"), "s1e": ("S1電短", "S1電短"), "c1b": ("C1", "C1籃"), "g1t": ("G1", "G1台籃")}
+STATE = {"持有中": "持有中", "下個交易日開盤停利": "明天開盤全部賣出", "下個交易日開盤期滿": "明天開盤全部賣出", "停利": "已停利", "期滿": "已到期賣出", "等待買進": "等待買進"}
 
 
 def pending(days, saved, today_is_end, first=FIRST):
@@ -139,7 +139,7 @@ def snapshot(day=None, save=True):
             notes += s1.save(d, index)
     allow, why, on, ok, close, ema, ma60 = s1.verdict(s, day)
     w = s1.months_above(s).iloc[-1]
-    lst, _, eligible = s1.pick(day, s)
+    lst, _, eligible, lst_e, eligible_e = s1.pick(day, s, with_elec=True)
     signal, note = s1.second_batch(s, day)
     markets, g1 = s1.world(day, s)
     is_end = s1.months_end(day)
@@ -148,9 +148,10 @@ def snapshot(day=None, save=True):
                  above_five_year=rounded((close / five - 1) * 100, 0), allowed=bool(allow), reason=why + "。", next=next_step(int(w.run), int(w.gap), day[:7], is_end),
                  crash_on=on, crash_ok=ok, c1_signal=bool(signal), c1_note=(plain(note) + "。") if note else "", g1_allowed=int(markets.允許.sum()),
                  g1_picks=[dict(id=r.代號, name=r.名稱, market=r.市場) for r in g1.itertuples()])
+    to_rows = lambda d: [dict(rank=k + 1, id=r.代號, name=r.名稱, close=rounded(r.收盤, 2), from_high=rounded(r.距高點),
+                              daily_move=rounded(r.日波動, 2), amount=rounded(r.成交額億, 2)) for k, r in enumerate(d.itertuples())]
     return dict(as_of=day, generated=pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"), is_month_end=bool(is_end), notes=notes, market=state, strategies=strategies(state),
-                eligible=int(eligible), list=[dict(rank=k + 1, id=r.代號, name=r.名稱, close=rounded(r.收盤, 2), from_high=rounded(r.距高點), daily_move=rounded(r.日波動, 2),
-                                                 amount=rounded(r.成交額億, 2)) for k, r in enumerate(lst.itertuples())],
+                eligible=int(eligible), list=to_rows(lst), eligible_elec=int(eligible_e), list_elec=to_rows(lst_e),
                 markets=[dict(market=r.市場, id=r.代號, name=r.名稱, run=int(r.連續月數), allowed=bool(r.允許), close=rounded(r.收盤, 2)) for r in markets.itertuples()],
                 records=records(s1, index), first_record=FIRST)
 
