@@ -1,6 +1,6 @@
 """第六十九階段：S1 籃買幾檔才夠。規則見 goal80/protocol.md 的亥之六十九。
 
-用法：python book_few.py run 樣本 | show　樣本為 book_now 的十個與 book_abroad2 的七個
+用法：python book_few.py run 樣本 | rand 樣本 | show | randshow　rand 為同月份隨機 20 檔的對照（不停損）。樣本為 book_now 的十個與 book_abroad2 的七個
 """
 import sys
 if len(sys.argv)<2:sys.exit(__doc__)
@@ -21,6 +21,17 @@ if __name__=='__main__':
                 v=np.array([go(rng.choice(len(i),m,replace=False)) for _ in range(DRAW)]);r[f'任選{m}勝'],r[f'任選{m}']=(v[:,0]>0).mean(),v[:,0].mean();r[f'任選{m}差']=v[:,0].min();r[f'任選{m}深']=np.median(v[:,2])
             R.append(r)
         pd.DataFrame(R).to_pickle(cache/f'book_few_{SIX.index(nm)}.pkl');print(nm,len(R),round(time.time()-t0),'秒')
+    if FE[0]=='rand':
+        nm=FE[1];p,we,A,good,last=setup(nm);R=[];rng=np.random.default_rng(7)
+        for t in sorted(good):
+            i=A[t][p.can[A[t],t+1]] if t+961<p.n else []
+            if len(i)<15:continue
+            w=we[t+1:t+963];ok=np.flatnonzero(p.ok[:,t]&p.can[:,t+1]);v=[]
+            for c in (i,*(rng.choice(ok,min(20,len(ok)),replace=False) for _ in range(3))):o,b=(np.asarray(x,float).mean(0) for x in p.paths(c,np.full(len(c),t),962)[2:]);x,d,_=leave(b,o,w,G44,9.);v.append((COST(x),b[:d].min()-1))
+            R.append(dict(樣本=nm,月份=p.dates[t][:7],S1=v[0][0],S1深=v[0][1],隨機勝=np.mean([a>0 for a,_ in v[1:]]),隨機=np.mean([a for a,_ in v[1:]]),隨機深=np.mean([b for _,b in v[1:]])))
+        pd.DataFrame(R).to_pickle(cache/f'book_rand_{SIX.index(nm)}.pkl');print(nm,len(R),round(time.time()-t0),'秒')
+    if FE[0]=='randshow':
+        z=pd.concat([pd.read_pickle(cache/f'book_rand_{k}.pkl') for k in range(17)],ignore_index=True);z.to_csv(OUT/'rand.csv',index=False,encoding='utf-8-sig',float_format='%.4f');tw=z.樣本.str[:2]=='台股';y=z.月份.str[:4].astype(int);G=[(n,z.樣本==n) for n in SIX]+[('17 個樣本',y>0),('台股合計',tw),('海外',~tw),('1997–2000',(y>=1997)&(y<=2000)),('2006–2007',(y>=2006)&(y<=2007))];t=pd.DataFrame([dict(組=k,籃=int(m.sum()),S1=T_(z.S1[m]),隨機=f'{z.隨機勝[m].mean()*100:.1f}/{z.隨機[m].mean()*100:+.1f}',S1深=z.S1深[m].median()*100,隨機深=z.隨機深[m].median()*100,S1深平均=z.S1深[m].mean()*100,隨機深平均=z.隨機深[m].mean()*100,較淺=(z.S1深[m]>z.隨機深[m]).mean()*100) for k,m in G]);t.to_csv(OUT/'rand_summary.csv',index=False,encoding='utf-8-sig',float_format='%.2f');print(t.round(1).to_string(index=False))
     if FE[0]=='show':
         z=pd.concat([pd.read_pickle(cache/f'book_few_{k}.pkl') for k in range(17)],ignore_index=True);z.to_csv(OUT/'few.csv',index=False,encoding='utf-8-sig',float_format='%.4f');a,b,tw=z.樣本.isin(ALL),z.樣本.isin(NEW7),z.樣本.str[:2]=='台股';rows=[]
         def res(m,k):
