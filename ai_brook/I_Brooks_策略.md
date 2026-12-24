@@ -1,6 +1,6 @@
 # I_Brooks 台股策略總表
 
-**更新日期** 2026-12-24　｜　**文件版本** v1.68　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
+**更新日期** 2026-12-24　｜　**文件版本** v1.69　｜　**狀態** 歷史回測完成，待新資料驗證，尚未部署
 
 > **重要更正**　原主策略（B3＋強勢族群＋投信成本線）拿到沒看過的年份測試沒有通過。2006–2010 年勝率 **45.5%**、每筆 **+6.02%**，2011–2015 年 **37.8%**、**−0.75%**。先前公布的 67.73%、+11.96% 只在 2016 年以後成立，**建議停用**。[詳細結果](brooks_research/goal80/main_oos.md)
 
@@ -707,6 +707,18 @@ C1 對帳戶的幫助在台股約每年 1 至 2 個百分點，在其他市場�
 
 每天收盤後執行 `python nk_full.py today` 可以看當天的比例與名單。[完整報告](brooks_research/goal80/naked_k.md)
 
+### 三項短線選股：股價位置、投信買超、營收加速（短線首選參考）
+
+2026-12-24 測試。使用者認為型態學選股通常不太有效，並要求只買 EPS 大於 0 的股票，因此改用 K 線以外的資料。
+
+- **做法**　S1 的大盤條件允許時，從最近一季有賺錢的合格電子股中，把「接近一年高、投信近 5 日買超占均量的比例、近三月減近 12 月營收年增率」三項的名次百分位相加，每天取前 5 檔，隔天開盤買。盤中淨賺 8%（買價的 1.088 倍）就賣，否則第 40 個交易日開盤賣，不停損。每檔一成，最多 10 檔。
+- **成績**　2005–2010 年 1,100 筆 **75.1%、+3.4%**，2012–2015 年（找規則用）536 筆 73.5%、+3.3%，2016 年以後 1,885 筆 **71.9%、+1.8%**。同一天買全部電子股為 68.4%、+1.9%，60.3%、+0.7%，64.9%、+1.0%。有交易的 18 年中 17 年平均賺錢。
+- **為什麼只列參考**　2016 年以後的六項標準只過三項，沒過的是每筆淨賺、比同日多賺的幅度與帳戶。帳戶 10 檔為年化 13.5%、最大回撤 −42.9%，指數不含息 15.3%、−31.6%。之後登記的 2005–2010 年四項標準全部通過。2026 年 9 月 21 日以後的 60 筆平均賠 7.5%。
+- **EPS 條件**　虧損公司的每筆平均都比較低，所以保留，但勝率幾乎不變。S1 月選本來就有 95% 在賺錢，不必另外加。只看股價、不看投信與營收的領先股做法，2016 年以後 72.6%、+0.9%，沒有贏過同日平均，不採用。
+- **停損越近越差**　停損 10% 會讓勝率降到 60% 至 66%。
+
+每晚資料更新後執行 `python nk_data.py today` 列出名單。[完整報告](brooks_research/goal80/beyond_k.md)
+
 ### 型態完成才買，以及等大盤築底完成再進場
 
 2026-12-24 測試，使用者問突破頸線或型態完成才買能不能有六成勝率，以及大盤空頭時等築底完成再進場會不會提高勝率。**兩者都沒有用，不採用。**
@@ -734,6 +746,7 @@ C1 對帳戶的幫助在台股約每年 1 至 2 個百分點，在其他市場�
 |**台股分族群、只買電子與電子短期籃**|[完整報告](brooks_research/goal80/tw_sector.md) · [族群漲跌特性](brooks_research/goal80/tw_sector.csv) · [分族群 K 棒](brooks_research/goal80/tw_bar_trades.csv) · [只買電子與主流切換](brooks_research/goal80/tw_main_summary.csv) · [帳戶](brooks_research/goal80/tw_main_account.csv) · [15 項穩健度](brooks_research/goal80/tw_robust_summary.csv)|
 |**K 棒多空訊號進出與短期代價**|[完整報告](brooks_research/goal80/bar.md) · [270 格訊號](brooks_research/goal80/bar_signals.csv) · [個股進出](brooks_research/goal80/bar_trades.csv) · [帳戶](brooks_research/goal80/bar_account.csv) · [120 日限時](brooks_research/goal80/bar_short.csv) · [整籃 K 棒](brooks_research/goal80/bar_basket_summary.csv) · [33 個指數](brooks_research/goal80/bar_index.csv) · [降低停利代價](brooks_research/goal80/bar_fast_summary.csv)|
 |**《裸K線交易法》與全面恐慌時的短線反彈**|[完整報告](brooks_research/goal80/naked_k.md) · [照書進出](brooks_research/goal80/nk_book.csv) · [全面恐慌結果](brooks_research/goal80/nk_full.csv) · [每一波](brooks_research/goal80/nk_full_waves.csv) · [14 種變化](brooks_research/goal80/nk_full_vary.csv) · [帳戶](brooks_research/goal80/nk_full_account.csv)|
+|**三項短線選股：股價位置、投信買超、營收加速，以及 EPS 條件**|[完整報告](brooks_research/goal80/beyond_k.md) · [2012 年以後](brooks_research/goal80/nk_data.csv) · [2005–2010 年](brooks_research/goal80/nk_old.csv) · [逐年](brooks_research/goal80/nk_old_year.csv) · [壓力測試](brooks_research/goal80/nk_old_stress.csv) · [帳戶](brooks_research/goal80/nk_data_account.csv) · [只看股價的領先股](brooks_research/goal80/nk_eps.csv)|
 |**型態完成才買，以及等大盤築底完成再進場**|[完整報告](brooks_research/goal80/pattern.md) · [全部結果](brooks_research/goal80/nk_shape.csv) · [大盤各時段](brooks_research/goal80/nk_shape_when.csv) · [每一次空頭](brooks_research/goal80/nk_shape_bear.csv) · [過熱與剛轉空逐次](brooks_research/goal80/nk_shape_spell.csv) · [18 種定義](brooks_research/goal80/nk_shape_vary.csv)|
 |**單根 K 棒用在電子短期方案，以及沒看過的上櫃電子**|[總結與完整報告](brooks_research/goal80/tw_layer.md) · [240 種組合](brooks_research/goal80/tw_layer.csv) · [沒看過的樣本逐籃](brooks_research/goal80/tw_layer2_otc.csv) · [抱滿 N 日](brooks_research/goal80/tw_layer3_hold.csv) · [個股觸價進出](brooks_research/goal80/tw_stop.csv) · [挑股名單](brooks_research/goal80/tw_filter_pick.csv) · [大盤方向](brooks_research/goal80/tw_filter_index.csv) · [每週取樣](brooks_research/goal80/tw_dip_week.csv)|
 |**大盤轉壞時要不要賣 S1**|[完整報告](brooks_research/goal80/s1_hold.md) · [全部結果](brooks_research/goal80/s1_hold.csv) · [台股每一次](brooks_research/goal80/s1_hold_tw.csv)|
@@ -815,6 +828,7 @@ python goal_status.py --bought 2026-11-02 --stock 2412 --plan b80   # B80 分批
 
 |日期|版本|內容|
 |---|---|---|
+|2026-12-24|v1.69|**新增短線首選參考：三項短線選股（第一百零一、一百零二階段）。** 從有賺錢的電子股中，用股價位置、投信買超、營收加速三項名次相加挑股，2005–2010、2012–2015、2016 年以後三段的單筆勝率為 75.1%、73.5%、71.9%，每筆 +3.4%、+3.3%、+1.8%，都贏過同一天買全部電子股。2016 年以後的帳戶回撤比指數深，所以不是正式策略。EPS 大於 0 能避開較差的公司，但不會提高勝率。新增 `nk_data.py today` 列出每天的名單。正式策略不變。|
 |2026-12-24|v1.68|**研究型態完成才買與等大盤築底完成（第一百階段），兩者都沒有通過。** 11 種型態的突破和同一天隨機買一樣；大盤空頭時等築底完成才買，17 次只有 8 次比較好。唯一穩定的是避開走過頭的時候，6 段期間的勝率都只有 38% 至 46%，S1 的大盤條件已經涵蓋。新增 `nk_shape.py now` 查大盤時段與築底頸線。另改正 12 月底的月線分界：原本寫約 36,200 點，那是均線的現值，實際分界約 36,065 點。正式策略不變。|
 |2026-12-24|v1.67|**研究《裸K線交易法》與短線做法（第九十五至九十九階段）。** 照書做在台股日 K 不比隨機買好，不採用。另外測了四種短線做法，只有「六成以上電子股同時急跌才買」在每一組樣本的單筆勝率都超過 65%、平均都賺錢，1997 至 2026 年 36 波合計 80.2%、+4.0%，但五項標準只過三項，列為短線參考。一般恐慌日就買的版本，在 2026 年 10 月以後的新資料大賠，不採用。正式策略不變。|
 |2026-12-24|v1.66|**大盤週 K 轉空時買（第九十四階段），沒有通過；單根 K 棒的題目結束。** 每週取樣的方向一致，但 `S1電短` 的差距 90% 範圍包含 0，加進帳戶後年化由 10.2% 降到 8.3%。總結：能接受約七成勝率時，可用的短期做法是不看 K 棒的 `S1電短`，或當作參考的抱滿 120 日，都只在大盤允許的月份使用。|

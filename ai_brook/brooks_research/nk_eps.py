@@ -1,7 +1,7 @@
 """第一百零一階段：不看型態，只買有賺錢（EPS 大於 0）、股價在一年高附近的領先電子股。規則見 goal80/protocol.md 的亥之一百零一。
 
 用法：python nk_eps.py build | run 樣本 [電子|傳產] | show [組…] | shape [組…] | fetch [秒數] | status　樣本為 台股90、台股old、台股new、上櫃
-build 整理每季獲利與公布日，run 算出每種名單的進出與帳戶，show 列出結果；只寫「挑選」時不會顯示驗證樣本，寫全部四組才會存檔。shape 看型態突破加上獲利條件的差別。
+build 整理每季獲利與公布日，run 算出每種名單的進出與帳戶，show 列出結果；只寫「挑選」時不會顯示驗證樣本，包含「驗證二」才會存檔。shape 看型態突破加上獲利條件的差別。
 EPS 來自資料庫的 fundamentals_quarterly（2010 年第一季起，不含已下市公司）。fetch 從 FinMind 補更早的與已下市公司的，每小時約 290 檔，可中斷續抓，只送出資料集名稱、股票代號與日期。
 """
 import json,sys,time
@@ -87,7 +87,7 @@ def show5(only):
         x=pd.concat([z[key] for z in Z if key in z and len(z[key])],ignore_index=True)
         for e in only:R.append(dict(族群=key[0],做法=key[1],組=e,**grade(x[x.組==e])))
     t=pd.DataFrame(R);t['格']=[f'{a:.1f}/{b:+.2f}（{c:.0f}/{d:+.1f}）{int(n)}筆 {h:.0f}日' if n>=30 else '—' for a,b,c,d,n,h in zip(t.勝率,t.平均,t.同日勝率,t.同日平均,t.筆數,t.日中位)];print('單筆勝率/每筆淨賺（同一天全部合格股票）筆數、持有中位');print(t.pivot(index=['族群','做法'],columns='組',values='格').reindex(index=t[['族群','做法']].drop_duplicates().apply(tuple,axis=1),columns=only).to_string());print('有獲利資料的比例',{(k,e):round(v*100,1) for k,z in enumerate(Z) for e,v in z.get('涵蓋',{}).items() if e in only});a=pd.concat([z['帳戶'] for z in Z if '帳戶' in z],ignore_index=True);a=a[[any(str(v).startswith(e) for e in only) for v in a.期間]];print(a.round(1).to_string(index=False))
-    if len(only)==4:t.drop(columns='格').to_csv(OUT/'nk_eps.csv',index=False,encoding='utf-8-sig',float_format='%.2f');a.to_csv(OUT/'nk_eps_account.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
+    if '驗證二' in only:t.drop(columns='格').to_csv(OUT/'nk_eps.csv',index=False,encoding='utf-8-sig',float_format='%.2f');a.to_csv(OUT/'nk_eps_account.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
     return t
 def shape(only):
     """第一百階段的型態突破與好位置，分成賺錢、虧損與沒有獲利資料三種公司。"""
@@ -100,7 +100,7 @@ def shape(only):
                 for e_ in only:
                     v=z.score(x[m&q&(x.group==g)&(x.era==e_)],w);R.append(dict(族群=g,做法=lab,公司=who,出場=w,組=e_,**v))
     t=pd.DataFrame(R);t['格']=[f'{a:.1f}/{b:+.2f} {int(n)}' if n>=30 else '—' for a,b,n in zip(t.勝率,t.平均,t.筆數)];print(t.pivot(index=['族群','做法','公司'],columns='組',values='格').reindex(index=t[['族群','做法','公司']].drop_duplicates().apply(tuple,axis=1),columns=only).to_string())
-    if len(only)==4:t.drop(columns='格').to_csv(OUT/'nk_eps_shape.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
+    if '驗證二' in only:t.drop(columns='格').to_csv(OUT/'nk_eps_shape.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
 # ---------- 補資料 ----------
 def need():
     """要補的股票：先抓 2011 年後下市的電子股，再抓 1993–2000 年樣本、其他 2010 年以前的電子股，最後是傳產。"""

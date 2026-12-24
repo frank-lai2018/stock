@@ -1,7 +1,8 @@
 """第一百零二階段：K 線以外的資料（月營收、法人、融資、外資持股、本益比）對短線選股有沒有用。規則見 goal80/protocol.md 的亥之一百零二。
 
-用法：python nk_data.py prep inst|margin|share|value|volume|revenue | run 電子|傳產 [1|2] | show [組…]
+用法：python nk_data.py prep inst|margin|share|value|volume|revenue | run 電子|傳產 [1|2] | show [組…] | today [日期]
 prep 從資料庫抓資料，整理成和股價面板（台股new）同樣排列的矩陣，run 算出各種名單的進出與帳戶，show 列出結果；只寫「挑選」時不會顯示驗證樣本。
+today 只讀資料庫，列出最新一天（或指定日期）收盤後的名單與大盤條件。
 資料庫的這些資料從 2010 年開始，法人從 2012 年起才完整，都不含已下市公司。
 """
 import sys,time
@@ -76,10 +77,28 @@ def show6(only):
     t=pd.DataFrame(R);t['格']=[f'{a:.1f}/{b:+.2f}（{c:.0f}/{d:+.1f}）{int(n)}筆 {h:.0f}日' if n>=30 else '—' for a,b,c,d,n,h in zip(t.勝率,t.平均,t.同日勝率,t.同日平均,t.筆數,t.日中位)];print('單筆勝率/每筆淨賺（同一天全部合格股票）筆數、持有中位');print(t.pivot(index=['族群','做法'],columns='組',values='格').reindex(index=t[['族群','做法']].drop_duplicates().apply(tuple,axis=1),columns=only).to_string());a=pd.concat([z['帳戶'] for z in Z if '帳戶' in z],ignore_index=True);a=a[a.組.isin(only)];print(a.round(1).to_string(index=False))
     if len(only)==2:t.drop(columns='格').to_csv(OUT/'nk_data.csv',index=False,encoding='utf-8-sig',float_format='%.2f');a.to_csv(OUT/'nk_data_account.csv',index=False,encoding='utf-8-sig',float_format='%.2f')
     return t
+# ---------- 每天的名單 ----------
+def ranked(as_of=None):
+    """用資料庫算出某一天收盤後的分數。條件與研究相同，回傳日期、名單與合格檔數。"""
+    from goal_snapshot import pull
+    d0=as_of or pull("select max(trade_date)::text d from price_daily where stock_id='2330'").d[0];T={'c':str};q=pull(f"select p.stock_id c,s.name,p.trade_date::text d,p.close::float8*p.adj_factor::float8 k,p.high::float8*p.adj_factor::float8 h,p.close::float8 raw,p.volume::float8 v,p.amount::float8 a from price_daily p join stock s using(stock_id) where s.security_type='stock' and s.market in ('上市','上櫃') and p.stock_id ~ '^[1-9][0-9]{{3}}$' and p.close>0 and p.trade_date between '{d0}'::date-420 and '{d0}'",dtype=T);n=q.groupby('d').size();D=n.index[n>=.5*n.median()][-251:];assert D[-1]==d0,'這一天沒有股價';name=q.drop_duplicates('c').set_index('c').name;f=lambda x:q.pivot(index='c',columns='d',values=x).reindex(columns=D);C,H,R,V,A=f('k'),f('h'),f('raw'),f('v').fillna(0),f('a').fillna(0);last=C.ffill(axis=1);live=C.notna();g=groups(C.index.to_numpy(str))
+    ok=(live.iloc[:,-250:].sum(1)>=245)&(A.iloc[:,-20:].mean(1)>=2e7)&(R.iloc[:,-1]>=10)&live.iloc[:,-1]&~((last/last.shift(axis=1)-1).abs()>.105).iloc[:,-60:].any(axis=1)&np.isin(g,['半導體','其他電子']);c=ok.index[ok];L="stock_id = any('{"+','.join(c)+"}')"
+    e=pull(f"select distinct on (stock_id) stock_id c,period_date::text p,coalesce(net_income::float8,eps::float8) v,eps::float8 eps from fundamentals_quarterly where {L} and eps is not null and available_date<='{d0}' order by stock_id,period_date desc",dtype=T).set_index('c');e=e[(pd.Timestamp(d0)-pd.to_datetime(e.p)).dt.days<FRESH];t=pull(f"select stock_id c,trade_date::text d,trust_net::float8 t from inst_trades where {L} and trade_date between '{D[-5]}' and '{d0}'",dtype=T);assert (t.d==d0).any(),'這一天的法人資料還沒進資料庫';t=t.groupby('c').t.sum();m=pull(f"select stock_id c,revenue_month::text m,available_date::text a,revenue::float8 v from monthly_revenue where {L} and available_date<='{d0}' and revenue_month>='{d0}'::date-1200",dtype=T);z={}
+    for k,x in m.groupby('c'):
+        x=x.set_index(x.m.str[:4].astype(int)*12+x.m.str[5:7].astype(int));j=x.index.max()
+        if np.searchsorted(D,d0)-np.searchsorted(D,x.a[j])>=45:continue
+        try:w=lambda b,y:sum(x.v[b-i] for i in range(y));z[k]=(w(j,3)/w(j-12,3)-1)-(w(j,12)/w(j-12,12)-1)
+        except (KeyError,ZeroDivisionError):pass
+    x=pd.DataFrame(dict(名稱=name,收盤=R.iloc[:,-1],近高=last.iloc[:,-1]/H.where(live,last).iloc[:,-250:].max(axis=1),投信=t.reindex(c).fillna(0)/(V.iloc[:,-20:].mean(axis=1)*5),加速=pd.Series(z,dtype=float),EPS=e.eps,淨利=e.v)).reindex(c);x=x[(x.淨利>0)&x[list(KEY3)].notna().all(axis=1)];x['分數']=sum(x[k].astype('float32').rank(pct=True) for k in KEY3);return d0,x.sort_values('分數',ascending=False,kind='stable'),len(x)
+def today(as_of=None):
+    import nk_shape as z
+    d0,x,n=ranked(as_of);from goal_snapshot import pull
+    ix=z.taiex();q=pull(f"select trade_date::text d,close::float8 c from market_index where index_id='TWSE' and close>0 and trade_date<='{d0}' order by 1").set_index('d').c;ix=pd.concat([ix[ix.index<=d0],q[q.index>ix.index[-1]]]);p=z.phase(ix)[-1];print(f'{d0} 收盤後　加權指數 {ix.iloc[-1]:,.0f}　大盤條件：{"允許" if p in (0,1) else "不允許"}（{z.PHASE[p]}，月底才更新）');print(f'符合條件的電子股 {n} 檔，分數最高的 10 檔。規則只買前 5 檔，手上還有的不重複買：');y=x.head(10);print(pd.DataFrame(dict(代號=y.index,名稱=y.名稱.to_numpy(),收盤=y.收盤.to_numpy(),離一年高=[f'{(v-1)*100:.1f}%' for v in y.近高],投信五日買超占均量=[f'{v*100:.1f}%' for v in y.投信],營收加速=[f'{v*100:+.0f}' for v in y.加速],最近一季EPS=y.EPS.to_numpy(),分數=y.分數.round(2).to_numpy())).to_string(index=False));print('隔天開盤買，盤中漲到買價的 %.3f 倍就賣（扣成本淨賺 8%%），否則第 40 個交易日開盤賣，不停損。'%up_to(.08))
 if __name__=='__main__':
     if not NKD:sys.exit(__doc__)
     table();t0=time.time()
     if NKD[0]=='run':print(NKD[1:],run6(*NKD[1:3]),round(time.time()-t0),'秒',flush=True)
     if NKD[0]=='show':show6(NKD[1:] or ['挑選'])
+    if NKD[0]=='today':today(*NKD[1:2])
     if NKD[0]=='prep':
         for w in NKD[1:]:print(w,prep(w),'筆／秒',flush=True)
