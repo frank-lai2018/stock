@@ -10,8 +10,8 @@ from nk_book import shapes
 WAY={'8%/20日':(.08,20),'抱10日':(None,10),'抱20日':(None,20),'10%/40日':(.10,40),'5%/20日':(.05,20)};MAIN2='8%/20日';TAIL=62
 class Panic(Tech):
     """加上每天的急跌比例與書中的看漲型態。"""
-    def __init__(s,nm):
-        super().__init__(nm);q=np.where(s.live,1,np.nan).astype('float32');s.kind,_=shapes(s.O*q,s.H*q,s.L*q,s.C*q);s.drop={};s.era=np.where(s.dates<'2001','驗證一',np.where(s.dates<'2016','挑選','驗證二')) if nm!='上櫃' else np.full(s.n,'上櫃',object)
+    def __init__(s,nm,who=('半導體','其他電子')):
+        super().__init__(nm,who);q=np.where(s.live,1,np.nan).astype('float32');s.kind,_=shapes(s.O*q,s.H*q,s.L*q,s.C*q);s.drop={};s.era=np.where(s.dates<'2001','驗證一',np.where(s.dates<'2016','挑選','驗證二')) if nm!='上櫃' else np.full(s.n,'上櫃',object)
     def fall(s,D):
         if D not in s.drop:s.drop[D]=s.C/lag(s.C,D)-1
         return s.drop[D]

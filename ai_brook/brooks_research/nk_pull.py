@@ -15,11 +15,11 @@ def taiex():
     """加權指數收盤，1990 年起。"""
     a=pd.read_csv(cache/'index_1990.csv').set_index('trade_date').close;b=pd.read_csv(cache/'index_1997.csv').set_index('trade_date').close;return pd.concat([a[a.index<b.index[0]],b]).astype(float)
 class Tech:
-    """一個樣本的電子股。沒有成交的日子用前一天收盤價代替，live 記錄當天有沒有成交。"""
-    def __init__(s,nm):
+    """一個樣本的電子股（who 可改成其他族群）。沒有成交的日子用前一天收盤價代替，live 記錄當天有沒有成交。"""
+    def __init__(s,nm,who=('半導體','其他電子')):
         p=Panel('otc') if nm=='上櫃' else panel(nm);s.nm=nm;s.dates=p.dates.astype(str)
         if nm=='上櫃':p.ok[np.nanmax(p.last,1)/np.nanmin(p.last,1)>1e5]=False;p.use=(s.dates>='2001-12')&(s.dates<'2011')
-        k=np.flatnonzero(np.isin(groups(p.codes),['半導體','其他電子'])&p.ok.any(1));s.row=k;s.codes=p.codes[k].astype(str);s.S,s.n=len(k),len(s.dates);s.live=np.isfinite(p.c[k]);s.C=p.last[k].astype('float32');s.O,s.H,s.L=(np.where(s.live,getattr(p,x)[k],s.C).astype('float32') for x in 'ohl');s.ok,s.can,s.use=p.ok[k],p.can[k],p.use;del p
+        k=np.flatnonzero(np.isin(groups(p.codes),who)&p.ok.any(1));s.row=k;s.codes=p.codes[k].astype(str);s.S,s.n=len(k),len(s.dates);s.live=np.isfinite(p.c[k]);s.C=p.last[k].astype('float32');s.O,s.H,s.L=(np.where(s.live,getattr(p,x)[k],s.C).astype('float32') for x in 'ohl');s.ok,s.can,s.use=p.ok[k],p.can[k],p.use;del p
         pre=lag(s.C);lim=np.where(s.dates<'2015-06-01',.065,.095);s.stuck=~s.live|((s.H==s.L)&(s.O/pre-1<=-lim[None]))   # 賣不掉的日子
         r=s.C/pre-1;s.F={'波動':roll(r,60,'std',50),'近高':s.C/roll(s.H,250,'max',200),'一年':s.C/lag(s.C,250)-1,'三日':s.C/lag(s.C,3)-1};ix=taiex();s.ix=ix.reindex(s.dates).ffill().to_numpy();s.ix20=(ix/ix.shift(20)-1).reindex(s.dates).ffill().to_numpy()
         z=pd.read_pickle(cache/f"bar_state_{0 if nm=='上櫃' else S20.index(nm)}.pkl");good=set(z['good']);mo=np.array([d[:7] for d in s.dates]);end=np.r_[mo[1:]!=mo[:-1],False];cur=None;s.allow=np.zeros(s.n,bool)   # 最後一天不當成月底，月份還沒走完
