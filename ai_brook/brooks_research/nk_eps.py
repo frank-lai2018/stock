@@ -7,7 +7,7 @@ EPS 來自資料庫的 fundamentals_quarterly（2010 年第一季起，不含已
 import json,sys,time
 NKE=sys.argv[1:];sys.argv=['x.py','_']
 from nk_panic import *
-OUT=Path(__file__).resolve().parent/'goal80';BOX=cache/'income';KEEP=('EPS','IncomeAfterTax','Revenue','OperatingIncome');WAIT=12.5;FRESH=300
+OUT=Path(__file__).resolve().parent/'goal80';BOX=cache/'income';KEEP=('EPS','IncomeAfterTax','Revenue','OperatingIncome');WAIT=12.5;FRESH=300;KEEPN=42   # 最後 42 個交易日的訊號還沒抱滿 40 日，不列入統計
 # ---------- 獲利資料 ----------
 def due(p):
     """每一季財報最晚要公布的日期。2012 年以前的期限較長。"""
@@ -24,7 +24,7 @@ class Earn(Panic):
     def __init__(s,nm,who=('半導體','其他電子')):
         super().__init__(nm,who);s.q=np.full((s.S,s.n),np.nan,'float32');s.y=s.q.copy();row={c:i for i,c in enumerate(s.codes)};D=s.dates;x=pd.read_pickle(cache/'earnings.pkl');x=x[x.c.isin(row)];end=(pd.to_datetime(x.p)+pd.Timedelta(days=FRESH)).dt.strftime('%Y-%m-%d')
         for c,a,b,v,t in zip(x.c,np.searchsorted(D,x.d.to_numpy(str)),np.searchsorted(D,end.to_numpy(str)),np.sign(x.v),np.sign(x.ttm)):i=row[c];s.q[i,a:],s.y[i,a:]=np.nan,np.nan;s.q[i,a:b],s.y[i,a:b]=v,t
-        ix=pd.Series(taiex()).astype(float);s.dd=(ix/ix.rolling(60).max()-1).reindex(D).ffill().to_numpy();s.half=s.C/lag(s.C,120)-1;s.memo={};s.base=s.use&(np.arange(s.n)>=250)&(np.arange(s.n)<s.n-TAIL);s.weekly=np.zeros(s.n,bool);s.weekly[s.week]=True
+        ix=pd.Series(taiex()).astype(float);s.dd=(ix/ix.rolling(60).max()-1).reindex(D).ffill().to_numpy();s.half=s.C/lag(s.C,120)-1;s.memo={};s.base=s.use&(np.arange(s.n)>=250)&(np.arange(s.n)<s.n-KEEPN);s.weekly=np.zeros(s.n,bool);s.weekly[s.week]=True
     def result(s,t,T,N,i=None):
         """t 隔天買，每一檔合格又買得到的股票的淨報酬與出場日。給 i 時只算這幾檔，不算當天平均。"""
         if i is not None:i=i[s.can[i,t+1]];a=np.full(s.S,np.nan);b=np.zeros(s.S,int);a[i],b[i]=s.leave(i,t,T,N) if len(i) else (np.nan,0);return a,b,np.nan,np.nan
@@ -33,6 +33,20 @@ class Earn(Panic):
         return s.memo[k]
     def pick(s,t,k=5,who='賺錢',near=.95,rank='一年',cap=9.):
         m=s.ok[:,t]&(s.F['近高'][:,t]>=near)&(s.F['波動'][:,t]<=cap);m&={'賺錢':s.q[:,t]>0,'虧損':s.q[:,t]<=0,'近四季賺錢':s.y[:,t]>0,'不看':True,'有資料':np.isfinite(s.q[:,t])}[who];i=np.flatnonzero(m);v=(s.F['一年'] if rank=='一年' else s.half)[i,t];return i[np.argsort(-np.nan_to_num(v,nan=-9),kind='stable')][:k]
+def account(s,lo,hi,slots,allow=None,pick=None):
+    """資金分成 slots 份，每天照名單補滿空位，隔天開盤買。訊號算到資料最後一天，還沒出場的用收盤價計算。回傳淨值。"""
+    T,N=WAYE;n=s.n;d=np.flatnonzero((s.dates>=lo)&(s.dates<hi));a,b=max(d[0],250),d[-1];cash=1.;hold={};nav=[];plan=[];pick=pick or s.pick
+    for t in range(a,b+1):
+        for i,amt in plan:
+            if s.can[i,t] and cash>1e-9:r,y=s.leave(np.array([i]),t-1,T,N);y=int(y[0]);amt=min(amt,cash);cash-=amt;hold[i]=(amt,float(s.O[i,t]),n+9 if y==n-1 and n-1-t<N else y,float(r[0]))
+        plan=[]
+        for i in [i for i,v in hold.items() if v[2]==t]:v=hold.pop(i);cash+=v[0]*(1+v[3])
+        val=cash+sum(v[0]*float(s.C[i,t])/v[1]*.994 for i,v in hold.items());nav.append(val)
+        if t+1<=b and s.use[t] and len(hold)<slots and (allow is None or s.allow[t]==allow):plan=[(int(i),val/slots) for i in pick(t,k=2*slots) if int(i) not in hold][:slots-len(hold)]
+    return pd.Series(nav,index=s.dates[a:b+1])
+def rate(v):
+    """年化與最大回撤（%）。"""
+    y=(pd.Timestamp(v.index[-1])-pd.Timestamp(v.index[0])).days/365.25;return dict(年化=(v.iloc[-1]**(1/y)-1)*100,最大回撤=(v/v.cummax()-1).min()*100)
 WAYE=(.08,40);RULE={'主規則':{},'主規則，指數拉回 2% 以上才買':dict(dip=-.02),'不看 EPS':dict(who='不看'),'不看 EPS，但要有資料':dict(who='有資料'),'近四季合計賺錢':dict(who='近四季賺錢'),'只買虧損公司':dict(who='虧損'),'主規則，大盤不允許時':dict(allow=False),'每天最多 3 檔':dict(k=3),'每天最多 10 檔':dict(k=10),'一年高 10% 以內':dict(near=.90),'一年高 2% 以內':dict(near=.98),'用半年漲幅排序':dict(rank='半年'),'波動 3% 以下':dict(cap=.03),'每週看一次':dict(weekly=True),'淨賺 5%，最多 20 日':dict(way=(.05,20)),'淨賺 6%，最多 30 日':dict(way=(.06,30)),'淨賺 8%，最多 20 日':dict(way=(.08,20)),'淨賺 10%，最多 40 日':dict(way=(.10,40)),'抱 20 日':dict(way=(None,20))}
 def trades(s,dip=None,allow=True,weekly=False,way=WAYE,**kw):
     """每天收盤選股，隔天開盤買。同一檔還抱著就不重複買。"""
@@ -53,13 +67,13 @@ def run5(nm,only=None):
             if g=='傳產' and lab not in ('主規則','不看 EPS','只買虧損公司','主規則，指數拉回 2% 以上才買'):continue
             o[g,lab]=trades(s,**kw)
         if g=='電子':
-            A=[];ok=np.flatnonzero(s.base&s.allow)
+            A=[]
             for lab,lo,hi in SPAN4[nm]:
                 lo=max(lo,s.dates[250])
                 for who_ in ('賺錢','不看'):
                     if who_=='賺錢' and not np.isfinite(s.q[:,(s.dates>=lo)&(s.dates<hi)]).any():continue
-                    for slots in (5,10,20):A.append(dict(期間=lab,名單=who_,檔數=slots,**bank(s,ok,WAYE,lo,hi,slots,lambda t,k,w=who_:s.pick(t,k=k,who=w))))
-                n=(s.dates>=lo)&(s.dates<hi);x=s.ix[n];z,m=fact(x/x[0],(pd.Timestamp(s.dates[n][-1])-pd.Timestamp(s.dates[n][0])).days/365.25);A.append(dict(期間=lab,名單='加權指數一直抱（不含息）',年化=z,最大回撤=m,在場=100.))
+                    for slots in (5,10,20):A.append(dict(期間=lab,名單=who_,檔數=slots,**rate(account(s,lo,hi,slots,True,lambda t,k,w=who_:s.pick(t,k=k,who=w)))))
+                n=(s.dates>=lo)&(s.dates<hi);x=s.ix[n];z,m=fact(x/x[0],(pd.Timestamp(s.dates[n][-1])-pd.Timestamp(s.dates[n][0])).days/365.25);A.append(dict(期間=lab,名單='加權指數一直抱（不含息）',年化=z,最大回撤=m))
             o['帳戶']=pd.DataFrame(A);u=s.ok&s.base[None];o['涵蓋']={e:float(np.isfinite(s.q[u&(s.era==e)[None]]).mean()) for e in np.unique(s.era[s.base])}
     pd.to_pickle(o,cache/f"nk_eps_{SAMPLE.index(nm)}{'b' if only=='傳產' else ''}.pkl");return {k:len(v) for k,v in o.items() if k in (('電子','主規則'),('傳產','主規則'))}
 def grade(x):

@@ -59,11 +59,12 @@ def run6(g,part=None):
     s=Data(g);o={};K=list(PLAN);K=K if part is None else K[int(part)-1::2]
     for lab in K:o[g,lab]=trades(s,**PLAN[lab])
     if part in (None,'1'):
-        A=[];SP=[('挑選','2012','2016'),('驗證二','2016','2099')];ok=np.flatnonzero(s.base&s.allow);every=np.flatnonzero(s.base)
+        A=[];SP=[('挑選','2012','2016'),('驗證二','2016','2099')];
         for e,lo,hi in SP:
-            for lab,days in (('大盤允許才買',ok),('不管大盤',every)):
-                for slots in (5,10,20):A.append(dict(族群=g,組=e,做法=lab,檔數=slots,**bank(s,days,WAYE,lo,hi,slots,lambda t,k:s.pick(t,k=k))))
-            A.append(dict(族群=g,組=e,做法='大盤允許才買，隨機',檔數=10,**bank(s,ok,WAYE,lo,hi,10,lambda t,k:s.pick(t,k=k,keys=()))));n=(s.dates>=lo)&(s.dates<hi);x=s.ix[n];z,m=fact(x/x[0],(pd.Timestamp(s.dates[n][-1])-pd.Timestamp(s.dates[n][0])).days/365.25);A.append(dict(族群=g,組=e,做法='加權指數一直抱（不含息）',年化=z,最大回撤=m,在場=100.))
+            for lab,al in (('大盤允許才買',True),('不管大盤',None)):
+                for slots in (5,10,20):A.append(dict(族群=g,組=e,做法=lab,檔數=slots,**rate(account(s,lo,hi,slots,al))))
+                A.append(dict(族群=g,組=e,做法=lab+'，隨機買有賺錢的',檔數=10,**rate(account(s,lo,hi,10,al,lambda t,k:s.pick(t,k=k,keys=())))))
+            n=(s.dates>=lo)&(s.dates<hi);x=s.ix[n];z,m=fact(x/x[0],(pd.Timestamp(s.dates[n][-1])-pd.Timestamp(s.dates[n][0])).days/365.25);A.append(dict(族群=g,組=e,做法='加權指數一直抱（不含息）',年化=z,最大回撤=m))
         o['帳戶']=pd.DataFrame(A)
     pd.to_pickle(o,cache/f'nk_data_run_{g}_{part or 0}.pkl');return {k[1]:len(v) for k,v in o.items() if isinstance(k,tuple)}
 def show6(only):
