@@ -10,18 +10,21 @@ const busy = ref(false)
 const error = ref('')
 const count = ref(COUNTS.includes(saved.count) ? saved.count : 20)
 const money = ref(Number(saved.money) > 0 ? String(saved.money) : '')
+const pool = ref(saved.pool === 'elec' ? 'elec' : 'all')
 
 const market = computed(() => data.value?.market || {})
 const main = computed(() => (data.value?.strategies || []).find((s) => s.id === 'S1') || {})
 const others = computed(() => (data.value?.strategies || []).filter((s) => s.id !== 'S1'))
-const plan = computed(() => planBasket(data.value?.list, { money: money.value, count: count.value }))
+const activeList = computed(() => pool.value === 'elec' && data.value?.list_elec?.length ? data.value.list_elec : data.value?.list)
+const activeEligible = computed(() => pool.value === 'elec' && data.value?.list_elec?.length ? data.value.eligible_elec : data.value?.eligible)
+const plan = computed(() => planBasket(activeList.value, { money: money.value, count: count.value }))
 const number = (v, digits = 2, fixed = false) => v == null ? '—' : Number(v).toLocaleString('zh-TW', { maximumFractionDigits: digits, minimumFractionDigits: fixed ? digits : 0 })
 const withComma = (v) => String(v ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 const onlyDigits = (v) => String(v ?? '').replace(/\D/g, '')
 const signed = (v, digits = 1) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + number(Math.abs(v), digits, true) + '%'
 const tone = (v) => v == null || v === 0 ? '' : v > 0 ? 'up' : 'down'
 
-watch([count, money], () => { try { localStorage.setItem(KEEP, JSON.stringify({ count: count.value, money: money.value })) } catch { /* 無痕模式存不了，不影響使用 */ } })
+watch([count, money, pool], () => { try { localStorage.setItem(KEEP, JSON.stringify({ count: count.value, money: money.value, pool: pool.value })) } catch { /* 無痕模式存不了，不影響使用 */ } })
 
 async function load() {
   busy.value = true
@@ -40,7 +43,7 @@ function download() {
   const url = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = `Brooks月選_${data.value.as_of}.csv`
+  a.download = `Brooks月選_${pool.value === 'elec' ? '電子短期_' : ''}${data.value.as_of}.csv`
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -90,7 +93,15 @@ onMounted(load)
       <section>
         <h2>S1 名單</h2>
         <el-alert v-if="!market.allowed" title="現在不能買，這份名單只供對照。" type="warning" :closable="false" />
+        <el-alert v-if="pool === 'elec'" title="電子短期籃（S1電短，觀察選項）：大盤允許時買，整籃淨賺 10% 隔天開盤全部賣出、最多抱 120 個交易日、不停損。台股過去 85.0% 獲利、每籃 +5.9%，大盤走過頭時只有 31%，非獨立樣本外驗證，先做每月前瞻紀錄觀察。" type="info" :closable="false" />
         <div class="toolbar">
+          <template v-if="data.list_elec?.length">
+            <span>範圍</span>
+            <el-radio-group v-model="pool">
+              <el-radio-button value="all">全部（主力 S1）</el-radio-button>
+              <el-radio-button value="elec">只選電子（S1電短）</el-radio-button>
+            </el-radio-group>
+          </template>
           <span>買幾檔</span>
           <el-radio-group v-model="count"><el-radio-button v-for="n in COUNTS" :key="n" :value="n">{{ n }} 檔</el-radio-button></el-radio-group>
           <label>總資金 <el-input v-model="money" class="money" inputmode="numeric" placeholder="選填" clearable :formatter="withComma" :parser="onlyDigits" /> 元</label>
@@ -106,7 +117,7 @@ onMounted(load)
           <el-table-column label="20 日均成交額" min-width="125" align="right"><template #default="{ row }">{{ number(row.amount, 2, true) }} 億</template></el-table-column>
           <el-table-column v-if="money" label="可買股數" min-width="100" align="right"><template #default="{ row }">{{ number(row.shares, 0) }}</template></el-table-column>
         </el-table>
-        <p class="meta">從 {{ data.eligible }} 檔合格股票中，挑波動小、離一年高點近的前 20 檔。</p>
+        <p class="meta">從 {{ activeEligible }} 檔合格{{ pool === 'elec' && data.list_elec?.length ? '電子（含半導體）' : '' }}股票中，挑波動小、離一年高點近的前 {{ activeList?.length || 20 }} 檔。</p>
       </section>
 
       <section>
