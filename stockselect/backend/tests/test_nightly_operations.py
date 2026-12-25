@@ -49,13 +49,13 @@ class NightlyOperationsTest(unittest.TestCase):
         planned=[job[0] for job in nightly.plan_jobs(date(2026,12,23),{},None)]
         self.assertEqual(planned[-len(nightly.POST_NOTIFY):],list(nightly.POST_NOTIFY))
 
-    def test_weekly_lin_list_goes_out_on_thursdays_after_its_data_is_fresh(self):
+    def test_messages_after_the_daily_reports(self):
         def ran(day,*options,broken=()):
             steps=[]
             def fake(cmd,cwd=None):
                 steps.append(Path(cmd[1]).stem)
-                if steps[-1].startswith("notify_lin"):
-                    dsn=["--dsn","postgresql://test@localhost/test"] if steps[-1]=="notify_lin_exits" else []
+                if steps[-1].startswith("notify_"):
+                    dsn=[] if steps[-1]=="notify_lin_weekly" else ["--dsn","postgresql://test@localhost/test"]
                     self.assertEqual(cmd[2:],[*dsn,"--date",day])
                     self.assertTrue(Path(cmd[1]).is_file())
                     self.assertEqual(cwd,nightly.BACKTEST_DIR)
@@ -73,25 +73,29 @@ class NightlyOperationsTest(unittest.TestCase):
             return steps,code,shown.getvalue()
         thursday,wednesday="2026-12-31","2026-12-30"
         steps,code,shown=ran(thursday)
-        self.assertEqual((steps,code),(["daily_update","line","research_lin_forward","notify_lin_exits","notify_lin_weekly","update_main_cost"],0))
-        self.assertIn("line_lin_exits ✓",shown)
-        self.assertIn("line_lin_weekly ✓",shown)
-        self.assertEqual(ran(wednesday)[0],["daily_update","line","research_lin_forward","notify_lin_exits","update_main_cost"])      # 賣出提醒每晚都檢查
-        for options in (("--skip-line",),("--skip-refresh",),("--skip","lin_forward"),("--only","lin_forward")):
-            self.assertFalse([s for s in ran(thursday,*options)[0] if s.startswith("notify_lin")],options)
+        self.assertEqual((steps,code),(["daily_update","line","research_lin_forward","notify_lin_exits","notify_lin_weekly","notify_holdings","update_main_cost"],0))
+        for name in ("lin_exits","lin_weekly","holdings"):
+            self.assertIn(f"line_{name} ✓",shown)
+        self.assertEqual(ran(wednesday)[0],["daily_update","line","research_lin_forward","notify_lin_exits","notify_holdings","update_main_cost"])      # 賣出提醒和持股診斷每晚都檢查
+        for options in (("--skip-line",),("--skip-refresh",),("--only","lin_forward")):
+            self.assertFalse([s for s in ran(thursday,*options)[0] if s.startswith("notify_")],options)
+        self.assertEqual([s for s in ran(thursday,"--skip","lin_forward")[0] if s.startswith("notify_")],["notify_holdings"])                             # 持股診斷用不到強哥的資料
         steps,code,_=ran(thursday,broken=("daily_update",))                    # 行情失敗：不登錄，但要提醒名單沒有更新、賣出沒有檢查
-        self.assertEqual((steps,code),(["daily_update","line","notify_lin_exits","notify_lin_weekly","update_main_cost"],1))
-        for name in ("lin_exits","lin_weekly"):                                # 一則發不出去，不影響後面的工作
+        self.assertEqual((steps,code),(["daily_update","line","notify_lin_exits","notify_lin_weekly","notify_holdings","update_main_cost"],1))
+        for name in ("lin_exits","lin_weekly","holdings"):                     # 一則發不出去，不影響後面的工作
             steps,code,shown=ran(thursday,broken=("notify_"+name,))
-            self.assertEqual((steps[-2:],code),(["notify_lin_weekly","update_main_cost"],1))
+            self.assertEqual((steps[-3:],code),(["notify_lin_weekly","notify_holdings","update_main_cost"],1))
             self.assertIn(f"line_{name} ✗",shown)
         shown=ran(thursday,"--plan")[2]
-        self.assertIn("line_lin_exits",shown)
-        self.assertIn("line_lin_weekly",shown)
+        for name in ("line_lin_exits","line_lin_weekly","line_holdings"):
+            self.assertIn(name,shown)
         shown=ran(wednesday,"--plan")[2]
         self.assertIn("line_lin_exits",shown)
         self.assertNotIn("line_lin_weekly",shown)
-        self.assertNotIn("line_lin",ran(thursday,"--plan","--skip-line")[2])
+        self.assertIn("line_holdings",shown)
+        shown=ran(thursday,"--plan","--skip-line")[2]
+        self.assertNotIn("line_lin",shown)
+        self.assertNotIn("line_holdings",shown)
 
     def test_brooks_runs_every_night_and_skips_after_failed_daily_update(self):
         plan={job[0]:job[2] for job in nightly.plan_jobs(date(2026,12,31),{},None)}

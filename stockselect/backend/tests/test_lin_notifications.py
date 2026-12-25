@@ -28,7 +28,7 @@ class LinNotificationsTest(unittest.TestCase):
     def snapshot_file(self, folder, **kwargs):
         result = response(**kwargs)
         with patch.object(dg, "enrich_selected"):
-            snapshot = dg.make_snapshot(result, dg.today(), holding_checks=[])
+            snapshot = dg.make_snapshot(result, dg.today())
         path = Path(folder) / "lin.json"
         path.write_text(json.dumps(snapshot), encoding="utf-8")
         return path
@@ -48,7 +48,7 @@ class LinNotificationsTest(unittest.TestCase):
         self.assertTrue(result["items"][0]["selected"])
         self.assertEqual(result["settings"]["horizon"], 60)
         self.assertEqual(result["settings"]["lot_size"], 1)
-        text = dg.render_digest({"response": result, "holding_checks": []})
+        text = dg.render_digest({"response": result})
         for phrase in ("強哥選股條件", "首次頸線突破", "固定頸線：100.0", "追價上限：105.0", "CCL", "第60個交易日收盤", "非本人官方公式"):
             self.assertIn(phrase, text)
         self.assertLessEqual(len(text.encode("utf-16-le")) // 2, 4500)
@@ -56,14 +56,14 @@ class LinNotificationsTest(unittest.TestCase):
     def test_risk_blocked_still_lists_passed_stock_without_allocation(self):
         result = response(risk_blocked=True)
         self.assertFalse(result["items"][0]["selected"])
-        text = dg.render_digest({"response": result, "holding_checks": []})
+        text = dg.render_digest({"response": result})
         self.assertIn("通過買點條件：1檔｜資金配置入選：0檔", text)
         self.assertIn("TEST 測試", text)
         self.assertIn("未配置部位", text)
         self.assertNotIn("入選試算：", text)
 
     def test_unconfirmed_candidate_is_not_reported_as_buy_point(self):
-        text = dg.render_digest({"response": response(rs=69), "holding_checks": []})
+        text = dg.render_digest({"response": response(rs=69)})
         self.assertIn("通過買點條件：0檔", text)
         self.assertNotIn("TEST 測試", text)
 
@@ -129,7 +129,7 @@ class LinNotificationsTest(unittest.TestCase):
                                  state_path=Path(tmp) / "state.sqlite3", opener=transport)
             self.assertEqual(len(transport.pushes), 2)
 
-    def test_capture_writes_both_from_one_scan_and_one_holding_check(self):
+    def test_capture_writes_both_from_one_scan(self):
         scanned = scan(lin.analyze(base(), 90))
         scanned["as_of"] = str(dg.today())
         scanned["items"][0]["eps"] = 0.01
@@ -142,16 +142,14 @@ class LinNotificationsTest(unittest.TestCase):
                  patch.object(dc, "market_regime", return_value={"above": True, "ma_days": 60}), \
                  patch.object(dc, "calibration_rows", return_value=[]), \
                  patch.object(dc, "record_candidates", return_value=0), \
-                 patch.object(dg, "load_holding_checks", return_value=[]) as checks, \
+                 patch.object(dg, "load_holding_checks", side_effect=AssertionError("日報不看持股")), \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
                 with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \
                      patch("app.db.execute"), patch("app.decision_snapshots.save"):
                     capture.main(["--line-snapshot", str(original), "--lin-line-snapshot", str(lin_path)])
             scanner.assert_called_once()
             self.assertTrue(scanner.call_args.kwargs["include_lin_bojin"])
-            checks.assert_called_once()
             before, after = (json.loads(p.read_text(encoding="utf-8")) for p in (original, lin_path))
             self.assertEqual(before["profile"], dg.PROFILE)
             self.assertEqual(after["profile"], dg.LIN_PROFILE)
             self.assertEqual(before["response"]["as_of"], after["response"]["as_of"])
-            self.assertEqual(before["holding_checks"], after["holding_checks"])

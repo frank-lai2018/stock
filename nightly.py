@@ -69,6 +69,8 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
                行情沒更新到當天時改發一則說明。和其他日報一樣只在完整 nightly 發，同一天只發一次。
   line_lin_weekly 週四 lin_forward 之後用 LINE 發強哥週四名單（notify_lin_weekly.py，約 10 秒）：正式策略與研究基準兩套，
                標明大盤能不能買。行情沒更新到當天時改發提醒。和其他日報一樣只在完整 nightly 發，同一天只發一次。
+  line_holdings  最後一則 LINE：持股診斷（notify_holdings.py，幾秒）。交易帳上還沒賣的每一筆買進，照兩份日報的出場條件
+               （8% 停損、50 日線、60 個交易日）檢查，自成一則，不放進其他通知。沒有持股、休市或行情沒更新到當天時不發。
   brooks     lin_forward 之後跑 ai_brook/brooks_research/monthly.py（Brooks 月選，約 10 秒）：更新大盤狀態、S1 名單與
                已存名單的結果，寫 stockselect/backend/.local/brooks/latest.json（/brooks 網頁讀這份）。每月最後一個
                交易日把名單存進 ai_brook/brooks_research/goal80/forward/，存過不再更改；當晚漏跑，下次會補存上個月底。
@@ -121,6 +123,7 @@ LINE_NOTIFY = os.path.join(BACKTEST_DIR, "notify_daily_decision.py")
 LIN_FORWARD = os.path.join(BACKTEST_DIR, "research_lin_forward.py")   # 強哥雙策略快取＋前瞻登錄對帳
 LIN_WEEKLY = os.path.join(BACKTEST_DIR, "notify_lin_weekly.py")       # 強哥週四名單 LINE（正式策略＋研究基準）
 LIN_EXITS = os.path.join(BACKTEST_DIR, "notify_lin_exits.py")         # 強哥規則逐檔賣出提醒 LINE（交易帳上的股票）
+HOLDINGS = os.path.join(BACKTEST_DIR, "notify_holdings.py")           # 持股診斷 LINE（自成一則，每晚最後發）
 BROOKS = os.path.join(HERE, "ai_brook", "brooks_research", "monthly.py")   # Brooks 月選：狀態、月底名單、已存名單的結果
 
 
@@ -689,6 +692,8 @@ def main():
             print(f"  [✓ 跑] {'line_lin_exits':10} lin_forward 之後檢查交易帳上的股票，有新的該賣才發 LINE")
         if lin_weekly_due(d, [(j, e) for j, _, run, e in jobs if run], notify):
             print(f"  [✓ 跑] {'line_lin_weekly':10} lin_forward 之後發強哥週四名單（正式策略＋研究基準）")
+        if notify:
+            print(f"  [✓ 跑] {'line_holdings':10} 最後一則 LINE：持股診斷，檢查交易帳上還沒賣的每一筆")
 
     if args.plan:
         print("\n(--plan：僅顯示決策，未執行)")
@@ -780,6 +785,15 @@ def main():
                 print("強哥週四名單推播失敗", type(exc).__name__)
                 rc = 1
             results.append(("line_lin_weekly", rc == 0))
+
+        if notify:
+            print("\n----- LINE notification (holdings) -----")
+            try:                    # 行情有沒有更新到今天由它自己檢查，沒有時不發
+                rc = run_cmd([sys.executable, HOLDINGS, "--dsn", args.dsn, "--date", str(d)], cwd=BACKTEST_DIR)
+            except Exception as exc:
+                print("持股診斷推播失敗", type(exc).__name__)
+                rc = 1
+            results.append(("line_holdings", rc == 0))
 
         if any(job == "brooks" for job, _ in to_run):
             print("\n----- brooks -----")

@@ -96,12 +96,11 @@ def main(argv=None):
             parts.append(f"{name}：入選 {response['summary']['selected']}、新增觀察 {recorded}")
     if args.line_snapshot or args.lin_line_snapshot:
         from app import decision_digest
-        checks = decision_digest.load_holding_checks(scan["as_of"]) if scan.get("as_of") else []
         for gate, path in (("breakout", args.line_snapshot), (lin_bojin.KEY, args.lin_line_snapshot)):
             if path:
                 response = decision_digest.build_response(scan, holdings, market, gate=gate)
                 decision_snapshots.save(response, "notification", capture_version)
-                snapshot = decision_digest.make_snapshot(response, args.date, holding_checks=checks)
+                snapshot = decision_digest.make_snapshot(response, args.date)
                 path.write_text(json.dumps(snapshot, ensure_ascii=False, default=str), encoding="utf-8")
     above = market.get("above")
     regime = "資料不足" if above is None else ("站上" if above else "跌破") + f" {market['ma_days']} 日線"

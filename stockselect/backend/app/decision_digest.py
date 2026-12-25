@@ -1,7 +1,8 @@
 """型態突破／強哥圖卡研究版＋趨勢持有 60 日的 LINE 日報。
 
 新倉股數是 100 萬淨值／100 萬現金的規則試算，已持股納入限制。
-交易帳沒有買進策略標籤；出場檢查是將本規則套用到未平倉買批的參考。
+手上的股票不放進日報，由 notify_holdings.py 另外發一則「持股診斷」。交易帳沒有買進策略標籤，
+出場檢查是將本規則套用到未平倉買批的參考。
 """
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
@@ -13,6 +14,7 @@ TAIPEI = timezone(timedelta(hours=8))
 VERSION = "line-digest-v4"
 PROFILE = "trend_hold/breakout/rs/lot1"
 LIN_PROFILE = f"trend_hold/lin_bojin/{lin_bojin.VERSION}/rs/lot1"
+HOLDINGS_SHOWN = 25          # 持股診斷最多列幾段；每段都碰到好幾條時，仍在 LINE 的字數上限內
 STRATEGIES = {"breakout": "日線型態突破", lin_bojin.KEY: lin_bojin.LABEL}
 
 
@@ -119,10 +121,12 @@ def holding_checks(transactions, histories, calendar, as_of, names=None):
 
 
 def load_holding_checks(as_of):
+    """只看管理者的交易帳；LINE 收件人是這台電腦的主人，不能混進其他帳號的持股。"""
     if not db.query("SELECT to_regclass('public.trade_log') AS t")[0]["t"]:
         return []
-    txns = db.query("SELECT id,stock_id,action,trade_date,shares,price,fee,tax FROM trade_log "
-                    "WHERE trade_date<=%(d)s ORDER BY trade_date,id", {"d": as_of})
+    txns = db.query("SELECT t.id,t.stock_id,t.action,t.trade_date,t.shares,t.price,t.fee,t.tax "
+                    "FROM trade_log t LEFT JOIN app_user u ON u.id=t.user_id "
+                    "WHERE (t.user_id IS NULL OR u.role='admin') AND t.trade_date<=%(d)s ORDER BY t.trade_date,t.id", {"d": as_of})
     by_id = {}
     for txn in txns:
         by_id.setdefault(txn["stock_id"], []).append(txn)
@@ -182,16 +186,14 @@ def enrich_selected(response):
         item.setdefault("notification_themes", []).append(row["name"])
 
 
-def make_snapshot(response, requested_date, holding_checks=None):
+def make_snapshot(response, requested_date):
     profile = profile_for(response.get("gate"))
     if response.get("mode") != "trend_hold" or response.get("settings", {}).get("ranking") != "rs":
         raise NotificationError("通知策略設定不符")
     validate_eps_filter(response)
     enrich_selected(response)
     return {"version": VERSION, "profile": profile, "requested_date": str(requested_date),
-            "created_at": datetime.now(TAIPEI).isoformat(), "response": response,
-            "holding_checks": holding_checks if holding_checks is not None else
-                load_holding_checks(response["as_of"]) if response.get("as_of") else []}
+            "created_at": datetime.now(TAIPEI).isoformat(), "response": response}
 
 
 def render_digest(snapshot, warning_jobs=()):
@@ -228,23 +230,10 @@ def render_digest(snapshot, warning_jobs=()):
             lines += [f"• {reason}（{n}檔）" for reason, n in reasons.most_common(3)]
             if not reasons:
                 lines.append("原因：沒有同時符合本策略與最新單季EPS>0的候選訊號。")
-    checks = snapshot.get("holding_checks", [])
-    alerts = [c for c in checks if c["alerts"]]
-    lines += ["", f"【交易帳出場檢查：{len(alerts)}筆提醒】"]
-    for check in alerts[:10]:
-        lines += [f"{check['stock_id']} {check['name']}｜{check['buy_date']}買進、{check['shares']:g}股",
-                  *["• " + alert for alert in check["alerts"]]]
-    if len(alerts) > 10:
-        lines.append(f"另有{len(alerts) - 10}筆，請至交易帳查看。")
-    if not checks:
-        lines.append("交易帳無未平倉持股。")
-    elif not alerts:
-        lines.append("目前未觸及本策略出場條件。")
     if warning_jobs:
         lines += ["", "⚠️ 其他更新工作未完成：" + "、".join(warning_jobs)]
     lines += ["", "出場：8%停損；收盤低於50日線後次日開盤出；第60個交易日收盤到期，不設固定停利。",
               "股數採淨值100萬／現金100萬試算，已持股納入限制；未連券商。",
-              "出場檢查將本規則套用交易帳各買批；交易帳未標記買進策略。",
               "停損為盤後檢查，無盤中即時監控；鎖跌停可能延後成交。"]
     return fit_text("\n".join(lines))
 
@@ -312,15 +301,6 @@ def render_lin_digest(snapshot, warning_jobs=()):
         lines.append(f"另有 {len(observations) - 5} 檔，請至今日決策中心的「提前觀察」查看。")
     if not observations:
         lines.append("今日無符合提前觀察條件的股票。")
-    alerts = [c for c in snapshot.get("holding_checks", []) if c["alerts"]]
-    lines += ["", f"【交易帳出場檢查：{len(alerts)}筆提醒】"]
-    for check in alerts[:5]:
-        lines += [f"{check['stock_id']} {check['name']}｜{check['buy_date']}買進、{check['shares']:g}股",
-                  *["• " + alert for alert in check["alerts"]]]
-    if len(alerts) > 5:
-        lines.append(f"另有 {len(alerts) - 5} 筆，請至交易帳查看。")
-    if not alerts:
-        lines.append("交易帳無出場提醒；行情不足會另列提醒。")
     if warning_jobs:
         lines += ["", "⚠️ 其他更新工作未完成：" + "、".join(warning_jobs)]
     lines += ["", "日線型態或週線前高壓力帶：首次突破／回測再轉強／跳空突破擇一。",
@@ -328,8 +308,32 @@ def render_lin_digest(snapshot, warning_jobs=()):
               "出場：成交價下8%停損；收盤低於50日線後次日開盤出；第60個交易日收盤到期。",
               "股數採淨值100萬／現金100萬試算，既有持股納入限制；未連券商。",
               "本策略獨立試算，請勿與另一份日報的股數直接相加。",
-              "持股檢查套用交易帳各買批，未標記買進策略；盤後檢查，無盤中即時監控。",
               f"規則版本：{lin_bojin.VERSION}"]
+    return fit_text("\n".join(lines))
+
+
+def render_holdings(checks, as_of):
+    """持股診斷：自成一則，不放進選股日報。checks 是 holding_checks 的結果。
+
+同一檔、同一天買、提醒相同的併成一段；各筆成交價不同時，停損參考價一起列出。
+"""
+    alerts = [c for c in checks if c["alerts"]]
+    groups = {}
+    for check in alerts:
+        stop = f"{check['stop']:.2f}" if check["stop"] else None
+        kinds = tuple(alert.replace(stop, "{}") if stop else alert for alert in check["alerts"])
+        groups.setdefault((check["stock_id"], check["name"], str(check["buy_date"]), kinds), []).append((check["shares"], stop))
+    lines = [f"🩺 持股診斷 {as_of}", "", f"手上 {len({c['stock_id'] for c in checks})} 檔、{len(checks)} 筆買進，"
+             + (f"{len(alerts)} 筆有提醒{'（同一天買的併在一起）' if len(groups) < len(alerts) else ''}：" if alerts else "都沒有碰到出場條件。")]
+    for (sid, name, bought, kinds), lots in list(groups.items())[:HOLDINGS_SHOWN]:
+        stops = "、".join(dict.fromkeys(stop for _, stop in lots if stop))
+        lines += ["", f"{sid} {name}｜{bought}買進、{sum(shares for shares, _ in lots):,.0f}股", *["• " + kind.format(stops) for kind in kinds]]
+    left = sum(len(lots) for lots in list(groups.values())[HOLDINGS_SHOWN:])
+    if left:
+        lines += ["", f"另有 {left} 筆，請至交易帳查看。"]
+    lines += ["", "規則：成交價下8%停損；收盤低於50日線後次日開盤出；第60個交易日收盤到期。",
+              "每一筆都套用這套規則，交易帳沒有記是照哪套策略買的，只供參考；和「強哥規則賣出提醒」是不同的規則。",
+              "盤後檢查，無盤中即時監控；鎖跌停可能延後成交。"]
     return fit_text("\n".join(lines))
 
 

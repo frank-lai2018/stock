@@ -79,7 +79,7 @@ def main(argv=None):
             label = "強哥圖卡研究版" if args.strategy == "lin_bojin" else "型態突破"
             text = ("✅ 台股選股 LINE 通知連線測試\n"
                     f"已接上：{label}＋趨勢持有60日（實驗）\n"
-                    "交易日每晚必要資料更新與決策保存完成後，發送策略摘要與交易帳出場檢查。\n"
+                    "交易日每晚必要資料更新與決策保存完成後，發送策略摘要；手上的股票另外發一則持股診斷。\n"
                     "休市日略過正常日報；這是連線測試，不是買進訊號。")
             test_key = f"test/{requested}" + ("/lin_bojin" if args.strategy == "lin_bojin" else "")
             result = line_notify.send_once(test_key, text, auth=auth)

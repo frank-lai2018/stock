@@ -131,7 +131,7 @@ class PullbackShadowTests(TestCase):
                 self.assertEqual(result["market_blocked"], above is not True)
                 self.assertFalse(decision_combinations._check(item, lin.KEY, item["raw_close"])["passed"])
                 self.assertIsNone(item["entry_conditions"][0]["trigger_high"])
-                self.assertIn("縮量長下影", dg.render_digest({"response": result, "holding_checks": []}))
+                self.assertIn("縮量長下影", dg.render_digest({"response": result}))
 
     def test_eps_and_liquidity_notification_guards_are_preserved(self):
         _, bars, i = case()
@@ -164,4 +164,4 @@ class PullbackShadowTests(TestCase):
         item = result["items"][0]
         self.assertEqual(item["lin_bojin"]["observation"]["type"], "challenge")
         self.assertIn(shadow.PATTERN, [o["type"] for o in item["lin_bojin"]["observations"]])
-        self.assertIn("縮量長下影", dg.render_digest({"response": result, "holding_checks": []}))
+        self.assertIn("縮量長下影", dg.render_digest({"response": result}))

@@ -115,7 +115,7 @@ class SupportRecoveryTest(TestCase):
         self.assertFalse(item["position_plan"]["valid"])
         self.assertEqual(item["position_plan"]["suggested_shares"], 0)
         self.assertEqual(result["summary"]["ready"], 0)
-        text = dg.render_digest({"response": result, "holding_checks": []})
+        text = dg.render_digest({"response": result})
         for phrase in ("4979 華星光", "量縮收復支撐", "收復支撐：508", "不是買進訊號", "交易限制待核對"):
             self.assertIn(phrase, text)
         self.assertNotIn("入選試算", text)
@@ -131,7 +131,7 @@ class SupportRecoveryTest(TestCase):
         for eps in (0, -1, None, float("nan"), float("inf")):
             result = dg.build_response(scan(rows(), eps=eps), EMPTY, {"above": True}, gate=lin.KEY)
             self.assertEqual(lin.observation_items(result), [])
-            self.assertNotIn("4979 華星光", dg.render_digest({"response": result, "holding_checks": []}))
+            self.assertNotIn("4979 華星光", dg.render_digest({"response": result}))
         result = dg.build_response(scan(rows(), amt20=19_999_999), EMPTY, {"above": True}, gate=lin.KEY)
         self.assertEqual(lin.observation_items(result), [])
 
@@ -156,7 +156,7 @@ class SupportRecoveryTest(TestCase):
         result = dg.build_response(scan(following(rows())), EMPTY, {"above": True}, gate=lin.KEY)
         self.assertEqual(result["summary"]["selected"], 0)
         self.assertEqual(result["lin_bojin_observation_count"], 1)
-        self.assertIn("暫不追價", dg.render_digest({"response": result, "holding_checks": []}))
+        self.assertIn("暫不追價", dg.render_digest({"response": result}))
 
     def test_coexisting_weekly_observation_does_not_hide_support_followup_or_create_orders(self):
         weekly = dict(eligible=True, type="challenge", label="放量挑戰週線壓力", volume_ratio=2,
@@ -166,7 +166,7 @@ class SupportRecoveryTest(TestCase):
         item = result["items"][0]
         self.assertEqual(item["lin_bojin"]["observation"]["type"], "challenge")
         self.assertEqual(result["lin_bojin_observation_count"], 1)
-        text = dg.render_digest({"response": result, "holding_checks": []})
+        text = dg.render_digest({"response": result})
         self.assertIn("放量挑戰週線壓力", text)
         self.assertIn("另符合量縮收復支撐", text)
         self.assertTrue(any("不是委託價" in line for line in item["entry_conditions"][0]["lines"]))

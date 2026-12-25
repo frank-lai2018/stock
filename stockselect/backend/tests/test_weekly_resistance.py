@@ -97,7 +97,7 @@ class WeeklyResistanceTest(TestCase):
                 self.assertFalse(result["items"][0]["position_plan"]["valid"])
                 observed = result["items"][0]["lin_bojin"]["observation"]
                 self.assertEqual(observed["type"], kind)
-                text = dg.render_digest({"response": result, "holding_checks": []})
+                text = dg.render_digest({"response": result})
                 self.assertIn("通過買點條件：0檔", text)
                 self.assertIn("提前觀察：1檔｜尚未確認買點", text)
                 self.assertIn("WEEK WEEK", text)
@@ -122,7 +122,7 @@ class WeeklyResistanceTest(TestCase):
             with self.subTest(eps=eps):
                 result = dg.build_response(source(weekly_rows(), eps=eps), EMPTY, {"above": True}, gate=lin.KEY)
                 self.assertEqual(lin.observation_items(result), [])
-                self.assertNotIn("WEEK WEEK", dg.render_digest({"response": result, "holding_checks": []}))
+                self.assertNotIn("WEEK WEEK", dg.render_digest({"response": result}))
         result = dg.build_response(source(weekly_rows(), amt20=19_999_999), EMPTY, {"above": True}, gate=lin.KEY)
         self.assertEqual(lin.observation_items(result), [])
         result = dg.build_response(source(weekly_rows()), EMPTY, {"above": True}, gate=lin.KEY)
@@ -211,7 +211,6 @@ class WeeklyResistanceTest(TestCase):
                  patch.object(dc, "market_regime", return_value={"above": True, "ma_days": 60}), \
                  patch.object(dc, "calibration_rows", return_value=[]), \
                  patch.object(dc, "record_candidates", return_value=0), \
-                 patch.object(dg, "load_holding_checks", return_value=[]), \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
                 with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \
                      patch("app.db.execute"), patch("app.decision_snapshots.save"):

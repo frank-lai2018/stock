@@ -97,7 +97,7 @@ class DigestAndCliTest(unittest.TestCase):
         self.assertEqual(result["summary"]["selected"], 1)
         self.assertEqual(result["settings"]["lot_size"], 1)
         self.assertEqual(result["settings"]["horizon"], 60)
-        text = dg.render_digest({"response": result, "holding_checks": []})
+        text = dg.render_digest({"response": result})
         self.assertIn("次交易日新買候選：1檔", text)
         self.assertIn("成交後重算", text)
         self.assertIn("第60個交易日收盤到期", text)
@@ -106,7 +106,7 @@ class DigestAndCliTest(unittest.TestCase):
         today = dg.today()
         snapshot = {"version": dg.VERSION, "profile": dg.PROFILE, "requested_date": str(today),
                     "created_at": (created or datetime.now(dg.TAIPEI)).isoformat(),
-                    "response": response(as_of or today), "holding_checks": []}
+                    "response": response(as_of or today)}
         path = Path(directory) / "snapshot.json"
         path.write_text(json.dumps(snapshot), encoding="utf-8")
         return path

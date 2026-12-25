@@ -58,7 +58,7 @@ class NotificationEpsTest(unittest.TestCase):
             with self.subTest(gate=gate):
                 result = dg.build_response(scanned([stock(gate, "GOOD", 0.0001)]),
                                            EMPTY_HOLDINGS, {"above": True}, gate=gate)
-                text = dg.render_digest({"response": result, "holding_checks": []})
+                text = dg.render_digest({"response": result})
                 self.assertIn("最新單季EPS>0", text)
                 self.assertIn("最新單季 EPS：0.0001元", text)
 
@@ -68,7 +68,7 @@ class NotificationEpsTest(unittest.TestCase):
                 result = dg.build_response(scanned([stock(gate, "BAD", 0)]),
                                            EMPTY_HOLDINGS, {"above": True}, gate=gate)
                 with patch.object(dg, "enrich_selected"):
-                    snapshot = dg.make_snapshot(result, dg.today(), holding_checks=[])
+                    snapshot = dg.make_snapshot(result, dg.today())
                 path = Path(tmp) / "snapshot.json"
                 path.write_text(json.dumps(snapshot), encoding="utf-8")
                 with patch.object(ln, "credentials", return_value=AUTH), \
@@ -85,7 +85,7 @@ class NotificationEpsTest(unittest.TestCase):
                 result = dg.build_response(scanned([stock(gate, "GOOD", 1)]),
                                            EMPTY_HOLDINGS, {"above": True}, gate=gate)
                 with patch.object(dg, "enrich_selected"):
-                    original = dg.make_snapshot(result, dg.today(), holding_checks=[])
+                    original = dg.make_snapshot(result, dg.today())
                 mutations = [lambda s: s.update(version="line-digest-v1"),
                              lambda s: s["response"]["items"][0].update(eps=0),
                              lambda s: s["response"]["settings"].pop("latest_quarter_eps_gt")]
@@ -100,11 +100,11 @@ class NotificationEpsTest(unittest.TestCase):
                         self.assertEqual(cli.main(["--strategy", gate, "--snapshot", str(path)]), 1)
                     send.assert_not_called()
 
-    def test_nonprofitable_holdings_still_limit_allocation_and_keep_exit_alerts(self):
+    def test_nonprofitable_holdings_still_limit_allocation_and_keep_exit_alerts_in_their_own_message(self):
         holdings = {"items": [{"stock_id": "BAD"}], "stock_ids": {"BAD"},
                     "industry_counts": {"BAD": 1}, "risk_amount": 40_000}
         alert = {"stock_id": "BAD", "name": "虧損持股", "buy_date": "2026-09-01",
-                 "shares": 100, "alerts": ["今日盤中已觸及8%停損參考"]}
+                 "shares": 100, "stop": None, "alerts": ["今日盤中已觸及8%停損參考"]}
         for gate in ("breakout", lin.KEY):
             with self.subTest(gate=gate):
                 result = dg.build_response(scanned([stock(gate, "BAD", -1), stock(gate, "GOOD", 1)]),
@@ -113,10 +113,10 @@ class NotificationEpsTest(unittest.TestCase):
                 self.assertEqual(result["summary"]["selected"], 0)
                 self.assertEqual([x["stock_id"] for x in result["items"]], ["GOOD"])
                 with patch.object(dg, "enrich_selected"):
-                    snapshot = dg.make_snapshot(result, dg.today(), holding_checks=[alert])
-                text = dg.render_digest(snapshot)
-                self.assertIn("BAD 虧損持股", text)
-                self.assertIn("今日盤中已觸及8%停損參考", text)
+                    self.assertNotIn("BAD", dg.render_digest(dg.make_snapshot(result, dg.today())))
+        text = dg.render_holdings([alert], dg.today())
+        self.assertIn("BAD 虧損持股", text)
+        self.assertIn("今日盤中已觸及8%停損參考", text)
 
     def test_nightly_snapshots_filter_both_strategies_and_preserve_full_history_scan(self):
         items = []
@@ -134,7 +134,6 @@ class NotificationEpsTest(unittest.TestCase):
                  patch.object(dc, "market_regime", return_value={"above": True, "ma_days": 60}), \
                  patch.object(dc, "calibration_rows", return_value=[]), \
                  patch.object(dc, "record_candidates", return_value=0) as record, \
-                 patch.object(dg, "load_holding_checks", return_value=[]), \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
                 with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \
                      patch("app.db.execute"), patch("app.decision_snapshots.save"):
