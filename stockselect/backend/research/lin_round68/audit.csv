@@ -1,0 +1,1597 @@
+﻿what,program,audit,same
+electronics 2012-16 foreign 有沒有數字不同的格數,0,0,True
+electronics 2012-16 foreign 最大差異,0.0,0.0,True
+electronics 2012-16 trust 有沒有數字不同的格數,0,0,True
+electronics 2012-16 trust 最大差異,0.0,0.0,True
+electronics 2012-16 held 有沒有數字不同的格數,0,0,True
+electronics 2012-16 held 最大差異,0.0,0.0,True
+electronics 2012-16 候選次數,6379,6379,True
+electronics 2012-16 no_foreign,0.76814548,0.7681454773475467,True
+electronics 2012-16 no_trust,20.09719392,20.097193917541933,True
+electronics 2012-16 foreign_50,7.79,7.79,True
+electronics 2012-16 trust_50,0.23740511,0.23740510697032435,True
+electronics 2012-16 under_3,23.96524487,23.965244865718798,True
+electronics 2012-16 under_5,32.7014218,32.70142180094787,True
+electronics 2012-16 under_10,49.09952607,49.09952606635071,True
+electronics 2017-26 foreign 有沒有數字不同的格數,0,0,True
+electronics 2017-26 foreign 最大差異,0.0,0.0,True
+electronics 2017-26 trust 有沒有數字不同的格數,0,0,True
+electronics 2017-26 trust 最大差異,0.0,0.0,True
+electronics 2017-26 held 有沒有數字不同的格數,0,0,True
+electronics 2017-26 held 最大差異,0.0,0.0,True
+electronics 2017-26 候選次數,20079,20079,True
+electronics 2017-26 no_foreign,0.30878032,0.30878031774490766,True
+electronics 2017-26 no_trust,0.51795408,0.5179540813785547,True
+electronics 2017-26 foreign_50,11.58,11.58,True
+electronics 2017-26 trust_50,0.0,0.0,True
+electronics 2017-26 under_3,14.39276615,14.392766148773543,True
+electronics 2017-26 under_5,24.41924364,24.41924364290353,True
+electronics 2017-26 under_10,42.17415197,42.1741519708248,True
+others 2012-16 foreign 有沒有數字不同的格數,0,0,True
+others 2012-16 foreign 最大差異,0.0,0.0,True
+others 2012-16 trust 有沒有數字不同的格數,0,0,True
+others 2012-16 trust 最大差異,0.0,0.0,True
+others 2012-16 held 有沒有數字不同的格數,0,0,True
+others 2012-16 held 最大差異,0.0,0.0,True
+others 2012-16 候選次數,2863,2863,True
+others 2012-16 no_foreign,0.0,0.0,True
+others 2012-16 no_trust,26.33601118,26.33601117708697,True
+others 2012-16 foreign_50,7.87,7.87,True
+others 2012-16 trust_50,0.00476131,0.004761310266053061,True
+others 2012-16 under_3,26.89486553,26.894865525672373,True
+others 2012-16 under_5,35.03318198,35.03318197694726,True
+others 2012-16 under_10,53.92944464,53.92944463849109,True
+others 2017-26 foreign 有沒有數字不同的格數,0,0,True
+others 2017-26 foreign 最大差異,0.0,0.0,True
+others 2017-26 trust 有沒有數字不同的格數,0,0,True
+others 2017-26 trust 最大差異,0.0,0.0,True
+others 2017-26 held 有沒有數字不同的格數,0,0,True
+others 2017-26 held 最大差異,0.0,0.0,True
+others 2017-26 候選次數,9932,9932,True
+others 2017-26 no_foreign,0.0,0.0,True
+others 2017-26 no_trust,0.11075312,0.11075312122432542,True
+others 2017-26 foreign_50,10.18,10.18,True
+others 2017-26 trust_50,0.0,0.0,True
+others 2017-26 under_3,15.51550544,15.515505436971406,True
+others 2017-26 under_5,26.28876359,26.288763592428513,True
+others 2017-26 under_10,47.2513089,47.25130890052356,True
+外資持股比例的範圍在 0 到 100 之間,1,1,True
+逐季比較列數,1297,1297,True
+逐季比較 股票數 最大差異,0.0,0.0,True
+逐季比較 晚上數 最大差異,0.0,0.0,True
+逐季比較 差距 最大差異,0.0,4.993749469495157e-09,True
+比較 electronics foreign 40 天 amount 全部 季數,56,56,True
+比較 electronics foreign 40 天 amount 全部 value,-0.07709601,-0.07709600847926386,True
+比較 electronics foreign 40 天 amount 全部 low,-0.88147583,-0.8814757828232923,True
+比較 electronics foreign 40 天 amount 全部 high,0.72728381,0.7272837658647645,True
+比較 electronics foreign 40 天 amount 2012-16 季數,18,18,True
+比較 electronics foreign 40 天 amount 2012-16 value,0.44015582,0.4401558192054561,True
+比較 electronics foreign 40 天 amount 2012-16 low,-0.74713085,-0.7471307775702288,True
+比較 electronics foreign 40 天 amount 2012-16 high,1.62744249,1.627442415981141,True
+比較 electronics foreign 40 天 amount 2017-23 季數,26,26,True
+比較 electronics foreign 40 天 amount 2017-23 value,-0.68420257,-0.684202569247842,True
+比較 electronics foreign 40 天 amount 2017-23 low,-1.97284186,-1.9728417784124235,True
+比較 electronics foreign 40 天 amount 2017-23 high,0.60443672,0.6044366399167396,True
+比較 electronics foreign 40 天 amount 2024-26 季數,12,12,True
+比較 electronics foreign 40 天 amount 2024-26 value,0.4624238,0.4624237983255755,True
+比較 electronics foreign 40 天 amount 2024-26 low,-1.8274228,-1.8274226971405019,True
+比較 electronics foreign 40 天 amount 2024-26 high,2.75227039,2.752270293791653,True
+比較 others foreign 40 天 amount 全部 季數,56,56,True
+比較 others foreign 40 天 amount 全部 value,-1.19249149,-1.1924914895712355,True
+比較 others foreign 40 天 amount 全部 low,-2.76605362,-2.766053530803947,True
+比較 others foreign 40 天 amount 全部 high,0.38107064,0.3810705516614761,True
+比較 others foreign 40 天 amount 2012-16 季數,18,18,True
+比較 others foreign 40 天 amount 2012-16 value,-1.06208889,-1.062088892961783,True
+比較 others foreign 40 天 amount 2012-16 low,-4.29837872,-4.2983785198177475,True
+比較 others foreign 40 天 amount 2012-16 high,2.17420094,2.174200733894182,True
+比較 others foreign 40 天 amount 2017-23 季數,26,26,True
+比較 others foreign 40 天 amount 2017-23 value,-0.63931438,-0.6393143840466897,True
+比較 others foreign 40 天 amount 2017-23 low,-2.36014212,-2.3601420140879323,True
+比較 others foreign 40 天 amount 2017-23 high,1.08151335,1.081513245994553,True
+比較 others foreign 40 天 amount 2024-26 季數,12,12,True
+比較 others foreign 40 天 amount 2024-26 value,-2.58664578,-2.5866457797885967,True
+比較 others foreign 40 天 amount 2024-26 low,-8.06265825,-8.06265801016208,True
+比較 others foreign 40 天 amount 2024-26 high,2.88936669,2.889366450584886,True
+比較 electronics trust 40 天 amount 全部 季數,53,53,True
+比較 electronics trust 40 天 amount 全部 value,-0.17393169,-0.1739316856699288,True
+比較 electronics trust 40 天 amount 全部 low,-0.77814036,-0.778140338433297,True
+比較 electronics trust 40 天 amount 全部 high,0.43027699,0.43027696709343943,True
+比較 electronics trust 40 天 amount 2012-16 季數,15,15,True
+比較 electronics trust 40 天 amount 2012-16 value,-0.45924753,-0.4592475298948625,True
+比較 electronics trust 40 天 amount 2012-16 low,-2.30730392,-2.3073038506280588,True
+比較 electronics trust 40 天 amount 2012-16 high,1.38880886,1.388808790838334,True
+比較 electronics trust 40 天 amount 2017-23 季數,26,26,True
+比較 electronics trust 40 天 amount 2017-23 value,-0.09463953,-0.09463952878278142,True
+比較 electronics trust 40 天 amount 2017-23 low,-0.85898833,-0.8589882798046633,True
+比較 electronics trust 40 天 amount 2017-23 high,0.66970927,0.6697092222391003,True
+比較 electronics trust 40 天 amount 2024-26 季數,12,12,True
+比較 electronics trust 40 天 amount 2024-26 value,0.01091345,0.010913446355752828,True
+比較 electronics trust 40 天 amount 2024-26 low,-0.80612008,-0.8061200458941481,True
+比較 electronics trust 40 天 amount 2024-26 high,0.82794697,0.8279469386056538,True
+比較 others trust 40 天 amount 全部 季數,52,52,True
+比較 others trust 40 天 amount 全部 value,0.52044651,0.5204465108819246,True
+比較 others trust 40 天 amount 全部 low,-0.86005941,-0.8600593551102501,True
+比較 others trust 40 天 amount 全部 high,1.90095243,1.9009523768740992,True
+比較 others trust 40 天 amount 2012-16 季數,14,14,True
+比較 others trust 40 天 amount 2012-16 value,0.36398382,0.3639838189360172,True
+比較 others trust 40 天 amount 2012-16 low,-1.4709751,-1.4709749938513998,True
+比較 others trust 40 天 amount 2012-16 high,2.19894273,2.198942631723434,True
+比較 others trust 40 天 amount 2017-23 季數,26,26,True
+比較 others trust 40 天 amount 2017-23 value,0.46070178,0.4607017789569721,True
+比較 others trust 40 天 amount 2017-23 low,-2.22937024,-2.2293700765271294,True
+比較 others trust 40 天 amount 2017-23 high,3.1507738,3.1507736344410735,True
+比較 others trust 40 天 amount 2024-26 季數,12,12,True
+比較 others trust 40 天 amount 2024-26 value,0.83243324,0.8324332373228803,True
+比較 others trust 40 天 amount 2024-26 low,-0.68274854,-0.682748469224084,True
+比較 others trust 40 天 amount 2024-26 high,2.34761501,2.3476149438698446,True
+比較 electronics foreign 5 天 amount 全部 季數,56,56,True
+比較 electronics foreign 5 天 amount 全部 value,-0.04539758,-0.04539757731049114,True
+比較 electronics foreign 5 天 amount 全部 low,-0.23380758,-0.23380757059979906,True
+比較 electronics foreign 5 天 amount 全部 high,0.14301243,0.14301241597881675,True
+比較 electronics foreign 5 天 amount 2012-16 季數,18,18,True
+比較 electronics foreign 5 天 amount 2012-16 value,0.05869812,0.05869812113177729,True
+比較 electronics foreign 5 天 amount 2012-16 low,-0.35491792,-0.3549178948859085,True
+比較 electronics foreign 5 天 amount 2012-16 high,0.47231416,0.47231413714946313,True
+比較 electronics foreign 5 天 amount 2017-23 季數,26,26,True
+比較 electronics foreign 5 天 amount 2017-23 value,-0.14927227,-0.14927226881086805,True
+比較 electronics foreign 5 天 amount 2017-23 low,-0.42917321,-0.4291731905917313,True
+比較 electronics foreign 5 天 amount 2017-23 high,0.13062867,0.13062865296999518,True
+比較 electronics foreign 5 天 amount 2024-26 季數,12,12,True
+比較 electronics foreign 5 天 amount 2024-26 value,0.02352071,0.023520706610256206,True
+比較 electronics foreign 5 天 amount 2024-26 low,-0.36242692,-0.3624269058343211,True
+比較 electronics foreign 5 天 amount 2024-26 high,0.40946834,0.40946831905483344,True
+比較 others foreign 5 天 amount 全部 季數,56,56,True
+比較 others foreign 5 天 amount 全部 value,-0.3272336,-0.32723360445370414,True
+比較 others foreign 5 天 amount 全部 low,-0.68586932,-0.6858693019076374,True
+比較 others foreign 5 天 amount 全部 high,0.03140211,0.031402093000229114,True
+比較 others foreign 5 天 amount 2012-16 季數,18,18,True
+比較 others foreign 5 天 amount 2012-16 value,-0.45405682,-0.4540568237576019,True
+比較 others foreign 5 天 amount 2012-16 low,-0.93445775,-0.9344577204058595,True
+比較 others foreign 5 天 amount 2012-16 high,0.0263441,0.026344072890655656,True
+比較 others foreign 5 天 amount 2017-23 季數,26,26,True
+比較 others foreign 5 天 amount 2017-23 value,-0.21135714,-0.2113571422039185,True
+比較 others foreign 5 天 amount 2017-23 low,-0.92588514,-0.9258850963335585,True
+比較 others foreign 5 天 amount 2017-23 high,0.50317086,0.5031708119257217,True
+比較 others foreign 5 天 amount 2024-26 季數,12,12,True
+比較 others foreign 5 天 amount 2024-26 value,-0.38806444,-0.38806444370572596,True
+比較 others foreign 5 天 amount 2024-26 low,-0.91792955,-0.9179295277613482,True
+比較 others foreign 5 天 amount 2024-26 high,0.14180066,0.1418006403498962,True
+比較 electronics foreign 20 天 amount 全部 季數,56,56,True
+比較 electronics foreign 20 天 amount 全部 value,-0.04332713,-0.043327133750168646,True
+比較 electronics foreign 20 天 amount 全部 low,-0.64166645,-0.6416664136810363,True
+比較 electronics foreign 20 天 amount 全部 high,0.55501218,0.555012146180699,True
+比較 electronics foreign 20 天 amount 2012-16 季數,18,18,True
+比較 electronics foreign 20 天 amount 2012-16 value,0.47612953,0.4761295270563928,True
+比較 electronics foreign 20 天 amount 2012-16 low,-0.99524072,-0.9952406317686651,True
+比較 electronics foreign 20 天 amount 2012-16 high,1.94749978,1.9474996858814506,True
+比較 electronics foreign 20 天 amount 2017-23 季數,26,26,True
+比較 electronics foreign 20 天 amount 2017-23 value,-0.50997768,-0.5099776801898656,True
+比較 electronics foreign 20 天 amount 2017-23 low,-1.21584463,-1.2158445866173349,True
+比較 electronics foreign 20 天 amount 2017-23 high,0.19588927,0.19588922623760363,True
+比較 electronics foreign 20 天 amount 2024-26 季數,12,12,True
+比較 electronics foreign 20 天 amount 2024-26 value,0.18856406,0.18856405899266607,True
+比較 electronics foreign 20 天 amount 2024-26 low,-1.1126283,-1.1126282436224342,True
+比較 electronics foreign 20 天 amount 2024-26 high,1.48975642,1.4897563616077663,True
+比較 others foreign 20 天 amount 全部 季數,56,56,True
+比較 others foreign 20 天 amount 全部 value,-0.74657994,-0.7465799438865582,True
+比較 others foreign 20 天 amount 全部 low,-1.78231742,-1.7823173636333811,True
+比較 others foreign 20 天 amount 全部 high,0.28915753,0.28915747586026475,True
+比較 others foreign 20 天 amount 2012-16 季數,18,18,True
+比較 others foreign 20 天 amount 2012-16 value,-0.78239231,-0.7823923069746116,True
+比較 others foreign 20 天 amount 2012-16 low,-2.40351193,-2.4035118282236496,True
+比較 others foreign 20 天 amount 2012-16 high,0.83872732,0.8387272142744263,True
+比較 others foreign 20 天 amount 2017-23 季數,26,26,True
+比較 others foreign 20 天 amount 2017-23 value,-0.66474973,-0.6647497335972908,True
+比較 others foreign 20 天 amount 2017-23 low,-2.6357709,-2.63577077582033,True
+比較 others foreign 20 天 amount 2017-23 high,1.30627143,1.3062713086257483,True
+比較 others foreign 20 天 amount 2024-26 季數,12,12,True
+比較 others foreign 20 天 amount 2024-26 value,-0.87016019,-0.8701601882145575,True
+比較 others foreign 20 天 amount 2024-26 low,-2.64229917,-2.642299089841366,True
+比較 others foreign 20 天 amount 2024-26 high,0.90197879,0.9019787134122508,True
+比較 electronics foreign 60 天 amount 全部 季數,55,55,True
+比較 electronics foreign 60 天 amount 全部 value,-0.32346489,-0.32346489094324055,True
+比較 electronics foreign 60 天 amount 全部 low,-1.43474289,-1.4347428202176649,True
+比較 electronics foreign 60 天 amount 全部 high,0.78781311,0.7878130383311839,True
+比較 electronics foreign 60 天 amount 2012-16 季數,18,18,True
+比較 electronics foreign 60 天 amount 2012-16 value,0.26004418,0.26004418289388465,True
+比較 electronics foreign 60 天 amount 2012-16 low,-1.74211548,-1.7421153522164636,True
+比較 electronics foreign 60 天 amount 2012-16 high,2.26220384,2.262203718004233,True
+比較 electronics foreign 60 天 amount 2017-23 季數,26,26,True
+比較 electronics foreign 60 天 amount 2017-23 value,-0.65430786,-0.6543078578211863,True
+比較 electronics foreign 60 天 amount 2017-23 low,-2.30921456,-2.3092144567723842,True
+比較 electronics foreign 60 天 amount 2017-23 high,1.00059884,1.000598741130012,True
+比較 electronics foreign 60 天 amount 2024-26 季數,11,11,True
+比較 electronics foreign 60 天 amount 2024-26 value,-0.49630545,-0.4963054536924833,True
+比較 electronics foreign 60 天 amount 2024-26 low,-3.94230922,-3.942309131892324,True
+比較 electronics foreign 60 天 amount 2024-26 high,2.94969831,2.9496982245073577,True
+比較 others foreign 60 天 amount 全部 季數,54,54,True
+比較 others foreign 60 天 amount 全部 value,-1.43327289,-1.4332728911889856,True
+比較 others foreign 60 天 amount 全部 low,-3.47003053,-3.470030445385169,True
+比較 others foreign 60 天 amount 全部 high,0.60348475,0.6034846630071977,True
+比較 others foreign 60 天 amount 2012-16 季數,17,17,True
+比較 others foreign 60 天 amount 2012-16 value,-1.58035294,-1.580352941484789,True
+比較 others foreign 60 天 amount 2012-16 low,-5.43375343,-5.4337533184193285,True
+比較 others foreign 60 天 amount 2012-16 high,2.27304754,2.273047435449751,True
+比較 others foreign 60 天 amount 2017-23 季數,26,26,True
+比較 others foreign 60 天 amount 2017-23 value,-0.30457342,-0.3045734184604959,True
+比較 others foreign 60 天 amount 2017-23 low,-2.47334136,-2.4733412261492855,True
+比較 others foreign 60 天 amount 2017-23 high,1.86419452,1.8641943892282935,True
+比較 others foreign 60 天 amount 2024-26 季數,11,11,True
+比較 others foreign 60 天 amount 2024-26 value,-3.87380248,-3.873802476271902,True
+比較 others foreign 60 天 amount 2024-26 low,-11.8528405,-11.852840312266089,True
+比較 others foreign 60 天 amount 2024-26 high,4.10523555,4.105235359722284,True
+比較 electronics trust 5 天 amount 全部 季數,53,53,True
+比較 electronics trust 5 天 amount 全部 value,-0.21046072,-0.2104607170457263,True
+比較 electronics trust 5 天 amount 全部 low,-0.57951972,-0.579519709639499,True
+比較 electronics trust 5 天 amount 全部 high,0.15859829,0.15859827554804637,True
+比較 electronics trust 5 天 amount 2012-16 季數,15,15,True
+比較 electronics trust 5 天 amount 2012-16 value,-0.58690331,-0.5869033120718911,True
+比較 electronics trust 5 天 amount 2012-16 low,-1.97707453,-1.9770744757925178,True
+比較 electronics trust 5 天 amount 2012-16 high,0.80326791,0.8032678516487356,True
+比較 electronics trust 5 天 amount 2017-23 季數,26,26,True
+比較 electronics trust 5 天 amount 2017-23 value,-0.02934782,-0.0293478194231544,True
+比較 electronics trust 5 天 amount 2017-23 low,-0.21785827,-0.2178582556900724,True
+比較 electronics trust 5 天 amount 2017-23 high,0.15916263,0.1591626168437636,True
+比較 electronics trust 5 天 amount 2024-26 季數,12,12,True
+比較 electronics trust 5 天 amount 2024-26 value,-0.13231875,-0.13231875144525976,True
+比較 electronics trust 5 天 amount 2024-26 low,-0.35633609,-0.3563360781871385,True
+比較 electronics trust 5 天 amount 2024-26 high,0.09169859,0.09169857529661901,True
+比較 others trust 5 天 amount 全部 季數,52,52,True
+比較 others trust 5 天 amount 全部 value,-0.11071861,-0.1107186123327518,True
+比較 others trust 5 天 amount 全部 low,-0.39914647,-0.399146454071956,True
+比較 others trust 5 天 amount 全部 high,0.17770924,0.17770922940645234,True
+比較 others trust 5 天 amount 2012-16 季數,14,14,True
+比較 others trust 5 天 amount 2012-16 value,-0.18452967,-0.18452966535610021,True
+比較 others trust 5 天 amount 2012-16 low,-0.69843854,-0.698438509723764,True
+比較 others trust 5 天 amount 2012-16 high,0.32937921,0.3293791790115636,True
+比較 others trust 5 天 amount 2017-23 季數,26,26,True
+比較 others trust 5 天 amount 2017-23 value,-0.06955049,-0.06955048826618439,True
+比較 others trust 5 天 amount 2017-23 low,-0.60495446,-0.6049544293824481,True
+比較 others trust 5 天 amount 2017-23 high,0.46585349,0.4658534528500794,True
+比較 others trust 5 天 amount 2024-26 季數,12,12,True
+比較 others trust 5 天 amount 2024-26 value,-0.11380332,-0.11380331928307463,True
+比較 others trust 5 天 amount 2024-26 low,-0.43554134,-0.43554132426508857,True
+比較 others trust 5 天 amount 2024-26 high,0.2079347,0.2079346856989393,True
+比較 electronics trust 20 天 amount 全部 季數,53,53,True
+比較 electronics trust 20 天 amount 全部 value,-0.21382759,-0.2138275858761313,True
+比較 electronics trust 20 天 amount 全部 low,-0.67633398,-0.6763339698593261,True
+比較 electronics trust 20 天 amount 全部 high,0.24867881,0.2486787981070636,True
+比較 electronics trust 20 天 amount 2012-16 季數,15,15,True
+比較 electronics trust 20 天 amount 2012-16 value,-0.53871741,-0.538717409169804,True
+比較 electronics trust 20 天 amount 2012-16 low,-2.05725317,-2.057253106635729,True
+比較 electronics trust 20 天 amount 2012-16 high,0.97981835,0.9798182882961207,True
+比較 electronics trust 20 天 amount 2017-23 季數,26,26,True
+比較 electronics trust 20 天 amount 2017-23 value,-0.07403983,-0.07403982836675604,True
+比較 electronics trust 20 天 amount 2017-23 low,-0.59384171,-0.5938416740744271,True
+比較 electronics trust 20 天 amount 2017-23 high,0.44576205,0.44576201734091503,True
+比較 electronics trust 20 天 amount 2024-26 季數,12,12,True
+比較 electronics trust 20 天 amount 2024-26 value,-0.11058878,-0.11058878136268664,True
+比較 electronics trust 20 天 amount 2024-26 low,-0.57863704,-0.5786370209836674,True
+比較 electronics trust 20 天 amount 2024-26 high,0.35745948,0.3574594582582941,True
+比較 others trust 20 天 amount 全部 季數,52,52,True
+比較 others trust 20 天 amount 全部 value,0.02085003,0.020850026352572753,True
+比較 others trust 20 天 amount 全部 low,-0.84922175,-0.8492217181061492,True
+比較 others trust 20 天 amount 全部 high,0.89092181,0.8909217708112946,True
+比較 others trust 20 天 amount 2012-16 季數,14,14,True
+比較 others trust 20 天 amount 2012-16 value,0.04587343,0.04587343161980197,True
+比較 others trust 20 天 amount 2012-16 low,-0.86048076,-0.8604807071575058,True
+比較 others trust 20 天 amount 2012-16 high,0.95222762,0.9522275703971097,True
+比較 others trust 20 天 amount 2017-23 季數,26,26,True
+比較 others trust 20 天 amount 2017-23 value,-0.00953672,-0.00953671687673275,True
+比較 others trust 20 天 amount 2017-23 low,-1.76797427,-1.7679741595372587,True
+比較 others trust 20 天 amount 2017-23 high,1.74890083,1.748900725783793,True
+比較 others trust 20 天 amount 2024-26 季數,12,12,True
+比較 others trust 20 天 amount 2024-26 value,0.057494,0.057493997204300686,True
+比較 others trust 20 天 amount 2024-26 low,-0.55968843,-0.5596883985130261,True
+比較 others trust 20 天 amount 2024-26 high,0.67467642,0.6746763929216275,True
+比較 electronics trust 60 天 amount 全部 季數,52,52,True
+比較 electronics trust 60 天 amount 全部 value,-0.20357047,-0.2035704731922996,True
+比較 electronics trust 60 天 amount 全部 low,-1.02266419,-1.0226641544191728,True
+比較 electronics trust 60 天 amount 全部 high,0.61552324,0.6155232080345735,True
+比較 electronics trust 60 天 amount 2012-16 季數,15,15,True
+比較 electronics trust 60 天 amount 2012-16 value,-0.77391321,-0.7739132067507719,True
+比較 electronics trust 60 天 amount 2012-16 low,-3.33142062,-3.331420515358504,True
+比較 electronics trust 60 天 amount 2012-16 high,1.7835942,1.78359410185696,True
+比較 electronics trust 60 天 amount 2017-23 季數,26,26,True
+比較 electronics trust 60 天 amount 2017-23 value,-0.14884786,-0.14884786494309343,True
+比較 electronics trust 60 天 amount 2017-23 low,-1.0574057,-1.0574056457849004,True
+比較 electronics trust 60 天 amount 2017-23 high,0.75970997,0.7597099158987134,True
+比較 electronics trust 60 天 amount 2024-26 季數,11,11,True
+比較 electronics trust 60 天 amount 2024-26 value,0.44482527,0.4448252712529479,True
+比較 electronics trust 60 天 amount 2024-26 low,-0.72066085,-0.7206608222657511,True
+比較 electronics trust 60 天 amount 2024-26 high,1.61031139,1.610311364771647,True
+比較 others trust 60 天 amount 全部 季數,50,50,True
+比較 others trust 60 天 amount 全部 value,0.42167978,0.4216797799405606,True
+比較 others trust 60 天 amount 全部 low,-1.27328466,-1.2732845878313532,True
+比較 others trust 60 天 amount 全部 high,2.11664422,2.1166441477124742,True
+比較 others trust 60 天 amount 2012-16 季數,13,13,True
+比較 others trust 60 天 amount 2012-16 value,0.20686396,0.2068639590627221,True
+比較 others trust 60 天 amount 2012-16 low,-2.07019895,-2.0701988256400767,True
+比較 others trust 60 天 amount 2012-16 high,2.48392686,2.4839267437655206,True
+比較 others trust 60 天 amount 2017-23 季數,26,26,True
+比較 others trust 60 天 amount 2017-23 value,-0.02737209,-0.027372089465423903,True
+比較 others trust 60 天 amount 2017-23 low,-3.08669687,-3.0866966831159166,True
+比較 others trust 60 天 amount 2017-23 high,3.03195269,3.0319525041850692,True
+比較 others trust 60 天 amount 2024-26 季數,11,11,True
+比較 others trust 60 天 amount 2024-26 value,1.73694835,1.7369483504830603,True
+比較 others trust 60 天 amount 2024-26 low,-1.05659148,-1.0565914154417553,True
+比較 others trust 60 天 amount 2024-26 high,4.53048818,4.530488116407875,True
+比較 electronics foreign 40 天 plain 全部 季數,56,56,True
+比較 electronics foreign 40 天 plain 全部 value,-0.25508753,-0.2550875277126336,True
+比較 electronics foreign 40 天 plain 全部 low,-0.99064442,-0.9906443784173176,True
+比較 electronics foreign 40 天 plain 全部 high,0.48046936,0.4804693229920504,True
+比較 electronics foreign 40 天 plain 2012-16 季數,18,18,True
+比較 electronics foreign 40 天 plain 2012-16 value,0.3946563,0.39465629899399374,True
+比較 electronics foreign 40 天 plain 2012-16 low,-0.98787609,-0.9878759998721052,True
+比較 electronics foreign 40 天 plain 2012-16 high,1.77718868,1.7771885978600925,True
+比較 electronics foreign 40 天 plain 2017-23 季數,26,26,True
+比較 electronics foreign 40 天 plain 2017-23 value,-0.58192949,-0.5819294908588126,True
+比較 electronics foreign 40 天 plain 2017-23 low,-1.70465969,-1.7046596237392875,True
+比較 electronics foreign 40 天 plain 2017-23 high,0.54080071,0.5408006420216622,True
+比較 electronics foreign 40 天 plain 2024-26 季數,12,12,True
+比較 electronics foreign 40 天 plain 2024-26 value,-0.52154568,-0.5215456809558529,True
+比較 electronics foreign 40 天 plain 2024-26 low,-2.38964426,-2.3896441819182255,True
+比較 electronics foreign 40 天 plain 2024-26 high,1.3465529,1.34655282000652,True
+比較 others foreign 40 天 plain 全部 季數,56,56,True
+比較 others foreign 40 天 plain 全部 value,-0.84547689,-0.8454768927075135,True
+比較 others foreign 40 天 plain 全部 low,-1.86063076,-1.8606307048694726,True
+比較 others foreign 40 天 plain 全部 high,0.16967697,0.16967691945444574,True
+比較 others foreign 40 天 plain 2012-16 季數,18,18,True
+比較 others foreign 40 天 plain 2012-16 value,-0.96595418,-0.9659541765124966,True
+比較 others foreign 40 天 plain 2012-16 low,-2.89059264,-2.890592523282356,True
+比較 others foreign 40 天 plain 2012-16 high,0.95868429,0.9586841702573625,True
+比較 others foreign 40 天 plain 2017-23 季數,26,26,True
+比較 others foreign 40 天 plain 2017-23 value,-0.65709591,-0.657095907707181,True
+比較 others foreign 40 天 plain 2017-23 low,-2.02063622,-2.0206361362069067,True
+比較 others foreign 40 天 plain 2017-23 high,0.7064444,0.706444320792545,True
+比較 others foreign 40 天 plain 2024-26 季數,12,12,True
+比較 others foreign 40 天 plain 2024-26 value,-1.07291977,-1.0729197678340923,True
+比較 others foreign 40 天 plain 2024-26 low,-4.42261917,-4.422619024627948,True
+比較 others foreign 40 天 plain 2024-26 high,2.27677964,2.2767794889597637,True
+比較 electronics foreign 40 天 cap 全部 季數,56,56,True
+比較 electronics foreign 40 天 cap 全部 value,-0.17836592,-0.1783659201016945,True
+比較 electronics foreign 40 天 cap 全部 low,-0.96097683,-0.9609767884005836,True
+比較 electronics foreign 40 天 cap 全部 high,0.60424499,0.6042449481971947,True
+比較 electronics foreign 40 天 cap 2012-16 季數,18,18,True
+比較 electronics foreign 40 天 cap 2012-16 value,-0.01512686,-0.015126862715514531,True
+比較 electronics foreign 40 天 cap 2012-16 low,-1.55542645,-1.5554263555377634,True
+比較 electronics foreign 40 天 cap 2012-16 high,1.52517273,1.5251726301067343,True
+比較 electronics foreign 40 天 cap 2017-23 季數,26,26,True
+比較 electronics foreign 40 天 cap 2017-23 value,-0.41344105,-0.41344105492540884,True
+比較 electronics foreign 40 天 cap 2017-23 low,-1.60045704,-1.6004569692724302,True
+比較 electronics foreign 40 天 cap 2017-23 high,0.77357493,0.7735748594216125,True
+比較 electronics foreign 40 天 cap 2024-26 季數,12,12,True
+比較 electronics foreign 40 天 cap 2024-26 value,0.08610495,0.08610495260375019,True
+比較 electronics foreign 40 天 cap 2024-26 low,-1.97108385,-1.9710837591314196,True
+比較 electronics foreign 40 天 cap 2024-26 high,2.14329375,2.14329366433892,True
+比較 others foreign 40 天 cap 全部 季數,56,56,True
+比較 others foreign 40 天 cap 全部 value,-1.71551273,-1.7155127282969407,True
+比較 others foreign 40 天 cap 全部 low,-3.31082576,-3.3108256780564247,True
+比較 others foreign 40 天 cap 全部 high,-0.12019969,-0.12019977853745689,True
+比較 others foreign 40 天 cap 2012-16 季數,18,18,True
+比較 others foreign 40 天 cap 2012-16 value,-1.56373409,-1.5637340869088052,True
+比較 others foreign 40 天 cap 2012-16 low,-5.12421496,-5.124214735647328,True
+比較 others foreign 40 天 cap 2012-16 high,1.99674678,1.9967465618297173,True
+比較 others foreign 40 天 cap 2017-23 季數,26,26,True
+比較 others foreign 40 天 cap 2017-23 value,-1.28425303,-1.2842530265672596,True
+比較 others foreign 40 天 cap 2017-23 low,-3.22680928,-3.226809156429815,True
+比較 others foreign 40 天 cap 2017-23 high,0.65830322,0.6583031032952962,True
+比較 others foreign 40 天 cap 2024-26 季數,12,12,True
+比較 others foreign 40 天 cap 2024-26 value,-2.87757671,-2.877576710793452,True
+比較 others foreign 40 天 cap 2024-26 low,-7.57592673,-7.575926522498595,True
+比較 others foreign 40 天 cap 2024-26 high,1.82077331,1.8207731009116914,True
+比較 electronics trust 40 天 plain 全部 季數,54,54,True
+比較 electronics trust 40 天 plain 全部 value,-0.06709216,-0.06709216432165202,True
+比較 electronics trust 40 天 plain 全部 low,-0.48563167,-0.48563165386278173,True
+比較 electronics trust 40 天 plain 全部 high,0.35144734,0.35144732521947775,True
+比較 electronics trust 40 天 plain 2012-16 季數,16,16,True
+比較 electronics trust 40 天 plain 2012-16 value,0.13128827,0.1312882737704547,True
+比較 electronics trust 40 天 plain 2012-16 low,-0.46607258,-0.4660725429884932,True
+比較 electronics trust 40 天 plain 2012-16 high,0.72864913,0.7286490905294026,True
+比較 electronics trust 40 天 plain 2017-23 季數,26,26,True
+比較 electronics trust 40 天 plain 2017-23 value,-0.14788449,-0.14788449404268383,True
+比較 electronics trust 40 天 plain 2017-23 low,-0.92514917,-0.925149117879611,True
+比較 electronics trust 40 天 plain 2017-23 high,0.62938018,0.6293801297942434,True
+比較 electronics trust 40 天 plain 2024-26 季數,12,12,True
+比較 electronics trust 40 天 plain 2024-26 value,-0.15654937,-0.15654936738222533,True
+比較 electronics trust 40 天 plain 2024-26 low,-0.96443924,-0.964439206018461,True
+比較 electronics trust 40 天 plain 2024-26 high,0.65134051,0.6513404712540103,True
+比較 others trust 40 天 plain 全部 季數,52,52,True
+比較 others trust 40 天 plain 全部 value,0.32791594,0.3279159427186197,True
+比較 others trust 40 天 plain 全部 low,-0.93399807,-0.9339980176878112,True
+比較 others trust 40 天 plain 全部 high,1.58982995,1.5898299031250507,True
+比較 others trust 40 天 plain 2012-16 季數,14,14,True
+比較 others trust 40 天 plain 2012-16 value,-0.12906076,-0.12906076467398328,True
+比較 others trust 40 天 plain 2012-16 low,-1.60194754,-1.601947455744874,True
+比較 others trust 40 天 plain 2012-16 high,1.34382601,1.3438259263969077,True
+比較 others trust 40 天 plain 2017-23 季數,26,26,True
+比較 others trust 40 天 plain 2017-23 value,0.44798916,0.447989159775602,True
+比較 others trust 40 天 plain 2017-23 low,-2.06441983,-2.064419678807088,True
+比較 others trust 40 天 plain 2017-23 high,2.96039815,2.9603979983582915,True
+比較 others trust 40 天 plain 2024-26 季數,12,12,True
+比較 others trust 40 天 plain 2024-26 value,0.6008968,0.6008967977198623,True
+比較 others trust 40 天 plain 2024-26 low,-0.41402213,-0.41402208493109205,True
+比較 others trust 40 天 plain 2024-26 high,1.61581572,1.6158156803708166,True
+比較 electronics trust 40 天 cap 全部 季數,53,53,True
+比較 electronics trust 40 天 cap 全部 value,-0.19437033,-0.19437032682845545,True
+比較 electronics trust 40 天 cap 全部 low,-0.82663077,-0.8266307540697866,True
+比較 electronics trust 40 天 cap 全部 high,0.43789012,0.4378901004128757,True
+比較 electronics trust 40 天 cap 2012-16 季數,15,15,True
+比較 electronics trust 40 天 cap 2012-16 value,-0.4619018,-0.4619018018224408,True
+比較 electronics trust 40 天 cap 2012-16 low,-2.2952551,-2.295255026738266,True
+比較 electronics trust 40 天 cap 2012-16 high,1.3714515,1.3714514230933845,True
+比較 electronics trust 40 天 cap 2017-23 季數,26,26,True
+比較 electronics trust 40 天 cap 2017-23 value,-0.14630002,-0.14630002156160218,True
+比較 electronics trust 40 天 cap 2017-23 low,-1.02269814,-1.0226980834958976,True
+比較 electronics trust 40 天 cap 2017-23 high,0.73009809,0.7300980403726933,True
+比較 electronics trust 40 天 cap 2024-26 季數,12,12,True
+比較 electronics trust 40 天 cap 2024-26 value,0.03589169,0.03589168883584414,True
+比較 electronics trust 40 天 cap 2024-26 low,-0.7491727,-0.7491726675337272,True
+比較 electronics trust 40 天 cap 2024-26 high,0.82095608,0.8209560452054155,True
+比較 others trust 40 天 cap 全部 季數,52,52,True
+比較 others trust 40 天 cap 全部 value,0.41065653,0.4106565289118247,True
+比較 others trust 40 天 cap 全部 low,-0.55930041,-0.5593003676006855,True
+比較 others trust 40 天 cap 全部 high,1.38061346,1.3806134254243347,True
+比較 others trust 40 天 cap 2012-16 季數,14,14,True
+比較 others trust 40 天 cap 2012-16 value,0.65657944,0.6565794372827324,True
+比較 others trust 40 天 cap 2012-16 low,-0.83102613,-0.8310260466192027,True
+比較 others trust 40 天 cap 2012-16 high,2.144185,2.1441849211846673,True
+比較 others trust 40 天 cap 2017-23 季數,26,26,True
+比較 others trust 40 天 cap 2017-23 value,0.07623251,0.07623250590437781,True
+比較 others trust 40 天 cap 2017-23 low,-1.71670194,-1.7167018349912793,True
+比較 others trust 40 天 cap 2017-23 high,1.86916696,1.8691668468000349,True
+比較 others trust 40 天 cap 2024-26 季數,12,12,True
+比較 others trust 40 天 cap 2024-26 value,0.84833185,0.8483318523285673,True
+比較 others trust 40 天 cap 2024-26 low,-0.61064315,-0.6106430898125902,True
+比較 others trust 40 天 cap 2024-26 high,2.30730686,2.3073067944697248,True
+foreign electronics 方向,看不出來,看不出來,True
+假世界 foreign electronics,0.5,0.5,True
+foreign others 方向,看不出來,看不出來,True
+假世界 foreign others,0.1,0.1,True
+假世界 foreign 兩群都對,0.0,0.0,True
+假世界 foreign 不超過 1%,1,1,True
+foreign 結論,看不出來,看不出來,True
+trust electronics 方向,看不出來,看不出來,True
+假世界 trust electronics,0.4,0.4,True
+trust others 方向,看不出來,看不出來,True
+假世界 trust others,0.4,0.4,True
+假世界 trust 兩群都對,0.0,0.0,True
+假世界 trust 不超過 1%,1,1,True
+trust 結論,看不出來,看不出來,True
+扣訊單對照 his count,128.0,128.0,True
+扣訊單對照 his foreign,18.675,18.675,True
+扣訊單對照 his trust,0.22499846,0.22499846072600305,True
+扣訊單對照 his held,20.55005729,20.550057287341446,True
+扣訊單對照 his under_3,0.78125,0.78125,True
+扣訊單對照 his under_5,4.6875,4.6875,True
+扣訊單對照 his under_10,16.40625,16.40625,True
+扣訊單對照 his trust_over_1,33.59375,33.59375,True
+扣訊單對照 candidates count,5484.0,5484.0,True
+扣訊單對照 candidates foreign,16.07,16.07,True
+扣訊單對照 candidates trust,0.0,0.0,True
+扣訊單對照 candidates held,17.36961273,17.369612727334307,True
+扣訊單對照 candidates under_3,8.09628009,8.096280087527353,True
+扣訊單對照 candidates under_5,15.39022611,15.390226112326769,True
+扣訊單對照 candidates under_10,31.18161926,31.181619256017505,True
+扣訊單對照 candidates trust_over_1,28.55579869,28.555798687089716,True
+設定不同的組數,0,0,True
+帳戶結果表列數,12000,12000,True
+Q no_loose 第 1 組 2017-23 年化、回檔、筆數最大差異,0.0,4.672060072152817e-09,True
+Q no_loose 第 1 組 2024-26 年化、回檔、筆數最大差異,0.0,3.029970940815474e-09,True
+Q no_loose 第 1 組 2017-26 年化、回檔、筆數最大差異,0.0,4.946565823615856e-09,True
+Q no_loose 第 1 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 1 組 2017-26 每季成長最大差異,0.0,6.661338147750939e-16,True
+Q no_loose_random 第 1 組 2017-23 年化、回檔、筆數最大差異,0.0,3.988922969710984e-09,True
+Q no_loose_random 第 1 組 2024-26 年化、回檔、筆數最大差異,0.0,4.542318521316702e-09,True
+Q no_loose_random 第 1 組 2017-26 年化、回檔、筆數最大差異,0.0,3.774276891022055e-09,True
+Q no_loose_random 第 1 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 1 組 2017-26 每季成長最大差異,0.0,1.3322676295501878e-15,True
+Q no_loose 第 51 組 2017-23 年化、回檔、筆數最大差異,0.0,4.070987102977597e-09,True
+Q no_loose 第 51 組 2024-26 年化、回檔、筆數最大差異,0.0,1.259660820096542e-09,True
+Q no_loose 第 51 組 2017-26 年化、回檔、筆數最大差異,0.0,4.613273318909705e-09,True
+Q no_loose 第 51 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 51 組 2017-26 每季成長最大差異,0.0,2.220446049250313e-15,True
+Q no_loose_random 第 51 組 2017-23 年化、回檔、筆數最大差異,0.0,4.374633988390997e-09,True
+Q no_loose_random 第 51 組 2024-26 年化、回檔、筆數最大差異,0.0,4.835062128449863e-09,True
+Q no_loose_random 第 51 組 2017-26 年化、回檔、筆數最大差異,0.0,6.417337772290921e-10,True
+Q no_loose_random 第 51 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 51 組 2017-26 每季成長最大差異,0.0,1.7763568394002505e-15,True
+Q no_loose 第 101 組 2017-23 年化、回檔、筆數最大差異,0.0,4.463334590809609e-09,True
+Q no_loose 第 101 組 2024-26 年化、回檔、筆數最大差異,0.0,2.9347404506552266e-09,True
+Q no_loose 第 101 組 2017-26 年化、回檔、筆數最大差異,0.0,1.4173302531617082e-09,True
+Q no_loose 第 101 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 101 組 2017-26 每季成長最大差異,0.0,1.3322676295501878e-15,True
+Q no_loose_random 第 101 組 2017-23 年化、回檔、筆數最大差異,0.0,4.417408661083755e-09,True
+Q no_loose_random 第 101 組 2024-26 年化、回檔、筆數最大差異,0.0,3.705952877908203e-09,True
+Q no_loose_random 第 101 組 2017-26 年化、回檔、筆數最大差異,0.0,3.705952877908203e-09,True
+Q no_loose_random 第 101 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 101 組 2017-26 每季成長最大差異,0.0,2.220446049250313e-15,True
+Q no_loose 第 151 組 2017-23 年化、回檔、筆數最大差異,0.0,2.079367789065145e-09,True
+Q no_loose 第 151 組 2024-26 年化、回檔、筆數最大差異,0.0,4.546688359141626e-09,True
+Q no_loose 第 151 組 2017-26 年化、回檔、筆數最大差異,0.0,3.5784495366897318e-09,True
+Q no_loose 第 151 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 151 組 2017-26 每季成長最大差異,0.0,4.996003610813204e-16,True
+Q no_loose_random 第 151 組 2017-23 年化、回檔、筆數最大差異,0.0,4.2133692090828845e-09,True
+Q no_loose_random 第 151 組 2024-26 年化、回檔、筆數最大差異,0.0,2.177170443928844e-09,True
+Q no_loose_random 第 151 組 2017-26 年化、回檔、筆數最大差異,0.0,2.7807587343886553e-09,True
+Q no_loose_random 第 151 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 151 組 2017-26 每季成長最大差異,0.0,6.661338147750939e-16,True
+Q no_loose 第 201 組 2017-23 年化、回檔、筆數最大差異,0.0,4.727686686578636e-09,True
+Q no_loose 第 201 組 2024-26 年化、回檔、筆數最大差異,0.0,4.158671629284072e-09,True
+Q no_loose 第 201 組 2017-26 年化、回檔、筆數最大差異,0.0,4.126881947286165e-09,True
+Q no_loose 第 201 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 201 組 2017-26 每季成長最大差異,0.0,2.4424906541753444e-15,True
+Q no_loose_random 第 201 組 2017-23 年化、回檔、筆數最大差異,0.0,3.991605268538478e-09,True
+Q no_loose_random 第 201 組 2024-26 年化、回檔、筆數最大差異,0.0,4.517023199923642e-09,True
+Q no_loose_random 第 201 組 2017-26 年化、回檔、筆數最大差異,0.0,2.7045352624099905e-09,True
+Q no_loose_random 第 201 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 201 組 2017-26 每季成長最大差異,0.0,1.7763568394002505e-15,True
+Q no_loose 第 251 組 2017-23 年化、回檔、筆數最大差異,0.0,3.071081167149714e-09,True
+Q no_loose 第 251 組 2024-26 年化、回檔、筆數最大差異,0.0,3.810143311966385e-10,True
+Q no_loose 第 251 組 2017-26 年化、回檔、筆數最大差異,0.0,2.042082059006134e-09,True
+Q no_loose 第 251 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 251 組 2017-26 每季成長最大差異,0.0,1.9984014443252818e-15,True
+Q no_loose_random 第 251 組 2017-23 年化、回檔、筆數最大差異,0.0,1.7930590345827113e-09,True
+Q no_loose_random 第 251 組 2024-26 年化、回檔、筆數最大差異,0.0,4.9791388789799385e-09,True
+Q no_loose_random 第 251 組 2017-26 年化、回檔、筆數最大差異,0.0,2.965595768955609e-09,True
+Q no_loose_random 第 251 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 251 組 2017-26 每季成長最大差異,0.0,1.1102230246251565e-15,True
+Q no_loose 第 301 組 2017-23 年化、回檔、筆數最大差異,0.0,4.538328823855409e-09,True
+Q no_loose 第 301 組 2024-26 年化、回檔、筆數最大差異,0.0,4.5487311695069366e-09,True
+Q no_loose 第 301 組 2017-26 年化、回檔、筆數最大差異,0.0,4.627128902257027e-09,True
+Q no_loose 第 301 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 301 組 2017-26 每季成長最大差異,0.0,9.992007221626409e-16,True
+Q no_loose_random 第 301 組 2017-23 年化、回檔、筆數最大差異,0.0,1.2441461194612202e-09,True
+Q no_loose_random 第 301 組 2024-26 年化、回檔、筆數最大差異,0.0,2.276131283451832e-09,True
+Q no_loose_random 第 301 組 2017-26 年化、回檔、筆數最大差異,0.0,2.276131283451832e-09,True
+Q no_loose_random 第 301 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 301 組 2017-26 每季成長最大差異,0.0,1.1102230246251565e-15,True
+Q no_loose 第 351 組 2017-23 年化、回檔、筆數最大差異,0.0,4.146869514443097e-09,True
+Q no_loose 第 351 組 2024-26 年化、回檔、筆數最大差異,0.0,1.7423573694941297e-09,True
+Q no_loose 第 351 組 2017-26 年化、回檔、筆數最大差異,0.0,4.160007449627301e-09,True
+Q no_loose 第 351 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 351 組 2017-26 每季成長最大差異,0.0,1.5543122344752192e-15,True
+Q no_loose_random 第 351 組 2017-23 年化、回檔、筆數最大差異,0.0,3.7256029372656485e-09,True
+Q no_loose_random 第 351 組 2024-26 年化、回檔、筆數最大差異,0.0,1.4347634191835823e-09,True
+Q no_loose_random 第 351 組 2017-26 年化、回檔、筆數最大差異,0.0,3.146240601381578e-09,True
+Q no_loose_random 第 351 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 351 組 2017-26 每季成長最大差異,0.0,8.881784197001252e-16,True
+Q no_loose 第 401 組 2017-23 年化、回檔、筆數最大差異,0.0,3.999840458845938e-09,True
+Q no_loose 第 401 組 2024-26 年化、回檔、筆數最大差異,0.0,8.200515821954468e-10,True
+Q no_loose 第 401 組 2017-26 年化、回檔、筆數最大差異,0.0,2.510276431166858e-09,True
+Q no_loose 第 401 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 401 組 2017-26 每季成長最大差異,0.0,1.3322676295501878e-15,True
+Q no_loose_random 第 401 組 2017-23 年化、回檔、筆數最大差異,0.0,2.7229525301208923e-09,True
+Q no_loose_random 第 401 組 2024-26 年化、回檔、筆數最大差異,0.0,1.0888925316976383e-09,True
+Q no_loose_random 第 401 組 2017-26 年化、回檔、筆數最大差異,0.0,1.6814354353300587e-09,True
+Q no_loose_random 第 401 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 401 組 2017-26 每季成長最大差異,0.0,1.5543122344752192e-15,True
+Q no_loose 第 451 組 2017-23 年化、回檔、筆數最大差異,0.0,3.165826711892805e-09,True
+Q no_loose 第 451 組 2024-26 年化、回檔、筆數最大差異,0.0,4.20260093392244e-09,True
+Q no_loose 第 451 組 2017-26 年化、回檔、筆數最大差異,0.0,2.7941418068166968e-09,True
+Q no_loose 第 451 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose 第 451 組 2017-26 每季成長最大差異,0.0,1.3322676295501878e-15,True
+Q no_loose_random 第 451 組 2017-23 年化、回檔、筆數最大差異,0.0,2.530413212298299e-09,True
+Q no_loose_random 第 451 組 2024-26 年化、回檔、筆數最大差異,0.0,2.503707463574756e-09,True
+Q no_loose_random 第 451 組 2017-26 年化、回檔、筆數最大差異,0.0,1.9969590425716888e-09,True
+Q no_loose_random 第 451 組 2017-26 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 451 組 2017-26 每季成長最大差異,0.0,2.886579864025407e-15,True
+E2 no_loose 第 1 組 2017-23 年化、回檔、筆數最大差異,0.0,4.948049081576755e-09,True
+E2 no_loose 第 1 組 2024-26 年化、回檔、筆數最大差異,0.0,4.838998535205974e-09,True
+E2 no_loose 第 1 組 2017-26 年化、回檔、筆數最大差異,0.0,2.41866082717479e-09,True
+E2 no_loose 第 1 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 1 組 2017-26 每季成長最大差異,0.0,8.881784197001252e-16,True
+E2 no_loose_random 第 1 組 2017-23 年化、回檔、筆數最大差異,0.0,4.128715147544426e-09,True
+E2 no_loose_random 第 1 組 2024-26 年化、回檔、筆數最大差異,0.0,2.4932731435001187e-09,True
+E2 no_loose_random 第 1 組 2017-26 年化、回檔、筆數最大差異,0.0,4.128715147544426e-09,True
+E2 no_loose_random 第 1 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 1 組 2017-26 每季成長最大差異,0.0,8.881784197001252e-16,True
+E2 no_loose 第 51 組 2017-23 年化、回檔、筆數最大差異,0.0,2.715907498895831e-09,True
+E2 no_loose 第 51 組 2024-26 年化、回檔、筆數最大差異,0.0,4.093010375072481e-09,True
+E2 no_loose 第 51 組 2017-26 年化、回檔、筆數最大差異,0.0,4.8868393776047014e-09,True
+E2 no_loose 第 51 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 51 組 2017-26 每季成長最大差異,0.0,1.5543122344752192e-15,True
+E2 no_loose_random 第 51 組 2017-23 年化、回檔、筆數最大差異,0.0,3.0186768640305672e-09,True
+E2 no_loose_random 第 51 組 2024-26 年化、回檔、筆數最大差異,0.0,3.4976928020569176e-09,True
+E2 no_loose_random 第 51 組 2017-26 年化、回檔、筆數最大差異,0.0,3.4976928020569176e-09,True
+E2 no_loose_random 第 51 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 51 組 2017-26 每季成長最大差異,0.0,2.6645352591003757e-15,True
+E2 no_loose 第 101 組 2017-23 年化、回檔、筆數最大差異,0.0,4.1069920797554005e-09,True
+E2 no_loose 第 101 組 2024-26 年化、回檔、筆數最大差異,0.0,2.84934031924422e-09,True
+E2 no_loose 第 101 組 2017-26 年化、回檔、筆數最大差異,0.0,4.960750032978467e-09,True
+E2 no_loose 第 101 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 101 組 2017-26 每季成長最大差異,0.0,2.6645352591003757e-15,True
+E2 no_loose_random 第 101 組 2017-23 年化、回檔、筆數最大差異,0.0,2.5483899435130297e-09,True
+E2 no_loose_random 第 101 組 2024-26 年化、回檔、筆數最大差異,0.0,3.470173481900929e-09,True
+E2 no_loose_random 第 101 組 2017-26 年化、回檔、筆數最大差異,0.0,1.409230065974043e-09,True
+E2 no_loose_random 第 101 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 101 組 2017-26 每季成長最大差異,0.0,1.3322676295501878e-15,True
+E2 no_loose 第 151 組 2017-23 年化、回檔、筆數最大差異,0.0,4.096406769349414e-09,True
+E2 no_loose 第 151 組 2024-26 年化、回檔、筆數最大差異,0.0,4.359122840469354e-09,True
+E2 no_loose 第 151 組 2017-26 年化、回檔、筆數最大差異,0.0,4.096406769349414e-09,True
+E2 no_loose 第 151 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 151 組 2017-26 每季成長最大差異,0.0,1.5543122344752192e-15,True
+E2 no_loose_random 第 151 組 2017-23 年化、回檔、筆數最大差異,0.0,4.471203851608152e-09,True
+E2 no_loose_random 第 151 組 2024-26 年化、回檔、筆數最大差異,0.0,4.479492332620794e-09,True
+E2 no_loose_random 第 151 組 2017-26 年化、回檔、筆數最大差異,0.0,4.471203851608152e-09,True
+E2 no_loose_random 第 151 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 151 組 2017-26 每季成長最大差異,0.0,1.609823385706477e-15,True
+E2 no_loose 第 201 組 2017-23 年化、回檔、筆數最大差異,0.0,3.202009324354549e-09,True
+E2 no_loose 第 201 組 2024-26 年化、回檔、筆數最大差異,0.0,3.0628726221948455e-09,True
+E2 no_loose 第 201 組 2017-26 年化、回檔、筆數最大差異,0.0,4.964672228879863e-09,True
+E2 no_loose 第 201 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 201 組 2017-26 每季成長最大差異,0.0,7.771561172376096e-16,True
+E2 no_loose_random 第 201 組 2017-23 年化、回檔、筆數最大差異,0.0,4.002515652246075e-09,True
+E2 no_loose_random 第 201 組 2024-26 年化、回檔、筆數最大差異,0.0,2.5938007297554577e-09,True
+E2 no_loose_random 第 201 組 2017-26 年化、回檔、筆數最大差異,0.0,4.277769249938501e-09,True
+E2 no_loose_random 第 201 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 201 組 2017-26 每季成長最大差異,0.0,1.1102230246251565e-15,True
+E2 no_loose 第 251 組 2017-23 年化、回檔、筆數最大差異,0.0,4.107558737587169e-09,True
+E2 no_loose 第 251 組 2024-26 年化、回檔、筆數最大差異,0.0,8.615117508270487e-10,True
+E2 no_loose 第 251 組 2017-26 年化、回檔、筆數最大差異,0.0,4.016431631725936e-09,True
+E2 no_loose 第 251 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 251 組 2017-26 每季成長最大差異,0.0,8.881784197001252e-16,True
+E2 no_loose_random 第 251 組 2017-23 年化、回檔、筆數最大差異,0.0,2.747906791000787e-09,True
+E2 no_loose_random 第 251 組 2024-26 年化、回檔、筆數最大差異,0.0,4.94821250640598e-09,True
+E2 no_loose_random 第 251 組 2017-26 年化、回檔、筆數最大差異,0.0,4.94821250640598e-09,True
+E2 no_loose_random 第 251 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 251 組 2017-26 每季成長最大差異,0.0,1.9984014443252818e-15,True
+E2 no_loose 第 301 組 2017-23 年化、回檔、筆數最大差異,0.0,3.9350904756929594e-09,True
+E2 no_loose 第 301 組 2024-26 年化、回檔、筆數最大差異,0.0,4.731269598323706e-09,True
+E2 no_loose 第 301 組 2017-26 年化、回檔、筆數最大差異,0.0,3.7040859268699933e-09,True
+E2 no_loose 第 301 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 301 組 2017-26 每季成長最大差異,0.0,1.1102230246251565e-15,True
+E2 no_loose_random 第 301 組 2017-23 年化、回檔、筆數最大差異,0.0,1.3774776874697636e-09,True
+E2 no_loose_random 第 301 組 2024-26 年化、回檔、筆數最大差異,0.0,3.0060434141887526e-09,True
+E2 no_loose_random 第 301 組 2017-26 年化、回檔、筆數最大差異,0.0,4.738712533480793e-09,True
+E2 no_loose_random 第 301 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 301 組 2017-26 每季成長最大差異,0.0,2.0816681711721685e-15,True
+E2 no_loose 第 351 組 2017-23 年化、回檔、筆數最大差異,0.0,1.0046079523817752e-09,True
+E2 no_loose 第 351 組 2024-26 年化、回檔、筆數最大差異,0.0,2.5712907358865777e-09,True
+E2 no_loose 第 351 組 2017-26 年化、回檔、筆數最大差異,0.0,2.5712907358865777e-09,True
+E2 no_loose 第 351 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 351 組 2017-26 每季成長最大差異,0.0,1.6653345369377348e-15,True
+E2 no_loose_random 第 351 組 2017-23 年化、回檔、筆數最大差異,0.0,2.825156997232625e-09,True
+E2 no_loose_random 第 351 組 2024-26 年化、回檔、筆數最大差異,0.0,4.2118202259189275e-09,True
+E2 no_loose_random 第 351 組 2017-26 年化、回檔、筆數最大差異,0.0,4.2118202259189275e-09,True
+E2 no_loose_random 第 351 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 351 組 2017-26 每季成長最大差異,0.0,1.5543122344752192e-15,True
+E2 no_loose 第 401 組 2017-23 年化、回檔、筆數最大差異,0.0,1.844714603294051e-09,True
+E2 no_loose 第 401 組 2024-26 年化、回檔、筆數最大差異,0.0,4.6557779853628745e-09,True
+E2 no_loose 第 401 組 2017-26 年化、回檔、筆數最大差異,0.0,4.6557779853628745e-09,True
+E2 no_loose 第 401 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 401 組 2017-26 每季成長最大差異,0.0,1.7763568394002505e-15,True
+E2 no_loose_random 第 401 組 2017-23 年化、回檔、筆數最大差異,0.0,3.368256784597179e-09,True
+E2 no_loose_random 第 401 組 2024-26 年化、回檔、筆數最大差異,0.0,3.409802218357072e-09,True
+E2 no_loose_random 第 401 組 2017-26 年化、回檔、筆數最大差異,0.0,3.409802218357072e-09,True
+E2 no_loose_random 第 401 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 401 組 2017-26 每季成長最大差異,0.0,1.3322676295501878e-15,True
+E2 no_loose 第 451 組 2017-23 年化、回檔、筆數最大差異,0.0,2.970823587133964e-09,True
+E2 no_loose 第 451 組 2024-26 年化、回檔、筆數最大差異,0.0,2.617426275719481e-09,True
+E2 no_loose 第 451 組 2017-26 年化、回檔、筆數最大差異,0.0,2.617426275719481e-09,True
+E2 no_loose 第 451 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 451 組 2017-26 每季成長最大差異,0.0,2.6645352591003757e-15,True
+E2 no_loose_random 第 451 組 2017-23 年化、回檔、筆數最大差異,0.0,1.8417232183765009e-09,True
+E2 no_loose_random 第 451 組 2024-26 年化、回檔、筆數最大差異,0.0,4.909459505597624e-09,True
+E2 no_loose_random 第 451 組 2017-26 年化、回檔、筆數最大差異,0.0,4.077062243368346e-09,True
+E2 no_loose_random 第 451 組 2017-26 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 451 組 2017-26 每季成長最大差異,0.0,2.220446049250313e-15,True
+others no_loose 第 1 組 2017-23 年化、回檔、筆數最大差異,0.0,4.835561284721734e-09,True
+others no_loose 第 1 組 2024-26 年化、回檔、筆數最大差異,0.0,2.246054009447107e-09,True
+others no_loose 第 1 組 2017-26 年化、回檔、筆數最大差異,0.0,3.4151668160120607e-09,True
+others no_loose 第 1 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 1 組 2017-26 每季成長最大差異,0.0,5.551115123125783e-16,True
+others no_loose_random 第 1 組 2017-23 年化、回檔、筆數最大差異,0.0,3.5763232375529697e-09,True
+others no_loose_random 第 1 組 2024-26 年化、回檔、筆數最大差異,0.0,4.730331681912503e-09,True
+others no_loose_random 第 1 組 2017-26 年化、回檔、筆數最大差異,0.0,3.1215137141771265e-09,True
+others no_loose_random 第 1 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 1 組 2017-26 每季成長最大差異,0.0,1.1102230246251565e-15,True
+others no_loose 第 51 組 2017-23 年化、回檔、筆數最大差異,0.0,3.7888234771799034e-09,True
+others no_loose 第 51 組 2024-26 年化、回檔、筆數最大差異,0.0,3.205329335287388e-09,True
+others no_loose 第 51 組 2017-26 年化、回檔、筆數最大差異,0.0,1.550858996779425e-09,True
+others no_loose 第 51 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 51 組 2017-26 每季成長最大差異,0.0,8.881784197001252e-16,True
+others no_loose_random 第 51 組 2017-23 年化、回檔、筆數最大差異,0.0,1.913598168812314e-09,True
+others no_loose_random 第 51 組 2024-26 年化、回檔、筆數最大差異,0.0,4.234752992715585e-09,True
+others no_loose_random 第 51 組 2017-26 年化、回檔、筆數最大差異,0.0,4.29977831117867e-09,True
+others no_loose_random 第 51 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 51 組 2017-26 每季成長最大差異,0.0,9.992007221626409e-16,True
+others no_loose 第 101 組 2017-23 年化、回檔、筆數最大差異,0.0,4.24892476758032e-09,True
+others no_loose 第 101 組 2024-26 年化、回檔、筆數最大差異,0.0,4.587295876490316e-09,True
+others no_loose 第 101 組 2017-26 年化、回檔、筆數最大差異,0.0,4.802188868779922e-09,True
+others no_loose 第 101 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 101 組 2017-26 每季成長最大差異,0.0,8.881784197001252e-16,True
+others no_loose_random 第 101 組 2017-23 年化、回檔、筆數最大差異,0.0,4.3855816755922206e-09,True
+others no_loose_random 第 101 組 2024-26 年化、回檔、筆數最大差異,0.0,1.0048584186961307e-09,True
+others no_loose_random 第 101 組 2017-26 年化、回檔、筆數最大差異,0.0,4.4827270784253415e-09,True
+others no_loose_random 第 101 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 101 組 2017-26 每季成長最大差異,0.0,7.771561172376096e-16,True
+others no_loose 第 151 組 2017-23 年化、回檔、筆數最大差異,0.0,3.001535020530355e-09,True
+others no_loose 第 151 組 2024-26 年化、回檔、筆數最大差異,0.0,4.562384248174567e-09,True
+others no_loose 第 151 組 2017-26 年化、回檔、筆數最大差異,0.0,1.4670220593870908e-09,True
+others no_loose 第 151 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 151 組 2017-26 每季成長最大差異,0.0,6.245004513516506e-16,True
+others no_loose_random 第 151 組 2017-23 年化、回檔、筆數最大差異,0.0,2.272882326792569e-09,True
+others no_loose_random 第 151 組 2024-26 年化、回檔、筆數最大差異,0.0,2.6100259731265396e-09,True
+others no_loose_random 第 151 組 2017-26 年化、回檔、筆數最大差異,0.0,2.5293047656305134e-09,True
+others no_loose_random 第 151 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 151 組 2017-26 每季成長最大差異,0.0,1.5543122344752192e-15,True
+others no_loose 第 201 組 2017-23 年化、回檔、筆數最大差異,0.0,4.021210031623923e-09,True
+others no_loose 第 201 組 2024-26 年化、回檔、筆數最大差異,0.0,2.344712868307397e-09,True
+others no_loose 第 201 組 2017-26 年化、回檔、筆數最大差異,0.0,4.021210031623923e-09,True
+others no_loose 第 201 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 201 組 2017-26 每季成長最大差異,0.0,1.2212453270876722e-15,True
+others no_loose_random 第 201 組 2017-23 年化、回檔、筆數最大差異,0.0,3.629217815159791e-09,True
+others no_loose_random 第 201 組 2024-26 年化、回檔、筆數最大差異,0.0,4.421929045150819e-09,True
+others no_loose_random 第 201 組 2017-26 年化、回檔、筆數最大差異,0.0,3.0294575736888874e-09,True
+others no_loose_random 第 201 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 201 組 2017-26 每季成長最大差異,0.0,6.661338147750939e-16,True
+others no_loose 第 251 組 2017-23 年化、回檔、筆數最大差異,0.0,3.6012650639349886e-09,True
+others no_loose 第 251 組 2024-26 年化、回檔、筆數最大差異,0.0,1.1199858818145003e-09,True
+others no_loose 第 251 組 2017-26 年化、回檔、筆數最大差異,0.0,1.7143122477136785e-09,True
+others no_loose 第 251 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 251 組 2017-26 每季成長最大差異,0.0,9.992007221626409e-16,True
+others no_loose_random 第 251 組 2017-23 年化、回檔、筆數最大差異,0.0,1.7163355181537554e-09,True
+others no_loose_random 第 251 組 2024-26 年化、回檔、筆數最大差異,0.0,3.7067806601953635e-09,True
+others no_loose_random 第 251 組 2017-26 年化、回檔、筆數最大差異,0.0,1.5172716416600451e-09,True
+others no_loose_random 第 251 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 251 組 2017-26 每季成長最大差異,0.0,7.771561172376096e-16,True
+others no_loose 第 301 組 2017-23 年化、回檔、筆數最大差異,0.0,4.032461475844684e-09,True
+others no_loose 第 301 組 2024-26 年化、回檔、筆數最大差異,0.0,1.208134037256059e-09,True
+others no_loose 第 301 組 2017-26 年化、回檔、筆數最大差異,0.0,1.208134037256059e-09,True
+others no_loose 第 301 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 301 組 2017-26 每季成長最大差異,0.0,6.661338147750939e-16,True
+others no_loose_random 第 301 組 2017-23 年化、回檔、筆數最大差異,0.0,1.939984173304765e-09,True
+others no_loose_random 第 301 組 2024-26 年化、回檔、筆數最大差異,0.0,2.7340973929312895e-09,True
+others no_loose_random 第 301 組 2017-26 年化、回檔、筆數最大差異,0.0,4.707775502765799e-09,True
+others no_loose_random 第 301 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 301 組 2017-26 每季成長最大差異,0.0,4.996003610813204e-16,True
+others no_loose 第 351 組 2017-23 年化、回檔、筆數最大差異,0.0,2.0714203685656685e-09,True
+others no_loose 第 351 組 2024-26 年化、回檔、筆數最大差異,0.0,4.036539991147947e-09,True
+others no_loose 第 351 組 2017-26 年化、回檔、筆數最大差異,0.0,4.036539991147947e-09,True
+others no_loose 第 351 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 351 組 2017-26 每季成長最大差異,0.0,1.9984014443252818e-15,True
+others no_loose_random 第 351 組 2017-23 年化、回檔、筆數最大差異,0.0,1.492031387329007e-09,True
+others no_loose_random 第 351 組 2024-26 年化、回檔、筆數最大差異,0.0,4.505629647155729e-09,True
+others no_loose_random 第 351 組 2017-26 年化、回檔、筆數最大差異,0.0,2.7536390945215317e-09,True
+others no_loose_random 第 351 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 351 組 2017-26 每季成長最大差異,0.0,1.6653345369377348e-15,True
+others no_loose 第 401 組 2017-23 年化、回檔、筆數最大差異,0.0,3.6162255412364175e-09,True
+others no_loose 第 401 組 2024-26 年化、回檔、筆數最大差異,0.0,4.97149343914316e-09,True
+others no_loose 第 401 組 2017-26 年化、回檔、筆數最大差異,0.0,4.309034906668785e-09,True
+others no_loose 第 401 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 401 組 2017-26 每季成長最大差異,0.0,1.3322676295501878e-15,True
+others no_loose_random 第 401 組 2017-23 年化、回檔、筆數最大差異,0.0,4.310228618464862e-09,True
+others no_loose_random 第 401 組 2024-26 年化、回檔、筆數最大差異,0.0,4.644334694603458e-09,True
+others no_loose_random 第 401 組 2017-26 年化、回檔、筆數最大差異,0.0,3.645670432206316e-09,True
+others no_loose_random 第 401 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 401 組 2017-26 每季成長最大差異,0.0,1.3322676295501878e-15,True
+others no_loose 第 451 組 2017-23 年化、回檔、筆數最大差異,0.0,4.647279894243184e-09,True
+others no_loose 第 451 組 2024-26 年化、回檔、筆數最大差異,0.0,3.7024889820713724e-09,True
+others no_loose 第 451 組 2017-26 年化、回檔、筆數最大差異,0.0,4.118625440696633e-09,True
+others no_loose 第 451 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose 第 451 組 2017-26 每季成長最大差異,0.0,7.771561172376096e-16,True
+others no_loose_random 第 451 組 2017-23 年化、回檔、筆數最大差異,0.0,9.79531122879962e-10,True
+others no_loose_random 第 451 組 2024-26 年化、回檔、筆數最大差異,0.0,4.957495747248686e-09,True
+others no_loose_random 第 451 組 2017-26 年化、回檔、筆數最大差異,0.0,2.5209079268506684e-09,True
+others no_loose_random 第 451 組 2017-26 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 451 組 2017-26 每季成長最大差異,0.0,1.7763568394002505e-15,True
+Q no_loose 第 1 組 2012-16 年化、回檔、筆數最大差異,0.0,1.72760650229975e-09,True
+Q no_loose 第 1 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 1 組 2012-16 每季成長最大差異,0.0,4.718447854656915e-16,True
+Q no_loose_random 第 1 組 2012-16 年化、回檔、筆數最大差異,0.0,4.463645453256504e-09,True
+Q no_loose_random 第 1 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 1 組 2012-16 每季成長最大差異,0.0,2.7755575615628914e-16,True
+Q no_loose 第 51 組 2012-16 年化、回檔、筆數最大差異,0.0,4.445126933205756e-09,True
+Q no_loose 第 51 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 51 組 2012-16 每季成長最大差異,0.0,7.771561172376096e-16,True
+Q no_loose_random 第 51 組 2012-16 年化、回檔、筆數最大差異,0.0,1.158795726041717e-09,True
+Q no_loose_random 第 51 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 51 組 2012-16 每季成長最大差異,0.0,9.992007221626409e-16,True
+Q no_loose 第 101 組 2012-16 年化、回檔、筆數最大差異,0.0,3.887368649202472e-09,True
+Q no_loose 第 101 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 101 組 2012-16 每季成長最大差異,0.0,5.551115123125783e-16,True
+Q no_loose_random 第 101 組 2012-16 年化、回檔、筆數最大差異,0.0,4.464475900078924e-09,True
+Q no_loose_random 第 101 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 101 組 2012-16 每季成長最大差異,0.0,2.7755575615628914e-16,True
+Q no_loose 第 151 組 2012-16 年化、回檔、筆數最大差異,0.0,2.494122242069352e-09,True
+Q no_loose 第 151 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 151 組 2012-16 每季成長最大差異,0.0,4.787836793695988e-16,True
+Q no_loose_random 第 151 組 2012-16 年化、回檔、筆數最大差異,0.0,3.3069369465010823e-09,True
+Q no_loose_random 第 151 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 151 組 2012-16 每季成長最大差異,0.0,4.996003610813204e-16,True
+Q no_loose 第 201 組 2012-16 年化、回檔、筆數最大差異,0.0,4.778680562367299e-09,True
+Q no_loose 第 201 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 201 組 2012-16 每季成長最大差異,0.0,4.440892098500626e-16,True
+Q no_loose_random 第 201 組 2012-16 年化、回檔、筆數最大差異,0.0,3.5181972890541147e-09,True
+Q no_loose_random 第 201 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 201 組 2012-16 每季成長最大差異,0.0,3.885780586188048e-16,True
+Q no_loose 第 251 組 2012-16 年化、回檔、筆數最大差異,0.0,9.036362769165862e-10,True
+Q no_loose 第 251 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 251 組 2012-16 每季成長最大差異,0.0,3.0531133177191805e-16,True
+Q no_loose_random 第 251 組 2012-16 年化、回檔、筆數最大差異,0.0,4.147580057178857e-09,True
+Q no_loose_random 第 251 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 251 組 2012-16 每季成長最大差異,0.0,6.106226635438361e-16,True
+Q no_loose 第 301 組 2012-16 年化、回檔、筆數最大差異,0.0,4.13048084624279e-09,True
+Q no_loose 第 301 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 301 組 2012-16 每季成長最大差異,0.0,5.551115123125783e-16,True
+Q no_loose_random 第 301 組 2012-16 年化、回檔、筆數最大差異,0.0,4.4249386377259725e-09,True
+Q no_loose_random 第 301 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 301 組 2012-16 每季成長最大差異,0.0,3.885780586188048e-16,True
+Q no_loose 第 351 組 2012-16 年化、回檔、筆數最大差異,0.0,2.8867823687050986e-09,True
+Q no_loose 第 351 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 351 組 2012-16 每季成長最大差異,0.0,6.661338147750939e-16,True
+Q no_loose_random 第 351 組 2012-16 年化、回檔、筆數最大差異,0.0,3.084906552430766e-09,True
+Q no_loose_random 第 351 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 351 組 2012-16 每季成長最大差異,0.0,6.661338147750939e-16,True
+Q no_loose 第 401 組 2012-16 年化、回檔、筆數最大差異,0.0,2.3549269201339484e-09,True
+Q no_loose 第 401 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 401 組 2012-16 每季成長最大差異,0.0,5.551115123125783e-16,True
+Q no_loose_random 第 401 組 2012-16 年化、回檔、筆數最大差異,0.0,3.3637590490798175e-09,True
+Q no_loose_random 第 401 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 401 組 2012-16 每季成長最大差異,0.0,6.661338147750939e-16,True
+Q no_loose 第 451 組 2012-16 年化、回檔、筆數最大差異,0.0,3.071238374730001e-09,True
+Q no_loose 第 451 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose 第 451 組 2012-16 每季成長最大差異,0.0,3.885780586188048e-16,True
+Q no_loose_random 第 451 組 2012-16 年化、回檔、筆數最大差異,0.0,1.2323120301971358e-09,True
+Q no_loose_random 第 451 組 2012-16 想買和剔除的次數差異,0,0,True
+Q no_loose_random 第 451 組 2012-16 每季成長最大差異,0.0,6.661338147750939e-16,True
+E2 no_loose 第 1 組 2012-16 年化、回檔、筆數最大差異,0.0,4.012051135759975e-09,True
+E2 no_loose 第 1 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 1 組 2012-16 每季成長最大差異,0.0,1.2212453270876722e-15,True
+E2 no_loose_random 第 1 組 2012-16 年化、回檔、筆數最大差異,0.0,2.4801085629633235e-09,True
+E2 no_loose_random 第 1 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 1 組 2012-16 每季成長最大差異,0.0,1.3322676295501878e-15,True
+E2 no_loose 第 51 組 2012-16 年化、回檔、筆數最大差異,0.0,2.5971242934019756e-09,True
+E2 no_loose 第 51 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 51 組 2012-16 每季成長最大差異,0.0,8.326672684688674e-16,True
+E2 no_loose_random 第 51 組 2012-16 年化、回檔、筆數最大差異,0.0,4.406407683177349e-09,True
+E2 no_loose_random 第 51 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 51 組 2012-16 每季成長最大差異,0.0,5.342948306008566e-16,True
+E2 no_loose 第 101 組 2012-16 年化、回檔、筆數最大差異,0.0,4.053802626913239e-09,True
+E2 no_loose 第 101 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 101 組 2012-16 每季成長最大差異,0.0,2.7755575615628914e-16,True
+E2 no_loose_random 第 101 組 2012-16 年化、回檔、筆數最大差異,0.0,3.4671749915560213e-09,True
+E2 no_loose_random 第 101 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 101 組 2012-16 每季成長最大差異,0.0,3.885780586188048e-16,True
+E2 no_loose 第 151 組 2012-16 年化、回檔、筆數最大差異,0.0,3.0078628476815084e-09,True
+E2 no_loose 第 151 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 151 組 2012-16 每季成長最大差異,0.0,1.1379786002407855e-15,True
+E2 no_loose_random 第 151 組 2012-16 年化、回檔、筆數最大差異,0.0,4.9869548490732996e-09,True
+E2 no_loose_random 第 151 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 151 組 2012-16 每季成長最大差異,0.0,2.3314683517128287e-15,True
+E2 no_loose 第 201 組 2012-16 年化、回檔、筆數最大差異,0.0,4.746860682303122e-09,True
+E2 no_loose 第 201 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 201 組 2012-16 每季成長最大差異,0.0,1.3600232051658168e-15,True
+E2 no_loose_random 第 201 組 2012-16 年化、回檔、筆數最大差異,0.0,4.484491000766866e-09,True
+E2 no_loose_random 第 201 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 201 組 2012-16 每季成長最大差異,0.0,4.163336342344337e-16,True
+E2 no_loose 第 251 組 2012-16 年化、回檔、筆數最大差異,0.0,2.2352146800130868e-09,True
+E2 no_loose 第 251 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 251 組 2012-16 每季成長最大差異,0.0,3.0531133177191805e-16,True
+E2 no_loose_random 第 251 組 2012-16 年化、回檔、筆數最大差異,0.0,4.0697294423353014e-09,True
+E2 no_loose_random 第 251 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 251 組 2012-16 每季成長最大差異,0.0,2.931682674400804e-16,True
+E2 no_loose 第 301 組 2012-16 年化、回檔、筆數最大差異,0.0,2.2668897869948523e-09,True
+E2 no_loose 第 301 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 301 組 2012-16 每季成長最大差異,0.0,8.326672684688674e-16,True
+E2 no_loose_random 第 301 組 2012-16 年化、回檔、筆數最大差異,0.0,4.587059621030676e-09,True
+E2 no_loose_random 第 301 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 301 組 2012-16 每季成長最大差異,0.0,1.27675647831893e-15,True
+E2 no_loose 第 351 組 2012-16 年化、回檔、筆數最大差異,0.0,4.3714685205031856e-09,True
+E2 no_loose 第 351 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 351 組 2012-16 每季成長最大差異,0.0,8.396061623727746e-16,True
+E2 no_loose_random 第 351 組 2012-16 年化、回檔、筆數最大差異,0.0,4.394658859041556e-09,True
+E2 no_loose_random 第 351 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 351 組 2012-16 每季成長最大差異,0.0,8.396061623727746e-16,True
+E2 no_loose 第 401 組 2012-16 年化、回檔、筆數最大差異,0.0,1.5880949888469331e-09,True
+E2 no_loose 第 401 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 401 組 2012-16 每季成長最大差異,0.0,5.273559366969494e-16,True
+E2 no_loose_random 第 401 組 2012-16 年化、回檔、筆數最大差異,0.0,2.999730241981524e-09,True
+E2 no_loose_random 第 401 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 401 組 2012-16 每季成長最大差異,0.0,8.326672684688674e-16,True
+E2 no_loose 第 451 組 2012-16 年化、回檔、筆數最大差異,0.0,2.5098252365296503e-09,True
+E2 no_loose 第 451 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose 第 451 組 2012-16 每季成長最大差異,0.0,5.828670879282072e-16,True
+E2 no_loose_random 第 451 組 2012-16 年化、回檔、筆數最大差異,0.0,3.2559430707124193e-09,True
+E2 no_loose_random 第 451 組 2012-16 想買和剔除的次數差異,0,0,True
+E2 no_loose_random 第 451 組 2012-16 每季成長最大差異,0.0,5.828670879282072e-16,True
+others no_loose 第 1 組 2012-16 年化、回檔、筆數最大差異,0.0,4.093312355735179e-09,True
+others no_loose 第 1 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 1 組 2012-16 每季成長最大差異,0.0,1.734723475976807e-16,True
+others no_loose_random 第 1 組 2012-16 年化、回檔、筆數最大差異,0.0,1.3819594357755705e-09,True
+others no_loose_random 第 1 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 1 組 2012-16 每季成長最大差異,0.0,9.020562075079397e-17,True
+others no_loose 第 51 組 2012-16 年化、回檔、筆數最大差異,0.0,2.0871739891958896e-09,True
+others no_loose 第 51 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 51 組 2012-16 每季成長最大差異,0.0,3.3306690738754696e-16,True
+others no_loose_random 第 51 組 2012-16 年化、回檔、筆數最大差異,0.0,3.7385667894795915e-09,True
+others no_loose_random 第 51 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 51 組 2012-16 每季成長最大差異,0.0,1.3877787807814457e-16,True
+others no_loose 第 101 組 2012-16 年化、回檔、筆數最大差異,0.0,3.6363481115131435e-09,True
+others no_loose 第 101 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 101 組 2012-16 每季成長最大差異,0.0,4.718447854656915e-16,True
+others no_loose_random 第 101 組 2012-16 年化、回檔、筆數最大差異,0.0,3.596761999347109e-09,True
+others no_loose_random 第 101 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 101 組 2012-16 每季成長最大差異,0.0,5.551115123125783e-16,True
+others no_loose 第 151 組 2012-16 年化、回檔、筆數最大差異,0.0,4.5302970264060605e-09,True
+others no_loose 第 151 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 151 組 2012-16 每季成長最大差異,0.0,4.163336342344337e-16,True
+others no_loose_random 第 151 組 2012-16 年化、回檔、筆數最大差異,0.0,3.696202899305945e-09,True
+others no_loose_random 第 151 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 151 組 2012-16 每季成長最大差異,0.0,2.2898349882893854e-16,True
+others no_loose 第 201 組 2012-16 年化、回檔、筆數最大差異,0.0,2.201597126827437e-09,True
+others no_loose 第 201 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 201 組 2012-16 每季成長最大差異,0.0,3.3306690738754696e-16,True
+others no_loose_random 第 201 組 2012-16 年化、回檔、筆數最大差異,0.0,2.0884041163071743e-09,True
+others no_loose_random 第 201 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 201 組 2012-16 每季成長最大差異,0.0,4.440892098500626e-16,True
+others no_loose 第 251 組 2012-16 年化、回檔、筆數最大差異,0.0,1.9388577410239805e-09,True
+others no_loose 第 251 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 251 組 2012-16 每季成長最大差異,0.0,7.008282842946301e-16,True
+others no_loose_random 第 251 組 2012-16 年化、回檔、筆數最大差異,0.0,2.90982848927257e-09,True
+others no_loose_random 第 251 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 251 組 2012-16 每季成長最大差異,0.0,3.191891195797325e-16,True
+others no_loose 第 301 組 2012-16 年化、回檔、筆數最大差異,0.0,3.2526790150200213e-09,True
+others no_loose 第 301 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 301 組 2012-16 每季成長最大差異,0.0,4.440892098500626e-16,True
+others no_loose_random 第 301 組 2012-16 年化、回檔、筆數最大差異,0.0,4.46208758830835e-09,True
+others no_loose_random 第 301 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 301 組 2012-16 每季成長最大差異,0.0,2.237793284010081e-16,True
+others no_loose 第 351 組 2012-16 年化、回檔、筆數最大差異,0.0,3.0208298085199203e-09,True
+others no_loose 第 351 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 351 組 2012-16 每季成長最大差異,0.0,2.7755575615628914e-16,True
+others no_loose_random 第 351 組 2012-16 年化、回檔、筆數最大差異,0.0,3.3028277890423396e-09,True
+others no_loose_random 第 351 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 351 組 2012-16 每季成長最大差異,0.0,2.220446049250313e-16,True
+others no_loose 第 401 組 2012-16 年化、回檔、筆數最大差異,0.0,3.442963247834996e-09,True
+others no_loose 第 401 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 401 組 2012-16 每季成長最大差異,0.0,2.1510571102112408e-16,True
+others no_loose_random 第 401 組 2012-16 年化、回檔、筆數最大差異,0.0,3.5701859246728418e-09,True
+others no_loose_random 第 401 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 401 組 2012-16 每季成長最大差異,0.0,3.608224830031759e-16,True
+others no_loose 第 451 組 2012-16 年化、回檔、筆數最大差異,0.0,2.9411921786959283e-09,True
+others no_loose 第 451 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose 第 451 組 2012-16 每季成長最大差異,0.0,3.191891195797325e-16,True
+others no_loose_random 第 451 組 2012-16 年化、回檔、筆數最大差異,0.0,4.804295627991451e-09,True
+others no_loose_random 第 451 組 2012-16 想買和剔除的次數差異,0,0,True
+others no_loose_random 第 451 組 2012-16 每季成長最大差異,0.0,4.440892098500626e-16,True
+Q now 每年成長最大差異,0.0,4.954266330514656e-09,True
+Q no_loose 每年成長最大差異,0.0,4.608840753483889e-09,True
+Q no_loose_random 每年成長最大差異,0.0,4.944838538634144e-09,True
+E2 now 每年成長最大差異,0.0,4.396788710891997e-09,True
+E2 no_loose 每年成長最大差異,0.0,4.544627785207922e-09,True
+E2 no_loose_random 每年成長最大差異,0.0,4.684665100285201e-09,True
+others now 每年成長最大差異,0.0,4.944188169986319e-09,True
+others no_loose 每年成長最大差異,0.0,4.0092960063020655e-09,True
+others no_loose_random 每年成長最大差異,0.0,4.690861032941029e-09,True
+六項標準表列數,12,12,True
+差距表列數,36,36,True
+門檻表列數,108,108,True
+剔除表列數,24,24,True
+差距 no_loose-now Q 2012-16 全部 cagr,-0.76870493,-0.7687049299999993,True
+差距 no_loose-now Q 2012-16 全部 mdd,0.95823939,0.9582393899999992,True
+差距 no_loose-now Q 2012-16 全部 entries,-21.0,-21.0,True
+差距 no_loose-now Q 2012-16 全部 變好的組,41.0,41.0,True
+差距 no_loose-now Q 2012-16 3 cagr,-0.25320654,-0.253206539999999,True
+差距 no_loose-now Q 2012-16 3 mdd,0.57210707,0.5721070700000013,True
+差距 no_loose-now Q 2012-16 3 entries,-14.0,-14.0,True
+差距 no_loose-now Q 2012-16 3 變好的組,45.50898204,45.50898203592814,True
+差距 no_loose-now Q 2012-16 5 cagr,-0.75142055,-0.7514205499999989,True
+差距 no_loose-now Q 2012-16 5 mdd,1.65752244,1.657522440000001,True
+差距 no_loose-now Q 2012-16 5 entries,-18.0,-18.0,True
+差距 no_loose-now Q 2012-16 5 變好的組,41.31736527,41.31736526946108,True
+差距 no_loose-now Q 2012-16 10 cagr,-1.44278165,-1.4427816549999997,True
+差距 no_loose-now Q 2012-16 10 mdd,0.88401078,0.8840107750000001,True
+差距 no_loose-now Q 2012-16 10 entries,-35.0,-35.0,True
+差距 no_loose-now Q 2012-16 10 變好的組,36.14457831,36.144578313253014,True
+差距 no_loose-now Q 2017-23 全部 cagr,-4.11927863,-4.119278634999999,True
+差距 no_loose-now Q 2017-23 全部 mdd,-2.11736726,-2.1173672649999986,True
+差距 no_loose-now Q 2017-23 全部 entries,-32.0,-32.0,True
+差距 no_loose-now Q 2017-23 全部 變好的組,14.6,14.6,True
+差距 no_loose-now Q 2017-23 3 cagr,-1.39220688,-1.3922068799999998,True
+差距 no_loose-now Q 2017-23 3 mdd,-1.73538378,-1.7353837799999994,True
+差距 no_loose-now Q 2017-23 3 entries,-20.0,-20.0,True
+差距 no_loose-now Q 2017-23 3 變好的組,28.14371257,28.143712574850298,True
+差距 no_loose-now Q 2017-23 5 cagr,-5.26703921,-5.26703921,True
+差距 no_loose-now Q 2017-23 5 mdd,-3.15539837,-3.155398369999997,True
+差距 no_loose-now Q 2017-23 5 entries,-32.0,-32.0,True
+差距 no_loose-now Q 2017-23 5 變好的組,13.17365269,13.173652694610778,True
+差距 no_loose-now Q 2017-23 10 cagr,-7.77278135,-7.77278135,True
+差距 no_loose-now Q 2017-23 10 mdd,-1.75726193,-1.7572619299999985,True
+差距 no_loose-now Q 2017-23 10 entries,-51.0,-51.0,True
+差距 no_loose-now Q 2017-23 10 變好的組,2.40963855,2.4096385542168677,True
+差距 no_loose-now Q 2024-26 全部 cagr,0.29707859,0.2970785900000017,True
+差距 no_loose-now Q 2024-26 全部 mdd,1.6257104,1.6257103950000005,True
+差距 no_loose-now Q 2024-26 全部 entries,-15.0,-15.0,True
+差距 no_loose-now Q 2024-26 全部 變好的組,52.2,52.2,True
+差距 no_loose-now Q 2024-26 3 cagr,0.35229952,0.35229952000000253,True
+差距 no_loose-now Q 2024-26 3 mdd,1.37262312,1.37262312,True
+差距 no_loose-now Q 2024-26 3 entries,-9.0,-9.0,True
+差距 no_loose-now Q 2024-26 3 變好的組,53.29341317,53.293413173652695,True
+差距 no_loose-now Q 2024-26 5 cagr,1.10381921,1.103819210000001,True
+差距 no_loose-now Q 2024-26 5 mdd,1.38587367,1.3858736699999987,True
+差距 no_loose-now Q 2024-26 5 entries,-14.0,-14.0,True
+差距 no_loose-now Q 2024-26 5 變好的組,59.28143713,59.2814371257485,True
+差距 no_loose-now Q 2024-26 10 cagr,-1.53421175,-1.534211749999999,True
+差距 no_loose-now Q 2024-26 10 mdd,2.650194,2.650194000000001,True
+差距 no_loose-now Q 2024-26 10 entries,-28.0,-28.0,True
+差距 no_loose-now Q 2024-26 10 變好的組,43.97590361,43.975903614457835,True
+差距 no_loose-now Q 2017-26 全部 cagr,-2.97105224,-2.9710522400000006,True
+差距 no_loose-now Q 2017-26 全部 mdd,-0.27195306,-0.27195305999999775,True
+差距 no_loose-now Q 2017-26 全部 entries,-48.0,-48.0,True
+差距 no_loose-now Q 2017-26 全部 變好的組,17.4,17.4,True
+差距 no_loose-now Q 2017-26 3 cagr,-1.05615522,-1.0561552199999973,True
+差距 no_loose-now Q 2017-26 3 mdd,-0.10247097,-0.10247096999999883,True
+差距 no_loose-now Q 2017-26 3 entries,-29.0,-29.0,True
+差距 no_loose-now Q 2017-26 3 變好的組,30.53892216,30.538922155688624,True
+差距 no_loose-now Q 2017-26 5 cagr,-3.50313351,-3.5031335099999996,True
+差距 no_loose-now Q 2017-26 5 mdd,-1.23391645,-1.2339164500000024,True
+差距 no_loose-now Q 2017-26 5 entries,-49.0,-49.0,True
+差距 no_loose-now Q 2017-26 5 變好的組,15.56886228,15.568862275449101,True
+差距 no_loose-now Q 2017-26 10 cagr,-5.85428177,-5.8542817650000005,True
+差距 no_loose-now Q 2017-26 10 mdd,-0.02268252,-0.022682524999998677,True
+差距 no_loose-now Q 2017-26 10 entries,-77.5,-77.5,True
+差距 no_loose-now Q 2017-26 10 變好的組,6.02409639,6.024096385542169,True
+差距 no_loose-now E2 2012-16 全部 cagr,-1.78004943,-1.7800494250000005,True
+差距 no_loose-now E2 2012-16 全部 mdd,1.67309115,1.6730911549999998,True
+差距 no_loose-now E2 2012-16 全部 entries,-17.0,-17.0,True
+差距 no_loose-now E2 2012-16 全部 變好的組,10.2,10.2,True
+差距 no_loose-now E2 2012-16 3 cagr,-0.80026428,-0.8002642799999995,True
+差距 no_loose-now E2 2012-16 3 mdd,0.9437833,0.9437832999999998,True
+差距 no_loose-now E2 2012-16 3 entries,-11.0,-11.0,True
+差距 no_loose-now E2 2012-16 3 變好的組,18.56287425,18.562874251497007,True
+差距 no_loose-now E2 2012-16 5 cagr,-1.92473743,-1.9247374299999995,True
+差距 no_loose-now E2 2012-16 5 mdd,1.43379579,1.4337957899999996,True
+差距 no_loose-now E2 2012-16 5 entries,-15.0,-15.0,True
+差距 no_loose-now E2 2012-16 5 變好的組,7.18562874,7.18562874251497,True
+差距 no_loose-now E2 2012-16 10 cagr,-3.7243133,-3.724313305,True
+差距 no_loose-now E2 2012-16 10 mdd,3.00671972,3.006719725,True
+差距 no_loose-now E2 2012-16 10 entries,-31.5,-31.5,True
+差距 no_loose-now E2 2012-16 10 變好的組,4.81927711,4.819277108433735,True
+差距 no_loose-now E2 2017-23 全部 cagr,-1.98764218,-1.9876421800000004,True
+差距 no_loose-now E2 2017-23 全部 mdd,0.38936843,0.38936843499999974,True
+差距 no_loose-now E2 2017-23 全部 entries,-13.0,-13.0,True
+差距 no_loose-now E2 2017-23 全部 變好的組,25.0,25.0,True
+差距 no_loose-now E2 2017-23 3 cagr,0.38845158,0.3884515799999999,True
+差距 no_loose-now E2 2017-23 3 mdd,0.20644872,0.20644872000000092,True
+差距 no_loose-now E2 2017-23 3 entries,-5.0,-5.0,True
+差距 no_loose-now E2 2017-23 3 變好的組,69.46107784,69.46107784431138,True
+差距 no_loose-now E2 2017-23 5 cagr,-2.57126654,-2.5712665400000017,True
+差距 no_loose-now E2 2017-23 5 mdd,0.43273794,0.4327379399999991,True
+差距 no_loose-now E2 2017-23 5 entries,-13.0,-13.0,True
+差距 no_loose-now E2 2017-23 5 變好的組,5.38922156,5.389221556886228,True
+差距 no_loose-now E2 2017-23 10 cagr,-4.46638039,-4.466380395,True
+差距 no_loose-now E2 2017-23 10 mdd,1.142762,1.1427620049999998,True
+差距 no_loose-now E2 2017-23 10 entries,-33.0,-33.0,True
+差距 no_loose-now E2 2017-23 10 變好的組,0.0,0.0,True
+差距 no_loose-now E2 2024-26 全部 cagr,1.35020693,1.3502069300000006,True
+差距 no_loose-now E2 2024-26 全部 mdd,1.03570695,1.0357069500000016,True
+差距 no_loose-now E2 2024-26 全部 entries,-9.0,-9.0,True
+差距 no_loose-now E2 2024-26 全部 變好的組,63.8,63.8,True
+差距 no_loose-now E2 2024-26 3 cagr,0.3359858,0.3359858000000031,True
+差距 no_loose-now E2 2024-26 3 mdd,0.13455143,0.13455142999999836,True
+差距 no_loose-now E2 2024-26 3 entries,-4.0,-4.0,True
+差距 no_loose-now E2 2024-26 3 變好的組,56.28742515,56.287425149700596,True
+差距 no_loose-now E2 2024-26 5 cagr,1.30516876,1.3051687600000008,True
+差距 no_loose-now E2 2024-26 5 mdd,1.19113118,1.1911311799999993,True
+差距 no_loose-now E2 2024-26 5 entries,-8.0,-8.0,True
+差距 no_loose-now E2 2024-26 5 變好的組,65.86826347,65.86826347305389,True
+差距 no_loose-now E2 2024-26 10 cagr,2.6576326,2.657632595000001,True
+差距 no_loose-now E2 2024-26 10 mdd,1.55222895,1.5522289549999986,True
+差距 no_loose-now E2 2024-26 10 entries,-18.0,-18.0,True
+差距 no_loose-now E2 2024-26 10 變好的組,69.27710843,69.27710843373494,True
+差距 no_loose-now E2 2017-26 全部 cagr,-1.02180823,-1.0218082300000004,True
+差距 no_loose-now E2 2017-26 全部 mdd,0.95580617,0.9558061650000038,True
+差距 no_loose-now E2 2017-26 全部 entries,-22.0,-22.0,True
+差距 no_loose-now E2 2017-26 全部 變好的組,32.0,32.0,True
+差距 no_loose-now E2 2017-26 3 cagr,0.4842753,0.4842753000000002,True
+差距 no_loose-now E2 2017-26 3 mdd,0.24778188,0.247781879999998,True
+差距 no_loose-now E2 2017-26 3 entries,-9.0,-9.0,True
+差距 no_loose-now E2 2017-26 3 變好的組,67.66467066,67.66467065868264,True
+差距 no_loose-now E2 2017-26 5 cagr,-1.62966227,-1.629662269999999,True
+差距 no_loose-now E2 2017-26 5 mdd,1.22117981,1.2211798099999989,True
+差距 no_loose-now E2 2017-26 5 entries,-22.0,-22.0,True
+差距 no_loose-now E2 2017-26 5 變好的組,20.35928144,20.35928143712575,True
+差距 no_loose-now E2 2017-26 10 cagr,-2.68548359,-2.685483589999999,True
+差距 no_loose-now E2 2017-26 10 mdd,1.78277726,1.782777265,True
+差距 no_loose-now E2 2017-26 10 entries,-50.0,-50.0,True
+差距 no_loose-now E2 2017-26 10 變好的組,7.8313253,7.831325301204819,True
+差距 no_loose-now others 2012-16 全部 cagr,-2.29970771,-2.2997077050000003,True
+差距 no_loose-now others 2012-16 全部 mdd,0.72287116,0.7228711649999999,True
+差距 no_loose-now others 2012-16 全部 entries,-22.0,-22.0,True
+差距 no_loose-now others 2012-16 全部 變好的組,21.4,21.4,True
+差距 no_loose-now others 2012-16 3 cagr,-0.72595803,-0.7259580299999993,True
+差距 no_loose-now others 2012-16 3 mdd,0.65301819,0.6530181900000009,True
+差距 no_loose-now others 2012-16 3 entries,-14.0,-14.0,True
+差距 no_loose-now others 2012-16 3 變好的組,41.31736527,41.31736526946108,True
+差距 no_loose-now others 2012-16 5 cagr,-2.35145296,-2.3514529599999996,True
+差距 no_loose-now others 2012-16 5 mdd,0.47083663,0.4708366299999991,True
+差距 no_loose-now others 2012-16 5 entries,-21.0,-21.0,True
+差距 no_loose-now others 2012-16 5 變好的組,19.16167665,19.161676646706585,True
+差距 no_loose-now others 2012-16 10 cagr,-3.84409409,-3.844094085,True
+差距 no_loose-now others 2012-16 10 mdd,1.46216448,1.4621644800000002,True
+差距 no_loose-now others 2012-16 10 entries,-40.0,-40.0,True
+差距 no_loose-now others 2012-16 10 變好的組,3.61445783,3.6144578313253013,True
+差距 no_loose-now others 2017-23 全部 cagr,-0.15801246,-0.15801245999999924,True
+差距 no_loose-now others 2017-23 全部 mdd,1.60580622,1.6058062150000012,True
+差距 no_loose-now others 2017-23 全部 entries,-39.0,-39.0,True
+差距 no_loose-now others 2017-23 全部 變好的組,47.0,47.0,True
+差距 no_loose-now others 2017-23 3 cagr,0.11215419,0.11215419000000004,True
+差距 no_loose-now others 2017-23 3 mdd,1.0028977,1.0028976999999983,True
+差距 no_loose-now others 2017-23 3 entries,-26.0,-26.0,True
+差距 no_loose-now others 2017-23 3 變好的組,51.49700599,51.49700598802395,True
+差距 no_loose-now others 2017-23 5 cagr,0.74548542,0.7454854199999996,True
+差距 no_loose-now others 2017-23 5 mdd,0.29055812,0.29055812000000003,True
+差距 no_loose-now others 2017-23 5 entries,-37.0,-37.0,True
+差距 no_loose-now others 2017-23 5 變好的組,62.8742515,62.874251497005986,True
+差距 no_loose-now others 2017-23 10 cagr,-1.56910435,-1.5691043500000004,True
+差距 no_loose-now others 2017-23 10 mdd,3.8106961,3.8106960999999995,True
+差距 no_loose-now others 2017-23 10 entries,-68.0,-68.0,True
+差距 no_loose-now others 2017-23 10 變好的組,26.5060241,26.50602409638554,True
+差距 no_loose-now others 2024-26 全部 cagr,-0.32268656,-0.3226865600000002,True
+差距 no_loose-now others 2024-26 全部 mdd,0.76074835,0.7607483499999992,True
+差距 no_loose-now others 2024-26 全部 entries,-14.0,-14.0,True
+差距 no_loose-now others 2024-26 全部 變好的組,46.4,46.4,True
+差距 no_loose-now others 2024-26 3 cagr,-0.72342736,-0.7234273600000023,True
+差距 no_loose-now others 2024-26 3 mdd,0.0,0.0,True
+差距 no_loose-now others 2024-26 3 entries,-7.0,-7.0,True
+差距 no_loose-now others 2024-26 3 變好的組,43.11377246,43.11377245508982,True
+差距 no_loose-now others 2024-26 5 cagr,0.37321635,0.37321634999999986,True
+差距 no_loose-now others 2024-26 5 mdd,0.77674125,0.7767412499999988,True
+差距 no_loose-now others 2024-26 5 entries,-14.0,-14.0,True
+差距 no_loose-now others 2024-26 5 變好的組,52.09580838,52.09580838323353,True
+差距 no_loose-now others 2024-26 10 cagr,-0.60174832,-0.6017483150000009,True
+差距 no_loose-now others 2024-26 10 mdd,3.21769954,3.2176995350000013,True
+差距 no_loose-now others 2024-26 10 entries,-30.0,-30.0,True
+差距 no_loose-now others 2024-26 10 變好的組,43.97590361,43.975903614457835,True
+差距 no_loose-now others 2017-26 全部 cagr,-0.21960241,-0.21960241499999977,True
+差距 no_loose-now others 2017-26 全部 mdd,1.60502208,1.6050220800000012,True
+差距 no_loose-now others 2017-26 全部 entries,-54.0,-54.0,True
+差距 no_loose-now others 2017-26 全部 變好的組,42.6,42.6,True
+差距 no_loose-now others 2017-26 3 cagr,-0.21620646,-0.21620646000000043,True
+差距 no_loose-now others 2017-26 3 mdd,0.76385644,0.7638564400000014,True
+差距 no_loose-now others 2017-26 3 entries,-33.5,-33.5,True
+差距 no_loose-now others 2017-26 3 變好的組,37.1257485,37.125748502994014,True
+差距 no_loose-now others 2017-26 5 cagr,0.59527765,0.5952776499999999,True
+差距 no_loose-now others 2017-26 5 mdd,0.66196689,0.6619668900000022,True
+差距 no_loose-now others 2017-26 5 entries,-52.0,-52.0,True
+差距 no_loose-now others 2017-26 5 變好的組,62.8742515,62.874251497005986,True
+差距 no_loose-now others 2017-26 10 cagr,-1.71284783,-1.7128478250000008,True
+差距 no_loose-now others 2017-26 10 mdd,3.82595249,3.8259524900000006,True
+差距 no_loose-now others 2017-26 10 entries,-97.0,-97.0,True
+差距 no_loose-now others 2017-26 10 變好的組,27.71084337,27.710843373493976,True
+差距 no_loose_random-now Q 2012-16 全部 cagr,-1.18488913,-1.1848891250000007,True
+差距 no_loose_random-now Q 2012-16 全部 mdd,-0.19251931,-0.19251930999999978,True
+差距 no_loose_random-now Q 2012-16 全部 entries,-15.0,-15.0,True
+差距 no_loose_random-now Q 2012-16 全部 變好的組,37.4,37.4,True
+差距 no_loose_random-now Q 2012-16 3 cagr,-1.09728843,-1.097288429999999,True
+差距 no_loose_random-now Q 2012-16 3 mdd,-0.19084702,-0.19084701999999965,True
+差距 no_loose_random-now Q 2012-16 3 entries,-9.0,-9.0,True
+差距 no_loose_random-now Q 2012-16 3 變好的組,40.11976048,40.119760479041915,True
+差距 no_loose_random-now Q 2012-16 5 cagr,-1.41218857,-1.4121885699999996,True
+差距 no_loose_random-now Q 2012-16 5 mdd,-0.21907564,-0.2190756399999998,True
+差距 no_loose_random-now Q 2012-16 5 entries,-12.0,-12.0,True
+差距 no_loose_random-now Q 2012-16 5 變好的組,33.53293413,33.532934131736525,True
+差距 no_loose_random-now Q 2012-16 10 cagr,-0.9332463,-0.933246295,True
+差距 no_loose_random-now Q 2012-16 10 mdd,-0.04491185,-0.04491184500000145,True
+差距 no_loose_random-now Q 2012-16 10 entries,-26.0,-26.0,True
+差距 no_loose_random-now Q 2012-16 10 變好的組,38.55421687,38.55421686746988,True
+差距 no_loose_random-now Q 2017-23 全部 cagr,-1.81266074,-1.8126607449999996,True
+差距 no_loose_random-now Q 2017-23 全部 mdd,-0.13097818,-0.1309781799999996,True
+差距 no_loose_random-now Q 2017-23 全部 entries,-22.0,-22.0,True
+差距 no_loose_random-now Q 2017-23 全部 變好的組,26.4,26.4,True
+差距 no_loose_random-now Q 2017-23 3 cagr,-0.70447009,-0.7044700900000009,True
+差距 no_loose_random-now Q 2017-23 3 mdd,0.01314742,0.013147419999999244,True
+差距 no_loose_random-now Q 2017-23 3 entries,-14.0,-14.0,True
+差距 no_loose_random-now Q 2017-23 3 變好的組,37.1257485,37.125748502994014,True
+差距 no_loose_random-now Q 2017-23 5 cagr,-2.43486563,-2.4348656299999996,True
+差距 no_loose_random-now Q 2017-23 5 mdd,-0.75565952,-0.7556595199999983,True
+差距 no_loose_random-now Q 2017-23 5 entries,-22.0,-22.0,True
+差距 no_loose_random-now Q 2017-23 5 變好的組,25.74850299,25.748502994011975,True
+差距 no_loose_random-now Q 2017-23 10 cagr,-2.84096963,-2.84096963,True
+差距 no_loose_random-now Q 2017-23 10 mdd,0.41452675,0.4145267549999989,True
+差距 no_loose_random-now Q 2017-23 10 entries,-38.0,-38.0,True
+差距 no_loose_random-now Q 2017-23 10 變好的組,16.26506024,16.265060240963855,True
+差距 no_loose_random-now Q 2024-26 全部 cagr,-0.64215314,-0.6421531350000009,True
+差距 no_loose_random-now Q 2024-26 全部 mdd,0.26144252,0.26144251999999923,True
+差距 no_loose_random-now Q 2024-26 全部 entries,-8.0,-8.0,True
+差距 no_loose_random-now Q 2024-26 全部 變好的組,46.6,46.6,True
+差距 no_loose_random-now Q 2024-26 3 cagr,-0.71831088,-0.7183108799999971,True
+差距 no_loose_random-now Q 2024-26 3 mdd,-0.10593542,-0.10593542000000156,True
+差距 no_loose_random-now Q 2024-26 3 entries,-4.0,-4.0,True
+差距 no_loose_random-now Q 2024-26 3 變好的組,44.31137725,44.31137724550898,True
+差距 no_loose_random-now Q 2024-26 5 cagr,-0.65963149,-0.6596314899999953,True
+差距 no_loose_random-now Q 2024-26 5 mdd,0.34843425,0.3484342500000004,True
+差距 no_loose_random-now Q 2024-26 5 entries,-7.0,-7.0,True
+差距 no_loose_random-now Q 2024-26 5 變好的組,46.10778443,46.10778443113772,True
+差距 no_loose_random-now Q 2024-26 10 cagr,-0.34524772,-0.3452477199999997,True
+差距 no_loose_random-now Q 2024-26 10 mdd,0.5946546,0.5946545950000015,True
+差距 no_loose_random-now Q 2024-26 10 entries,-16.0,-16.0,True
+差距 no_loose_random-now Q 2024-26 10 變好的組,49.39759036,49.397590361445786,True
+差距 no_loose_random-now Q 2017-26 全部 cagr,-1.45290932,-1.4529093200000007,True
+差距 no_loose_random-now Q 2017-26 全部 mdd,-0.06148903,-0.06148902500000197,True
+差距 no_loose_random-now Q 2017-26 全部 entries,-30.0,-30.0,True
+差距 no_loose_random-now Q 2017-26 全部 變好的組,29.6,29.6,True
+差距 no_loose_random-now Q 2017-26 3 cagr,-0.74374009,-0.7437400899999993,True
+差距 no_loose_random-now Q 2017-26 3 mdd,-0.27114388,-0.2711438799999968,True
+差距 no_loose_random-now Q 2017-26 3 entries,-17.0,-17.0,True
+差距 no_loose_random-now Q 2017-26 3 變好的組,37.1257485,37.125748502994014,True
+差距 no_loose_random-now Q 2017-26 5 cagr,-1.72037449,-1.720374490000001,True
+差距 no_loose_random-now Q 2017-26 5 mdd,-0.18940105,-0.18940105000000074,True
+差距 no_loose_random-now Q 2017-26 5 entries,-29.0,-29.0,True
+差距 no_loose_random-now Q 2017-26 5 變好的組,28.14371257,28.143712574850298,True
+差距 no_loose_random-now Q 2017-26 10 cagr,-2.26653987,-2.2665398650000004,True
+差距 no_loose_random-now Q 2017-26 10 mdd,0.58285244,0.5828524399999999,True
+差距 no_loose_random-now Q 2017-26 10 entries,-54.0,-54.0,True
+差距 no_loose_random-now Q 2017-26 10 變好的組,23.4939759,23.49397590361446,True
+差距 no_loose_random-now E2 2012-16 全部 cagr,-1.3378233,-1.3378233049999997,True
+差距 no_loose_random-now E2 2012-16 全部 mdd,0.46135474,0.4613547449999995,True
+差距 no_loose_random-now E2 2012-16 全部 entries,-11.0,-11.0,True
+差距 no_loose_random-now E2 2012-16 全部 變好的組,16.8,16.8,True
+差距 no_loose_random-now E2 2012-16 3 cagr,-0.77271124,-0.7727112399999996,True
+差距 no_loose_random-now E2 2012-16 3 mdd,0.07753289,0.07753289000000052,True
+差距 no_loose_random-now E2 2012-16 3 entries,-7.0,-7.0,True
+差距 no_loose_random-now E2 2012-16 3 變好的組,22.15568862,22.15568862275449,True
+差距 no_loose_random-now E2 2012-16 5 cagr,-1.03486749,-1.03486749,True
+差距 no_loose_random-now E2 2012-16 5 mdd,0.49242523,0.49242523000000027,True
+差距 no_loose_random-now E2 2012-16 5 entries,-10.0,-10.0,True
+差距 no_loose_random-now E2 2012-16 5 變好的組,20.95808383,20.95808383233533,True
+差距 no_loose_random-now E2 2012-16 10 cagr,-2.48844375,-2.4884437500000005,True
+差距 no_loose_random-now E2 2012-16 10 mdd,1.34450387,1.3445038700000005,True
+差距 no_loose_random-now E2 2012-16 10 entries,-22.0,-22.0,True
+差距 no_loose_random-now E2 2012-16 10 變好的組,7.22891566,7.228915662650603,True
+差距 no_loose_random-now E2 2017-23 全部 cagr,-0.98149626,-0.9814962550000006,True
+差距 no_loose_random-now E2 2017-23 全部 mdd,0.02486568,0.02486567999999778,True
+差距 no_loose_random-now E2 2017-23 全部 entries,-8.75,-8.75,True
+差距 no_loose_random-now E2 2017-23 全部 變好的組,29.0,29.0,True
+差距 no_loose_random-now E2 2017-23 3 cagr,0.02711435,0.027114350000001508,True
+差距 no_loose_random-now E2 2017-23 3 mdd,0.03367716,0.033677160000003425,True
+差距 no_loose_random-now E2 2017-23 3 entries,-3.0,-3.0,True
+差距 no_loose_random-now E2 2017-23 3 變好的組,50.89820359,50.89820359281437,True
+差距 no_loose_random-now E2 2017-23 5 cagr,-1.58675524,-1.5867552400000005,True
+差距 no_loose_random-now E2 2017-23 5 mdd,-0.57791847,-0.5779184699999931,True
+差距 no_loose_random-now E2 2017-23 5 entries,-8.5,-8.5,True
+差距 no_loose_random-now E2 2017-23 5 變好的組,16.76646707,16.766467065868262,True
+差距 no_loose_random-now E2 2017-23 10 cagr,-2.06909612,-2.0690961249999997,True
+差距 no_loose_random-now E2 2017-23 10 mdd,0.56298686,0.5629868550000019,True
+差距 no_loose_random-now E2 2017-23 10 entries,-23.0,-23.0,True
+差距 no_loose_random-now E2 2017-23 10 變好的組,19.27710843,19.27710843373494,True
+差距 no_loose_random-now E2 2024-26 全部 cagr,0.15263912,0.15263912499999854,True
+差距 no_loose_random-now E2 2024-26 全部 mdd,0.14643582,0.1464358249999993,True
+差距 no_loose_random-now E2 2024-26 全部 entries,-4.5,-4.5,True
+差距 no_loose_random-now E2 2024-26 全部 變好的組,52.4,52.4,True
+差距 no_loose_random-now E2 2024-26 3 cagr,0.21496875,0.21496874999999704,True
+差距 no_loose_random-now E2 2024-26 3 mdd,0.11771375,0.11771375000000006,True
+差距 no_loose_random-now E2 2024-26 3 entries,-3.0,-3.0,True
+差距 no_loose_random-now E2 2024-26 3 變好的組,56.88622754,56.88622754491018,True
+差距 no_loose_random-now E2 2024-26 5 cagr,-0.0664151,-0.0664151000000004,True
+差距 no_loose_random-now E2 2024-26 5 mdd,-0.1005214,-0.10052140000000165,True
+差距 no_loose_random-now E2 2024-26 5 entries,-4.0,-4.0,True
+差距 no_loose_random-now E2 2024-26 5 變好的組,49.10179641,49.10179640718563,True
+差距 no_loose_random-now E2 2024-26 10 cagr,0.33045694,0.3304569399999977,True
+差距 no_loose_random-now E2 2024-26 10 mdd,0.50754025,0.5075402499999999,True
+差距 no_loose_random-now E2 2024-26 10 entries,-10.0,-10.0,True
+差距 no_loose_random-now E2 2024-26 10 變好的組,51.20481928,51.204819277108435,True
+差距 no_loose_random-now E2 2017-26 全部 cagr,-0.71975657,-0.7197565700000004,True
+差距 no_loose_random-now E2 2017-26 全部 mdd,0.11743253,0.11743252500000168,True
+差距 no_loose_random-now E2 2017-26 全部 entries,-13.0,-13.0,True
+差距 no_loose_random-now E2 2017-26 全部 變好的組,31.8,31.8,True
+差距 no_loose_random-now E2 2017-26 3 cagr,0.23736446,0.23736445999999845,True
+差距 no_loose_random-now E2 2017-26 3 mdd,0.1387249,0.1387248999999997,True
+差距 no_loose_random-now E2 2017-26 3 entries,-6.0,-6.0,True
+差距 no_loose_random-now E2 2017-26 3 變好的組,58.08383234,58.08383233532934,True
+差距 no_loose_random-now E2 2017-26 5 cagr,-1.1367067,-1.1367067000000013,True
+差距 no_loose_random-now E2 2017-26 5 mdd,-0.37487934,-0.3748793399999997,True
+差距 no_loose_random-now E2 2017-26 5 entries,-13.0,-13.0,True
+差距 no_loose_random-now E2 2017-26 5 變好的組,16.16766467,16.167664670658684,True
+差距 no_loose_random-now E2 2017-26 10 cagr,-1.81891303,-1.8189130349999987,True
+差距 no_loose_random-now E2 2017-26 10 mdd,0.62700332,0.62700332,True
+差距 no_loose_random-now E2 2017-26 10 entries,-34.0,-34.0,True
+差距 no_loose_random-now E2 2017-26 10 變好的組,21.08433735,21.08433734939759,True
+差距 no_loose_random-now others 2012-16 全部 cagr,-2.06463994,-2.064639935,True
+差距 no_loose_random-now others 2012-16 全部 mdd,0.1986773,0.19867729999999995,True
+差距 no_loose_random-now others 2012-16 全部 entries,-18.0,-18.0,True
+差距 no_loose_random-now others 2012-16 全部 變好的組,18.2,18.2,True
+差距 no_loose_random-now others 2012-16 3 cagr,-1.38368611,-1.3836861100000002,True
+差距 no_loose_random-now others 2012-16 3 mdd,0.02745658,0.027456579999999065,True
+差距 no_loose_random-now others 2012-16 3 entries,-11.0,-11.0,True
+差距 no_loose_random-now others 2012-16 3 變好的組,20.95808383,20.95808383233533,True
+差距 no_loose_random-now others 2012-16 5 cagr,-1.99328488,-1.99328488,True
+差距 no_loose_random-now others 2012-16 5 mdd,0.1357147,0.1357147000000012,True
+差距 no_loose_random-now others 2012-16 5 entries,-16.0,-16.0,True
+差距 no_loose_random-now others 2012-16 5 變好的組,16.16766467,16.167664670658684,True
+差距 no_loose_random-now others 2012-16 10 cagr,-2.99678362,-2.996783625,True
+差距 no_loose_random-now others 2012-16 10 mdd,0.72809359,0.7280935899999985,True
+差距 no_loose_random-now others 2012-16 10 entries,-32.5,-32.5,True
+差距 no_loose_random-now others 2012-16 10 變好的組,17.46987952,17.46987951807229,True
+差距 no_loose_random-now others 2017-23 全部 cagr,-0.82615945,-0.8261594499999996,True
+差距 no_loose_random-now others 2017-23 全部 mdd,0.08312718,0.08312717500000133,True
+差距 no_loose_random-now others 2017-23 全部 entries,-25.0,-25.0,True
+差距 no_loose_random-now others 2017-23 全部 變好的組,38.0,38.0,True
+差距 no_loose_random-now others 2017-23 3 cagr,-0.80112804,-0.80112804,True
+差距 no_loose_random-now others 2017-23 3 mdd,-0.04580912,-0.04580912000000126,True
+差距 no_loose_random-now others 2017-23 3 entries,-15.0,-15.0,True
+差距 no_loose_random-now others 2017-23 3 變好的組,40.71856287,40.7185628742515,True
+差距 no_loose_random-now others 2017-23 5 cagr,-0.46173195,-0.4617319500000008,True
+差距 no_loose_random-now others 2017-23 5 mdd,0.12088297,0.12088297000000026,True
+差距 no_loose_random-now others 2017-23 5 entries,-24.0,-24.0,True
+差距 no_loose_random-now others 2017-23 5 變好的組,43.71257485,43.712574850299404,True
+差距 no_loose_random-now others 2017-23 10 cagr,-1.64850649,-1.6485064949999995,True
+差距 no_loose_random-now others 2017-23 10 mdd,0.09304356,0.09304355999999991,True
+差距 no_loose_random-now others 2017-23 10 entries,-45.0,-45.0,True
+差距 no_loose_random-now others 2017-23 10 變好的組,29.51807229,29.518072289156628,True
+差距 no_loose_random-now others 2024-26 全部 cagr,-0.12138868,-0.12138867999999903,True
+差距 no_loose_random-now others 2024-26 全部 mdd,0.72592992,0.725929925,True
+差距 no_loose_random-now others 2024-26 全部 entries,-11.0,-11.0,True
+差距 no_loose_random-now others 2024-26 全部 變好的組,48.8,48.8,True
+差距 no_loose_random-now others 2024-26 3 cagr,-0.08384068,-0.083840679999998,True
+差距 no_loose_random-now others 2024-26 3 mdd,0.02880389,0.028803890000002497,True
+差距 no_loose_random-now others 2024-26 3 entries,-6.0,-6.0,True
+差距 no_loose_random-now others 2024-26 3 變好的組,48.50299401,48.50299401197605,True
+差距 no_loose_random-now others 2024-26 5 cagr,0.70759456,0.7075945600000004,True
+差距 no_loose_random-now others 2024-26 5 mdd,0.6108819,0.610881899999999,True
+差距 no_loose_random-now others 2024-26 5 entries,-10.0,-10.0,True
+差距 no_loose_random-now others 2024-26 5 變好的組,55.08982036,55.08982035928144,True
+差距 no_loose_random-now others 2024-26 10 cagr,-1.27335483,-1.2733548300000006,True
+差距 no_loose_random-now others 2024-26 10 mdd,2.0525252,2.0525252000000007,True
+差距 no_loose_random-now others 2024-26 10 entries,-23.0,-23.0,True
+差距 no_loose_random-now others 2024-26 10 變好的組,42.77108434,42.7710843373494,True
+差距 no_loose_random-now others 2017-26 全部 cagr,-0.412722,-0.4127220000000005,True
+差距 no_loose_random-now others 2017-26 全部 mdd,0.43893429,0.43893429499999925,True
+差距 no_loose_random-now others 2017-26 全部 entries,-36.5,-36.5,True
+差距 no_loose_random-now others 2017-26 全部 變好的組,40.4,40.4,True
+差距 no_loose_random-now others 2017-26 3 cagr,-0.35949438,-0.359494380000001,True
+差距 no_loose_random-now others 2017-26 3 mdd,0.00551846,0.00551845999999756,True
+差距 no_loose_random-now others 2017-26 3 entries,-21.0,-21.0,True
+差距 no_loose_random-now others 2017-26 3 變好的組,40.11976048,40.119760479041915,True
+差距 no_loose_random-now others 2017-26 5 cagr,-0.17826443,-0.17826443000000047,True
+差距 no_loose_random-now others 2017-26 5 mdd,0.52408802,0.5240880199999971,True
+差距 no_loose_random-now others 2017-26 5 entries,-34.0,-34.0,True
+差距 no_loose_random-now others 2017-26 5 變好的組,47.90419162,47.90419161676647,True
+差距 no_loose_random-now others 2017-26 10 cagr,-1.38453792,-1.3845379199999996,True
+差距 no_loose_random-now others 2017-26 10 mdd,0.68471059,0.6847105899999981,True
+差距 no_loose_random-now others 2017-26 10 entries,-68.0,-68.0,True
+差距 no_loose_random-now others 2017-26 10 變好的組,33.13253012,33.13253012048193,True
+差距 no_loose-no_loose_random Q 2012-16 全部 cagr,0.1763401,0.17634010499999908,True
+差距 no_loose-no_loose_random Q 2012-16 全部 mdd,1.05943492,1.059434920000001,True
+差距 no_loose-no_loose_random Q 2012-16 全部 entries,-6.0,-6.0,True
+差距 no_loose-no_loose_random Q 2012-16 全部 變好的組,52.2,52.2,True
+差距 no_loose-no_loose_random Q 2012-16 3 cagr,0.25976392,0.25976391999999926,True
+差距 no_loose-no_loose_random Q 2012-16 3 mdd,0.61513871,0.6151387100000001,True
+差距 no_loose-no_loose_random Q 2012-16 3 entries,-5.0,-5.0,True
+差距 no_loose-no_loose_random Q 2012-16 3 變好的組,54.49101796,54.49101796407186,True
+差距 no_loose-no_loose_random Q 2012-16 5 cagr,0.51655516,0.5165551599999993,True
+差距 no_loose-no_loose_random Q 2012-16 5 mdd,1.84805984,1.8480598400000012,True
+差距 no_loose-no_loose_random Q 2012-16 5 entries,-5.0,-5.0,True
+差距 no_loose-no_loose_random Q 2012-16 5 變好的組,59.28143713,59.2814371257485,True
+差距 no_loose-no_loose_random Q 2012-16 10 cagr,-0.36329473,-0.3632947349999993,True
+差距 no_loose-no_loose_random Q 2012-16 10 mdd,0.45068489,0.45068488500000026,True
+差距 no_loose-no_loose_random Q 2012-16 10 entries,-10.0,-10.0,True
+差距 no_loose-no_loose_random Q 2012-16 10 變好的組,42.77108434,42.7710843373494,True
+差距 no_loose-no_loose_random Q 2017-23 全部 cagr,-2.10121457,-2.1012145749999993,True
+差距 no_loose-no_loose_random Q 2017-23 全部 mdd,-1.66371301,-1.663713014999999,True
+差距 no_loose-no_loose_random Q 2017-23 全部 entries,-9.0,-9.0,True
+差距 no_loose-no_loose_random Q 2017-23 全部 變好的組,27.8,27.8,True
+差距 no_loose-no_loose_random Q 2017-23 3 cagr,-0.77693714,-0.7769371399999994,True
+差距 no_loose-no_loose_random Q 2017-23 3 mdd,-1.22279876,-1.2227987599999963,True
+差距 no_loose-no_loose_random Q 2017-23 3 entries,-6.0,-6.0,True
+差距 no_loose-no_loose_random Q 2017-23 3 變好的組,38.32335329,38.32335329341317,True
+差距 no_loose-no_loose_random Q 2017-23 5 cagr,-2.93803949,-2.9380394900000004,True
+差距 no_loose-no_loose_random Q 2017-23 5 mdd,-2.33554896,-2.3355489600000006,True
+差距 no_loose-no_loose_random Q 2017-23 5 entries,-10.0,-10.0,True
+差距 no_loose-no_loose_random Q 2017-23 5 變好的組,26.34730539,26.347305389221557,True
+差距 no_loose-no_loose_random Q 2017-23 10 cagr,-4.23750408,-4.237504080000001,True
+差距 no_loose-no_loose_random Q 2017-23 10 mdd,-1.51086766,-1.5108676600000006,True
+差距 no_loose-no_loose_random Q 2017-23 10 entries,-13.0,-13.0,True
+差距 no_loose-no_loose_random Q 2017-23 10 變好的組,18.6746988,18.674698795180724,True
+差距 no_loose-no_loose_random Q 2024-26 全部 cagr,1.06518073,1.065180729999998,True
+差距 no_loose-no_loose_random Q 2024-26 全部 mdd,1.14696961,1.1469696099999993,True
+差距 no_loose-no_loose_random Q 2024-26 全部 entries,-7.0,-7.0,True
+差距 no_loose-no_loose_random Q 2024-26 全部 變好的組,56.4,56.4,True
+差距 no_loose-no_loose_random Q 2024-26 3 cagr,1.43124734,1.4312473399999988,True
+差距 no_loose-no_loose_random Q 2024-26 3 mdd,1.24634319,1.2463431899999975,True
+差距 no_loose-no_loose_random Q 2024-26 3 entries,-5.0,-5.0,True
+差距 no_loose-no_loose_random Q 2024-26 3 變好的組,59.88023952,59.880239520958085,True
+差距 no_loose-no_loose_random Q 2024-26 5 cagr,1.17798571,1.1779857099999944,True
+差距 no_loose-no_loose_random Q 2024-26 5 mdd,0.56842125,0.5684212500000001,True
+差距 no_loose-no_loose_random Q 2024-26 5 entries,-7.0,-7.0,True
+差距 no_loose-no_loose_random Q 2024-26 5 變好的組,59.88023952,59.880239520958085,True
+差距 no_loose-no_loose_random Q 2024-26 10 cagr,-0.11638308,-0.1163830800000003,True
+差距 no_loose-no_loose_random Q 2024-26 10 mdd,1.86521218,1.865212184999999,True
+差距 no_loose-no_loose_random Q 2024-26 10 entries,-10.75,-10.75,True
+差距 no_loose-no_loose_random Q 2024-26 10 變好的組,49.39759036,49.397590361445786,True
+差距 no_loose-no_loose_random Q 2017-26 全部 cagr,-1.51063937,-1.5106393700000007,True
+差距 no_loose-no_loose_random Q 2017-26 全部 mdd,-0.38048212,-0.3804821200000017,True
+差距 no_loose-no_loose_random Q 2017-26 全部 entries,-17.0,-17.0,True
+差距 no_loose-no_loose_random Q 2017-26 全部 變好的組,34.6,34.6,True
+差距 no_loose-no_loose_random Q 2017-26 3 cagr,-0.33887946,-0.33887946000000113,True
+差距 no_loose-no_loose_random Q 2017-26 3 mdd,0.08789484,0.08789484000000058,True
+差距 no_loose-no_loose_random Q 2017-26 3 entries,-11.0,-11.0,True
+差距 no_loose-no_loose_random Q 2017-26 3 變好的組,46.10778443,46.10778443113772,True
+差距 no_loose-no_loose_random Q 2017-26 5 cagr,-1.68315889,-1.6831588900000014,True
+差距 no_loose-no_loose_random Q 2017-26 5 mdd,-0.99569464,-0.99569464,True
+差距 no_loose-no_loose_random Q 2017-26 5 entries,-17.0,-17.0,True
+差距 no_loose-no_loose_random Q 2017-26 5 變好的組,34.73053892,34.73053892215569,True
+差距 no_loose-no_loose_random Q 2017-26 10 cagr,-3.14113513,-3.141135125000001,True
+差距 no_loose-no_loose_random Q 2017-26 10 mdd,-0.67492648,-0.6749264750000012,True
+差距 no_loose-no_loose_random Q 2017-26 10 entries,-24.0,-24.0,True
+差距 no_loose-no_loose_random Q 2017-26 10 變好的組,22.89156627,22.89156626506024,True
+差距 no_loose-no_loose_random E2 2012-16 全部 cagr,-0.47350529,-0.47350528999999986,True
+差距 no_loose-no_loose_random E2 2012-16 全部 mdd,0.88878166,0.8887816550000007,True
+差距 no_loose-no_loose_random E2 2012-16 全部 entries,-5.0,-5.0,True
+差距 no_loose-no_loose_random E2 2012-16 全部 變好的組,36.0,36.0,True
+差距 no_loose-no_loose_random E2 2012-16 3 cagr,0.00821033,0.008210329999999821,True
+差距 no_loose-no_loose_random E2 2012-16 3 mdd,0.67149352,0.6714935200000003,True
+差距 no_loose-no_loose_random E2 2012-16 3 entries,-3.0,-3.0,True
+差距 no_loose-no_loose_random E2 2012-16 3 變好的組,50.2994012,50.29940119760479,True
+差距 no_loose-no_loose_random E2 2012-16 5 cagr,-0.79811943,-0.7981194299999999,True
+差距 no_loose-no_loose_random E2 2012-16 5 mdd,0.85969005,0.8596900500000011,True
+差距 no_loose-no_loose_random E2 2012-16 5 entries,-5.0,-5.0,True
+差距 no_loose-no_loose_random E2 2012-16 5 變好的組,28.74251497,28.74251497005988,True
+差距 no_loose-no_loose_random E2 2012-16 10 cagr,-0.76729031,-0.7672903050000004,True
+差距 no_loose-no_loose_random E2 2012-16 10 mdd,1.75743421,1.757434205,True
+差距 no_loose-no_loose_random E2 2012-16 10 entries,-10.0,-10.0,True
+差距 no_loose-no_loose_random E2 2012-16 10 變好的組,28.91566265,28.91566265060241,True
+差距 no_loose-no_loose_random E2 2017-23 全部 cagr,-0.53635988,-0.5363598799999996,True
+差距 no_loose-no_loose_random E2 2017-23 全部 mdd,0.33047447,0.3304744700000004,True
+差距 no_loose-no_loose_random E2 2017-23 全部 entries,-4.0,-4.0,True
+差距 no_loose-no_loose_random E2 2017-23 全部 變好的組,39.0,39.0,True
+差距 no_loose-no_loose_random E2 2017-23 3 cagr,0.41550695,0.41550695000000104,True
+差距 no_loose-no_loose_random E2 2017-23 3 mdd,0.14277232,0.1427723200000024,True
+差距 no_loose-no_loose_random E2 2017-23 3 entries,-2.0,-2.0,True
+差距 no_loose-no_loose_random E2 2017-23 3 變好的組,68.26347305,68.26347305389221,True
+差距 no_loose-no_loose_random E2 2017-23 5 cagr,-0.75998124,-0.7599812400000001,True
+差距 no_loose-no_loose_random E2 2017-23 5 mdd,0.67194362,0.6719436200000004,True
+差距 no_loose-no_loose_random E2 2017-23 5 entries,-4.0,-4.0,True
+差距 no_loose-no_loose_random E2 2017-23 5 變好的組,34.73053892,34.73053892215569,True
+差距 no_loose-no_loose_random E2 2017-23 10 cagr,-2.55163995,-2.5516399549999997,True
+差距 no_loose-no_loose_random E2 2017-23 10 mdd,-0.34591639,-0.3459163949999997,True
+差距 no_loose-no_loose_random E2 2017-23 10 entries,-7.0,-7.0,True
+差距 no_loose-no_loose_random E2 2017-23 10 變好的組,13.85542169,13.855421686746988,True
+差距 no_loose-no_loose_random E2 2024-26 全部 cagr,1.06475394,1.0647539449999996,True
+差距 no_loose-no_loose_random E2 2024-26 全部 mdd,0.7953622,0.795362205,True
+差距 no_loose-no_loose_random E2 2024-26 全部 entries,-4.0,-4.0,True
+差距 no_loose-no_loose_random E2 2024-26 全部 變好的組,61.6,61.6,True
+差距 no_loose-no_loose_random E2 2024-26 3 cagr,0.11675784,0.11675783999999823,True
+差距 no_loose-no_loose_random E2 2024-26 3 mdd,0.15773692,0.15773691999999784,True
+差距 no_loose-no_loose_random E2 2024-26 3 entries,-2.0,-2.0,True
+差距 no_loose-no_loose_random E2 2024-26 3 變好的組,51.49700599,51.49700598802395,True
+差距 no_loose-no_loose_random E2 2024-26 5 cagr,1.45049621,1.450496209999999,True
+差距 no_loose-no_loose_random E2 2024-26 5 mdd,1.19868912,1.198689120000001,True
+差距 no_loose-no_loose_random E2 2024-26 5 entries,-4.0,-4.0,True
+差距 no_loose-no_loose_random E2 2024-26 5 變好的組,65.26946108,65.26946107784431,True
+差距 no_loose-no_loose_random E2 2024-26 10 cagr,3.07351065,3.0735106450000025,True
+差距 no_loose-no_loose_random E2 2024-26 10 mdd,1.17164649,1.1716464850000001,True
+差距 no_loose-no_loose_random E2 2024-26 10 entries,-7.0,-7.0,True
+差距 no_loose-no_loose_random E2 2024-26 10 變好的組,68.07228916,68.07228915662651,True
+差距 no_loose-no_loose_random E2 2017-26 全部 cagr,-0.0939055,-0.09390550000000086,True
+差距 no_loose-no_loose_random E2 2017-26 全部 mdd,0.57802133,0.5780213300000003,True
+差距 no_loose-no_loose_random E2 2017-26 全部 entries,-8.0,-8.0,True
+差距 no_loose-no_loose_random E2 2017-26 全部 變好的組,47.4,47.4,True
+差距 no_loose-no_loose_random E2 2017-26 3 cagr,0.25034538,0.25034537999999884,True
+差距 no_loose-no_loose_random E2 2017-26 3 mdd,0.11684998,0.11684998000000135,True
+差距 no_loose-no_loose_random E2 2017-26 3 entries,-4.0,-4.0,True
+差距 no_loose-no_loose_random E2 2017-26 3 變好的組,63.47305389,63.47305389221557,True
+差距 no_loose-no_loose_random E2 2017-26 5 cagr,-0.10032181,-0.10032181000000051,True
+差距 no_loose-no_loose_random E2 2017-26 5 mdd,1.13711617,1.1371161700000023,True
+差距 no_loose-no_loose_random E2 2017-26 5 entries,-8.5,-8.5,True
+差距 no_loose-no_loose_random E2 2017-26 5 變好的組,46.10778443,46.10778443113772,True
+差距 no_loose-no_loose_random E2 2017-26 10 cagr,-1.15867395,-1.1586739450000003,True
+差距 no_loose-no_loose_random E2 2017-26 10 mdd,0.69880753,0.6988075349999985,True
+差距 no_loose-no_loose_random E2 2017-26 10 entries,-14.0,-14.0,True
+差距 no_loose-no_loose_random E2 2017-26 10 變好的組,32.53012048,32.53012048192771,True
+差距 no_loose-no_loose_random others 2012-16 全部 cagr,-0.12180819,-0.12180819000000004,True
+差距 no_loose-no_loose_random others 2012-16 全部 mdd,0.80289718,0.8028971750000009,True
+差距 no_loose-no_loose_random others 2012-16 全部 entries,-5.0,-5.0,True
+差距 no_loose-no_loose_random others 2012-16 全部 變好的組,48.8,48.8,True
+差距 no_loose-no_loose_random others 2012-16 3 cagr,0.8729056,0.8729056000000001,True
+差距 no_loose-no_loose_random others 2012-16 3 mdd,0.709102,0.7091019999999997,True
+差距 no_loose-no_loose_random others 2012-16 3 entries,-3.0,-3.0,True
+差距 no_loose-no_loose_random others 2012-16 3 變好的組,66.46706587,66.46706586826348,True
+差距 no_loose-no_loose_random others 2012-16 5 cagr,-0.48312339,-0.48312338999999993,True
+差距 no_loose-no_loose_random others 2012-16 5 mdd,0.56194367,0.5619436699999998,True
+差距 no_loose-no_loose_random others 2012-16 5 entries,-4.0,-4.0,True
+差距 no_loose-no_loose_random others 2012-16 5 變好的組,44.91017964,44.91017964071856,True
+差距 no_loose-no_loose_random others 2012-16 10 cagr,-1.23132164,-1.231321645,True
+差距 no_loose-no_loose_random others 2012-16 10 mdd,1.36171147,1.3617114699999986,True
+差距 no_loose-no_loose_random others 2012-16 10 entries,-7.0,-7.0,True
+差距 no_loose-no_loose_random others 2012-16 10 變好的組,34.93975904,34.93975903614458,True
+差距 no_loose-no_loose_random others 2017-23 全部 cagr,0.66203343,0.6620334300000001,True
+差距 no_loose-no_loose_random others 2017-23 全部 mdd,1.34015554,1.3401555399999996,True
+差距 no_loose-no_loose_random others 2017-23 全部 entries,-14.0,-14.0,True
+差距 no_loose-no_loose_random others 2017-23 全部 變好的組,60.6,60.6,True
+差距 no_loose-no_loose_random others 2017-23 3 cagr,0.67127853,0.6712785299999999,True
+差距 no_loose-no_loose_random others 2017-23 3 mdd,0.79305274,0.7930527400000003,True
+差距 no_loose-no_loose_random others 2017-23 3 entries,-10.0,-10.0,True
+差距 no_loose-no_loose_random others 2017-23 3 變好的組,63.47305389,63.47305389221557,True
+差距 no_loose-no_loose_random others 2017-23 5 cagr,0.90127344,0.9012734399999989,True
+差距 no_loose-no_loose_random others 2017-23 5 mdd,0.38453399,0.3845339900000013,True
+差距 no_loose-no_loose_random others 2017-23 5 entries,-13.5,-13.5,True
+差距 no_loose-no_loose_random others 2017-23 5 變好的組,64.67065868,64.67065868263474,True
+差距 no_loose-no_loose_random others 2017-23 10 cagr,0.27629352,0.27629351999999985,True
+差距 no_loose-no_loose_random others 2017-23 10 mdd,3.03450866,3.0345086550000007,True
+差距 no_loose-no_loose_random others 2017-23 10 entries,-21.0,-21.0,True
+差距 no_loose-no_loose_random others 2017-23 10 變好的組,53.61445783,53.6144578313253,True
+差距 no_loose-no_loose_random others 2024-26 全部 cagr,-0.23027982,-0.23027981500000116,True
+差距 no_loose-no_loose_random others 2024-26 全部 mdd,0.08459141,0.08459141499999845,True
+差距 no_loose-no_loose_random others 2024-26 全部 entries,-4.0,-4.0,True
+差距 no_loose-no_loose_random others 2024-26 全部 變好的組,47.4,47.4,True
+差距 no_loose-no_loose_random others 2024-26 3 cagr,-1.13804755,-1.1380475499999996,True
+差距 no_loose-no_loose_random others 2024-26 3 mdd,-0.5957465,-0.5957465000000006,True
+差距 no_loose-no_loose_random others 2024-26 3 entries,-2.0,-2.0,True
+差距 no_loose-no_loose_random others 2024-26 3 變好的組,38.32335329,38.32335329341317,True
+差距 no_loose-no_loose_random others 2024-26 5 cagr,0.0388183,0.038818299999999084,True
+差距 no_loose-no_loose_random others 2024-26 5 mdd,0.51113297,0.5111329699999985,True
+差距 no_loose-no_loose_random others 2024-26 5 entries,-3.0,-3.0,True
+差距 no_loose-no_loose_random others 2024-26 5 變好的組,50.2994012,50.29940119760479,True
+差距 no_loose-no_loose_random others 2024-26 10 cagr,0.31016287,0.3101628749999996,True
+差距 no_loose-no_loose_random others 2024-26 10 mdd,1.32016365,1.320163645,True
+差距 no_loose-no_loose_random others 2024-26 10 entries,-7.0,-7.0,True
+差距 no_loose-no_loose_random others 2024-26 10 變好的組,53.61445783,53.6144578313253,True
+差距 no_loose-no_loose_random others 2017-26 全部 cagr,0.35435296,0.3543529550000004,True
+差距 no_loose-no_loose_random others 2017-26 全部 mdd,0.96780338,0.9678033849999998,True
+差距 no_loose-no_loose_random others 2017-26 全部 entries,-17.0,-17.0,True
+差距 no_loose-no_loose_random others 2017-26 全部 變好的組,57.8,57.8,True
+差距 no_loose-no_loose_random others 2017-26 3 cagr,0.20882658,0.2088265800000002,True
+差距 no_loose-no_loose_random others 2017-26 3 mdd,0.03695826,0.03695825999999869,True
+差距 no_loose-no_loose_random others 2017-26 3 entries,-12.0,-12.0,True
+差距 no_loose-no_loose_random others 2017-26 3 變好的組,56.28742515,56.287425149700596,True
+差距 no_loose-no_loose_random others 2017-26 5 cagr,0.75845357,0.7584535700000004,True
+差距 no_loose-no_loose_random others 2017-26 5 mdd,0.0186173,0.01861729999999895,True
+差距 no_loose-no_loose_random others 2017-26 5 entries,-17.0,-17.0,True
+差距 no_loose-no_loose_random others 2017-26 5 變好的組,65.26946108,65.26946107784431,True
+差距 no_loose-no_loose_random others 2017-26 10 cagr,0.12660202,0.12660201500000046,True
+差距 no_loose-no_loose_random others 2017-26 10 mdd,2.88196603,2.881966030000001,True
+差距 no_loose-no_loose_random others 2017-26 10 entries,-29.0,-29.0,True
+差距 no_loose-no_loose_random others 2017-26 10 變好的組,51.80722892,51.80722891566265,True
+剔除比例 E2 2012-16 0,23.01509368,23.015093677685847,True
+剔除比例 E2 2017-26 0,12.965159,12.96515899900552,True
+剔除比例 Q 2012-16 0,34.34049616,34.34049615643713,True
+剔除比例 Q 2017-26 0,27.49394892,27.493948924370606,True
+剔除比例 others 2012-16 0,38.87356147,38.87356147051652,True
+剔除比例 others 2017-26 0,29.48862649,29.488626485602794,True
+剔除比例 E2 2012-16 3,14.91244428,14.91244428119327,True
+剔除比例 E2 2012-16 5,18.84367979,18.843679790028535,True
+剔除比例 E2 2012-16 10,35.3630971,35.363097102101705,True
+剔除比例 E2 2017-26 3,4.99299256,4.99299255743134,True
+剔除比例 E2 2017-26 5,10.53079938,10.53079938448165,True
+剔除比例 E2 2017-26 10,23.43437497,23.434374971104162,True
+剔除比例 Q 2012-16 3,22.95917957,22.959179572296033,True
+剔除比例 Q 2012-16 5,31.86775087,31.86775087360521,True
+剔除比例 Q 2012-16 10,48.27801623,48.27801622742805,True
+剔除比例 Q 2017-26 3,14.69421627,14.694216265302007,True
+剔除比例 Q 2017-26 5,24.95519938,24.955199378428244,True
+剔除比例 Q 2017-26 10,42.92483162,42.924831624592464,True
+剔除比例 others 2012-16 3,27.52868439,27.52868438887194,True
+剔除比例 others 2012-16 5,35.20716361,35.207163605566265,True
+剔除比例 others 2012-16 10,53.97526578,53.97526578425954,True
+剔除比例 others 2017-26 3,15.2377142,15.237714199060495,True
+剔除比例 others 2017-26 5,26.37983335,26.379833352011964,True
+剔除比例 others 2017-26 10,46.95290844,46.95290844441143,True
+Q 大多數數字都賺更多 數值,17.4,17.4,True
+Q 大多數數字都賺更多 判定,False,False,True
+Q 三個時期都沒有少賺 數值,-4.11927863,-4.119278634999999,True
+Q 三個時期都沒有少賺 判定,False,False,True
+Q 回檔沒有變深 數值,-2.11736726,-2.1173672649999986,True
+Q 回檔沒有變深 判定,False,False,True
+Q 不是碰巧 數值,97.03674316,97.0367431640625,True
+Q 不是碰巧 判定,False,False,True
+Q 換一群股票也有用 數值,-2.29970771,-2.2997077050000003,True
+Q 換一群股票也有用 判定,False,False,True
+Q 贏過隨便挑 數值,-1.51063937,-1.5106393700000007,True
+Q 贏過隨便挑 判定,False,False,True
+E2 大多數數字都賺更多 數值,32.0,32.0,True
+E2 大多數數字都賺更多 判定,False,False,True
+E2 三個時期都沒有少賺 數值,-1.98764218,-1.9876421800000004,True
+E2 三個時期都沒有少賺 判定,False,False,True
+E2 回檔沒有變深 數值,0.38936843,0.38936843499999974,True
+E2 回檔沒有變深 判定,True,True,True
+E2 不是碰巧 數值,89.08081055,89.080810546875,True
+E2 不是碰巧 判定,False,False,True
+E2 換一群股票也有用 數值,-2.29970771,-2.2997077050000003,True
+E2 換一群股票也有用 判定,False,False,True
+E2 贏過隨便挑 數值,-0.47350529,-0.47350528999999986,True
+E2 贏過隨便挑 判定,False,False,True
+和前輪存檔核對的列數,6,6,True
+和前輪存檔的最大差異,0.0,0.0,True
