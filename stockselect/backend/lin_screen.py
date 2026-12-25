@@ -30,7 +30,7 @@ def main():
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         if args.output.suffix.lower() == ".csv":
-            pd.DataFrame(result["rows"], columns=screen.fw.LOG_COLS[4:] + ["signal_day", "status", "priority"]).drop(
+            pd.DataFrame(result["rows"], columns=screen.fw.LOG_COLS[4:] + ["signal_day", "status", "priority", "order", "q", "shapes", "ext_pct", "vol_ratio"]).drop(
                 columns=["action"], errors="ignore").to_csv(args.output, index=False, encoding="utf-8-sig")
             args.output.with_suffix(".meta.json").write_text(content, encoding="utf-8")
         else:

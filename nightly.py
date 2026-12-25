@@ -58,12 +58,14 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   decision   refresh 成功後保存今日決策中心候選、結算到期觀察，累積分數校準資料。
   line       完整夜間更新完成後，分別推播型態突破、強哥圖卡研究版＋趨勢持有60日日報。
              必要工作失敗改發更新告警；歷史補跑、單一工作與休市不發正常日報。
-  lin_forward LINE 通知之後跑 stockselect/backend/research_lin_forward.py daily（強哥雙策略第十一輪，約 1 分鐘）：
+  lin_forward LINE 日報之後跑 stockselect/backend/research_lin_forward.py daily（強哥雙策略第十一輪，約 1 分鐘）：
                唯讀重建 .local/lin_forward 快取（/lin-screener 網頁讀這份）、登錄當日名單、對帳 15% 移動停利／
                雙破季線清倉，寫 research/lin_forward/。daily 失敗就略過（不用不完整行情登錄 append-only 紀錄）。
                寫完後接著更新研究基準（research_lin_forward_q.py：電子九業 Q＋三層排序、三成後放寬停利）的
                q_*.csv 與 q_latest.md；這段失敗時雙引擎紀錄仍完整，只是本工作會標成失敗。
-               研究用，不發 LINE；手動補跑：python nightly.py --only lin_forward
+               手動補跑：python nightly.py --only lin_forward（不發 LINE）
+  line_lin_weekly 週四 lin_forward 之後用 LINE 發強哥週四名單（notify_lin_weekly.py，約 10 秒）：正式策略與研究基準兩套，
+               標明大盤能不能買。行情沒更新到當天時改發提醒。和其他日報一樣只在完整 nightly 發，同一天只發一次。
   brooks     lin_forward 之後跑 ai_brook/brooks_research/monthly.py（Brooks 月選，約 10 秒）：更新大盤狀態、S1 名單與
                已存名單的結果，寫 stockselect/backend/.local/brooks/latest.json（/brooks 網頁讀這份）。每月最後一個
                交易日把名單存進 ai_brook/brooks_research/goal80/forward/，存過不再更改；當晚漏跑，下次會補存上個月底。
@@ -114,6 +116,7 @@ WAVE_COST = os.path.join(BACKTEST_DIR, "wave_cost_etl.py")    # 全市場波段�
 DECISION_CAPTURE = os.path.join(BACKTEST_DIR, "capture_daily_decisions.py")
 LINE_NOTIFY = os.path.join(BACKTEST_DIR, "notify_daily_decision.py")
 LIN_FORWARD = os.path.join(BACKTEST_DIR, "research_lin_forward.py")   # 強哥雙策略快取＋前瞻登錄對帳
+LIN_WEEKLY = os.path.join(BACKTEST_DIR, "notify_lin_weekly.py")       # 強哥週四名單 LINE（正式策略＋研究基準）
 BROOKS = os.path.join(HERE, "ai_brook", "brooks_research", "monthly.py")   # Brooks 月選：狀態、月底名單、已存名單的結果
 
 
@@ -558,6 +561,11 @@ def lin_forward_ready(results):
     return all(ok for job, ok in results if job == "daily")
 
 
+def lin_weekly_due(d, to_run, notify):
+    """週四的完整 nightly 才發強哥週四名單；規則只在週四收盤後選股。"""
+    return notify and d.weekday() == 3 and any(job == "lin_forward" for job, _ in to_run)
+
+
 def clean_dsn(dsn):
     """容錯＋防呆：剝掉誤貼進值裡的旗標／引號，並先擋掉明顯不合法的連線字串。
     （踩過的雷：DATABASE_URL="--dsn postgresql://…" 會一路傳到 psycopg2 才爆
@@ -668,6 +676,8 @@ def main():
         print(f"  [✓ 跑] {'decision':10} refresh 成功後保存候選並結算分數校準")
         if notify:
             print(f"  [✓ 跑] {'line':10} 決策完成後 LINE 日報／必要資料失敗告警（需環境變數）")
+        if lin_weekly_due(d, [(j, e) for j, _, run, e in jobs if run], notify):
+            print(f"  [✓ 跑] {'line_lin_weekly':10} lin_forward 之後發強哥週四名單（正式策略＋研究基準）")
 
     if args.plan:
         print("\n(--plan：僅顯示決策，未執行)")
@@ -741,6 +751,15 @@ def main():
                     print("強哥雙策略更新失敗", type(exc).__name__)
                     rc = 1
                 results.append(("lin_forward", rc == 0))
+
+        if lin_weekly_due(d, to_run, notify):
+            print("\n----- LINE notification (lin_weekly) -----")
+            try:                    # 名單是否更新到今天由它自己檢查，lin_forward 略過或失敗時會改發提醒
+                rc = run_cmd([sys.executable, LIN_WEEKLY, "--date", str(d)], cwd=BACKTEST_DIR)
+            except Exception as exc:
+                print("強哥週四名單推播失敗", type(exc).__name__)
+                rc = 1
+            results.append(("line_lin_weekly", rc == 0))
 
         if any(job == "brooks" for job, _ in to_run):
             print("\n----- brooks -----")

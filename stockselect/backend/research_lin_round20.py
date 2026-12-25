@@ -34,8 +34,9 @@ def open_masks(o, last):
     return valid & (o < 1.09 * last), valid & (o > .91 * last)
 
 
-def signals(b, tw, t0):
-    high = b.h.resample("W-SUN").max().rolling(12).max().shift()
+def signals(b, tw, t0, closed="blank"):
+    """closed 見 research_lin_growth.past_weeks_high：回測維持 blank，每晚追蹤與網頁用 skip。"""
+    high = g.past_weeks_high(b.h, closed=closed)
     ma = b.c.rolling(50).mean()
     ok = (b.c > ma) & (b.amt.rolling(20).mean() >= 20e6)
     above = tw > tw.rolling(60, min_periods=40).mean()

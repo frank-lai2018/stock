@@ -42,6 +42,16 @@ class Signals(unittest.TestCase):
         b.iloc[-1] = 10000
         pd.testing.assert_frame_equal(r.signals(b, tw, 80), x)
 
+    def test_closed_week_blocks_breakouts_only_in_the_old_way(self):
+        dates = pd.bdate_range(end="2026-12-18", periods=105)
+        dates = dates[(dates < "2026-11-16") | (dates > "2026-11-20")]          # 整週休市
+        b = pd.DataFrame(10., index=dates, columns=pd.MultiIndex.from_product([["o","h","c","amt"], ["A"]]))
+        b[("amt", "A")] = 25e6
+        b.loc[dates[-2], [("c", "A"), ("h", "A")]] = 12
+        tw = pd.Series(np.arange(100), index=dates)
+        self.assertEqual(r.signals(b, tw, 80).i.tolist(), [])
+        self.assertEqual(r.signals(b, tw, 80, closed="skip").i.tolist(), [98])
+
     def test_nested_filters_and_ranks(self):
         t = pd.DataFrame(dict(revenue=[True, True, False, True], q=[2, 1, 4, 3],
                               down=[False, True, True, True], ext=[.1, .2, .4, .3]))

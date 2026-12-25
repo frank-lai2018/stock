@@ -32,7 +32,7 @@
 
 ### 強哥雙策略選股工具
 
-「選股與型態 → 強哥雙策略」（`/lin-screener`）提供第十一輪收斂規則的 AI 硬體週線突破（含雙破季線空頭清倉＋15% 移動停利）與右側底部觀察，支援歷史日期、最近週四、符合／跳過原因、個股連結與 CSV 匯出。API 為 `/api/lin-screener`，CLI 為 `backend/lin_screen.py`。資料更新及操作詳見[使用說明](backend/LIN_SCREEN.md)。
+「選股與型態 → 強哥雙策略」（`/lin-screener`）提供第十一輪收斂規則的 AI 硬體週線突破（含雙破季線空頭清倉＋15% 移動停利）與右側底部觀察，另列觀察中的研究基準（所有電子股，附先買順序與型態符合幾項），支援歷史日期、最近週四、符合／跳過原因、個股連結與 CSV 匯出。每週四晚上會用 LINE 發正式策略與研究基準兩套名單，並標明大盤能不能買。API 為 `/api/lin-screener`，CLI 為 `backend/lin_screen.py`。資料更新及操作詳見[使用說明](backend/LIN_SCREEN.md)。
 
 ### Brooks 月選
 

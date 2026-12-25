@@ -6,6 +6,7 @@
 規則直接呼叫當初回測的函式：
 - 名單（第二十輪 Q）：週四收盤突破前 12 個完整週高點、週線收紅、站上 50 日線、20 日均額 2,000 萬以上；電子九業；
   最新月營收年增為正且近三月合計年增 20% 以上；控盤條件四項至少符合兩項。
+  整週休市（農曆年）不算一週（2026-12-25 起；之前登錄的週沒有遇到，紀錄不受影響）。
   加權指數在季線下時照樣登錄，但標「跳過」，不進模擬帳戶。
 - 層級（第二十二輪三層排序）：外資前三個交易日都買超且營收創 24 個月高為 2；只有外資連買為 1；其餘為 0。
 - 出場：隔日開盤買；−20% 硬停損、雙破季線清倉、收盤自高點回落 15% 隔日開盤賣。跳過的列不套用雙破季線清倉（同引擎二）。
@@ -48,6 +49,7 @@ SHOWN = 60                    # 報告只列最近幾筆，完整對帳在 q_eva
 
 LOG_COLS = fw.META_COLS + ["stock", "name", "sector", "action", "reason", "tier", "foreign3", "high24", "burst", "q",
                            "close", "ext_pct", "vol_ratio", "yoy", "yoy3"]
+SHAPES = dict(qa="帶量長紅", qv="上漲日量大", qs="突破前沒長黑", qr="大盤跌時抗跌")     # 控盤（型態）四項，定義見第十九輪 pre_quality
 
 
 # ---------- 名單 ----------
@@ -66,19 +68,22 @@ def sales_history(folder):
     return values.where((values > 0) & available.le(cutoff, axis=0)).asfreq("MS")
 
 
-def signals(b, s, twse, sales, t0):
-    """t0 起每個週四的電子九業週線突破，附營收、控盤分數與層級；sales_ok 且 q >= 2 才是合格名單。"""
+def signals(b, s, twse, sales, t0, closed="skip"):
+    """t0 起每個週四的電子九業週線突破，附營收、控盤分數與層級；sales_ok 且 q >= 2 才是合格名單。
+    closed="blank" 只用來重現當初的回測（整週休市後 12 週沒有突破）。"""
     bb = pad(b)
     tw = twse.reindex(bb.index).ffill()
     always = pd.Series(np.arange(len(bb), dtype=float), index=bb.index)      # 季線下的突破也要找出來，之後標「跳過」
-    x = r20.signals(bb, always, t0)
+    x = r20.signals(bb, always, t0, closed=closed)
     i, j = x.i.to_numpy(int), x.j.to_numpy(int)
     x["on"] = (tw > tw.rolling(60, min_periods=40).mean()).to_numpy()[i]
     x["yoy"], x["yoy3"] = s["y"][i, j], s["y3"][i, j]
     x["sales_ok"] = (x.yoy > 0) & (x.yoy3 >= 20)
     ratio = (bb.vol / bb.vol.shift().rolling(20).mean()).to_numpy()
-    x["q"] = r19.pre_quality(bb.o.to_numpy(), bb.l.to_numpy(), bb.c.to_numpy(), bb.vol.to_numpy(), ratio, tw.to_numpy(),
-                             x, r19.attack_bars(bb, "all", x))["q_score"]
+    marks = r19.pre_quality(bb.o.to_numpy(), bb.l.to_numpy(), bb.c.to_numpy(), bb.vol.to_numpy(), ratio, tw.to_numpy(),
+                            x, r19.attack_bars(bb, "all", x))
+    x["q"] = marks["q_score"]
+    x["shapes"] = ["、".join(name for name, hit in zip(SHAPES.values(), row) if hit) for row in zip(*(marks[k] for k in SHAPES))]
     x["vol_ratio"] = ratio[i, j]
     x["burst"] = r23.volume_band(x.vol_ratio.to_numpy()) == "burst"
     x["F3"] = r22.streak(s["f_net"][i[:, None] - np.arange(1, 4), j[:, None]])
@@ -91,6 +96,23 @@ def signals(b, s, twse, sales, t0):
     x["HFL"] = x.HF * (x.ext <= .20)
     x["tier"] = r22.priority(x, "Layer").astype(int)
     return x
+
+
+def week_list(b, s, t, twse, sales):
+    """第 t 天（週四）收盤後的合格名單，照先買順序排，和當週篩選過程。前瞻登錄、網頁與 LINE 都用這一份。"""
+    x = signals(b.iloc[:t + 1], s, twse, sales, t)
+    good = x[x.sales_ok & (x.q >= 2)].sort_values(["tier", "stock"], ascending=[False, True])
+    tw = twse.reindex(b.index[:t + 1]).ffill()
+    on = bool(tw.iloc[-1] > tw.rolling(60, min_periods=40).mean().iloc[-1])
+    flag = lambda v: "" if not np.isfinite(v) else bool(v)
+    rows = [dict(stock=r.stock, action="buy" if on else "skip", reason="" if on else "加權在季線下", tier=r.tier,
+                 foreign3=flag(r.F3), high24=flag(r.H24), burst=r.burst, q=r.q, shapes=r.shapes,
+                 close=round(float(b.c[r.stock].iloc[t]), 2), ext_pct=round(r.ext * 100, 1),
+                 vol_ratio=round(r.vol_ratio, 2), yoy=round(r.yoy, 2), yoy3=round(r.yoy3, 2))
+            for r in good.itertuples(index=False)]
+    return rows, dict(tw=round(float(tw.iloc[-1]), 2), tw_above60=on, twse_last=twse.index.max().date().isoformat(),
+                      breakouts=len(x), sales_ok=int(x.sales_ok.sum()), qualified=len(good),
+                      foreign3_unknown=int(good.F3.isna().sum()))
 
 
 def scan(asof=None, folder=fw.FWD, now=None):
@@ -107,29 +129,17 @@ def scan(asof=None, folder=fw.FWD, now=None):
     now = now or datetime.now(fw.TZ)
     meta = dict(signal_day=day, recorded_at=now.isoformat(timespec="seconds"),
                 data_last_day=dates[-1].date().isoformat(), genuine=fw.is_genuine(dates[t], dates[-1], now))
-    twse = fw.rg.load_twse()
-    x = signals(b.iloc[:t + 1], s, twse, sales_history(folder), t)
-    good = x[x.sales_ok & (x.q >= 2)].sort_values(["tier", "stock"], ascending=[False, True])
-    tw = twse.reindex(dates[:t + 1]).ffill()
-    on = bool(tw.iloc[-1] > tw.rolling(60, min_periods=40).mean().iloc[-1])
+    rows, week = week_list(b, s, t, fw.rg.load_twse(), sales_history(folder))
     names, sectors = (pd.Series(s[k], index=b.c.columns) for k in ("name", "sector"))
-    flag = lambda v: "" if not np.isfinite(v) else bool(v)
-    rows = [dict(meta, stock=r.stock, name=names[r.stock], sector=sectors[r.stock], action="buy" if on else "skip",
-                 reason="" if on else "加權在季線下", tier=r.tier, foreign3=flag(r.F3), high24=flag(r.H24), burst=r.burst,
-                 q=r.q, close=round(float(b.c[r.stock].iloc[t]), 2), ext_pct=round(r.ext * 100, 1),
-                 vol_ratio=round(r.vol_ratio, 2), yoy=round(r.yoy, 2), yoy3=round(r.yoy3, 2))
-            for r in good.itertuples(index=False)]
+    rows = [dict(meta, name=names[r["stock"]], sector=sectors[r["stock"]], **r) for r in rows]
     fw.append_only(LOG, pd.DataFrame(rows, columns=LOG_COLS), ["signal_day", "stock"])
-    fw.append_only(WEEKS, pd.DataFrame([dict(
-        meta, tw=round(float(tw.iloc[-1]), 2), tw_above60=on, twse_last=twse.index.max().date().isoformat(),
-        breakouts=len(x), sales_ok=int(x.sales_ok.sum()), qualified=len(good), foreign3_unknown=int(good.F3.isna().sum()),
-    )]), ["signal_day"])
-    print(f"研究基準 {day}：登錄 {len(good)} 檔（{'買進' if on else '季線下，跳過'}，genuine={meta['genuine']}）", flush=True)
-    if twse.index.max() < dates[t]:
+    fw.append_only(WEEKS, pd.DataFrame([dict(meta, **week)]), ["signal_day"])
+    print(f"研究基準 {day}：登錄 {len(rows)} 檔（{'買進' if week['tw_above60'] else '季線下，跳過'}，genuine={meta['genuine']}）", flush=True)
+    if week["twse_last"] < day:
         print("警告：加權指數檔尚未更新到訊號日，季線判斷沿用舊值", flush=True)
-    if good.F3.isna().any():
-        print(f"警告：{int(good.F3.isna().sum())} 檔缺外資資料，層級以未連買計", flush=True)
-    return len(good)
+    if week["foreign3_unknown"]:
+        print(f"警告：{week['foreign3_unknown']} 檔缺外資資料，層級以未連買計", flush=True)
+    return len(rows)
 
 
 # ---------- 對帳 ----------

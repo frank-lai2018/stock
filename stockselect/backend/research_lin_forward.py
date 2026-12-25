@@ -6,6 +6,7 @@
 - 引擎一（急跌右側底部）：等權科技指數距 60 日高點回檔 >= 10% 時，個股「右腳不破左腳＋收盤站上下降趨勢線且在頸線下」。
   當日大盤收漲列「買進」，收黑列「跳過」（第六輪：跳過優於改等收漲日）；跳過者照樣對帳，用來驗證跳過規則本身。
 - 引擎二（順勢 AI 硬體週線突破）：只在週四收盤後判斷，加權指數站上季線列「買進」，否則列「跳過」。
+  前 12 個完整週的高點不算整週休市的那一週（2026-12-25 起；之前登錄的週沒有遇到，紀錄不受影響）。
 - 對帳一律為訊號日隔日開盤買，成本與跌停處理同回測：
   - 引擎二（第十一輪收斂主力 `T_trail15`）：初始 −20% 硬停損、收盤自買進後高點回落 15% 隔日開盤移動停利、加權與等權科技雙破 60 日季線隔日開盤清倉（因季線下跳過之對照列不套用雙破季線清倉，以檢驗跳過規則）。
   - 引擎一（觀察名單）：維持 ±20% 停利停損、最長 60 個交易日。
@@ -13,7 +14,7 @@
 - 雙引擎紀錄寫完後，daily／scan 接著更新研究基準（電子九業 Q＋三層排序、三成後放寬停利），見 research_lin_forward_q.py；
   它寫自己的 q_*.csv，失敗時雙引擎紀錄不受影響，只有本工作顯示失敗。
 
-研究用，不是投資建議；不下單、不發通知。
+研究用，不是投資建議；不下單、不發通知（週四晚上的 LINE 名單由 notify_lin_weekly.py 另外發送）。
 
     python research_lin_forward.py daily --env-file <backend/.env>   # 更新資料、登錄當日名單、對帳
     （每晚 nightly.py 的 lin_forward 工作會自動以 daily --dsn 執行，平常不用手動跑）
@@ -128,7 +129,7 @@ def engine2_rows(b, mt, t, folder=FWD):
     seeds = set().union(*(seed_m[c] for c in ai.AI_HARDWARE_9))
     ind = g.read_csv(folder, "sector").set_index("stock_id").industry
     growth = g.growth_table(g.read_csv(folder, "sales", ["revenue_month", "available_date"]))
-    sig = g.signals(b, ind, growth, start_year=d.year)
+    sig = g.signals(b, ind, growth, start_year=d.year, closed="skip")
     sig = sig[(sig.day == d) & (sig.setup == "breakout") & sig.stock.isin(ai9) & (sig.yoy > 0) & (sig.yoy3 >= 20)]
     on = bool(mt.tw_above60.iloc[t])
     return [dict(engine="E2", stock=x.stock, action="buy" if on else "skip", reason="" if on else "加權在季線下",

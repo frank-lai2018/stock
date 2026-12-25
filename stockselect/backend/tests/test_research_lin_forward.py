@@ -148,6 +148,29 @@ class TestEngineOne(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
 
+class TestEngineTwo(unittest.TestCase):
+    def test_breakout_after_a_closed_week_is_listed(self):
+        from unittest.mock import patch
+        dates = pd.bdate_range("2025-09-01", "2026-03-12")
+        dates = dates[(dates < "2026-02-16") | (dates > "2026-02-20")]           # 農曆年整週休市
+        b = bars(np.full((len(dates), 3), 100.0))
+        b.index = dates
+        b.loc[dates[-1], [(k, s) for k in ("h", "c") for s in ("S0", "S1", "S2")]] = 110.0
+        months = pd.date_range("2024-01-01", "2026-02-01", freq="MS")
+        grow = lambda x: np.where(np.arange(len(months)) >= 14, x, 100.0)            # 近 12 個月才成長
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            pd.concat([pd.DataFrame(dict(stock_id=s, revenue_month=months, revenue=grow(x), available_date=months + pd.DateOffset(months=1, days=9)))
+                       for s, x in (("S0", 130.0), ("S1", 110.0), ("S2", 130.0))]).to_csv(folder / "sales.csv", index=False)
+            pd.DataFrame(dict(stock_id=["S0", "S1", "S2"], industry="半導體業")).to_csv(folder / "sector.csv", index=False)
+            themes = {c: {"S0", "S1"} for c in fw.ai.AI_HARDWARE_9}
+            with patch.object(fw.ai, "load_l3_themes", return_value=(themes, {c: {"S0"} for c in themes}, None)):
+                run = lambda up: fw.engine2_rows(b, pd.DataFrame(dict(tw_above60=up), index=dates), len(dates) - 1, folder)
+                rows = run(True)
+                self.assertEqual([(r["stock"], r["action"], r["seed"]) for r in rows], [("S0", "buy", True)])   # S1 營收只增一成，S2 不在名單
+                self.assertEqual([(r["action"], r["reason"]) for r in run(False)], [("skip", "加權在季線下")])
+
+
 class TestLatestReport(unittest.TestCase):
     def test_blank_reason_read_back_as_nan_is_not_printed(self):
         from unittest.mock import patch

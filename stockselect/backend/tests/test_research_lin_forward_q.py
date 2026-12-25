@@ -106,6 +106,31 @@ class TestWeeklyList(Case):
         self.assertEqual(x.q.tolist(), [4, 4, 4, 4, 1])                          # 第五檔只差一項，門檻放寬就會混進來
         self.assertAlmostEqual(x.yoy3[3], 10)
 
+    def test_a_closed_week_does_not_hide_the_breakouts(self):
+        b, s, sales = world()
+        keep = (DAYS < "2026-04-20") | (DAYS > "2026-04-24")                     # 像農曆年那樣整週休市
+        b, twse = b[keep], market()[keep]
+        s = {k: v[keep] if v.ndim == 2 else v for k, v in s.items()}
+        self.assertEqual(self.scan(b, s, sales, twse, upto=LAST - 5), 3)
+        self.assertEqual(pd.read_csv(q.WEEKS).breakouts.tolist(), [5])
+        found = lambda **kw: q.signals(b.iloc[:LAST - 4], s, twse, self.history(sales), LAST - 5, **kw).stock.tolist()
+        self.assertEqual(found(), IDS)
+        self.assertEqual(found(closed="blank"), [])                              # 當初回測的算法
+
+    def test_the_list_names_the_shapes_and_matches_the_record(self):
+        b, s, sales = world()
+        rows, week = q.week_list(b, s, LAST, market(), self.history(sales))      # 給了之後的行情也不能偷看
+        self.assertEqual([(r["stock"], r["tier"], r["shapes"]) for r in rows],
+                         [(k, t, "帶量長紅、上漲日量大、突破前沒長黑、大盤跌時抗跌") for k, t in (("1101", 2), ("1103", 1), ("1102", 0))])
+        x = q.signals(b, s, market(), self.history(sales), LAST)
+        self.assertEqual(x[(x.i == LAST) & (x.stock == "1105")].shapes.tolist(), ["帶量長紅"])
+        self.scan(*world(), market())
+        log = pd.read_csv(q.LOG, dtype={"stock": str})
+        for k in ("stock", "action", "tier", "q", "close", "ext_pct", "vol_ratio", "yoy", "yoy3"):
+            self.assertEqual(log[k].tolist(), [r[k] for r in rows], k)
+        kept = pd.read_csv(q.WEEKS).iloc[0]
+        self.assertEqual({k: kept[k] for k in week if k != "twse_last"}, {k: v for k, v in week.items() if k != "twse_last"})
+
     def test_below_season_line_is_recorded_but_not_bought(self):
         self.scan(*world(), market(up=False))
         log = pd.read_csv(q.LOG)
@@ -313,7 +338,7 @@ class TestAgainstResearch(unittest.TestCase):
         dates, t0, old, paths, _, alts = pd.read_pickle(CACHE)
         b, s = fw.data.load("old")
         twse = fw.rg.load_twse()
-        x = q.signals(b, s, twse, q.r21.sales_history(), t0)
+        x = q.signals(b, s, twse, q.r21.sales_history(), t0, closed="blank")     # 當初的回測在整週休市後 12 週沒有突破
         i, j = x.i.to_numpy(int), x.j.to_numpy(int)
         x = x[x.on & x.sales_ok & (x.q >= 2) & g.market_arrays(b)[3][np.minimum(i + 1, len(b) - 1), j]]
         key = ["i", "stock"]
@@ -331,6 +356,20 @@ class TestAgainstResearch(unittest.TestCase):
             np.testing.assert_allclose(wide, want, rtol=0, atol=1e-10)
             changed += len(base) != len(wide)
         self.assertGreater(changed, 10)
+
+
+@unittest.skipUnless(fw.data.CACHE.exists(), "這台電腦沒有歷史回測快取")
+class TestClosedWeeks(unittest.TestCase):
+    def test_the_fix_only_adds_breakouts_in_the_weeks_after_a_closure(self):
+        b, _ = fw.data.load("old")
+        always = pd.Series(np.arange(len(b), dtype=float), index=b.index)
+        old, new = (r20.signals(b, always, 60, closed=k)[["i", "stock"]] for k in ("blank", "skip"))
+        both = new.merge(old, how="outer", indicator=True)
+        self.assertEqual(set(both._merge), {"both", "left_only"})                # 只會多出名單，不會少
+        weeks = b.index.to_series().resample("W-SUN").count()
+        shut, added = weeks.index[weeks == 0], b.index[both.i[both._merge == "left_only"].unique()]
+        self.assertGreater(len(added), 20)
+        self.assertLessEqual(max(min((d - w).days for w in shut if w < d) for d in added), 12 * 7)
 
 
 class TestNightlyOrder(unittest.TestCase):

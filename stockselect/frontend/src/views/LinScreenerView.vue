@@ -13,6 +13,8 @@ const rows = computed(() => (data.value?.rows || []).filter(r => r.engine === en
   (status.value === 'all' || r.status === status.value)))
 const number = v => v == null ? '—' : Number(v).toLocaleString('zh-TW', { maximumFractionDigits: 2 })
 const pct = v => v == null ? '—' : number(v) + '%'
+const points = v => v == null ? '—' : Math.round(v).toLocaleString('zh-TW')
+const qualifiedText = { E1: '符合條件，僅供觀察', E2: '符合條件，模擬追蹤', Q: '符合條件，觀察中' }
 async function load(day = asof.value) {
   if (busy.value) return
   busy.value = true
@@ -28,8 +30,8 @@ async function load(day = asof.value) {
   }
 }
 function download() {
-  const columns = ['signal_day', 'engine', 'stock', 'name', 'status', 'reason', 'close', 'yoy3', 'L1', 'L2', 'neck', 'to_neck_pct', 'fm20', 'f5_lots', 'seed', 'priority']
-  const labels = ['訊號日', '策略', '代號', '名稱', '狀態', '原因', '還原收盤', '近三月營收年增%', '左腳', '右腳', '頸線', '距頸線%', '融資減且外資買', '五日外資張數', '核心受惠股', '排序分數']
+  const columns = ['signal_day', 'engine', 'stock', 'name', 'status', 'reason', 'close', 'yoy3', 'L1', 'L2', 'neck', 'to_neck_pct', 'fm20', 'f5_lots', 'seed', 'order', 'q', 'shapes', 'ext_pct', 'vol_ratio', 'priority']
+  const labels = ['訊號日', '策略', '代號', '名稱', '狀態', '原因', '還原收盤', '近三月營收年增%', '左腳', '右腳', '頸線', '距頸線%', '融資減且外資買', '五日外資張數', '核心受惠股', '先買順序', '型態符合項數', '符合的型態', '高於50日線%', '量比', '排序分數']
   const quote = v => '"' + String(v ?? '').replaceAll('"', '""') + '"'
   const csv = [labels, ...rows.value.map(r => columns.map(k => k === 'status' ? (r[k] === 'qualified' ? '符合條件' : '跳過') : r[k]))]
     .map(row => row.map(quote).join(',')).join('\r\n')
@@ -45,7 +47,7 @@ onMounted(() => load())
 
 <template>
   <main class="lin-screen" v-loading="busy">
-    <header><div><h1>強哥雙策略選股</h1><p>第十一輪收斂規則 · AI 硬體週線突破（雙破季線清倉＋15% 移動停利）與右側底部觀察</p></div>
+    <header><div><h1>強哥雙策略選股</h1><p>第十一輪收斂規則 · AI 硬體週線突破（雙破季線清倉＋15% 移動停利）與右側底部觀察，另列觀察中的研究基準</p></div>
       <router-link to="/lin-streams">查看直播研究</router-link>
     </header>
     <div class="toolbar">
@@ -61,7 +63,7 @@ onMounted(() => load())
       <div class="market">
         <div><span>科技指數距 60 日高點</span><strong>{{ pct(data.market.drawdown_pct) }}</strong></div>
         <div><span>科技指數當日／季線</span><strong>{{ data.market.eq_up ? '收漲' : '未收漲' }} · {{ data.market.eq_above_ma60 ? '季線上' : '季線下' }}</strong></div>
-        <div><span>加權站上季線</span><strong>{{ data.market.above_ma60 == null ? '資料不足' : data.market.above_ma60 ? '是' : '否' }}</strong></div>
+        <div><span>加權站上季線（{{ points(data.market.taiex) }}／{{ points(data.market.taiex_ma60) }}）</span><strong>{{ data.market.above_ma60 == null ? '資料不足' : data.market.above_ma60 ? '是' : '否' }}</strong></div>
         <div :class="{ 'bear-alert': data.market.bear_exit }"><span>空頭清倉防線（雙破季線）</span><strong>{{ data.market.bear_exit == null ? '資料不足' : data.market.bear_exit ? '觸發清倉' : '安全續抱' }}</strong></div>
       </div>
       <div class="strategies">
@@ -78,7 +80,7 @@ onMounted(() => load())
         </div>
         <el-table :data="rows" stripe empty-text="此日期與篩選條件沒有訊號，請查看上方策略狀態。" style="width:100%">
           <el-table-column label="股票" min-width="150"><template #default="{ row }"><router-link :to="'/stock/' + row.stock">{{ row.stock }} {{ row.name }}</router-link></template></el-table-column>
-          <el-table-column label="狀態／原因" min-width="180"><template #default="{ row }">{{ row.status === 'qualified' ? (engine === 'E1' ? '符合條件，僅供觀察' : '符合條件，模擬追蹤') : '跳過，' + row.reason }}</template></el-table-column>
+          <el-table-column label="狀態／原因" min-width="180"><template #default="{ row }">{{ row.status === 'qualified' ? qualifiedText[engine] : '跳過，' + row.reason }}</template></el-table-column>
           <el-table-column label="還原收盤" min-width="110"><template #default="{ row }">{{ number(row.close) }}</template></el-table-column>
           <el-table-column label="三月營收年增" min-width="135"><template #default="{ row }">{{ pct(row.yoy3) }}</template></el-table-column>
           <template v-if="engine === 'E1'">
@@ -87,7 +89,12 @@ onMounted(() => load())
             <el-table-column label="融資減＋外資買" min-width="140"><template #default="{ row }">{{ row.fm20 ? '是' : '否／資料不足' }}</template></el-table-column>
             <el-table-column label="五日外資（張）" min-width="135"><template #default="{ row }">{{ number(row.f5_lots) }}</template></el-table-column>
           </template>
-          <el-table-column v-else label="核心／受惠股" min-width="140"><template #default="{ row }">{{ row.seed ? '是，優先觀察' : '否' }}</template></el-table-column>
+          <el-table-column v-else-if="engine === 'E2'" label="核心／受惠股" min-width="140"><template #default="{ row }">{{ row.seed ? '是，優先觀察' : '否' }}</template></el-table-column>
+          <template v-else>
+            <el-table-column label="先買順序" min-width="190"><template #default="{ row }">{{ row.order }}</template></el-table-column>
+            <el-table-column label="型態符合" min-width="230"><template #default="{ row }">{{ row.q }}／4（{{ row.shapes }}）</template></el-table-column>
+            <el-table-column label="高於 50 日線" min-width="125"><template #default="{ row }">{{ pct(row.ext_pct) }}</template></el-table-column>
+          </template>
         </el-table>
         <p>清單依研究排序排列，同分以股票代號排序。價格為還原價。「符合條件」代表通過固定規則。</p>
       </section>
@@ -110,12 +117,12 @@ input { padding: 8px; border: 1px solid #ccd4df; border-radius: 5px; font: inher
 .market > div { padding: 18px; background: #f1f5f9; border-radius: 10px; }
 .market > div.bear-alert { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 .market span, .market strong { display: block; } .market strong { font-size: 22px; margin-top: 10px; }
-.strategies { grid-template-columns: repeat(2, 1fr); }
+.strategies { grid-template-columns: repeat(3, 1fr); }
 .strategies button { text-align: left; border: 2px solid #dce4ee; border-radius: 12px; padding: 20px; background: white; cursor: pointer; color: inherit; font: inherit; }
 .strategies button[aria-pressed=true] { border-color: #2563eb; background: #eff6ff; }
 section { margin: 24px 0; padding: 20px; border: 1px solid #dce4ee; border-radius: 12px; background: white; }
 .toolbar { margin-bottom: 16px; } li { margin: 8px 0; line-height: 1.6; }
 :deep(.el-alert) { margin: 10px 0; }
-@media (max-width: 960px) { .market { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 960px) { .market { grid-template-columns: repeat(2, 1fr); } .strategies { grid-template-columns: 1fr; } }
 @media (max-width: 650px) { .lin-screen { padding: 12px; } .market, .strategies { grid-template-columns: 1fr; } }
 </style>

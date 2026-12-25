@@ -75,7 +75,20 @@ def sector_ranks(c, industry):
     return median, median.rank(axis=1, pct=True, method="average")
 
 
-def signals(bars, industry, growth, delay=0, start_year=2017):
+def past_weeks_high(high, weeks=12, closed="blank"):
+    """前 weeks 個完整週的最高價，以該週週日為索引。整週休市（農曆年）的那一週：
+    skip 不算一週，往前多取一週，每晚追蹤、網頁與第 52 輪以後的研究都這樣算；
+    blank 當成缺一週，之後 12 週全部股票都沒有突破，只留給重現第 51 輪以前的回測數字。
+    個股自己整週沒交易時，兩種都算不出來。"""
+    week = high.resample("W-SUN").max()
+    if closed == "skip":
+        week = week[high.index.to_series().resample("W-SUN").count() > 0]
+    elif closed != "blank":
+        raise ValueError(f"closed={closed!r}")
+    return week.rolling(weeks).max().shift(1)
+
+
+def signals(bars, industry, growth, delay=0, start_year=2017, closed="blank"):
     o, h, c = bars.o, bars.h, bars.c
     strength, ranks = sector_ranks(c, industry)
     yoy, three = growth
@@ -85,7 +98,7 @@ def signals(bars, industry, growth, delay=0, start_year=2017):
         history = bars.loc[f"{year-1}-11":f"{year}-12"]
         for d, sid, shadow, _ in thursdays(history, year, forward=False):
             base[d].append((sid, "retest", shadow))
-    ceiling = h.resample("W-SUN").max().rolling(12).max().shift(1)
+    ceiling = past_weeks_high(h, closed=closed)
     liquid = bars.amt.rolling(20).mean() >= 20_000_000
     above50 = c > c.rolling(50).mean()
     records = []
