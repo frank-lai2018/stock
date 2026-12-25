@@ -1,8 +1,8 @@
 from datetime import date
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
-from .. import lin_screener
+from .. import auth, lin_exits, lin_screener
 
 router = APIRouter(prefix="/api/lin-screener", tags=["強哥雙策略選股"])
 
@@ -15,3 +15,9 @@ def overview(asof: date | None = None):
         raise HTTPException(503, "選股資料尚未備妥，請先在 backend 執行 python -X utf8 lin_screen.py --refresh") from error
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
+
+
+@router.get("/holdings")
+def holdings(user: dict = Depends(auth.require_auth)):
+    """自己交易帳上還沒賣的股票，照強哥規則該不該賣；要登入，只看得到自己的。"""
+    return lin_exits.report(user["id"])

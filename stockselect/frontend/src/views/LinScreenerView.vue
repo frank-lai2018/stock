@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { getLinScreener } from '../api'
+import LinHoldings from '../components/LinHoldings.vue'
 
 const data = ref(null)
 const asof = ref('')
@@ -98,6 +99,9 @@ onMounted(() => load())
         </el-table>
         <p>清單依研究排序排列，同分以股票代號排序。價格為還原價。「符合條件」代表通過固定規則。</p>
       </section>
+    </template>
+    <section><LinHoldings /></section>
+    <template v-if="data">
       <section><h2>固定篩選規則</h2><ul><li v-for="rule in selected.rules" :key="rule">{{ rule }}</li></ul>
         <p>{{ data.exit_rules }}</p><p>{{ data.limitations }}</p>
       </section>

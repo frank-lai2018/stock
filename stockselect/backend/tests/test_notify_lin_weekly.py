@@ -40,7 +40,7 @@ class TextTest(unittest.TestCase):
         self.assertIn("先買順序一（外資連買＋營收創高）\n・研0 2200｜收 50.0｜營收 +21%｜型態 4/4\n"
                       "先買順序二（外資連買）\n・研1 2201｜收 50.0｜營收 +21%｜型態 3/4\n先買順序三\n・研2 2202｜", text)
         self.assertIn("★ 核心或受惠股", text)
-        for words in ("每套最多十檔、每檔一成", "同一順序不分先後", "跌 20% 停損", "低 15%", "全賣", "觀察", "不是投資建議"):
+        for words in ("每套最多十檔、每檔一成", "同一順序不分先後", "跌 20% 停損", "低 15%", "全賣", "買了請記到交易帳", "觀察", "不是投資建議"):
             self.assertIn(words, text)
 
     def test_empty_lists_and_a_failed_baseline(self):

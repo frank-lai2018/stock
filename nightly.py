@@ -64,6 +64,9 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
                寫完後接著更新研究基準（research_lin_forward_q.py：電子九業 Q＋三層排序、三成後放寬停利）的
                q_*.csv 與 q_latest.md；這段失敗時雙引擎紀錄仍完整，只是本工作會標成失敗。
                手動補跑：python nightly.py --only lin_forward（不發 LINE）
+  line_lin_exits lin_forward 之後用 LINE 發強哥規則的逐檔賣出提醒（notify_lin_exits.py，幾秒）：交易帳上的股票碰到停損、
+               從最高收盤價回落 15% 或大盤轉弱，當晚提醒隔天開盤賣。沒有新的該賣就不發；同一筆最多提醒三個晚上。
+               行情沒更新到當天時改發一則說明。和其他日報一樣只在完整 nightly 發，同一天只發一次。
   line_lin_weekly 週四 lin_forward 之後用 LINE 發強哥週四名單（notify_lin_weekly.py，約 10 秒）：正式策略與研究基準兩套，
                標明大盤能不能買。行情沒更新到當天時改發提醒。和其他日報一樣只在完整 nightly 發，同一天只發一次。
   brooks     lin_forward 之後跑 ai_brook/brooks_research/monthly.py（Brooks 月選，約 10 秒）：更新大盤狀態、S1 名單與
@@ -117,6 +120,7 @@ DECISION_CAPTURE = os.path.join(BACKTEST_DIR, "capture_daily_decisions.py")
 LINE_NOTIFY = os.path.join(BACKTEST_DIR, "notify_daily_decision.py")
 LIN_FORWARD = os.path.join(BACKTEST_DIR, "research_lin_forward.py")   # 強哥雙策略快取＋前瞻登錄對帳
 LIN_WEEKLY = os.path.join(BACKTEST_DIR, "notify_lin_weekly.py")       # 強哥週四名單 LINE（正式策略＋研究基準）
+LIN_EXITS = os.path.join(BACKTEST_DIR, "notify_lin_exits.py")         # 強哥規則逐檔賣出提醒 LINE（交易帳上的股票）
 BROOKS = os.path.join(HERE, "ai_brook", "brooks_research", "monthly.py")   # Brooks 月選：狀態、月底名單、已存名單的結果
 
 
@@ -561,9 +565,14 @@ def lin_forward_ready(results):
     return all(ok for job, ok in results if job == "daily")
 
 
+def lin_exits_due(to_run, notify):
+    """完整 nightly 每晚都檢查交易帳上的股票該不該賣；沒有要賣的由它自己決定不發。"""
+    return notify and any(job == "lin_forward" for job, _ in to_run)
+
+
 def lin_weekly_due(d, to_run, notify):
     """週四的完整 nightly 才發強哥週四名單；規則只在週四收盤後選股。"""
-    return notify and d.weekday() == 3 and any(job == "lin_forward" for job, _ in to_run)
+    return d.weekday() == 3 and lin_exits_due(to_run, notify)
 
 
 def clean_dsn(dsn):
@@ -676,6 +685,8 @@ def main():
         print(f"  [✓ 跑] {'decision':10} refresh 成功後保存候選並結算分數校準")
         if notify:
             print(f"  [✓ 跑] {'line':10} 決策完成後 LINE 日報／必要資料失敗告警（需環境變數）")
+        if lin_exits_due([(j, e) for j, _, run, e in jobs if run], notify):
+            print(f"  [✓ 跑] {'line_lin_exits':10} lin_forward 之後檢查交易帳上的股票，有新的該賣才發 LINE")
         if lin_weekly_due(d, [(j, e) for j, _, run, e in jobs if run], notify):
             print(f"  [✓ 跑] {'line_lin_weekly':10} lin_forward 之後發強哥週四名單（正式策略＋研究基準）")
 
@@ -751,6 +762,15 @@ def main():
                     print("強哥雙策略更新失敗", type(exc).__name__)
                     rc = 1
                 results.append(("lin_forward", rc == 0))
+
+        if lin_exits_due(to_run, notify):
+            print("\n----- LINE notification (lin_exits) -----")
+            try:                    # 行情或大盤資料有沒有更新到今天由它自己檢查，沒有時會改發說明
+                rc = run_cmd([sys.executable, LIN_EXITS, "--dsn", args.dsn, "--date", str(d)], cwd=BACKTEST_DIR)
+            except Exception as exc:
+                print("強哥賣出提醒推播失敗", type(exc).__name__)
+                rc = 1
+            results.append(("line_lin_exits", rc == 0))
 
         if lin_weekly_due(d, to_run, notify):
             print("\n----- LINE notification (lin_weekly) -----")

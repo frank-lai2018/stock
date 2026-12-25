@@ -14,7 +14,7 @@
 - 雙引擎紀錄寫完後，daily／scan 接著更新研究基準（電子九業 Q＋三層排序、三成後放寬停利），見 research_lin_forward_q.py；
   它寫自己的 q_*.csv，失敗時雙引擎紀錄不受影響，只有本工作顯示失敗。
 
-研究用，不是投資建議；不下單、不發通知（週四晚上的 LINE 名單由 notify_lin_weekly.py 另外發送）。
+研究用，不是投資建議；不下單、不發通知（LINE 的週四名單與逐檔賣出提醒由 notify_lin_weekly.py、notify_lin_exits.py 另外發送）。
 
     python research_lin_forward.py daily --env-file <backend/.env>   # 更新資料、登錄當日名單、對帳
     （每晚 nightly.py 的 lin_forward 工作會自動以 daily --dsn 執行，平常不用手動跑）
