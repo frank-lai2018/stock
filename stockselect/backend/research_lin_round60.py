@@ -23,6 +23,7 @@ SMALL, LARGE, N, MANY, SEED = 500, 1000, 200, 1000, 60                    # sett
 LUCKY, SOME_LUCK, FIRM, HALF, BEST, WORTH = 90, 75, 90, 50, 100, 1.        # lines of the three answers, fixed in the design
 TESTS = (("2012-16", FULL), ("2017-23", "2024-26"))                       # choose on the first span, look at the second
 SHUFFLES, SPLITS, LEAST = 1000, 500, 24                                   # shuffled links, random halves of the years, months of revenue a record needs
+TIE = 1 + 1e-12                                                           # equal prices can differ in the last digit once they are adjusted for dividends
 
 
 def save(df, name):
@@ -103,7 +104,7 @@ def seen(m, sales):
         out |= {f"line_known_{x}": np.isfinite(line), f"line_{x}": c[t] > line}
     for x in NUMBERS["weeks"]:
         top = r52.ceiling(b, x).reindex(sunday).to_numpy()
-        out |= {f"weeks_known_{x}": np.isfinite(top), f"weeks_{x}": c[t] > top}
+        out |= {f"weeks_known_{x}": np.isfinite(top), f"weeks_{x}": c[t] > top * TIE}
     month = [b43.g.sales_month(d) for d in days]
     out |= {f"high_{x}": record(sales.now, sales.ago, x).reindex(index=month, columns=m.ids).fillna(False).to_numpy(bool) for x in NUMBERS["high"]}
     for x in NUMBERS["market"]:

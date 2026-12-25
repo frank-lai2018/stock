@@ -126,7 +126,7 @@ def every(d, sold):
                 out[f"line_known_{n}"][k], out[f"line_{n}"][k], out[f"line_tie_{n}"][k] = np.isfinite(line), c[i] > line, abs(c[i] / line - 1) < 1e-12
             for n in CHOICES["weeks"]:
                 highest = top[w - n:w].max(axis=0)
-                out[f"weeks_known_{n}"][k], out[f"weeks_{n}"][k] = np.isfinite(highest), c[i] > highest
+                out[f"weeks_known_{n}"][k], out[f"weeks_{n}"][k] = np.isfinite(highest), c[i] > highest * (1 + 1e-12)      # the same price is no breakout
             m = month_number(days[i].year, days[i].month) - (1 if days[i].day > 15 else 2) - first
             one, three = now[m] / ago[m], (now[m] + now[m - 1] + now[m - 2]) / (ago[m] + ago[m - 1] + ago[m - 2])
             for n in CHOICES["growth"]:
