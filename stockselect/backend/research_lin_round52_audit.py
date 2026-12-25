@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from research_lin_round51_audit import critical, revenue_high, spread
+from research_lin_round51_audit import DATA_DIR, critical, revenue_high, spread
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT/"research"/"lin_round52"
@@ -378,7 +378,7 @@ def run():
             worst = max(worst,abs(x.evenings-len(v)),*np.abs(np.array([x.value,x.low,x.high])-spread(v[key].to_numpy(),np.ones(len(v)),v.day,.01)))
         check(f"個股 {what} {key} 平均與範圍，最大差異",0,float(worst),1e-4)
     for p in PERIODS+("2017-26",):
-        e = pd.read_csv(r"H:/data/0050/0050_adj.csv",parse_dates=["date"]).set_index("date").adj_close
+        e = pd.read_csv(Path(DATA_DIR)/"0050"/"0050_adj.csv",parse_dates=["date"]).set_index("date").adj_close
         s0,z0 = {"2012-16":("2012-01-01","2017-01-01"),"2017-23":("2017-01-01","2024-01-01"),"2024-26":("2024-01-01","2026-12-19"),"2017-26":("2017-01-01","2026-12-19")}[p]
         x = pd.concat([e[e.index<s0].iloc[-1:],e[(e.index>=s0) & (e.index<z0)]])
         check(f"0050 {p} 年化",float(r("etf").set_index("segment").etf[p]),float(100*((x.iloc[-1]/x.iloc[0])**(365.25/(x.index[-1]-x.index[0]).days)-1)))

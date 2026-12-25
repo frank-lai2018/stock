@@ -13,12 +13,12 @@ import sys
 import numpy as np
 import pandas as pd
 
-from research_lin_round51_audit import critical, spread
+from research_lin_round51_audit import DATA_DIR, critical, spread
 from research_lin_round52_audit import KEYS, PERIODS, RULES, SPANS, books, labels, marks, ready, summary
 from research_lin_round56_audit import bars
 
 HERE = Path(__file__).resolve().parent
-OUT, LOCAL, RAW = HERE / "research" / "lin_round57", HERE / ".local", Path("H:/data")
+OUT, LOCAL, RAW = HERE / "research" / "lin_round57", HERE / ".local", Path(DATA_DIR)
 GROUPS = ("others", "no_sea", "survivors")
 TECH = {"半導體業", "電子零組件業", "電腦及週邊設備業", "光電業", "通信網路業", "其他電子業", "資訊服務業", "電子通路業", "數位雲端"}
 SEA = "航運業"

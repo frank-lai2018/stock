@@ -3,10 +3,13 @@ without importing the round 51 program. The accounts use other random numbers, s
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import math
+import sys
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
+sys.path.append(str(ROOT.parents[1]))          # the folder of stock_paths.py
+from stock_paths import DATA_DIR
 OUT = ROOT/"research"/"lin_round51"
 FIRST = np.datetime64("2025-06-27")
 WEIGHT = {"成交金額（20 日平均）":2.519,"離 20 日均線多遠":1.490,"近 5 日外資買超占成交量":.773,"當天漲跌":.523,"月營收創兩年新高":.501,"當天成交量是平常幾倍":.368,
@@ -103,7 +106,7 @@ def market(key):
                   "近 20 日漲跌":last/back(last,20)-1,"離 60 日最高價多遠":np.where(tops>=40,last/top-1,np.nan),
                   "留下上升缺口":np.where(np.isfinite(l) & np.isfinite(back(h,1)),l>back(h,1),np.nan),"近 5 日漲跌":last/back(last,5)-1,
                   "收盤創 60 日新高":np.where(np.isfinite(c) & (known>=40),c>prior,np.nan)}
-    e = pd.read_csv(r"H:/data/0050/0050_adj.csv",parse_dates=["date"]).set_index("date").reindex(pd.DatetimeIndex(days))
+    e = pd.read_csv(Path(DATA_DIR)/"0050"/"0050_adj.csv",parse_dates=["date"]).set_index("date").reindex(pd.DatetimeIndex(days))
     etf_open = e.adj_open.where(e.adj_open>0).bfill().to_numpy()
     return dict(key=key,days=days,ids=ids,o=o,last=last,pool=pool,can_buy=can_buy,sale=sale,price=price,traits=traits,t0=d["t0"],etf=e.adj_close.ffill().to_numpy(),etf_open=etf_open,plain=plain)
 
