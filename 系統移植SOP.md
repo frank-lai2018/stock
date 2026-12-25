@@ -31,7 +31,7 @@
 | `run_backup.bat` | 備份 BAT。舊版內含密碼和絕對路徑；新版讀 `.env`，可以從 `run_backup.bat.example` 重建 | 無法備份 |
 | `stockselect\backend\.env` | 後端連線字串（frank 帳號） | 網頁後端連不到資料庫 |
 | `台股股票代碼NEW.xlsx` | 每晚股價入庫時讀取上市櫃別 | 夜間股價入庫失敗 |
-| `stockselect\backend\.local\` | 策略實驗室、LINE 防重複發送、夜間執行紀錄、休市快取 | 這些紀錄歸零，可能重發同一則 LINE |
+| `stockselect\backend\.local\` | 策略實驗室、LINE 防重複發送、LINE 通知開關、夜間執行紀錄、休市快取 | 這些紀錄歸零，可能重發同一則 LINE；LINE 通知開關回到開啟 |
 | `agent\.local\` | AI 研究與追蹤歷史 | 研究歷史歸零 |
 | `nightly_state.json` | 每週、每月工作的完成狀態 | 某些週、月工作會重跑一次 |
 
@@ -442,7 +442,7 @@ Get-ScheduledTask -TaskName '台股每日更新' | Get-ScheduledTaskInfo
 | 夜間股價入庫失敗，提到 xlsx | 專案根目錄少了 `台股股票代碼NEW.xlsx`。它在 git 之外，要從舊電腦複製 |
 | 網頁後端顯示連不到資料庫 | 檢查 PostgreSQL 服務是否在跑，以及 `stockselect\backend\.env` 的 `DATABASE_URL`（frank 帳號沿用舊密碼） |
 | 排程沒跑 | 21:20 時有沒有登入 Windows、電腦是否在睡眠且沒開喚醒計時器；查 `Get-ScheduledTaskInfo` 的 `LastTaskResult` |
-| 沒收到 LINE | 環境變數要設在「使用者」層級，而且排程以同一個使用者執行；設完要重開命令列或重新登入 |
+| 沒收到 LINE | 先看網頁右上角帳號選單的「LINE 通知」是不是關著。環境變數要設在「使用者」層級，而且排程以同一個使用者執行；設完要重開命令列或重新登入 |
 | 抓資料出現憑證錯誤 | 確認系統 Python 有裝 `truststore`，並讓 Windows Update 更新根憑證 |
 | `npm ci` 失敗 | 確認 Node 版本 18 以上；刪掉 `node_modules` 再試 |
 | `run_nightly.bat` 出現「不是內部或外部命令」 | BAT 裡有中文。保持全英文（第 4.4 節） |

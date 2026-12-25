@@ -41,6 +41,9 @@ export const adminResetPassword = (userId, new_password) =>
 export const adminSetUserActive = (userId, is_active) =>
   api.patch(`/auth/admin/users/${userId}/active`, { is_active }).then((r) => r.data)
 export const adminUpdateSettings = (payload) => api.put('/auth/admin/settings', payload).then((r) => r.data)
+// LINE 通知的總開關（僅 admin）
+export const getLineSwitch = () => api.get('/line').then((r) => r.data)
+export const setLineSwitch = (on) => api.put('/line', { on }).then((r) => r.data)
 
 export const getDeepPullback = () => api.get('/lin-streams/deep-pullback').then(r => r.data)
 

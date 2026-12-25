@@ -2,9 +2,11 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { getLinHoldings } from '../api'
 import { useAuthStore } from '../stores/auth'
+import { useLineStore } from '../stores/line'
 import { count, day, price, signed, verdict } from '../utils/linHoldings'
 
 const auth = useAuthStore()
+const line = useLineStore()
 const data = ref(null)
 const busy = ref(false)
 const error = ref('')
@@ -85,7 +87,7 @@ watch(() => auth.authenticated, () => started && load())
         每晚收盤後檢查，任何一條成立，就是下一個交易日開盤賣：盤中碰到買價的八成；收盤比買進後最高的收盤價低 15%（沒漲過就和買價比）；加權和電子股平均都在季線下。成立過就算數，之後漲回來也一樣。除權息以前的最高價，已經換算成現在的價位。
       </p>
       <p>
-        <template v-if="auth.isAdmin">有新的該賣時，當晚會發 LINE。</template>賣了請記到<router-link to="/portfolio">交易帳</router-link>，就不會再列出來。不在名單上的股票只供參考。<template v-if="data.not_checked.length">沒有檢查：{{ data.not_checked.join('、') }}，ETF 不在研究範圍。</template>
+        <template v-if="auth.isAdmin && line.on !== null">{{ line.on ? '有新的該賣時，當晚會發 LINE。' : 'LINE 通知關著，該賣時不會提醒，請自己回來看。' }}</template>賣了請記到<router-link to="/portfolio">交易帳</router-link>，就不會再列出來。不在名單上的股票只供參考。<template v-if="data.not_checked.length">沒有檢查：{{ data.not_checked.join('、') }}，ETF 不在研究範圍。</template>
       </p>
     </template>
   </div>

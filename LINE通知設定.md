@@ -20,6 +20,17 @@
 
 沿用現有 Windows「台股每日更新」工作：**週一至週五晚上21:20開始執行原本的 `run_nightly.bat`**，完成更新與決策後發送兩份日報，不另建重複排程。BAT 已不再 `pause`：執行輸出寫入 `logs\nightly_YYYYMMDD.log`（保留 60 天），跑完視窗自動關閉；必要資料更新失敗（含應開市卻抓不到行情）時改發更新告警，請依告警查看當天日誌。電腦、資料庫須開啟；此互動式排程須登入 Windows 才會執行。
 
+## 開啟與關閉
+
+用管理者帳號登入網站，點右上角的帳號按鈕，選「LINE 通知」，就可以開啟或關閉。2026-12-25 新增，沒有設定過就是開啟。
+
+- 一個開關管所有的 LINE 訊息：兩份日報、強哥週四名單、強哥規則賣出提醒、持股診斷、更新失敗告警，以及 `--test` 連線測試。
+- 關著的時候，資料更新、選股、決策保存和網頁內容照常，nightly 日誌會寫「LINE 通知的開關是關著的，這一則沒有發送」。右上角的帳號按鈕會變成 🔕，「強哥雙策略」頁也會說明該賣時不會提醒。
+- 每一則送出前才看開關，所以夜間更新執行到一半時切換，還沒送的那幾則會照新的設定。
+- 重新打開後，從下一次送出開始發。關閉期間的日報和名單不補發；沒有發出去的賣出提醒不算提醒過，打開後還沒賣的會一起提醒。
+- 只想略過一次時，改用 `python nightly.py --skip-line`，不用動開關。
+- 開關存在 `stockselect/backend/.local/line_notifications.sqlite3`，和防重紀錄同一個檔案；刪掉這個檔案，開關會回到開啟。`python notify_daily_decision.py --check-config` 會印出目前是開還是關。
+
 ## 通知採用的策略
 
 | 項目 | 設定 |
@@ -170,6 +181,6 @@ python nightly.py --skip-line   # 照常更新與保存決策，本次略過 LIN
 - 網路／LINE伺服器暫時失敗時，最多重試三次，保持相同訊息與 retry key；超過23小時停止重試，避免 LINE 的24小時重試期限過後重複發送。
 - 發送前查詢月額度；額度用完就停止推播並讓 nightly 回報失敗，不會自行升級付費方案。
 - 防重紀錄保存在 `stockselect/backend/.local/line_notifications.sqlite3`，休市快取也在 `.local`。這些檔案已忽略，不進版控。紀錄含訊息內容與接收人雜湊，不含 Token／User ID 原文；清除紀錄會失去防重能力。
-- 「LINE 已接受推播請求」表示 API 已接受，仍須在手機確認有收到。如果沒有，先確認接收人、好友關係與是否封鎖官方帳號。LINE推播失敗可先用 `--check-config` 查驗，再查看 nightly 日誌。
+- 「LINE 已接受推播請求」表示 API 已接受，仍須在手機確認有收到。如果沒有，先確認網頁上的 LINE 通知開關是打開的，再確認接收人、好友關係與是否封鎖官方帳號。LINE推播失敗可先用 `--check-config` 查驗，再查看 nightly 日誌。
 
 官方文件：[Messaging API 設定](https://developers.line.biz/en/docs/messaging-api/getting-started/)、[Push API](https://developers.line.biz/en/reference/messaging-api/#send-push-message)、[相同請求重試](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/)、[訊息計費方式](https://developers.line.biz/en/docs/messaging-api/pricing/)。

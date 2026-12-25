@@ -2,8 +2,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import LineSwitch from './components/LineSwitch.vue'
 import SearchBox from './components/SearchBox.vue'
 import { useAuthStore } from './stores/auth'
+import { useLineStore } from './stores/line'
 import { registerUnauthorizedHandler } from './api'
 import {
   DIRECT_NAV_LINKS,
@@ -15,6 +17,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const line = useLineStore()
 
 const navGroups = computed(() => buildNavGroups({ hasLinStreams: router.hasRoute('lin-streams') }))
 const activeGroupKey = computed(() => findActiveGroupKey(navGroups.value, route.path))
@@ -64,6 +67,11 @@ function onDocKeydown(e) {
 
 watch(() => route.fullPath, () => { openGroup.value = null })
 
+// LINE 通知開關：管理者登入後先讀一次，關著時帳號按鈕上看得到，免得關了忘記
+const lineDialogVisible = ref(false)
+const lineOff = computed(() => auth.isAdmin && line.on === false)
+watch(() => auth.isAdmin, (yes) => { if (yes) line.load().catch(() => {}) }, { immediate: true })
+
 const pwDialogVisible = ref(false)
 const pwSubmitting = ref(false)
 const pwForm = ref({ current_password: '', new_password: '', confirm_password: '' })
@@ -98,6 +106,8 @@ async function handleUserCmd(cmd) {
     router.push('/review')
   } else if (cmd === 'admin-users') {
     router.push('/admin/users')
+  } else if (cmd === 'line') {
+    lineDialogVisible.value = true
   } else if (cmd === 'password') {
     pwForm.value = { current_password: '', new_password: '', confirm_password: '' }
     pwDialogVisible.value = true
@@ -259,14 +269,15 @@ async function submitPasswordChange() {
         </div>
 
         <el-dropdown v-if="auth.authenticated" trigger="click" @command="handleUserCmd">
-          <el-button size="small" plain class="user-btn">
-            👤 {{ auth.displayLabel }} ▾
+          <el-button size="small" plain class="user-btn" :title="lineOff ? 'LINE 通知關著' : undefined">
+            {{ lineOff ? '🔕' : '👤' }} {{ auth.displayLabel }} ▾
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="portfolio">🩺 持股診斷</el-dropdown-item>
               <el-dropdown-item command="review">📊 交易復盤</el-dropdown-item>
               <el-dropdown-item v-if="auth.isAdmin" divided command="admin-users">🛡️ 帳號管理</el-dropdown-item>
+              <el-dropdown-item v-if="auth.isAdmin" command="line">{{ lineOff ? '🔕 LINE 通知（已關閉）' : '🔔 LINE 通知' }}</el-dropdown-item>
               <el-dropdown-item :divided="!auth.isAdmin" command="password">🔑 修改密碼</el-dropdown-item>
               <el-dropdown-item command="logout">登出</el-dropdown-item>
             </el-dropdown-menu>
@@ -281,6 +292,8 @@ async function submitPasswordChange() {
     <el-main class="app-main">
       <router-view :key="route.fullPath" />
     </el-main>
+
+    <LineSwitch v-if="auth.isAdmin" v-model="lineDialogVisible" />
 
     <el-dialog v-model="pwDialogVisible" title="修改密碼" width="380px" destroy-on-close>
       <el-form label-position="top" @submit.prevent="submitPasswordChange">

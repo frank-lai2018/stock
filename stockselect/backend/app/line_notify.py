@@ -2,6 +2,7 @@
 
 不保存 Token／User ID，不接受群發；HTTP 200 只表示 LINE 接受請求。
 SQLite 保留原訊息與 retry key，跨行程／重跑都不重新組裝失敗的請求。
+網頁上的總開關也存在同一個 SQLite；所有訊息都經過 send_once，關著時什麼都不發。
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 LOCAL_DIR = Path(__file__).resolve().parents[1] / ".local"
+STATE = LOCAL_DIR / "line_notifications.sqlite3"
 API = "https://api.line.me/v2/bot"
 LEASE_SECONDS = 120
 RETRY_WINDOW_SECONDS = 23 * 3600  # LINE retry key 有效 24 小時，留安全餘裕
@@ -107,8 +109,23 @@ def _connect(path):
                  "retry_key TEXT NOT NULL, status TEXT NOT NULL, started_at REAL NOT NULL,"
                  "lease_until REAL NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0,"
                  "last_error TEXT, accepted_at REAL, PRIMARY KEY(recipient_hash,event_key))")
+    conn.execute("CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
     conn.commit()
     return conn
+
+
+def is_on(state_path=None):
+    """網頁上的 LINE 通知開關；沒有設定過就是開。"""
+    with closing(_connect(state_path or STATE)) as conn:
+        row = conn.execute("SELECT value FROM settings WHERE name='switch'").fetchone()
+    return row is None or row["value"] != "off"
+
+
+def turn(on, state_path=None):
+    with closing(_connect(state_path or STATE)) as conn:
+        conn.execute("INSERT OR REPLACE INTO settings VALUES ('switch',?)", ("on" if on else "off",))
+        conn.commit()
+    return is_on(state_path)
 
 
 def send_once(event_key, text, *, state_path=None, auth=None, opener=urlopen,
@@ -116,12 +133,14 @@ def send_once(event_key, text, *, state_path=None, auth=None, opener=urlopen,
     auth = auth if auth is not None else credentials()
     if auth is None:
         return {"status": "disabled", "message": "未設定 LINE_TOKEN／LINE_USER_ID，略過通知"}
+    if not is_on(state_path):
+        return {"status": "off", "message": "LINE 通知的開關是關著的，這一則沒有發送；到網頁右上角的帳號選單可以打開"}
     if not text or len(text.encode("utf-16-le")) // 2 > 5000:
         raise NotificationError("LINE 訊息為空或超過 5000 字限制")
     token, user_id = auth
     recipient = hashlib.sha256(user_id.encode()).hexdigest()
     moment = now()
-    with closing(_connect(state_path or LOCAL_DIR / "line_notifications.sqlite3")) as conn:
+    with closing(_connect(state_path or STATE)) as conn:
         conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT * FROM notifications WHERE recipient_hash=? AND event_key=?",
                            (recipient, event_key)).fetchone()

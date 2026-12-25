@@ -65,6 +65,7 @@ def main(argv=None):
                 raise line_notify.NotificationError("尚未設定 LINE_TOKEN 與 LINE_USER_ID")
             quota = line_notify.check_quota(auth[0])
             print("LINE_TOKEN／LINE_USER_ID 已讀取，格式正確。")
+            print(f"網頁上的 LINE 通知開關：{'開啟' if line_notify.is_on() else '關閉，所有訊息都不發'}")
             print(f"本月額度：{quota['limit'] or '無固定上限'}；已使用：{quota['used']}；剩餘：{quota['remaining']}")
             return 0
         if not args.dry_run:
