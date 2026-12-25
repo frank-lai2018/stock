@@ -161,10 +161,11 @@ def drawn(m, k, shape):
     return lot<=np.partition(lot,keep-1,axis=1)[:,[keep-1]] if keep else np.zeros(shape,bool)
 
 
-def accounts(m, on, n, slots=SLOTS, hold=HOLD, thin=False, numbers=luck, loss=LOSS, fall=TRAIL, log=None):
+def accounts(m, on, n, slots=SLOTS, hold=HOLD, thin=False, numbers=luck, loss=LOSS, fall=TRAIL, log=None, alarm=None):
     """n accounts side by side under the rules of `on`: equity of every day, purchases per day.
     thin: every account first keeps a random part of the candidates, as many as the whole baseline would have that evening.
-    log: a list that receives every trade: day sold (the number of days if it is still held), account, stock, day bought, return after costs."""
+    log: a list that receives every trade: day sold (the number of days if it is still held), account, stock, day bought, return after costs.
+    alarm: days by stocks on which a stock that is held has to be sold the next morning, whatever its price does."""
     T,rows = len(m.days),np.arange(n)
     trail,weak,order = bool(on&bits("trail")),bool(on&bits("weak")),bool(on&bits("order"))
     week = {int(i)+1:k for k,i in enumerate(m.t)}
@@ -208,7 +209,7 @@ def accounts(m, on, n, slots=SLOTS, hold=HOLD, thin=False, numbers=luck, loss=LO
         held = stock>=0
         j = np.where(held,stock,0)
         can,opening,close = held & m.sell[d][j],m.o[d][j],m.close[d][j]
-        due = late | (weak and bool(m.bear[d-1])) & (day<d)
+        due = late | ((weak and bool(m.bear[d-1])) | (False if alarm is None else alarm[d-1][j])) & (day<d)
         due = due | hit if trail else due | (d>=day+hold)
         stop = paid*(1-loss)
         with np.errstate(invalid="ignore"):
