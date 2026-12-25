@@ -1,0 +1,204 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥選股邏輯總整理</title><style>
+*{box-sizing:border-box}body{margin:0;color:#183338;background:#e9f1ef;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:36px 5% 88px;border-top:6px solid #08685e}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.4}h1+p{color:#536969;font-size:15px}
+h2{font-size:23px;margin:42px 0 16px;padding-top:18px;border-top:1px solid #bccfcc}h3{font-size:19px}
+a,strong{color:#006157}li{margin-bottom:14px}pre,.scroll{overflow:auto}pre{background:#edf3f2;padding:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #dfebe7;text-align:right}th{background:#163c43;color:white}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left}td:first-child{background:white}
+tr:hover td{background:#e0f4ef}aside{padding:16px;background:#f3f7f6}section{display:none;margin-top:14px}
+input{position:absolute;opacity:0}label{display:inline-block;cursor:pointer;margin:3px;padding:6px 12px;border-radius:5px;border:1px solid #8bb2ac;font-size:15px}
+input:checked+label{background:#046359;color:white}input:focus-visible+label{outline:3px solid #dab33b}
+.bar{display:grid;grid-template-columns:50px 1fr 76px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right;color:#17363b}.bar span{height:22px;position:relative;background:linear-gradient(90deg,transparent 49.9%,#95b0aa 50%,transparent 50.1%)}
+.bar b{position:absolute;top:4px;height:14px}
+@media print{main{padding:0}table{font-size:10px}td,th{padding:4px}label,input{display:none}section{display:block}aside{padding:0}}
+.rows{margin:20px 0;font-size:15px}.rows h4{margin:14px 0 2px;font-size:15px}.rows h4 em{display:inline-block;width:10px;height:10px;margin-right:8px}
+.row{display:grid;grid-template-columns:230px 1fr 40px;align-items:center;column-gap:16px}.row i{position:relative;display:block;height:28px;font-style:normal}.row b{font-weight:400;text-align:right}
+.row i *{position:absolute;box-sizing:border-box}.row u{top:0;bottom:0;width:1px;background:#8fa9a4}.row s{top:9px;height:10px;border-radius:4px;opacity:.28}
+.row i em{top:8px;width:12px;height:12px;margin-left:-6px;border:2.5px solid;border-radius:50%}.row small{top:4px;transform:translateX(-50%);white-space:nowrap;color:#526c6e;font-size:13px}
+td:nth-child(2),th:nth-child(2){text-align:left!important}@media(max-width:600px){.row{grid-template-columns:1fr 40px}.row i{grid-area:2/1/3/3}}
+figure{margin:28px 0;background:#f4f8f7;padding:20px;border-radius:10px}
+figcaption{font-weight:700;margin-bottom:10px}figure p{color:#466161;margin:8px 0;font-size:14px}
+.bar{grid-template-columns:136px 1fr 62px;margin:6px 0}.bar span{background:linear-gradient(90deg,transparent calc(50% - 1px),#86a6a1 0,#86a6a1 calc(50% + 1px),transparent 0)}
+.bar b{border-radius:2px}.bar span b.pos{background:#087568}.bar span b.neg{background:#b45729}
+.scroll{margin:12px 0 26px}code{overflow-wrap:anywhere}a{text-underline-offset:3px}
+@media(max-width:580px){main{padding:20px 4% 60px}figure{padding:12px 8px}.bar{grid-template-columns:102px 1fr 48px;font-size:13px;gap:5px}label{font-size:13px;padding:6px}td,th{padding:7px}}
+@media print{figure{break-inside:avoid}figure section{display:none!important}figure section:first-of-type{display:block!important}figcaption:after{content:"（2017–26）"}}
+td:nth-child(2),th:nth-child(2){text-align:right!important}td{font-variant-numeric:tabular-nums}
+.earn{display:grid;grid-template-columns:200px 1fr;align-items:center;padding:0}.earn span{font-size:15px}.earn i{position:relative;display:flex;align-items:center;gap:8px;height:30px;font-style:normal;font-size:15px;color:#17363b;font-variant-numeric:tabular-nums}
+.earn i b{height:16px;border-radius:0 4px 4px 0;background:#2a78d6}.earn i.plain b{background:#9db3b0}.earn i u{position:absolute;top:0;bottom:0;width:2px;background:#163c43}.earn i em{position:relative;font-style:normal;background:#f4f8f7;padding:0 4px}
+.earn i small{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:#17363b}
+.rows{padding:16px 20px}.rows figcaption+p{margin-bottom:14px}.row{grid-template-columns:200px 1fr 104px;padding:4px 0}.row u{background:#d5dfdc}.row u.zero{background:#5d7f79}.row i{height:44px}.row s{top:7px;background:#2a78d6}.row i em{top:6px;border-color:#2a78d6;background:#2a78d6}
+.row s.other{top:27px;background:#c8792b}.row i em.other{top:26px;border-color:#c8792b;background:#c8792b}.row i em.no{background:#f4f8f7}.row b{font-variant-numeric:tabular-nums;white-space:nowrap;line-height:21px}.row b span{display:block}.head i{height:24px}
+@media(max-width:600px){.earn{grid-template-columns:1fr}.earn i{height:26px}.earn i.axis{display:none}.row{grid-template-columns:1fr 104px}.head i:empty,.head span:empty,.head b:empty{display:none!important}}.words td,.words th{text-align:left!important}.words td{white-space:normal;vertical-align:top}.words td:first-child{white-space:nowrap}
+@media(max-width:600px){.words td:first-child{white-space:normal;min-width:5em}.words td{min-width:7em}}</style></head><body><main><h1>強哥選股邏輯總整理｜條件有用，照他喊的買沒有用</h1>
+<p>2026 年 12 月 25 日 · 62 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議</p>
+<p><strong>強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。</strong></p>
+<figure role="img" aria-label="照規則買和隨便買，每年大約各賺多少"><figcaption>2017 到 2026 年，每年大約賺多少？</figcaption><p>已扣成本。把我們訂的數字和星期幾各改一點，跑 500 組，取中間的那一組。直線是 0050 含息。</p><div class="earn"><span></span><i class="axis"><small style="left:62.6%">0050 含息 21%，最多跌 34%</small></i><span>隨便買電子股</span><i class=plain title="隨便買電子股：每年大約 10%，最多跌 48%"><u style="left:62.6%"></u><b style="width:29.9%"></b><em>10%　最多跌 48%</em></i><span>研究基準</span><i title="研究基準：每年大約 22%，最多跌 31%"><u style="left:62.6%"></u><b style="width:63.5%"></b><em>22%　最多跌 31%</em></i><span>正式策略</span><i title="正式策略：每年大約 19%，最多跌 29%"><u style="left:62.6%"></u><b style="width:56.9%"></b><em style="margin-left:calc(5.7% + 8px)">19%　最多跌 29%</em></i><span>同一套規則，換成非電子股</span><i class=plain title="同一套規則，換成非電子股：每年大約 13%，最多跌 27%"><u style="left:62.6%"></u><b style="width:38.1%"></b><em>13%　最多跌 27%</em></i></div></figure><p>用現行數字回測，研究基準是每年 34%，正式策略是 24%。但停損幾成、看幾週都是我們訂的，研究基準那組又剛好特別順，所以不拿來當期待。</p>
+<h2>一、每週怎麼做</h2>
+<p>每週四收盤後看一次，隔天開盤買。每檔一成資金，最多十檔，一次買足。</p>
+<div class="scroll words"><table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>規則</th>
+<th>有多可靠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 看大盤</td>
+<td>加權在季線（60 日線）上才買</td>
+<td>看不出多賺；最大回檔淺 2.2 點</td>
+</tr>
+<tr>
+<td>2. 突破</td>
+<td>收盤高過前 12 週最高價，當週收紅</td>
+<td><strong>怎麼換都有用</strong>，每年多 6.5 點</td>
+</tr>
+<tr>
+<td>3. 營收成長</td>
+<td>最近一個月比去年同月多，近三個月合計多 20% 以上</td>
+<td><strong>怎麼換都有用</strong>，每年多 2.4 點</td>
+</tr>
+<tr>
+<td>4. 型態強</td>
+<td>四項至少兩項：當週帶量長紅、上漲日量比下跌日大、突破前五天沒破低也沒大黑 K、大盤跌時比大盤強</td>
+<td>看不出來，每年只多 0.6 點</td>
+</tr>
+<tr>
+<td>5. 先買誰</td>
+<td>外資連買三天又營收創兩年新高的最先，其次是外資連買三天的</td>
+<td><strong>怎麼換都有用</strong>，每年多 3.8 點</td>
+</tr>
+<tr>
+<td>6. 續抱</td>
+<td>跌 20% 停損；收盤比買進後最高的收盤價低 15%，隔天賣</td>
+<td>最大回檔淺 5.9 點；多賺只在非電子股過關</td>
+</tr>
+<tr>
+<td>7. 全部賣</td>
+<td>加權和電子股平均都跌破季線，隔天全賣</td>
+<td>看不出多賺；最大回檔淺 4.5 點</td>
+</tr>
+</tbody>
+</table></div>
+<p>「每年多幾點」是電子股 2012 到 2026 年、500 組數字的平均；最大回檔看 2017 到 2026 年。</p>
+<ul>
+<li><strong>適用範圍。</strong> 20 日平均成交金額 2,000 萬以上的電子股，收盤要在 50 日線上。</li>
+<li><strong>七條要一起用。</strong> 拿掉第 4 和第 7 條，每年少 1.7 點，最大回檔深 5.4 點。</li>
+<li><strong>照做的感覺。</strong> 十筆大約贏四到五筆；賺的平均 26%，賠的平均 9%。約三分之二的獲利來自最好的一成交易，所以不能挑著買，也不能小賺就跑。</li>
+</ul>
+<h2>二、兩套名單，系統裡都看得到</h2>
+<div class="scroll words"><table>
+<thead>
+<tr>
+<th></th>
+<th>研究基準</th>
+<th>正式策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>買什麼</td>
+<td>所有電子股</td>
+<td>200 檔 AI 名單</td>
+</tr>
+<tr>
+<td>第 4 條</td>
+<td>型態四項至少兩項</td>
+<td>不看型態</td>
+</tr>
+<tr>
+<td>第 5 條</td>
+<td>外資連買、營收創高的先買</td>
+<td>AI 核心股先買</td>
+</tr>
+<tr>
+<td>狀態</td>
+<td>觀察中</td>
+<td>模擬追蹤</td>
+</tr>
+<tr>
+<td>第一份事前登錄的名單</td>
+<td>12 月 24 日</td>
+<td>12 月 24 日</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>看名單。</strong> 網頁「選股與型態 → 強哥雙策略」，或每週四晚上的 LINE。兩邊都會寫大盤現在能不能買。</li>
+<li><strong>舊的圖卡版 LINE 日報照舊。</strong> 那是另一套規則，績效還沒驗證過。</li>
+<li><strong>賣出要自己看。</strong> 系統只會提醒第 7 條的全部賣；哪一檔跌了 20%，或從高點回落 15%，還沒有逐檔提醒。</li>
+</ul>
+<h2>三、測過沒用的</h2>
+<div class="scroll words"><table>
+<thead>
+<tr>
+<th>做法</th>
+<th>結果</th>
+<th>第幾輪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>等拉回再買、分批買</td>
+<td>沒有比突破隔天一次買足好</td>
+<td><a href="lin_round36_20261223.md">36</a>、<a href="lin_round37_20261223.md">37</a></td>
+</tr>
+<tr>
+<td>弱市撿底部股</td>
+<td>加進正式策略的七種方式都沒過</td>
+<td><a href="lin_round34_20261223.md">34</a></td>
+</tr>
+<tr>
+<td>照他的標題或扣訊單買</td>
+<td>觀眾照著買沒有贏</td>
+<td><a href="lin_round38_20261223.md">38</a>、<a href="lin_round49_20261224.md">49</a></td>
+</tr>
+<tr>
+<td>買成交最大、漲最多的熱門股</td>
+<td>他自己就這樣挑；照著買 13 年輸 0050</td>
+<td><a href="lin_round39_20261223.md">39</a>、<a href="lin_round51_20261224.md">51</a></td>
+</tr>
+<tr>
+<td>盤整越久衝得越兇</td>
+<td>相反</td>
+<td><a href="lin_round56_20261225.md">56</a></td>
+</tr>
+<tr>
+<td>加看毛利率</td>
+<td>放進帳戶沒有多賺</td>
+<td><a href="lin_round58_20261225.md">58</a></td>
+</tr>
+<tr>
+<td>跌破買進價就賣</td>
+<td>賺得更少</td>
+<td><a href="lin_round51_20261224.md">51</a></td>
+</tr>
+<tr>
+<td>大盤跌破頸線才跑、只賣弱的</td>
+<td>沒過關，照舊看季線全賣</td>
+<td><a href="lin_round45_20261224.md">45</a>、<a href="lin_round46_20261224.md">46</a>、<a href="lin_round47_20261224.md">47</a></td>
+</tr>
+<tr>
+<td>標題突然不標就賣</td>
+<td>會賠</td>
+<td><a href="lin_round50_20261224.md">50</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2>四、使用前要知道</h2>
+<ul>
+<li><strong>沒有把握贏 0050。</strong> 換 500 組數字，2017 到 2026 年只有 53% 的組贏過它；2024 年以後只有 28%。</li>
+<li><strong>好處有一大塊來自電子股。</strong> 同一套規則換成非電子股，每年只剩大約 13%。</li>
+<li><strong>正式策略的 19% 可能還偏高。</strong> AI 名單是事後挑的。</li>
+<li><strong>真正的驗證才剛開始。</strong> 規則是從同一段歷史挑出來的，要等每晚的紀錄滿一年、至少 50 筆出場，才能下結論。</li>
+<li><strong>現在照規則不買。</strong> 12 月 24 日加權收在季線下。</li>
+</ul>
+<h2>五、停在哪裡</h2>
+<p>研究先暫停。第六十三輪「融資暴增，隔天必殺？」已經<a href="lin_round63/design.md">寫好怎麼測</a>，還沒計算；要繼續時從那裡接。</p>
+<p><a href="lin_round62_20261225.md">每條規則值多少，第六十二輪</a> · <a href="lin_round61_20261225.md">星期幾，第六十一輪</a> · <a href="lin_round60_20261225.md">我們訂的數字，第六十輪</a> · <a href="lin_round57_20261225.md">換到非電子股，第五十七輪</a> · <a href="lin_round52_20261225.md">他怎麼說、怎麼做的總表，第五十二輪</a> · <a href="../LIN_SCREEN.md">程式和名單的說明</a> · <a href="lin_overview/signals.csv">每筆交易</a> · <a href="lin_overview/trades.csv">交易統計</a></p>
+</main></body></html>

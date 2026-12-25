@@ -1,0 +1,178 @@
+"""What 62 rounds have shown so far, on one page: which of his rules work, how to use them, what was tried in vain, and where the lists are in the system.
+The page quotes the saved results of rounds 60 to 62; only the finished trades are counted here. No database writes, and nothing official changes.
+
+    python -X utf8 research_lin_overview.py trades     # finished trades with today's numbers, about half a minute
+    python -X utf8 research_lin_overview.py page"""
+import argparse
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import research_lin_round39_html as old
+import research_lin_round61 as r61
+import research_lin_round62 as r62
+from research_lin_round21_html import MD, STYLE, table
+from research_lin_round47_html import CSS
+from research_lin_round57_html import MORE, num
+
+WORDS = """.words td,.words th{text-align:left!important}.words td{white-space:normal;vertical-align:top}.words td:first-child{white-space:nowrap}
+@media(max-width:600px){.words td:first-child{white-space:normal;min-width:5em}.words td{min-width:7em}}"""
+r60 = r61.r60
+OUT = Path(__file__).resolve().parent / "research" / "lin_overview"
+REPORT = OUT.parent / "lin_overview_20261225"
+FULL, N, WHO = r61.FULL, r61.N, dict(Q="研究基準", E2="正式策略")
+
+
+def save(df, name):
+    df.to_csv(OUT / f"{name}.csv", index=False, encoding="utf-8-sig", float_format="%.8f")
+
+
+def read(name, **q):
+    return pd.read_csv(OUT / f"{name}.csv", encoding="utf-8-sig", **q)
+
+
+# ---------- finished trades ----------
+
+def finished(who, key):
+    """Every trade that N accounts have finished with today's numbers, looking on Thursdays: one line per stock and purchase, with the number of accounts that made it."""
+    m, log = r61.market(who, key, r61.NOW, "thu"), []
+    r60.played(m, r61.NOW, N, log)
+    sold, _, stock, day, ret = (np.concatenate([x[k] for x in log]) for k in range(5))
+    t = pd.DataFrame(dict(day=day, stock=stock, sold=sold, ret=100 * ret))[sold < len(m.days)]
+    t = t.groupby(["day", "stock"], as_index=False).agg(sold=("sold", "first"), ret=("ret", "first"), accounts=("ret", "size"))
+    return pd.DataFrame(dict(who=who, segment=key, stock=np.asarray(m.ids)[t.stock], bought=m.days[t.day], sold=m.days[t.sold], held=t.sold - t.day, ret=t.ret, accounts=t.accounts))
+
+
+def counted(t):
+    """How many trades win, how much they bring, and how much of all gains the best tenth brings. A trade counts once for every account that made it."""
+    ret, days = np.repeat(t.ret.to_numpy(), t.accounts), np.repeat(t.held.to_numpy(), t.accounts)
+    best = np.sort(ret)[::-1][:len(ret) // 10]
+    return dict(trades=len(ret) / N, win=100 * (ret > 0).mean(), gain=ret[ret > 0].mean(), loss=ret[ret <= 0].mean(), mean=ret.mean(), held=np.median(days), best=100 * best.sum() / ret[ret > 0].sum())
+
+
+def trades():
+    t = pd.concat([finished(who, key) for key in r61.LABEL for who in WHO], ignore_index=True)
+    save(t, "signals")
+    save(pd.DataFrame([dict(who=who, segment=key, **counted(g)) for (who, key), g in t.groupby(["who", "segment"], sort=False)]), "trades")
+
+
+# ---------- the page ----------
+
+def bars(rows, etf, fall):
+    """What the accounts earned a year and how deep they fell, 0050 as a line. rows: name, return, deepest fall, whether it is only there to compare."""
+    most, at = 34, lambda x: f"{100 * x / most:.1f}%"
+    assert max(x for _, x, _, _ in rows) < most - 10
+    out = [f'<span></span><i class="axis"><small style="left:{at(etf)}">0050 含息 {etf:.0f}%，最多跌 {-fall:.0f}%</small></i>']
+    past = lambda x: f' style="margin-left:calc({at(etf - x)} + 8px)"' if 0 < etf - x < 5 else ""      # numbers that would hide the line stand behind it
+    out += [f'<span>{name}</span><i{" class=plain" if plain else ""} title="{name}：每年大約 {x:.0f}%，最多跌 {-y:.0f}%"><u style="left:{at(etf)}"></u><b style="width:{at(x)}"></b><em{past(x)}>{x:.0f}%　最多跌 {-y:.0f}%</em></i>' for name, x, y, plain in rows]
+    return ('<figure role="img" aria-label="照規則買和隨便買，每年大約各賺多少"><figcaption>2017 到 2026 年，每年大約賺多少？</figcaption>'
+            f'<p>已扣成本。把我們訂的數字和星期幾各改一點，跑 500 組，取中間的那一組。直線是 0050 含息。</p><div class="earn">{"".join(out)}</div></figure>')
+
+
+def words(header, rows):
+    """A table of sentences: every column starts at the left."""
+    return table(header, rows).replace("---:", "---")
+
+
+def report(n):
+    """File name of the report of a round."""
+    return next(OUT.parent.glob(f"lin_round{n}_2026*.md")).name
+
+
+def rounds(*numbers):
+    return "、".join(f"[{n}]({report(n)})" for n in numbers)
+
+
+def page(to=REPORT):
+    v, a, w, less, one, way, t = r62.read("verdict"), r62.read("answers"), r62.read("whole"), r62.read("short"), r60.read("alone"), r61.read("by_way"), read("trades")
+    etf, v, answer = r60.benchmark(), v.set_index(["who", "key"]), a.set_index("key").answer
+    w, less, way, t = w.set_index(["who", "segment"]), less.set_index(["who", "segment"]), way[way.segment == FULL].set_index(["who", "way"]), t[t.segment == FULL].set_index("who")
+    now = one[(one.number == "now") & (one.segment == FULL)].set_index("rule").cagr
+    gain, fall = v.gain["electronics"], v[f"fall_{FULL}"]["electronics"]
+    # what the sentences below say
+    assert answer.to_dict() == dict(breakout="怎麼換都有用", revenue="怎麼換都有用", order="怎麼換都有用", trail="只在非電子股有用", pattern="看不出來", above="看不出來", weak="看不出來")
+    assert 0 < gain["pattern"] < 1 and min(fall["above"], fall["weak"], fall["trail"]) > 2 and max(gain["above"], gain["weak"]) < 0
+    assert abs(way.cagr["Q", "week"] - w["all"]["electronics", FULL]) < .5 and 21 < way.cagr["Q", "week"] < 22.5 and way.cagr["E2", "week"] < etf.cagr[FULL] - 1.5
+    assert 50 < w.ahead["electronics", FULL] < 56 and w.ahead["electronics", "2024-26"] < 35 and w.ahead["others", FULL] < 1 and less.change["electronics", FULL] < -1 and less.deeper["electronics", FULL] < -4
+    assert all(45 < t.win[k] < 48 and 25 < t.gain[k] < 26.5 and -9.6 < t.loss[k] < -9 and 65 < t.best[k] < 69 for k in WHO)
+    money = [("隨便買電子股", w.none["electronics", FULL], w.none_mdd["electronics", FULL], True), ("研究基準", way.cagr["Q", "week"], way.mdd["Q", "week"], False), ("正式策略", way.cagr["E2", "week"], way.mdd["E2", "week"], False),
+             ("同一套規則，換成非電子股", w["all"]["others", FULL], w.all_mdd["others", FULL], True)]
+    start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
+
+2026 年 12 月 25 日 · 62 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+
+**強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
+
+"""
+    numbers = table(["2017–26 年，500 組數字的中間值", "每年報酬", "最大回檔"], [[name, f"{x:.0f}%", f"−{-y:.0f}%"] for name, x, y, _ in money] + [["0050 含息", f"{etf.cagr[FULL]:.0f}%", f"−{-etf.mdd[FULL]:.0f}%"]]) + "\n\n"
+    first = f"""用現行數字回測，研究基準是每年 {now["Q"]:.0f}%，正式策略是 {now["E2"]:.0f}%。但停損幾成、看幾週都是我們訂的，研究基準那組又剛好特別順，所以不拿來當期待。
+
+## 一、每週怎麼做
+
+每週四收盤後看一次，隔天開盤買。每檔一成資金，最多十檔，一次買足。
+
+{words(["步驟", "規則", "有多可靠"], [
+    ["1. 看大盤", "加權在季線（60 日線）上才買", f"看不出多賺；最大回檔淺 {num(fall['above'])} 點"],
+    ["2. 突破", "收盤高過前 12 週最高價，當週收紅", f"**怎麼換都有用**，每年多 {num(gain['breakout'])} 點"],
+    ["3. 營收成長", "最近一個月比去年同月多，近三個月合計多 20% 以上", f"**怎麼換都有用**，每年多 {num(gain['revenue'])} 點"],
+    ["4. 型態強", "四項至少兩項：當週帶量長紅、上漲日量比下跌日大、突破前五天沒破低也沒大黑 K、大盤跌時比大盤強", f"看不出來，每年只多 {num(gain['pattern'])} 點"],
+    ["5. 先買誰", "外資連買三天又營收創兩年新高的最先，其次是外資連買三天的", f"**怎麼換都有用**，每年多 {num(gain['order'])} 點"],
+    ["6. 續抱", "跌 20% 停損；收盤比買進後最高的收盤價低 15%，隔天賣", f"最大回檔淺 {num(fall['trail'])} 點；多賺只在非電子股過關"],
+    ["7. 全部賣", "加權和電子股平均都跌破季線，隔天全賣", f"看不出多賺；最大回檔淺 {num(fall['weak'])} 點"]])}
+
+「每年多幾點」是電子股 2012 到 2026 年、500 組數字的平均；最大回檔看 2017 到 2026 年。
+
+- **適用範圍。** 20 日平均成交金額 2,000 萬以上的電子股，收盤要在 50 日線上。
+- **七條要一起用。** 拿掉第 4 和第 7 條，每年少 {num(-less.change["electronics", FULL])} 點，最大回檔深 {num(-less.deeper["electronics", FULL])} 點。
+- **照做的感覺。** 十筆大約贏四到五筆；賺的平均 {t.gain["Q"]:.0f}%，賠的平均 {-t.loss["Q"]:.0f}%。約三分之二的獲利來自最好的一成交易，所以不能挑著買，也不能小賺就跑。
+
+## 二、兩套名單，系統裡都看得到
+
+{words(["", "研究基準", "正式策略"], [["買什麼", "所有電子股", "200 檔 AI 名單"], ["第 4 條", "型態四項至少兩項", "不看型態"], ["第 5 條", "外資連買、營收創高的先買", "AI 核心股先買"], ["狀態", "觀察中", "模擬追蹤"], ["第一份事前登錄的名單", "12 月 24 日", "12 月 24 日"]])}
+
+- **看名單。** 網頁「選股與型態 → 強哥雙策略」，或每週四晚上的 LINE。兩邊都會寫大盤現在能不能買。
+- **舊的圖卡版 LINE 日報照舊。** 那是另一套規則，績效還沒驗證過。
+- **賣出要自己看。** 系統只會提醒第 7 條的全部賣；哪一檔跌了 20%，或從高點回落 15%，還沒有逐檔提醒。
+
+## 三、測過沒用的
+
+{words(["做法", "結果", "第幾輪"], [
+    ["等拉回再買、分批買", "沒有比突破隔天一次買足好", rounds(36, 37)],
+    ["弱市撿底部股", "加進正式策略的七種方式都沒過", rounds(34)],
+    ["照他的標題或扣訊單買", "觀眾照著買沒有贏", rounds(38, 49)],
+    ["買成交最大、漲最多的熱門股", "他自己就這樣挑；照著買 13 年輸 0050", rounds(39, 51)],
+    ["盤整越久衝得越兇", "相反", rounds(56)],
+    ["加看毛利率", "放進帳戶沒有多賺", rounds(58)],
+    ["跌破買進價就賣", "賺得更少", rounds(51)],
+    ["大盤跌破頸線才跑、只賣弱的", "沒過關，照舊看季線全賣", rounds(45, 46, 47)],
+    ["標題突然不標就賣", "會賠", rounds(50)]])}
+
+## 四、使用前要知道
+
+- **沒有把握贏 0050。** 換 500 組數字，2017 到 2026 年只有 {w.ahead["electronics", FULL]:.0f}% 的組贏過它；2024 年以後只有 {w.ahead["electronics", "2024-26"]:.0f}%。
+- **好處有一大塊來自電子股。** 同一套規則換成非電子股，每年只剩大約 {w["all"]["others", FULL]:.0f}%。
+- **正式策略的 {way.cagr["E2", "week"]:.0f}% 可能還偏高。** AI 名單是事後挑的。
+- **真正的驗證才剛開始。** 規則是從同一段歷史挑出來的，要等每晚的紀錄滿一年、至少 50 筆出場，才能下結論。
+- **現在照規則不買。** 12 月 24 日加權收在季線下。
+
+## 五、停在哪裡
+
+研究先暫停。第六十三輪「融資暴增，隔天必殺？」已經[寫好怎麼測](lin_round63/design.md)，還沒計算；要繼續時從那裡接。
+
+"""
+    links = f"""[每條規則值多少，第六十二輪]({report(62)}) · [星期幾，第六十一輪]({report(61)}) · [我們訂的數字，第六十輪]({report(60)}) · [換到非電子股，第五十七輪]({report(57)}) · [他怎麼說、怎麼做的總表，第五十二輪]({report(52)}) · [程式和名單的說明](../LIN_SCREEN.md) · [每筆交易](lin_overview/signals.csv) · [交易統計](lin_overview/trades.csv)
+"""
+    to.with_suffix(".md").write_text(start + numbers + first + links, encoding="utf8", newline="\n")
+    body = MD.render(start) + bars(money, etf.cagr[FULL], etf.mdd[FULL]) + MD.render(first + links)
+    body = re.sub(r"<table>", '<div class="scroll words"><table>', body).replace("</table>", "</table></div>")
+    to.with_suffix(".html").write_text('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥選股邏輯總整理</title><style>'
+                                       + STYLE + old.CSS + CSS + MORE + WORDS + "</style></head><body><main>" + body + "</main></body></html>", encoding="utf8", newline="\n")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("stage", choices=["trades", "page"])
+    OUT.mkdir(parents=True, exist_ok=True)
+    dict(trades=trades, page=page)[p.parse_args().stage]()
