@@ -21,6 +21,8 @@ export async function loadThemeOptionsCached(fetcher) {
 export const PINNED_THEME_CODES = [
   'cpo',
   'memory',
+  'networking',
+  'cybersecurity',
   'leo_sat',
   'ai_server',
   'cooling',
@@ -28,7 +30,9 @@ export const PINNED_THEME_CODES = [
   'pcb',
   'tpex:L000:L630',
   'tpex:L000:L100',
+  'edge_ai',
   'robot',
+  'biotech',
   'passive',
   'power_grid',
 ]
@@ -64,6 +68,10 @@ const SHORT_ALIASES = {
   gpu_workstation: 'GPU工作站',
   machine_tools: '工具機',
   steel: '鋼鐵',
+  networking: '網通設備',
+  cybersecurity: '資安',
+  biotech: '生技製藥',
+  fintech_pos: '數位支付',
 }
 
 export function shortThemeName(theme) {
