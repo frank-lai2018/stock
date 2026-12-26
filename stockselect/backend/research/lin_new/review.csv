@@ -1,0 +1,15 @@
+﻿method,label,net_new,worst_without_one,net_all,worst_all,gate
+reference,首買樣本與同成交額對照,0,0,-4,-4,False
+turnover,只看成交額,-1,-1,-8,-7,False
+surge,成交量與金額升溫,-1,-1,-8,-7,False
+pressure,接近前高且收盤強,1,0,-5,-5,False
+leader,個股強於市場與同業,-1,-2,-8,-7,False
+rest,漲後量縮整理,-1,-2,-8,-7,False
+foreign,外資與投信同步買超,0,-1,-7,-6,False
+sales,營收成長與創高,-2,-2,-8,-7,False
+sector,近期點名同業接棒,-2,-2,-8,-7,False
+co_move,與強哥近期標題股連動,0,-1,-7,-7,False
+voice,直播中疑似先提過,-2,-2,-9,-8,False
+blend,量價與族群合併,1,0,-6,-6,False
+learn,逐月只用已公開首次買進學習,2,1,-4,-4,False
+learn_title,逐月加入首次標題輔助學習,1,0,-4,-4,False

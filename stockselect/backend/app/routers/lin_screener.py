@@ -2,7 +2,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from .. import auth, lin_exits, lin_screener
+from .. import auth, lin_exits, lin_forward_board, lin_screener
 
 router = APIRouter(prefix="/api/lin-screener", tags=["強哥雙策略選股"])
 
@@ -15,6 +15,12 @@ def overview(asof: date | None = None):
         raise HTTPException(503, "選股資料尚未備妥，請先在 backend 執行 python -X utf8 lin_screen.py --refresh") from error
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
+
+
+@router.get("/forward")
+def forward_tracking():
+    """正式策略 E2、右側底部 E1 與研究基準 Q 的每晚前瞻登錄與對帳看板。"""
+    return lin_forward_board.report()
 
 
 @router.get("/holdings")

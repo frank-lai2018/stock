@@ -1,0 +1,159 @@
+﻿what,program,audit,same
+聽到的場次加檔數,42441,42441,True
+次數不同的,0,0,True
+標題有標，幾次,1783,1783,True
+標題有標，聽得到,60.74032529,60.74032529444756,True
+同一批股票，標題沒標，幾次,19529,19529,True
+同一批股票，標題沒標，聽得到,9.85713554,9.85713554201444,True
+平常 2025-06-27 3443,,,True
+買進前、買進後 2025-06-27 3443,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-07-09 6640,0.0,0.0,True
+買進前、買進後 2025-07-09 6640,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-07-25 2455,14.28571429,14.285714285714285,True
+買進前、買進後 2025-07-25 2455,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-07-30 1303,20.83333333,20.833333333333336,True
+買進前、買進後 2025-07-30 1303,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-08-04 8028,0.0,0.0,True
+買進前、買進後 2025-08-04 8028,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-08-08 2630,0.0,0.0,True
+買進前、買進後 2025-08-08 2630,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-09-02 2344,0.0,0.0,True
+買進前、買進後 2025-09-02 2344,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-09-02 3006,0.0,0.0,True
+買進前、買進後 2025-09-02 3006,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-09-03 3260,69.56521739,69.56521739130434,True
+買進前、買進後 2025-09-03 3260,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-09-18 2363,94.11764706,94.11764705882352,True
+買進前、買進後 2025-09-18 2363,True True True 更早標過,True True True 更早標過,True
+平常 2025-09-19 2327,0.0,0.0,True
+買進前、買進後 2025-09-19 2327,False False True 從沒標過,False False True 從沒標過,True
+平常 2025-09-19 3450,9.80392157,9.803921568627452,True
+買進前、買進後 2025-09-19 3450,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-09-23 6770,0.0,0.0,True
+買進前、買進後 2025-09-23 6770,True True True 從沒標過,True True True 從沒標過,True
+平常 2025-09-26 3231,43.1372549,43.13725490196079,True
+買進前、買進後 2025-09-26 3231,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-10-09 3189,41.17647059,41.17647058823529,True
+買進前、買進後 2025-10-09 3189,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-10-14 8996,52.94117647,52.94117647058824,True
+買進前、買進後 2025-10-14 8996,True True True 更早標過,True True True 更早標過,True
+平常 2025-11-13 5340,0.0,0.0,True
+買進前、買進後 2025-11-13 5340,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-11-14 8043,0.0,0.0,True
+買進前、買進後 2025-11-14 8043,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-11-17 3581,0.0,0.0,True
+買進前、買進後 2025-11-17 3581,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-11-27 3163,13.7254902,13.725490196078432,True
+買進前、買進後 2025-11-27 3163,False True True 更早標過,False True True 更早標過,True
+平常 2025-11-27 4971,0.0,0.0,True
+買進前、買進後 2025-11-27 4971,False False False 從沒標過,False False False 從沒標過,True
+平常 2025-12-01 8039,0.0,0.0,True
+買進前、買進後 2025-12-01 8039,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-12-02 4979,7.84313725,7.8431372549019605,True
+買進前、買進後 2025-12-02 4979,False True True 更早標過,False True True 更早標過,True
+平常 2025-12-05 4903,11.76470588,11.76470588235294,True
+買進前、買進後 2025-12-05 4903,False True True 從沒標過,False True True 從沒標過,True
+平常 2025-12-08 3450,37.25490196,37.254901960784316,True
+買進前、買進後 2025-12-08 3450,True True True 更早標過,True True True 更早標過,True
+平常 2025-12-10 2402,100.0,100.0,True
+買進前、買進後 2025-12-10 2402,True True True 從沒標過,True True True 從沒標過,True
+平常 2025-12-12 2406,37.25490196,37.254901960784316,True
+買進前、買進後 2025-12-12 2406,True True True 從沒標過,True True True 從沒標過,True
+平常 2025-12-30 8131,9.80392157,9.803921568627452,True
+買進前、買進後 2025-12-30 8131,False True True 更早標過,False True True 更早標過,True
+平常 2026-01-06 5347,100.0,100.0,True
+買進前、買進後 2026-01-06 5347,True True True 從沒標過,True True True 從沒標過,True
+平常 2026-01-06 6188,0.0,0.0,True
+買進前、買進後 2026-01-06 6188,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-01-13 2312,0.0,0.0,True
+買進前、買進後 2026-01-13 2312,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-01-16 2303,62.74509804,62.745098039215684,True
+買進前、買進後 2026-01-16 2303,True True True 從沒標過,True True True 從沒標過,True
+平常 2026-01-19 3037,100.0,100.0,True
+買進前、買進後 2026-01-19 3037,True True True 更早標過,True True True 更早標過,True
+平常 2026-01-20 6282,15.68627451,15.686274509803921,True
+買進前、買進後 2026-01-20 6282,True True True 從沒標過,True True True 從沒標過,True
+平常 2026-02-03 2486,25.49019608,25.49019607843137,True
+買進前、買進後 2026-02-03 2486,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-02-03 3491,0.0,0.0,True
+買進前、買進後 2026-02-03 3491,False True True 更早標過,False True True 更早標過,True
+平常 2026-02-04 2406,66.66666667,66.66666666666666,True
+買進前、買進後 2026-02-04 2406,True True True 從沒標過,True True True 從沒標過,True
+平常 2026-02-10 3234,9.80392157,9.803921568627452,True
+買進前、買進後 2026-02-10 3234,True True True 從沒標過,True True True 從沒標過,True
+平常 2026-03-02 3450,62.74509804,62.745098039215684,True
+買進前、買進後 2026-03-02 3450,False True True 更早標過,False True True 更早標過,True
+平常 2026-03-03 3535,0.0,0.0,True
+買進前、買進後 2026-03-03 3535,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-03-05 8039,9.80392157,9.803921568627452,True
+買進前、買進後 2026-03-05 8039,False True True 更早標過,False True True 更早標過,True
+平常 2026-03-09 3081,45.09803922,45.09803921568628,True
+買進前、買進後 2026-03-09 3081,False True True 更早標過,False True True 更早標過,True
+平常 2026-03-16 6531,9.80392157,9.803921568627452,True
+買進前、買進後 2026-03-16 6531,False True True 更早標過,False True True 更早標過,True
+平常 2026-03-17 2451,0.0,0.0,True
+買進前、買進後 2026-03-17 2451,False True True 更早標過,False True True 更早標過,True
+平常 2026-03-24 6451,0.0,0.0,True
+買進前、買進後 2026-03-24 6451,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-03-31 6213,0.0,0.0,True
+買進前、買進後 2026-03-31 6213,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-04-16 3645,49.01960784,49.01960784313725,True
+買進前、買進後 2026-04-16 3645,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-04-16 3714,0.0,0.0,True
+買進前、買進後 2026-04-16 3714,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-04-28 2454,0.0,0.0,True
+買進前、買進後 2026-04-28 2454,True True True 更早標過,True True True 更早標過,True
+平常 2026-04-28 4908,0.0,0.0,True
+買進前、買進後 2026-04-28 4908,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-05-08 2464,45.09803922,45.09803921568628,True
+買進前、買進後 2026-05-08 2464,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-05-11 4576,0.0,0.0,True
+買進前、買進後 2026-05-11 4576,False False True 從沒標過,False False True 從沒標過,True
+平常 2026-05-14 3006,0.0,0.0,True
+買進前、買進後 2026-05-14 3006,False True True 更早標過,False True True 更早標過,True
+平常 2026-05-18 8091,50.98039216,50.98039215686274,True
+買進前、買進後 2026-05-18 8091,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-05-20 4916,0.0,0.0,True
+買進前、買進後 2026-05-20 4916,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-06-02 2357,9.80392157,9.803921568627452,True
+買進前、買進後 2026-06-02 2357,True True True 從沒標過,True True True 從沒標過,True
+平常 2026-06-02 3231,31.37254902,31.372549019607842,True
+買進前、買進後 2026-06-02 3231,False True True 更早標過,False True True 更早標過,True
+平常 2026-06-04 6282,0.0,0.0,True
+買進前、買進後 2026-06-04 6282,False True True 更早標過,False True True 更早標過,True
+平常 2026-06-08 2492,0.0,0.0,True
+買進前、買進後 2026-06-08 2492,False True True 更早標過,False True True 更早標過,True
+平常 2026-06-11 6173,0.0,0.0,True
+買進前、買進後 2026-06-11 6173,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-06-17 6182,0.0,0.0,True
+買進前、買進後 2026-06-17 6182,False True True 更早標過,False True True 更早標過,True
+平常 2026-06-24 8040,21.56862745,21.568627450980394,True
+買進前、買進後 2026-06-24 8040,False True True 從沒標過,False True True 從沒標過,True
+平常 2026-06-25 2363,35.29411765,35.294117647058826,True
+買進前、買進後 2026-06-25 2363,True True True 更早標過,True True True 更早標過,True
+平常 2026-08-06 3006,11.76470588,11.76470588235294,True
+買進前、買進後 2026-08-06 3006,False True True 更早標過,False True True 更早標過,True
+平常 2026-08-26 3008,27.45098039,27.450980392156865,True
+買進前、買進後 2026-08-26 3008,False True True 更早標過,False True True 更早標過,True
+平常 2026-08-31 3105,0.0,0.0,True
+買進前、買進後 2026-08-31 3105,False True True 更早標過,False True True 更早標過,True
+平常 2026-09-30 6672,0.0,0.0,True
+買進前、買進後 2026-09-30 6672,False False True 從沒標過,False False True 從沒標過,True
+平常 2026-10-19 1815,0.0,0.0,True
+買進前、買進後 2026-10-19 1815,False True True 更早標過,False True True 更早標過,True
+平常 2026-11-05 6830,35.29411765,35.294117647058826,True
+買進前、買進後 2026-11-05 6830,False False True 從沒標過,False False True 從沒標過,True
+平常 2026-12-02 6173,9.80392157,9.803921568627452,True
+買進前、買進後 2026-12-02 6173,False False True 更早標過,False False True 更早標過,True
+平常 2026-12-24 8234,23.52941176,23.52941176470588,True
+買進前、買進後 2026-12-24 8234,False True True 從沒標過,False True True 從沒標過,True
+沒標過的買進,71,71,True
+買進後聽得到,92.75362319,92.7536231884058,True
+平常,20.61349745,20.613497446867846,True
+買進前聽得到,21.73913043,21.73913043478261,True
+碰巧的機會,44.70552945,44.79604818802407,True
+從沒標過，多幾點,0.82936831,0.8293683085882577,True
+過不過：工具有用,True,True,True
+過不過：買進前真的有先講,False,False,True
+過不過：多到能用,False,False,True
+防呆：換成別天很少過關,1,1,True
