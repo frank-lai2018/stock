@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from lin_dual_git import begin_round, finish_round
 
 BASE = Path(__file__).resolve().parent
 os.chdir(BASE)
@@ -34,6 +35,9 @@ def tick():
     cpu = psutil.cpu_percent(.5)
     if cpu >= 60:
         status("busy", cpu=cpu)
+        return
+    if begin_round(D):
+        status("recovered", commit=finish_round(D))
         return
     with (D / "worker.log").open("a", encoding="utf8") as f:
         child = psutil.Popen([sys.executable, "-u", "research_lin_dual.py"], stdout=f, stderr=f,
@@ -63,8 +67,9 @@ def tick():
             if child.poll() is None:
                 child.kill()
             code = child.wait()
+        commit = finish_round(D)
         status({0: "completed", 10: "waiting_for_data"}.get(code, "failed"),
-               exit=code, pauses=count, peak_sample=peak, elapsed=round(time.monotonic()-start, 2))
+               exit=code, commit=commit, pauses=count, peak_sample=peak, elapsed=round(time.monotonic()-start, 2))
 
 
 def main():
