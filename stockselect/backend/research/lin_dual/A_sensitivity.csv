@@ -9,3 +9,5 @@ amount,electronics,0.953488,0.981928,162
 amount,others,1.000000,1.000000,162
 growth,electronics,0.947712,1.000000,153
 growth,others,1.000000,1.000000,153
+traits,electronics,0.972000,0.972000,500
+traits,others,1.000000,1.000000,500
