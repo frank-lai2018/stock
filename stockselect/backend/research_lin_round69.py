@@ -53,6 +53,14 @@ def reports():
     return d.pivot(index="quarter", columns="stock", values="value").reindex(pd.period_range(FIRST, d.quarter.max(), freq="Q")).astype(float)
 
 
+def year_of_revenue():
+    """Revenue in NTD of every official month, companies in columns. Months on the innovation board count as well: they were public,
+    and without them a company that moved to the main board had no twelve months for a year (found by the audit)."""
+    f = pd.read_pickle(b43.fetch.CACHE / "archive.pkl").drop_duplicates(["month", "stock"], keep="last")
+    r = 1000 * f.pivot(index="month", columns="stock", values="revenue")
+    return r.reindex(pd.date_range(r.index[0], r.index[-1], freq="MS"))
+
+
 def same_source(x):
     """The quarters the database has as well."""
     d = pd.read_pickle(CACHE / "database.pkl")
@@ -97,11 +105,8 @@ def candidates(who, a):
 
 
 def prepare():
-    x, f = reports(), b43.fetch.archive()
+    x, revenue, rows = reports(), year_of_revenue(), []
     save(same_source(x), "same_source")
-    revenue = 1000 * f.pivot(index="month", columns="stock", values="revenue")
-    revenue = revenue.reindex(pd.date_range(revenue.index[0], revenue.index[-1], freq="MS"))
-    rows = []
     for who in GROUPS:
         m = r57.load(who, FULL)
         ids = [str(s) for s in m.ids]
@@ -200,6 +205,24 @@ def his():
         known = v.ratio[v.ratio.notna()]
         return dict(group=name, count=len(v), listed=100 * v.level.notna().mean(), level=v.level.median(), known=len(known), **{f"more_{x}": 100 * (known >= 1 + x / 100).mean() for x in FLOORS})
     return pd.DataFrame([f("his", mine), f("candidates", c)])
+
+
+def other_source():
+    """The two claims again with the numbers of the database wherever it has them; a description only, added after the two sources turned out not to be the same."""
+    x, revenue, rows = reports(), year_of_revenue(), []
+    mine, d = x.copy(), pd.read_pickle(CACHE / "database.pkl")
+    d = d.assign(quarter=pd.PeriodIndex(pd.to_datetime(d.period_date), freq="Q"))
+    for r in d[(d.quarter >= FIRST) & d.stock_id.isin(x.columns)].itertuples():
+        x.loc[r.quarter, r.stock_id] = r.value
+    now, was = (compared(t.to_numpy()[4:], t.to_numpy()[:-4]) for t in (x, mine))
+    for who in GROUPS:
+        m, c = r57.load(who, FULL), pd.read_pickle(CACHE / f"cells_{who}.pkl")
+        a, at = evenings(x, revenue, m.days, [str(s) for s in m.ids]), m.days.get_indexer(c.day)
+        c = c.assign(**{k: a[k][at, c.j.to_numpy()] for k in KEEP})
+        rows += [dict(who=who, claim=name, hold=40, control="amount", quarter=q) | {k: v for k, v in r.items() if k != "luck"} for name in CLAIMS for q, g in c.groupby("quarter") if (r := quarter(g, name, 40))]
+    s = r68.summed(pd.DataFrame(rows))
+    save(s[s.span == "全部"].assign(known=int(np.isfinite(was).sum()), changed=int(((now >= 1 + MORE / 100) != (was >= 1 + MORE / 100)).sum())), "other_source")
+    return (read("other_source"),)
 
 
 # ---------- second part: accounts ----------
@@ -318,7 +341,7 @@ def second():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=["prepare", "stocks", "accounts", "summary"])
+    p.add_argument("stage", choices=["prepare", "stocks", "source", "accounts", "summary"])
     p.add_argument("--workers", type=int, default=2)
     a = p.parse_args()
     for folder in (OUT, CACHE):
@@ -326,5 +349,5 @@ if __name__ == "__main__":
     if a.stage == "accounts":
         everything(a.workers)
     else:
-        for x in prepare() if a.stage == "prepare" else stock_study(a.workers) if a.stage == "stocks" else second():
+        for x in prepare() if a.stage == "prepare" else stock_study(a.workers) if a.stage == "stocks" else other_source() if a.stage == "source" else second():
             print(x.round(3).to_string(index=False), "\n")
