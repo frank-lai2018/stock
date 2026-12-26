@@ -1,3 +1,5 @@
 ﻿parameter,who,min_both,max_both,min_group_n
 day,electronics,0.860000,1.000000,100
 day,others,1.000000,1.000000,100
+weeks,electronics,0.956522,0.987179,156
+weeks,others,1.000000,1.000000,156
