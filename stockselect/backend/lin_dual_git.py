@@ -70,6 +70,29 @@ def finish_round(cache):
         pending.unlink()
         return None
     check_branch()
+    paths,label = round_paths(before,after)
+    if not all(Path(p).is_file() for p in paths):
+        raise RuntimeError("缺少本輪結果，保留進度等待重試")
+    if git("diff","--cached","--name-only","--",*paths):
+        raise RuntimeError("本輪輸出已另行暫存，保留進度等待重試")
+    if git("status","--porcelain","--",*paths):
+        git("add","--intent-to-add","--",*paths)
+        check_branch()
+        git("commit","--only","-m",label,"--",*paths)
+    commit = git("rev-parse","--short","HEAD")
+    pending.unlink()
+    return commit
+
+
+def round_paths(before,after):
+    if before.get("new")!=after.get("new"):
+        from lin_new_plan import TASKS, files as new_files
+        old, current = before.get("new",{}),after["new"]
+        prior = old.get("done",[]) if old.get("stamp")==current["stamp"] else []
+        name = list(TASKS)[len(prior)]
+        if current["done"]!=prior+[name]:
+            raise RuntimeError("新股輪次不一致")
+        return ["research/lin_new/"+f for f in new_files(name)],f"新股研究 {len(prior)+1:02d}：{TASKS[name]}"
     jobs = []
     for key in ("A","B"):
         old = before.get(key+"_done",[]) if before.get(key)==after.get(key) else []
@@ -79,14 +102,4 @@ def finish_round(cache):
     if all("main" in after[k+"_done"] for k in ("A","B")):
         files += ["progress.md","A_sensitivity.csv","B_sensitivity.csv"]
     paths = [(OUT/f).as_posix() for f in files]
-    if not all(Path(p).is_file() for p in paths):
-        raise RuntimeError("缺少本輪結果，保留進度等待重試")
-    if git("diff","--cached","--name-only","--",*paths):
-        raise RuntimeError("本輪輸出已另行暫存，保留進度等待重試")
-    if git("status","--porcelain","--",*paths):
-        git("add","--intent-to-add","--",*paths)
-        check_branch()
-        git("commit","--only","-m",f"研究 {key}：{label}","--",*paths)
-    commit = git("rev-parse","--short","HEAD")
-    pending.unlink()
-    return commit
+    return paths,f"研究 {key}：{label}"

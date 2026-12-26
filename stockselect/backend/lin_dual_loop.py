@@ -32,44 +32,65 @@ def status(state, **info):
 
 
 def tick():
-    cpu = psutil.cpu_percent(.5)
-    if cpu >= 60:
+    cpu = max(psutil.cpu_percent(.2) for _ in range(5))
+    if cpu >= 40:
         status("busy", cpu=cpu)
         return
     if begin_round(D):
         status("recovered", commit=finish_round(D))
         return
     with (D / "worker.log").open("a", encoding="utf8") as f:
-        child = psutil.Popen([sys.executable, "-u", "research_lin_dual.py"], stdout=f, stderr=f,
+        child = psutil.Popen([sys.executable, "-u", "research_lin_new.py"], stdout=f, stderr=f,
                              stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
-        peak, paused, count = cpu, False, 0
+        peak, count, quiet, worker_seconds = cpu, 0, 0, 0.
+        paused = False
+        cores = psutil.cpu_count()
         start = time.monotonic()
         try:
             status("running", worker=child.pid, cpu=cpu)
             while child.poll() is None:
-                cpu = psutil.cpu_percent(.25)
+                cpu = psutil.cpu_percent(.1)
+                peak = max(peak,cpu)
                 if child.poll() is not None:
                     break
                 if STOP.exists() or time.monotonic() - start > 180:
                     child.kill()
                     break
-                if not paused:
-                    peak = max(peak, cpu)
-                if not paused and cpu >= 67:
+                times = child.cpu_times()
+                worker_seconds = times.user + times.system
+                if not paused and cpu >= 50:
                     child.suspend()
                     paused, count = True, count + 1
-                elif paused and cpu < 55:
-                    child.resume()
-                    paused = False
+                    quiet = 0
+                elif paused:
+                    quiet = quiet+1 if cpu<35 else 0
+                    if quiet>=5:
+                        child.resume()
+                        paused = False
+                else:
+                    # Reserve half of the single assigned logical CPU for other work.
+                    child.suspend()
+                    idle_cpu = psutil.cpu_percent(.1)
+                    peak = max(peak,idle_cpu)
+                    if idle_cpu>=50:
+                        paused, count, quiet = True, count+1, 0
+                    else:
+                        child.resume()
         except psutil.NoSuchProcess:
             pass
         finally:
             if child.poll() is None:
                 child.kill()
             code = child.wait()
+        elapsed = time.monotonic()-start
+        worker_pct = round(100*worker_seconds/(cores*elapsed),2)
+        if code==0 and psutil.cpu_percent(.2)>=50:
+            status("commit_pending",peak_sample=peak,worker_avg_pct=worker_pct,pauses=count)
+            return
         commit = finish_round(D)
         status({0: "completed", 10: "waiting_for_data"}.get(code, "failed"),
-               exit=code, commit=commit, pauses=count, peak_sample=peak, elapsed=round(time.monotonic()-start, 2))
+               exit=code, commit=commit, pauses=count, peak_sample=peak, worker_avg_pct=worker_pct,
+               elapsed=round(elapsed, 2))
 
 
 def main():
@@ -100,7 +121,7 @@ def main():
             if "--once" in sys.argv:
                 return
             while time.monotonic() - start < 60 and not STOP.exists():
-                time.sleep(1)
+                time.sleep(min(1,max(0,60-(time.monotonic()-start))))
         status("stopped")
 
 

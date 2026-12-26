@@ -57,6 +57,6 @@
 
 本機單一背景程序每 60 秒檢查一次，忙碌時略過，不重疊。A 依 13 個參數逐項分組，B 分別去掉五個條件之一，再測八種保留比例與加分組合。minus0 到 minus4 按上述五個條件的順序移除，q20_b10 代表保留 20%、每項加 0.10。全部完成後只檢查來源是否更新，不重算相同資料。使用本機第 62、74 輪快照，未串接即時行情或自動擷取新扣訊單。進度檔會更新，本頁保留首輪紀錄。
 
-程式在 backend，背景控制器與運算程序共用一個邏輯核心、低優先權。啟動前全機 CPU 達 60% 略過，每 0.25 秒抽樣，達 67% 暫停運算，低於 55% 才恢復。其他程式仍可能使全機瞬間超過 80%。狀態記在 `.local/lin_dual/status.json`，歷程在 `.local/lin_dual/history.log`。本機關機後不會自動重啟。
+雙軌檢查後接續[新股研究](../lin_new/README.md)。程式在 backend，背景控制器與運算程序共用一個邏輯核心、低優先權。CPU 控制以[最新執行方式](../lin_new/methods.md)為準。狀態記在 `.local/lin_dual/status.json`，歷程在 `.local/lin_dual/history.log`。本機關機後不會自動重啟。
 
 從 backend 執行 `python lin_dual_loop.py --stop` 可停止。需要恢復時用 `pythonw lin_dual_loop.py`。本機依賴 psutil 7.2.2 裝在 `.local/lin_dual/packages`；其餘沿用既有研究環境。
