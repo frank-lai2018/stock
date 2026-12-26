@@ -13,6 +13,7 @@ import pandas as pd
 import research_lin_round39_html as old
 import research_lin_round61 as r61
 import research_lin_round62 as r62
+import research_lin_round74 as r74
 from research_lin_round21_html import MD, STYLE, table
 from research_lin_round47_html import CSS
 from research_lin_round57_html import MORE, num
@@ -99,9 +100,11 @@ def page(to=REPORT):
     assert all(45 < t.win[k] < 48 and 25 < t.gain[k] < 26.5 and -9.6 < t.loss[k] < -9 and 65 < t.best[k] < 69 for k in WHO)
     money = [("隨便買電子股", w.none["electronics", FULL], w.none_mdd["electronics", FULL], True), ("研究基準", way.cagr["Q", "week"], way.mdd["Q", "week"], False), ("正式策略", way.cagr["E2", "week"], way.mdd["E2", "week"], False),
              ("同一套規則，換成非電子股", w["all"]["others", FULL], w.all_mdd["others", FULL], True)]
+    caught, lost = r74.read("found").query("kind == 'slip'").set_index(["part", "way"]).top20, r74.read("followed").set_index("quarter").new["2026Q4"]
+    assert caught["買進前標過", "new"] > 50 and caught["更早以前標過", "new"] > 50 and caught["從沒標過", "new"] < 10 and lost < -15
     start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
 
-2026 年 12 月 25 日 · 72 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+2026 年 12 月 25 日 · 73 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
 
 **強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
 
@@ -159,7 +162,20 @@ def page(to=REPORT):
     ["照大盤 K 線進出：一紅吃三黑、三級跳、兩黑夾一紅等八種", "他列的多半是喊對的幾次；27 年每一次都算，沒有一種看得出準", rounds(73)],
     ["外資賣到瘋就是底部、外資轉買就止跌，照著進場", "之後大盤沒有漲比較多；放進帳戶兩套都少賺，最大回檔更深", rounds(72)]])}
 
-## 四、使用前要知道
+## 四、想提早找到他會買的股票
+
+會員多半先買、漲停、當晚才公布，所以只有前一晚的名單有用。[第七十四輪]({report(74)})每晚列 20 檔，拿他實際的扣訊單來考：
+
+{words(["他買的股票", "前一晚抓到"], [
+    ["全部", f"{caught['全部', 'new']:.0f}%（亂猜 2%）"],
+    ["近 20 場標過的", f"{caught['買進前標過', 'new']:.0f}%；只列他標最多次的 20 檔，有 {caught['買進前標過', 'pocket']:.0f}%"],
+    ["更早以前標過的", f"{caught['更早以前標過', 'new']:.0f}%"],
+    ["從沒標過的", f"{caught['從沒標過', 'new']:.0f}%"]])}
+
+- **像他不等於會賺。** 這份名單只回答「他可能買什麼」；最近一季照著買抱 20 天，平均賠 {-lost:.0f}%。要不要買，還是看第一節的規則。
+- **出場不要等他。** 標題不標了，不能當成他賣了；秀出來的賣出全是賺錢的單子。
+
+## 五、使用前要知道
 
 - **沒有把握贏 0050。** 換 500 組數字，2017 到 2026 年只有 {w.ahead["electronics", FULL]:.0f}% 的組贏過它；2024 年以後只有 {w.ahead["electronics", "2024-26"]:.0f}%。
 - **好處有一大塊來自電子股。** 同一套規則換成非電子股，每年只剩大約 {w["all"]["others", FULL]:.0f}%。
@@ -167,12 +183,12 @@ def page(to=REPORT):
 - **真正的驗證才剛開始。** 規則是從同一段歷史挑出來的，要等每晚的紀錄滿一年、至少 50 筆出場，才能下結論。
 - **現在照規則不買。** 12 月 24 日加權收在季線下。
 
-## 五、目前進度
+## 六、目前進度
 
-已做到[第七十三輪]({report(73)})，七條規則維持不變。第六十九輪（訂單預收款，也就是合約負債）的資料還沒抓完，先停在這裡。
+已做到[第七十四輪]({report(74)})，七條規則維持不變。第六十九輪（訂單預收款，也就是合約負債）的資料還沒抓完，先停在這裡。
 
 """
-    links = f"""[八種大盤 K 線，第七十三輪]({report(73)}) · [外資賣到瘋，第七十二輪]({report(72)}) · [大盤長下影線，第七十一輪]({report(71)}) · [農曆年前的紅包行情，第七十輪]({report(70)}) · [法人持股多少，第六十八輪]({report(68)}) · [年線還往上就照多頭做，第六十七輪]({report(67)}) · [不買低價銅板股，第六十六輪]({report(66)}) · [剔除虧損股，第六十五輪]({report(65)}) · [先賣一半與放寬停利，第六十四輪]({report(64)}) · [個股融資，第六十三輪]({report(63)}) · [每條規則值多少，第六十二輪]({report(62)}) · [星期幾，第六十一輪]({report(61)}) · [我們訂的數字，第六十輪]({report(60)}) · [換到非電子股，第五十七輪]({report(57)}) · [他怎麼說、怎麼做的總表，第五十二輪]({report(52)}) · [程式和名單的說明](../LIN_SCREEN.md) · [每筆交易](lin_overview/signals.csv) · [交易統計](lin_overview/trades.csv)
+    links = f"""[公布之前找他會買的股票，第七十四輪]({report(74)}) · [八種大盤 K 線，第七十三輪]({report(73)}) · [外資賣到瘋，第七十二輪]({report(72)}) · [大盤長下影線，第七十一輪]({report(71)}) · [農曆年前的紅包行情，第七十輪]({report(70)}) · [法人持股多少，第六十八輪]({report(68)}) · [年線還往上就照多頭做，第六十七輪]({report(67)}) · [不買低價銅板股，第六十六輪]({report(66)}) · [剔除虧損股，第六十五輪]({report(65)}) · [先賣一半與放寬停利，第六十四輪]({report(64)}) · [個股融資，第六十三輪]({report(63)}) · [每條規則值多少，第六十二輪]({report(62)}) · [星期幾，第六十一輪]({report(61)}) · [我們訂的數字，第六十輪]({report(60)}) · [換到非電子股，第五十七輪]({report(57)}) · [他怎麼說、怎麼做的總表，第五十二輪]({report(52)}) · [程式和名單的說明](../LIN_SCREEN.md) · [每筆交易](lin_overview/signals.csv) · [交易統計](lin_overview/trades.csv)
 """
     to.with_suffix(".md").write_text(start + numbers + first + links, encoding="utf8", newline="\n")
     body = MD.render(start) + bars(money, etf.cagr[FULL], etf.mdd[FULL]) + MD.render(first + links)

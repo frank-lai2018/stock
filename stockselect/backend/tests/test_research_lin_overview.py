@@ -112,6 +112,13 @@ class PageTest(unittest.TestCase):
         self.assertIn(f"換成非電子股，每年只剩大約 {float(w[O, F]['all']):.0f}%", text)
         self.assertIn(f"正式策略的 {float(way['E2', 'week', F]['cagr']):.0f}% 可能還偏高", text)
 
+    def test_his_stocks_before_he_says_so(self):
+        """Counted again from the places his purchases had on the list of the evening before."""
+        d, text = o.r74.read("tests"), self.text()
+        d = d[(d.kind == "slip") & (d.way == "new")]
+        for name, x in (("全部", d), ("近 20 場標過的", d[d.named]), ("更早以前標過的", d[d.ever & ~d.named]), ("從沒標過的", d[~d.ever])):
+            self.assertIn(f"| {name} | {100 * (x.position <= 20).mean():.0f}%", text)
+
     def test_numbers_of_the_rules(self):
         """The rules on the page are those of the programs."""
         now, text = o.r61.NOW, self.text()
