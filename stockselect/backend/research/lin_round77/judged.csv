@@ -1,0 +1,5 @@
+﻿kind,gate,value,other,passed
+basket,比較弱,0.68702197,72.26890756,False
+basket,前後都一樣,0.58666063,1.62382832,False
+index,比較弱,0.72213205,83.19327731,False
+index,前後都一樣,-0.23858900,1.76908127,False
