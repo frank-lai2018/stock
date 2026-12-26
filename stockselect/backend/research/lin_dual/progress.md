@@ -1,11 +1,11 @@
 # 雙軌檢查進度
 
-更新於 2026-12-26 15:09:37（本機時間）。
+更新於 2026-12-26 15:10:38（本機時間）。
 
 每項完成後自動更新。兩軌各有一項主分析與 13 項敏感度檢查。
 
 - A 已完成 7/14 項，依序為 main、day、weeks、line、amount、growth、traits。
-- B 已完成 6/14 項，依序為 main、minus0、minus1、minus2、minus3、minus4。
+- B 已完成 7/14 項，依序為 main、minus0、minus1、minus2、minus3、minus4、q20_b10。
 
 [規則分組結果](A_sensitivity.csv)　[候選池調整結果](B_sensitivity.csv)
 
