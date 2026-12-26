@@ -1,9 +1,14 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { getLinScreener } from '../api'
+import LinFamiliarWatchlist from '../components/LinFamiliarWatchlist.vue'
+import LinForwardBoard from '../components/LinForwardBoard.vue'
 import LinHoldings from '../components/LinHoldings.vue'
+import LinNewWatchlist from '../components/LinNewWatchlist.vue'
+import LinWeeklyWarmup from '../components/LinWeeklyWarmup.vue'
 
 const data = ref(null)
+const watchTab = ref('familiar')
 const asof = ref('')
 const engine = ref('E2')
 const status = ref('all')
@@ -48,7 +53,7 @@ onMounted(() => load())
 
 <template>
   <main class="lin-screen" v-loading="busy">
-    <header><div><h1>強哥雙策略選股</h1><p>第十一輪收斂規則 · AI 硬體週線突破（雙破季線清倉＋15% 移動停利）與右側底部觀察，另列觀察中的研究基準</p></div>
+    <header><div><h1>強哥雙策略選股</h1><p>第十一輪收斂規則 · AI 硬體週線突破與右側底部觀察，另列研究基準、週間突破預熱、熟股／新股觀察與前瞻對帳看板</p></div>
       <router-link to="/lin-streams">查看直播研究</router-link>
     </header>
     <div class="toolbar">
@@ -99,7 +104,27 @@ onMounted(() => load())
         </el-table>
         <p>清單依研究排序排列，同分以股票代號排序。價格為還原價。「符合條件」代表通過固定規則。</p>
       </section>
+      <section v-if="data.weekly_warmup"><LinWeeklyWarmup :warmup="data.weekly_warmup" :engine="engine" :above-ma60="data.market.above_ma60" /></section>
+      <section v-if="data.familiar_watchlist || data.new_watchlist">
+        <el-tabs v-model="watchTab">
+          <el-tab-pane
+            v-if="data.familiar_watchlist"
+            :label="`熟股口袋觀察（近20場 ${data.familiar_watchlist.pocket_ready_count} 檔／全部熟股 ${data.familiar_watchlist.seen_ready_count} 檔）`"
+            name="familiar"
+          >
+            <LinFamiliarWatchlist :watchlist="data.familiar_watchlist" />
+          </el-tab-pane>
+          <el-tab-pane
+            v-if="data.new_watchlist"
+            :label="`獨立新股觀察（未見股 ${data.new_watchlist.unseen_count} 檔）`"
+            name="new"
+          >
+            <LinNewWatchlist :watchlist="data.new_watchlist" />
+          </el-tab-pane>
+        </el-tabs>
+      </section>
     </template>
+    <section><LinForwardBoard /></section>
     <section><LinHoldings /></section>
     <template v-if="data">
       <section><h2>固定篩選規則</h2><ul><li v-for="rule in selected.rules" :key="rule">{{ rule }}</li></ul>

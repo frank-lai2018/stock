@@ -12,6 +12,10 @@ import pandas as pd
 import research_lin_forward as fw
 import research_lin_forward_q as fq
 
+from . import lin_familiar_watchlist as fam
+from . import lin_new_watchlist as nw
+from . import lin_weekly_warmup as ww
+
 VERSION = "lin-round11-v2"      # v2：整週休市不算一週；另列研究基準
 CACHE = fw.ROOT / ".local" / "lin_forward"
 STRATEGIES = [
@@ -132,6 +136,21 @@ def scan(asof=None, folder=CACHE):
                        qualified=sum(r["engine"] == x["id"] and r["status"] == "qualified" for r in rows),
                        blocked=sum(r["engine"] == x["id"] and r["status"] == "blocked" for r in rows))
                   for x in STRATEGIES]
+    try:
+        new_watchlist = nw.scan_new_stocks(day, folder, fallback_b=b, fallback_s=s)
+    except Exception as error:      # 獨立新股觀察名單出錯時，不影響既有策略與原排名
+        new_watchlist = None
+        warnings.append(f"獨立新股觀察名單這次算不出來（{type(error).__name__}），原策略不受影響")
+    try:
+        familiar_watchlist = fam.scan_familiar_stocks(day, folder, fallback_b=b, fallback_s=s)
+    except Exception as error:      # 熟股口袋名單出錯時，不影響既有策略與原排名
+        familiar_watchlist = None
+        warnings.append(f"熟股口袋觀察名單這次算不出來（{type(error).__name__}），原策略不受影響")
+    try:
+        weekly_warmup = ww.scan_weekly_warmup(b, s, twse, folder)
+    except Exception as error:      # 週間突破預熱名單出錯時，不影響既有策略與原排名
+        weekly_warmup = None
+        warnings.append(f"週間突破預熱名單這次算不出來（{type(error).__name__}），原策略不受影響")
     return clean(dict(version=VERSION, as_of=day.date().isoformat(),
                      data_last_day=latest.date().isoformat(),
                      generated_at=datetime.now(fw.TZ).isoformat(timespec="seconds"),
@@ -144,14 +163,21 @@ def scan(asof=None, folder=CACHE):
                                  bear_exit=bear_exit,
                                  bear_days=int(np.argmin(np.append(both_below[::-1], False))) if index_current else None,
                                  index_last_day=twse.index[-1].date().isoformat() if len(twse) else None),
-                     strategies=strategies, rows=rows, warnings=warnings,
+                     strategies=strategies, rows=rows,
+                     weekly_warmup=weekly_warmup,
+                     familiar_watchlist=familiar_watchlist,
+                     new_watchlist=new_watchlist,
+                     warnings=warnings,
                      exit_rules="引擎二（AI 突破，第十一輪 T_trail15）：訊號隔日開盤模擬進場，初始買價 −20% 硬停損，收盤自買進後最高收盤價回落 15% 隔日開盤移動停利，加權與等權科技雙破 60 日季線隔日開盤全數清倉。引擎一（觀察名單）：隔日開盤進場，停利／停損各 20%，最長 60 個交易日。單邊滑價 0.1%、來回稅費 0.6%；跌停鎖死順延出場。",
                      limitations=LIMITS))
 
 
 def fingerprint(folder=CACHE):
-    paths = list((folder / "neck").glob("new*")) + [folder / "sales.csv", folder / "sector.csv",
-             fw.rg.TWSE_CSV, fw.rg.OUT.parent / "lin_barek_twse.csv", fw.ai.SNAPSHOT_PATH, fw.ai.THEME_DEFS_PATH]
+    paths = (list((folder / "neck").glob("new*"))
+             + [folder / "sales.csv", folder / "sector.csv",
+                fw.rg.TWSE_CSV, fw.rg.OUT.parent / "lin_barek_twse.csv",
+                fw.ai.SNAPSHOT_PATH, fw.ai.THEME_DEFS_PATH]
+             + nw.watch_paths(folder))
     return tuple((str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in paths if p.exists())
 
 
