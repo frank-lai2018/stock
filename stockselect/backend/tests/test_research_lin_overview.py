@@ -115,7 +115,7 @@ class PageTest(unittest.TestCase):
     def test_his_stocks_before_he_says_so(self):
         """Counted again from the places his purchases had on the list of the evening before."""
         d, text = o.r74.read("tests"), self.text()
-        d = d[(d.kind == "slip") & (d.way == "new")]
+        d = d[(d.kind == "slip") & (d.way == "no_chips")]
         for name, x in (("全部", d), ("近 20 場標過的", d[d.named]), ("更早以前標過的", d[d.ever & ~d.named]), ("從沒標過的", d[~d.ever])):
             self.assertIn(f"| {name} | {100 * (x.position <= 20).mean():.0f}%", text)
 
