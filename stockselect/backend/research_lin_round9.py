@@ -9,6 +9,9 @@ pf = r8.pf
 g, ai = pf.g, pf.ai
 OUT = Path(__file__).resolve().parent / "research" / "lin_round9"
 CYBER = {"6690", "7765", "8272"}
+# Historical software cohort from theme_defs.py at 0cafe5d, before the
+# cybersecurity split. Keep this research comparison independent of live tags.
+SOFTWARE_R9 = frozenset("6925 2468 6148 6214 3147 6221 6811 6870 6689 2480 6902 3029 6690 7765 6112 6751 8099 6697 2453 5202 8272".split())
 CAPS = (1, 2, 3, 5, 10)
 N = 200
 REF = "core"
@@ -16,6 +19,7 @@ REF = "core"
 
 def pools():
     m, seed, _ = ai.load_l3_themes()
+    m["ai_software"] = seed["ai_software"] = set(SOFTWARE_R9)
     def union(src, codes):
         return set().union(*(src[k] for k in codes))
     core = union(m, ai.AI_HARDWARE_9)
