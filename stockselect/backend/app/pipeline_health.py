@@ -1,13 +1,12 @@
 """唯讀資料健康檢查。低頻資料分別顯示涵蓋率，不冒充每日最新資料。"""
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
-import json
 from statistics import median
 
 from . import db, pipeline_monitor
 from .line_notify import LOCAL_DIR
 from .scan_cache import ScanCache
-from .notification_calendar import confirmed_closures
+from .notification_calendar import cached_years, confirmed_closures
 
 _cache = ScanCache(ttl=30, max_entries=1)
 DAILY = [("股價", "price_daily", "trade_date"), ("加權指數", "market_index", "trade_date"),
@@ -23,12 +22,8 @@ LOW = [("集保", "shareholding_dist", "data_date", 14),
 def expected_day(now, actual=None):
     """只使用本機已取得的休市表；不在GET發出網路請求或寫快取。"""
     holidays = {}
-    try:
-        cached = json.loads((LOCAL_DIR / "holiday_schedule.json").read_text(encoding="utf-8"))
-        if isinstance(cached, dict) and isinstance(cached.get("holidays"), dict):
-            holidays = cached["holidays"]
-    except (OSError, ValueError, TypeError):
-        pass
+    for table in cached_years(LOCAL_DIR / "holiday_schedule.json").values():
+        holidays.update(table["holidays"])
     holidays.update(confirmed_closures())
     d = now.date() if now.time() >= time(20) else now.date() - timedelta(days=1)
     for _ in range(20):

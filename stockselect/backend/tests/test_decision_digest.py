@@ -180,6 +180,39 @@ class NotificationCalendarTest(unittest.TestCase):
         self.assertEqual(nc.closed_reason(date(2026, 10, 10), opener=opener), "週末休市")
         opener.assert_not_called()
 
+    def test_new_year_table_does_not_replace_the_old_year(self):
+        """證交所 12 月起只給隔年的表；跨年後往回看 12/25，仍要知道那天休市。"""
+        table = [{"Date": "1160101", "Name": "中華民國開國紀念日"}] + [{"Date": f"11602{d:02}", "Name": "農曆春節"} for d in (4, 5, 8, 9)]
+        clock = lambda: datetime(2027, 1, 4, 21, 20).timestamp()
+        old = {"fetched_at": 1794403208.4, "holidays": {"2026-12-25": "行憲紀念日"}}
+        for saved in ({"year": 2026, **old}, {"years": {"2026": old}}):
+            with self.subTest(saved=list(saved)), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "holiday_schedule.json"
+                path.write_text(json.dumps(saved), encoding="utf-8")
+                opener = Mock(side_effect=lambda *a, **k: io.BytesIO(json.dumps(table).encode()))
+                ask = lambda *day: nc.closed_reason(date(*day), cache_path=path, opener=opener, now=clock)
+                self.assertEqual(ask(2027, 1, 1), "中華民國開國紀念日")
+                self.assertEqual(ask(2026, 12, 25), "行憲紀念日")
+                self.assertIsNone(ask(2026, 12, 24))
+                self.assertIsNone(ask(2027, 1, 4))
+                self.assertEqual(opener.call_count, 1)
+
+    def test_next_year_table_in_december_keeps_this_year(self):
+        table = [{"Date": f"11602{d:02}", "Name": "農曆春節"} for d in (4, 5, 8, 9, 10)]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "holiday_schedule.json"
+            path.write_text(json.dumps({"year": 2026, "fetched_at": 0, "holidays": {"2026-12-25": "行憲紀念日"}}), encoding="utf-8")
+            opener = Mock(side_effect=lambda *a, **k: io.BytesIO(json.dumps(table).encode()))
+            clock = lambda: datetime(2026, 12, 28, 21, 20).timestamp()
+            self.assertEqual(nc.closed_reason(date(2026, 12, 25), cache_path=path, opener=opener, now=clock), "行憲紀念日")
+
+    def test_damaged_cache_is_ignored(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "holiday_schedule.json"
+            for text in ("", "[]", "{}", '{"years": []}', '{"years": {"2026": {"fetched_at": "x", "holidays": {}}}}'):
+                path.write_text(text, encoding="utf-8")
+                self.assertEqual(nc.cached_years(path), {})
+
 
 class NightlyNotificationTest(unittest.TestCase):
     @classmethod
