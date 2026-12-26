@@ -2,7 +2,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from .. import auth, lin_exits, lin_forward_board, lin_screener
+from .. import auth, lin_exits, lin_forward_board, lin_predictions, lin_screener
 
 router = APIRouter(prefix="/api/lin-screener", tags=["強哥雙策略選股"])
 
@@ -21,6 +21,29 @@ def overview(asof: date | None = None):
 def forward_tracking():
     """正式策略 E2、右側底部 E1 與研究基準 Q 的每晚前瞻登錄與對帳看板。"""
     return lin_forward_board.report()
+
+
+@router.get("/predictions")
+def predictions(asof: date | None = None):
+    return lin_predictions.report(asof.isoformat() if asof else None)
+
+
+@router.post("/predictions/slips", status_code=201)
+def record_slip(body: lin_predictions.Slip, user: dict = Depends(auth.require_admin)):
+    try:
+        lin_predictions.add(body, user["id"])
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"ok": True}
+
+
+@router.delete("/predictions/slips/{slip_id}")
+def void_slip(slip_id: int, user: dict = Depends(auth.require_admin)):
+    try:
+        lin_predictions.void(slip_id, user["id"])
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return {"ok": True}
 
 
 @router.get("/holdings")

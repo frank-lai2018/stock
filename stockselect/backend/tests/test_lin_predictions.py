@@ -1,0 +1,133 @@
+import tempfile
+import unittest
+from datetime import datetime
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import pandas as pd
+
+from app import auth, lin_prediction_daily as job, lin_predictions as p, lin_new_watchlist as nw
+from app.routers.lin_screener import router
+
+DAYS = ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31",
+        "2027-01-04", "2027-01-05", "2027-01-06"]
+NOW = datetime(2027, 1, 7, 21, tzinfo=p.TZ)
+URL = "/api/lin-screener/predictions"
+
+
+def groups():
+    return {k: [dict(stock=s, name=s) for s in v] for k, v in
+            dict(pocket=["2330", "2454"], leader=["3456"], no_chips=["2454"]).items()}
+
+
+class Predictions(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        for obj in (patch.object(p, "DB", Path(temp.name) / "test.db"),
+                    patch.object(p, "history", return_value=[(DAYS[0], "8234")]),
+                    patch.object(p, "datetime")):
+            obj.start()
+            self.addCleanup(obj.stop)
+        p.datetime.now.return_value = NOW
+        self.app = FastAPI()
+        self.app.include_router(router)
+        self.app.dependency_overrides[auth.require_auth] = lambda: dict(id=8, role="admin")
+        self.api = TestClient(self.app)
+        self.addCleanup(self.api.close)
+
+    def submit(self, code, i=1, status=201, **extra):
+        body = dict(day=DAYS[i], stock=code, shown="2027-01-07", video="abcdefghijk", second=30, act="buy")
+        response = self.api.post(URL + "/slips", json={**body, **extra})
+        self.assertEqual(response.status_code, status, response.text)
+
+    def test_snapshot_is_atomic_and_first_write_wins(self):
+        self.assertEqual(p.report()["archived"], [])
+        with self.assertRaises(ValueError):
+            p.freeze(DAYS, {**groups(), "leader": []}, NOW, True)
+        self.assertFalse(p.report()["days"])
+        self.assertEqual(p.freeze(DAYS, groups(), NOW, False), 1)
+        self.assertEqual(p.freeze(DAYS, {**groups(), "leader": groups()["pocket"]}, NOW, True), 0)
+        board = self.api.get(URL).json()
+        self.assertFalse(board["archived"][0]["genuine"])
+        self.assertEqual(board["ranks"], groups())
+        self.assertIsNone(board["methods"][0]["rate"])
+
+    def test_nightly_skips_existing_and_falls_back_to_local_titles(self):
+        dates = pd.DatetimeIndex(DAYS)
+        template = groups()
+        def method(key):
+            return {"methods": [{"id": key, "rows": template[key]}]}
+        with patch.object(nw, "_load_full_market", return_value={"days": dates}), \
+             patch.object(job.lin_streams, "sync", side_effect=TimeoutError) as sync, \
+             patch.object(job.nd, "load", return_value=(pd.DataFrame(index=dates, columns=["c"]), {})), \
+             patch.object(job.fam, "scan_familiar_stocks", return_value=method("pocket")), \
+             patch.object(nw, "scan_new_stocks", return_value=method("leader")), \
+             patch.object(job, "original", return_value=template["no_chips"]), \
+             patch.object(job, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = datetime(2027, 1, 6, 21, tzinfo=p.TZ)
+            job.daily(DAYS[-1])
+            job.daily(DAYS[-1])
+            sync.assert_called_once()
+        archive = p.report()
+        self.assertEqual(archive["ranks"], template)
+        self.assertTrue(archive["archived"][0]["genuine"])
+        self.assertIn("TimeoutError", archive["archived"][0]["warning"])
+
+    def test_previous_session_even_across_holiday_and_disclosure_delay(self):
+        p.freeze(DAYS[:1], groups(), NOW, True)
+        p.freeze(DAYS[:2], groups(), NOW, False)
+        p.freeze(DAYS, groups(), NOW, True)
+        self.submit("2454")
+        self.submit("3456")
+        self.submit("9999")
+        self.submit("2454", 2, act="add")
+        self.submit("8234")
+        self.submit("2330", 2)
+        self.submit("1234", 3)
+        board = self.api.get(URL + "?asof=" + DAYS[0]).json()
+        self.assertEqual(board["selected"], DAYS[0])
+        self.assertEqual(board["total"], 3)
+        self.assertEqual([m["rate"] for m in board["methods"]], [33.3, 33.3, 33.3])
+        self.assertCountEqual([s["status"] for s in board["slips"]],
+                              ["genuine"] * 3 + ["repeat"] * 2 + ["missing", "late"])
+        hit = next(r for r in board["slips"] if r["stock"] == "2454" and r["act"] == "buy")
+        self.assertEqual(hit["before"], DAYS[0])
+        self.assertEqual(hit["positions"], dict(pocket=2, leader=None, no_chips=1))
+        self.assertEqual(self.api.delete(URL + "/slips/" + str(hit["id"])).status_code, 200)
+        self.assertEqual(p.report()["total"], 2)
+        self.assertEqual(next(r["status"] for r in p.report()["slips"] if r["stock"] == "2454"), "late")
+
+    def test_five_session_window_and_twenty_case_target(self):
+        for i in (1, 6, 7, 8):
+            p.freeze(DAYS[:i], groups(), NOW, True)
+        for i in (7, 6, 1):
+            self.submit("2454", i)
+        for i in range(18):
+            self.submit(str(7000 + i))
+        r = p.report()
+        self.assertEqual(r["total"], r["target"])
+        self.assertEqual(r["methods"][0]["rate"], 10.0)
+
+    def test_history_is_visible_only_after_shown_and_updates_on_void(self):
+        p.freeze(DAYS, groups(), NOW, True)
+        self.submit("9999")
+        self.assertNotIn("9999", nw.seen_stocks(pd.Timestamp("2027-01-06"))[1])
+        self.assertIn("9999", nw.seen_stocks(pd.Timestamp("2027-01-07"))[1])
+        p.void(1, 8)
+        self.assertNotIn("9999", nw.seen_stocks(pd.Timestamp("2027-01-07"))[1])
+
+    def test_validation_and_permissions(self):
+        p.freeze(DAYS, groups(), NOW, True)
+        self.submit("1234", status=422, shown="2026-12-26")
+        self.submit("1234", status=422, shown="2028-01-01")
+        self.submit("1234", status=422, day="2026-12-27")
+        self.submit("1234", status=422, video="bad")
+        self.submit("1234")
+        self.submit("1234", status=422)
+        self.app.dependency_overrides[auth.require_auth] = lambda: dict(id=1, role="user")
+        self.submit("3456", status=403)
+        self.assertEqual(self.api.delete(URL + "/slips/1").status_code, 403)
+        self.assertEqual(len(self.api.get(URL).json()["slips"]), 1)

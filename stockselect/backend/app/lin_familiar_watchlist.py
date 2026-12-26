@@ -68,7 +68,8 @@ def _familiar_history(day: pd.Timestamp) -> tuple[dict[str, int], dict[str, str]
     """Point-in-time (`<= day`) familiar-stock stats:
     (named20_counts, last_titled_iso, ever_titled_set, disclosed_slip_set, total_shows_upto_day).
     """
-    h_stamp = nw._stamp([nw.TITLES_R38, nw.TITLES_R74, nw.SLIPS_R49, nw.ROOT / "research" / "lin_streams.json", lin_streams.ARCHIVE])
+    h_stamp = nw._stamp([nw.TITLES_R38, nw.TITLES_R74, nw.SLIPS_R49, nw.lin_predictions.DB,
+                         nw.ROOT / "research" / "lin_streams.json", lin_streams.ARCHIVE])
     x_stamp = nw._stamp([nd.STOCK_XLSX])
     shows, slips = nw._cached_history(h_stamp, x_stamp)
 

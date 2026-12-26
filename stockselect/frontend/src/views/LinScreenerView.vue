@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { getLinScreener } from '../api'
 import LinFamiliarWatchlist from '../components/LinFamiliarWatchlist.vue'
 import LinForwardBoard from '../components/LinForwardBoard.vue'
+import LinPredictionBoard from '../components/LinPredictionBoard.vue'
 import LinHoldings from '../components/LinHoldings.vue'
 import LinNewWatchlist from '../components/LinNewWatchlist.vue'
 import LinWeeklyWarmup from '../components/LinWeeklyWarmup.vue'
@@ -124,6 +125,7 @@ onMounted(() => load())
         </el-tabs>
       </section>
     </template>
+    <section><LinPredictionBoard @changed="load()" /></section>
     <section><LinForwardBoard /></section>
     <section><LinHoldings /></section>
     <template v-if="data">
