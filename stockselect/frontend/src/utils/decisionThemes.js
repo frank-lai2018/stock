@@ -1,5 +1,8 @@
 // 常用入口與每日熱度分開：常用不隨排行消失，熱門只認有效的 L3 市場題材。
-export const COMMON_THEME_CODES = ['memory', 'tpex:L000:L630', 'tpex:L000:L100', 'pcb', 'cpo', 'ai_server', 'cooling', 'passive']
+export const COMMON_THEME_CODES = [
+  'memory', 'tpex:L000:L630', 'tpex:L000:L100', 'pcb', 'cpo', 'tsmc', 'ai_server', 'cooling',
+  'passive', 'networking', 'cybersecurity', 'ai_software', 'edge_ai', 'robot', 'biotech',
+]
 const ALIASES = { 'tpex:L000:L630': 'CCL／銅箔基板', 'tpex:L000:L100': '玻纖布' }
 export const themeName = theme => ALIASES[theme.code] || theme.name
 

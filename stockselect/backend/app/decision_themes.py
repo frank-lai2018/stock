@@ -18,6 +18,13 @@ _DISPLAY_NAMES = {
     "passive": "被動元件",
     "power_semi": "功率元件",
     "pcb": "PCB",
+    "networking": "網通設備",
+    "cybersecurity": "資安",
+    "biotech": "生技製藥",
+    "fintech_pos": "數位支付",
+    "ai_software": "AI軟體",
+    "gpu_workstation": "GPU工作站",
+    "machine_tools": "工具機",
 }
 
 

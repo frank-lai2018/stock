@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-10-03T17:21:44",
+ "generated_at": "2026-12-26T15:24:56",
  "follow_period": [
-  "2024-09-10",
-  "2026-10-02"
+  "2024-12-04",
+  "2026-12-24"
  ],
  "themes": {
   "ai_power": {
    "name": "AI 電源（電源供應器／BBU）",
    "follow": {
     "label": "有一點",
-    "corr_ex": 0.156,
-    "up_next": 0.0047,
-    "down_next": -0.0043,
-    "up_win": 0.6531,
+    "corr_ex": 0.176,
+    "up_next": 0.0035,
+    "down_next": -0.0058,
+    "up_win": 0.5714,
     "sox_only": true
    },
    "tw": [
@@ -100,25 +100,13 @@
    "name": "AI 伺服器（ODM／組裝）",
    "follow": {
     "label": "有一點",
-    "corr_ex": 0.219,
-    "up_next": 0.0039,
-    "down_next": -0.0021,
-    "up_win": 0.6327,
+    "corr_ex": 0.168,
+    "up_next": 0.003,
+    "down_next": -0.0047,
+    "up_win": 0.5102,
     "sox_only": false
    },
    "tw": [
-    {
-     "id": "2301",
-     "name": "光寶科",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2308",
-     "name": "台達電",
-     "market": "上市",
-     "role": null
-    },
     {
      "id": "2317",
      "name": "鴻海",
@@ -132,18 +120,6 @@
      "role": null
     },
     {
-     "id": "2352",
-     "name": "佳世達",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2353",
-     "name": "宏",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "2356",
      "name": "英業達",
      "market": "上市",
@@ -152,12 +128,6 @@
     {
      "id": "2357",
      "name": "華碩",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2371",
-     "name": "大同",
      "market": "上市",
      "role": null
     },
@@ -180,36 +150,6 @@
      "role": "核心"
     },
     {
-     "id": "2425",
-     "name": "承啟",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2480",
-     "name": "敦陽科",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2495",
-     "name": "普安",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3029",
-     "name": "零壹",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3147",
-     "name": "大綜",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "3231",
      "name": "緯創",
      "market": "上市",
@@ -222,52 +162,10 @@
      "role": null
     },
     {
-     "id": "3693",
-     "name": "營邦",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "3706",
      "name": "神達",
      "market": "上市",
      "role": "受惠"
-    },
-    {
-     "id": "3709",
-     "name": "鑫聯大投控",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6112",
-     "name": "邁達特",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6140",
-     "name": "訊達",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6218",
-     "name": "豪勉",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6221",
-     "name": "晉泰",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6263",
-     "name": "普萊德",
-     "market": "上櫃",
-     "role": null
     },
     {
      "id": "6669",
@@ -280,24 +178,193 @@
      "name": "永擎",
      "market": "上市",
      "role": null
+    }
+   ]
+  },
+  "ai_software": {
+   "name": "AI 軟體／雲端／系統整合",
+   "follow": {
+    "label": "有一點",
+    "corr_ex": 0.191,
+    "up_next": 0.0102,
+    "down_next": -0.0017,
+    "up_win": 0.6939,
+    "sox_only": false
+   },
+   "tw": [
+    {
+     "id": "2453",
+     "name": "凌群",
+     "market": "上市",
+     "role": "核心"
     },
     {
-     "id": "7805",
-     "name": "威聯通",
+     "id": "2468",
+     "name": "華經",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2471",
+     "name": "資通",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2480",
+     "name": "敦陽科",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "3029",
+     "name": "零壹",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "3147",
+     "name": "大綜",
      "market": "上櫃",
-     "role": null
+     "role": "核心"
+    },
+    {
+     "id": "4953",
+     "name": "緯軟",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "5202",
+     "name": "力新",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "5203",
+     "name": "訊連",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "6112",
+     "name": "邁達特",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "6140",
+     "name": "訊達",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "6148",
+     "name": "驊宏資",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6183",
+     "name": "關貿",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "6214",
+     "name": "精誠",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6221",
+     "name": "晉泰",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6231",
+     "name": "系微",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "6561",
+     "name": "是方",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "6614",
+     "name": "資拓宏宇",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6689",
+     "name": "伊雲谷",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6697",
+     "name": "東捷資訊",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6751",
+     "name": "智聯服務",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "6752",
+     "name": "叡揚",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6811",
+     "name": "宏碁資訊",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6870",
+     "name": "騰雲",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6874",
+     "name": "倍力",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6925",
+     "name": "意藍",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "7547",
+     "name": "碩網",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "7767",
+     "name": "仁大資訊",
+     "market": "上櫃",
+     "role": "核心"
     },
     {
      "id": "8099",
      "name": "大世科",
      "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "8210",
-     "name": "勤誠",
-     "market": "上市",
-     "role": null
+     "role": "核心"
     }
    ]
   },
@@ -305,10 +372,10 @@
    "name": "ASIC／矽智財",
    "follow": {
     "label": "明顯跟隨",
-    "corr_ex": 0.342,
-    "up_next": 0.0073,
-    "down_next": -0.0079,
-    "up_win": 0.7551,
+    "corr_ex": 0.334,
+    "up_next": 0.0101,
+    "down_next": -0.0109,
+    "up_win": 0.6939,
     "sox_only": false
    },
    "tw": [
@@ -319,38 +386,8 @@
      "role": null
     },
     {
-     "id": "2365",
-     "name": "昆盈",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2401",
-     "name": "凌陽",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2406",
-     "name": "國碩",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2449",
-     "name": "京元電子",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "2454",
      "name": "聯發科",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2476",
-     "name": "鉅祥",
      "market": "上市",
      "role": null
     },
@@ -359,24 +396,6 @@
      "name": "智原",
      "market": "上市",
      "role": "核心"
-    },
-    {
-     "id": "3131",
-     "name": "弘塑",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "3289",
-     "name": "宜特",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "3339",
-     "name": "泰谷",
-     "market": "上櫃",
-     "role": null
     },
     {
      "id": "3443",
@@ -391,70 +410,16 @@
      "role": "受惠"
     },
     {
-     "id": "3550",
-     "name": "聯穎",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3581",
-     "name": "博磊",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "3661",
      "name": "世芯-KY",
      "market": "上市",
      "role": "核心"
     },
     {
-     "id": "3711",
-     "name": "日月光投控",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "4749",
-     "name": "新應材",
+     "id": "6423",
+     "name": "億而得",
      "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "4919",
-     "name": "新唐",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "4953",
-     "name": "緯軟",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "5222",
-     "name": "全訊",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "5439",
-     "name": "高技",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6188",
-     "name": "廣明",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6438",
-     "name": "迅得",
-     "market": "上市",
-     "role": null
+     "role": "核心"
     },
     {
      "id": "6526",
@@ -491,12 +456,127 @@
      "name": "巨有科技",
      "market": "上櫃",
      "role": null
+    }
+   ]
+  },
+  "biotech": {
+   "name": "生技製藥／新藥／CDMO",
+   "follow": {
+    "label": "有一點",
+    "corr_ex": 0.228,
+    "up_next": 0.004,
+    "down_next": -0.003,
+    "up_win": 0.5918,
+    "sox_only": false
+   },
+   "tw": [
+    {
+     "id": "1760",
+     "name": "寶齡富錦",
+     "market": "上市",
+     "role": "受惠"
     },
     {
-     "id": "8299",
-     "name": "群聯",
+     "id": "1789",
+     "name": "神隆",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "1795",
+     "name": "美時",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "1799",
+     "name": "易威",
      "market": "上櫃",
-     "role": null
+     "role": "受惠"
+    },
+    {
+     "id": "4105",
+     "name": "東洋",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "4128",
+     "name": "中天",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "4147",
+     "name": "中裕",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "4162",
+     "name": "智擎",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "4174",
+     "name": "浩鼎",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "4743",
+     "name": "合一",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "4746",
+     "name": "台耀",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "6446",
+     "name": "藥華藥",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6472",
+     "name": "保瑞",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6535",
+     "name": "順藥",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "6541",
+     "name": "泰福-KY",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "6550",
+     "name": "北極星藥業-KY",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6589",
+     "name": "台康生技",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "6919",
+     "name": "康霈*",
+     "market": "上市",
+     "role": "核心"
     }
    ]
   },
@@ -504,10 +584,10 @@
    "name": "AI 晶片測試（探針卡／測試座）",
    "follow": {
     "label": "明顯跟隨",
-    "corr_ex": 0.313,
-    "up_next": 0.0108,
-    "down_next": -0.0073,
-    "up_win": 0.6735,
+    "corr_ex": 0.351,
+    "up_next": 0.011,
+    "down_next": -0.0137,
+    "up_win": 0.6531,
     "sox_only": false
    },
    "tw": [
@@ -595,40 +675,16 @@
    "name": "散熱／液冷",
    "follow": {
     "label": "明顯跟隨",
-    "corr_ex": 0.323,
-    "up_next": 0.0041,
-    "down_next": -0.0063,
-    "up_win": 0.6735,
+    "corr_ex": 0.292,
+    "up_next": 0.0044,
+    "down_next": -0.0098,
+    "up_win": 0.6531,
     "sox_only": false
    },
    "tw": [
     {
-     "id": "2301",
-     "name": "光寶科",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2308",
-     "name": "台達電",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "2354",
      "name": "鴻準",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2355",
-     "name": "敬鵬",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2376",
-     "name": "技嘉",
      "market": "上市",
      "role": null
     },
@@ -639,28 +695,10 @@
      "role": "受惠"
     },
     {
-     "id": "2472",
-     "name": "立隆電",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3013",
-     "name": "晟銘電",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "3017",
      "name": "奇鋐",
      "market": "上市",
      "role": "核心"
-    },
-    {
-     "id": "3305",
-     "name": "昇貿",
-     "market": "上市",
-     "role": null
     },
     {
      "id": "3324",
@@ -681,58 +719,10 @@
      "role": null
     },
     {
-     "id": "3581",
-     "name": "博磊",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "3653",
      "name": "健策",
      "market": "上市",
      "role": "核心"
-    },
-    {
-     "id": "3709",
-     "name": "鑫聯大投控",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "4912",
-     "name": "聯德控股-KY",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "5228",
-     "name": "鈺鎧",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "5230",
-     "name": "雷笛克光學",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "5457",
-     "name": "宣德",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "5536",
-     "name": "聖暉*",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6197",
-     "name": "佳必琪",
-     "market": "上市",
-     "role": null
     },
     {
      "id": "6230",
@@ -747,39 +737,9 @@
      "role": null
     },
     {
-     "id": "6419",
-     "name": "京晨科",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6735",
-     "name": "美達科技",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "6831",
      "name": "邁科",
      "market": "上市",
-     "role": null
-    },
-    {
-     "id": "8155",
-     "name": "博智",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "8210",
-     "name": "勤誠",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "8240",
-     "name": "華宏",
-     "market": "上櫃",
      "role": null
     },
     {
@@ -794,60 +754,18 @@
    "name": "CPO／矽光子／光通訊",
    "follow": {
     "label": "明顯跟隨",
-    "corr_ex": 0.389,
-    "up_next": 0.0127,
-    "down_next": -0.0081,
-    "up_win": 0.7755,
+    "corr_ex": 0.422,
+    "up_next": 0.0228,
+    "down_next": -0.0194,
+    "up_win": 0.8367,
     "sox_only": false
    },
    "tw": [
-    {
-     "id": "1608",
-     "name": "華榮",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "1618",
-     "name": "合機",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2308",
-     "name": "台達電",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2352",
-     "name": "佳世達",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2413",
-     "name": "環科",
-     "market": "上市",
-     "role": null
-    },
     {
      "id": "2455",
      "name": "全新",
      "market": "上市",
      "role": "受惠"
-    },
-    {
-     "id": "2483",
-     "name": "百容",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2485",
-     "name": "兆赫",
-     "market": "上市",
-     "role": null
     },
     {
      "id": "3081",
@@ -884,18 +802,6 @@
      "name": "聯鈞",
      "market": "上市",
      "role": "核心"
-    },
-    {
-     "id": "3669",
-     "name": "圓展",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3704",
-     "name": "合勤控",
-     "market": "上市",
-     "role": null
     },
     {
      "id": "4903",
@@ -940,24 +846,6 @@
      "role": null
     },
     {
-     "id": "6143",
-     "name": "振曜",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6163",
-     "name": "華電網",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6263",
-     "name": "普萊德",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "6426",
      "name": "統新",
      "market": "上市",
@@ -973,12 +861,6 @@
      "id": "6451",
      "name": "訊芯-KY",
      "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6486",
-     "name": "互動",
-     "market": "上櫃",
      "role": null
     },
     {
@@ -1007,14 +889,99 @@
     }
    ]
   },
+  "cybersecurity": {
+   "name": "資安／網安設備",
+   "follow": {
+    "label": "有一點",
+    "corr_ex": 0.215,
+    "up_next": 0.0114,
+    "down_next": -0.0015,
+    "up_win": 0.6735,
+    "sox_only": false
+   },
+   "tw": [
+    {
+     "id": "2480",
+     "name": "敦陽科",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "3029",
+     "name": "零壹",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "3564",
+     "name": "其陽",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6245",
+     "name": "立端",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6416",
+     "name": "瑞祺電通",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6590",
+     "name": "普鴻",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6690",
+     "name": "安碁資訊",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6865",
+     "name": "偉康科技",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6902",
+     "name": "GOGOLOOK",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "7714",
+     "name": "創泓科技",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "7765",
+     "name": "中華資安",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "8272",
+     "name": "全景軟體",
+     "market": "上櫃",
+     "role": "核心"
+    }
+   ]
+  },
   "defense": {
    "name": "國防／無人機",
    "follow": {
     "label": "幾乎不跟",
-    "corr_ex": 0.024,
-    "up_next": 0.0004,
-    "down_next": -0.0004,
-    "up_win": 0.4286,
+    "corr_ex": 0.041,
+    "up_next": 0.0014,
+    "down_next": -0.0021,
+    "up_win": 0.4694,
     "sox_only": false
    },
    "tw": [
@@ -1096,11 +1063,11 @@
    "name": "邊緣 AI／工業電腦",
    "follow": {
     "label": "有一點",
-    "corr_ex": 0.12,
-    "up_next": 0.004,
-    "down_next": -0.0016,
-    "up_win": 0.551,
-    "sox_only": true
+    "corr_ex": 0.114,
+    "up_next": 0.0051,
+    "down_next": -0.0001,
+    "up_win": 0.6735,
+    "sox_only": false
    },
    "tw": [
     {
@@ -1108,6 +1075,18 @@
      "name": "研華",
      "market": "上市",
      "role": "核心"
+    },
+    {
+     "id": "2397",
+     "name": "友通",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "3005",
+     "name": "神基",
+     "market": "上市",
+     "role": "受惠"
     },
     {
      "id": "3022",
@@ -1122,8 +1101,20 @@
      "role": "核心"
     },
     {
+     "id": "3416",
+     "name": "融程電",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
      "id": "3479",
      "name": "安勤",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "3594",
+     "name": "磐儀",
      "market": "上櫃",
      "role": "核心"
     },
@@ -1158,6 +1149,18 @@
      "role": "核心"
     },
     {
+     "id": "6579",
+     "name": "研揚",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6922",
+     "name": "宸曜",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
      "id": "8050",
      "name": "廣積",
      "market": "上櫃",
@@ -1181,31 +1184,13 @@
    "name": "電動車／特斯拉供應鏈",
    "follow": {
     "label": "有一點",
-    "corr_ex": 0.183,
-    "up_next": 0.0019,
-    "down_next": -0.0024,
-    "up_win": 0.5714,
+    "corr_ex": 0.158,
+    "up_next": 0.0015,
+    "down_next": -0.0036,
+    "up_win": 0.4898,
     "sox_only": true
    },
    "tw": [
-    {
-     "id": "1503",
-     "name": "士電",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "1504",
-     "name": "東元",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "1519",
-     "name": "華城",
-     "market": "上市",
-     "role": null
-    },
     {
      "id": "1533",
      "name": "車王電",
@@ -1219,24 +1204,6 @@
      "role": "核心"
     },
     {
-     "id": "1605",
-     "name": "華新",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "1611",
-     "name": "中電",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2301",
-     "name": "光寶科",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "2308",
      "name": "台達電",
      "market": "上市",
@@ -1245,24 +1212,6 @@
     {
      "id": "2317",
      "name": "鴻海",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2360",
-     "name": "致茂",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2371",
-     "name": "大同",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2401",
-     "name": "凌陽",
      "market": "上市",
      "role": null
     },
@@ -1279,12 +1228,6 @@
      "role": null
     },
     {
-     "id": "3015",
-     "name": "全漢",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "3665",
      "name": "貿聯-KY",
      "market": "上市",
@@ -1297,39 +1240,9 @@
      "role": null
     },
     {
-     "id": "4952",
-     "name": "凌通",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "5234",
-     "name": "達興材料",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "5439",
      "name": "高技",
      "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "5457",
-     "name": "宣德",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6278",
-     "name": "台表科",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6282",
-     "name": "康舒",
-     "market": "上市",
      "role": null
     },
     {
@@ -1355,22 +1268,107 @@
      "name": "朋程",
      "market": "上櫃",
      "role": null
+    }
+   ]
+  },
+  "fintech_pos": {
+   "name": "數位支付／POS／電商金流",
+   "follow": {
+    "label": "幾乎不跟",
+    "corr_ex": 0.092,
+    "up_next": 0.0029,
+    "down_next": -0.0015,
+    "up_win": 0.5102,
+    "sox_only": false
+   },
+   "tw": [
+    {
+     "id": "5212",
+     "name": "凌網",
+     "market": "上櫃",
+     "role": "核心"
     },
     {
-     "id": "8358",
-     "name": "金居",
+     "id": "5258",
+     "name": "虹堡",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "5490",
+     "name": "同亨",
      "market": "上櫃",
-     "role": null
+     "role": "核心"
+    },
+    {
+     "id": "6183",
+     "name": "關貿",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "6206",
+     "name": "飛捷",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6590",
+     "name": "普鴻",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "6741",
+     "name": "91APP*-KY",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "6763",
+     "name": "綠界科技*",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6870",
+     "name": "騰雲",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "7721",
+     "name": "微程式",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "7722",
+     "name": "LINEPAY",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "7819",
+     "name": "精誠金融",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "8076",
+     "name": "伍豐",
+     "market": "上櫃",
+     "role": "核心"
     }
    ]
   },
   "foplp": {
    "name": "FOPLP／玻璃基板",
    "follow": {
-    "label": "有一點",
-    "corr_ex": 0.195,
-    "up_next": 0.0067,
-    "down_next": -0.0031,
+    "label": "明顯跟隨",
+    "corr_ex": 0.267,
+    "up_next": 0.0065,
+    "down_next": -0.0087,
     "up_win": 0.6122,
     "sox_only": true
    },
@@ -1431,29 +1429,72 @@
     }
    ]
   },
-  "leo_sat": {
-   "name": "低軌衛星",
+  "gpu_workstation": {
+   "name": "GPU 顯示卡／AI 工作站",
    "follow": {
     "label": "有一點",
     "corr_ex": 0.228,
-    "up_next": 0.0039,
-    "down_next": -0.0038,
-    "up_win": 0.551,
+    "up_next": 0.0066,
+    "down_next": -0.0039,
+    "up_win": 0.6122,
     "sox_only": false
    },
    "tw": [
     {
-     "id": "2301",
-     "name": "光寶科",
+     "id": "2357",
+     "name": "華碩",
      "market": "上市",
-     "role": null
+     "role": "核心"
     },
     {
-     "id": "2308",
-     "name": "台達電",
+     "id": "2376",
+     "name": "技嘉",
      "market": "上市",
-     "role": null
+     "role": "核心"
     },
+    {
+     "id": "2377",
+     "name": "微星",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2465",
+     "name": "麗臺",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "3515",
+     "name": "華擎",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6150",
+     "name": "撼訊",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6933",
+     "name": "AMAX-KY",
+     "market": "上市",
+     "role": "核心"
+    }
+   ]
+  },
+  "leo_sat": {
+   "name": "低軌衛星",
+   "follow": {
+    "label": "明顯跟隨",
+    "corr_ex": 0.25,
+    "up_next": 0.0081,
+    "down_next": -0.0057,
+    "up_win": 0.6122,
+    "sox_only": false
+   },
+   "tw": [
     {
      "id": "2312",
      "name": "金寶",
@@ -1473,38 +1514,14 @@
      "role": "核心"
     },
     {
-     "id": "2317",
-     "name": "鴻海",
+     "id": "2367",
+     "name": "燿華",
      "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2324",
-     "name": "仁寶",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2352",
-     "name": "佳世達",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2483",
-     "name": "百容",
-     "market": "上市",
-     "role": null
+     "role": "受惠"
     },
     {
      "id": "2485",
      "name": "兆赫",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2498",
-     "name": "宏達電",
      "market": "上市",
      "role": null
     },
@@ -1533,12 +1550,6 @@
      "role": null
     },
     {
-     "id": "3227",
-     "name": "原相",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "3380",
      "name": "明泰",
      "market": "上市",
@@ -1551,50 +1562,8 @@
      "role": "核心"
     },
     {
-     "id": "3704",
-     "name": "合勤控",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3706",
-     "name": "神達",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "4909",
      "name": "新復興",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "4938",
-     "name": "和碩",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "5457",
-     "name": "宣德",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6143",
-     "name": "振曜",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6163",
-     "name": "華電網",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6263",
-     "name": "普萊德",
      "market": "上櫃",
      "role": null
     },
@@ -1606,15 +1575,112 @@
     },
     {
      "id": "6285",
-     "name": "啟",
+     "name": "啟碁",
+     "market": "上市",
+     "role": "受惠"
+    }
+   ]
+  },
+  "machine_tools": {
+   "name": "工具機／金屬加工設備",
+   "follow": {
+    "label": "幾乎不跟",
+    "corr_ex": 0.074,
+    "up_next": 0.0026,
+    "down_next": 0.0009,
+    "up_win": 0.449,
+    "sox_only": false
+   },
+   "tw": [
+    {
+     "id": "1530",
+     "name": "亞崴",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "1540",
+     "name": "喬福",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "1583",
+     "name": "程泰",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "4510",
+     "name": "高鋒",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "4513",
+     "name": "福裕",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "4526",
+     "name": "東台",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "4533",
+     "name": "協易機",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "4561",
+     "name": "健椿",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "4562",
+     "name": "穎漢",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "4563",
+     "name": "百德",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "4566",
+     "name": "時碩工業",
      "market": "上市",
      "role": "受惠"
     },
     {
-     "id": "6417",
-     "name": "韋僑",
+     "id": "6606",
+     "name": "建德工業",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6609",
+     "name": "瀧澤科",
      "market": "上櫃",
-     "role": null
+     "role": "核心"
+    },
+    {
+     "id": "7709",
+     "name": "榮田",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "7750",
+     "name": "新代",
+     "market": "上市",
+     "role": "核心"
     }
    ]
   },
@@ -1622,19 +1688,13 @@
    "name": "記憶體（DRAM／NAND／HBM）",
    "follow": {
     "label": "明顯跟隨",
-    "corr_ex": 0.36,
-    "up_next": 0.0115,
-    "down_next": -0.0095,
-    "up_win": 0.6939,
+    "corr_ex": 0.354,
+    "up_next": 0.0178,
+    "down_next": -0.0129,
+    "up_win": 0.7755,
     "sox_only": false
    },
    "tw": [
-    {
-     "id": "1582",
-     "name": "信錦",
-     "market": "上市",
-     "role": null
-    },
     {
      "id": "2329",
      "name": "華泰",
@@ -1654,24 +1714,6 @@
      "role": "核心"
     },
     {
-     "id": "2365",
-     "name": "昆盈",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2367",
-     "name": "燿華",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2405",
-     "name": "輔信",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "2408",
      "name": "南亞科",
      "market": "上市",
@@ -1684,22 +1726,10 @@
      "role": null
     },
     {
-     "id": "2485",
-     "name": "兆赫",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "3006",
      "name": "晶豪科",
      "market": "上市",
      "role": "受惠"
-    },
-    {
-     "id": "3059",
-     "name": "華晶科",
-     "market": "上市",
-     "role": null
     },
     {
      "id": "3135",
@@ -1714,24 +1744,6 @@
      "role": "受惠"
     },
     {
-     "id": "3535",
-     "name": "晶彩科",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3707",
-     "name": "漢磊",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "3709",
-     "name": "鑫聯大投控",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "4967",
      "name": "十銓",
      "market": "上市",
@@ -1744,39 +1756,15 @@
      "role": null
     },
     {
-     "id": "5243",
-     "name": "乙盛-KY",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "5351",
      "name": "鈺創",
      "market": "上櫃",
      "role": "受惠"
     },
     {
-     "id": "5386",
-     "name": "青雲",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "6239",
      "name": "力成",
      "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6265",
-     "name": "方土昶",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6419",
-     "name": "京晨科",
-     "market": "上櫃",
      "role": null
     },
     {
@@ -1798,12 +1786,6 @@
      "role": null
     },
     {
-     "id": "8084",
-     "name": "巨虹",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "8088",
      "name": "品安",
      "market": "上櫃",
@@ -1816,10 +1798,22 @@
      "role": null
     },
     {
+     "id": "8110",
+     "name": "華東",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
      "id": "8131",
      "name": "福懋科",
      "market": "上市",
      "role": null
+    },
+    {
+     "id": "8150",
+     "name": "南茂",
+     "market": "上市",
+     "role": "受惠"
     },
     {
      "id": "8271",
@@ -1835,14 +1829,123 @@
     }
    ]
   },
+  "networking": {
+   "name": "網通設備／Wi-Fi 7／交換器",
+   "follow": {
+    "label": "有一點",
+    "corr_ex": 0.12,
+    "up_next": 0.0026,
+    "down_next": -0.0015,
+    "up_win": 0.6327,
+    "sox_only": false
+   },
+   "tw": [
+    {
+     "id": "2332",
+     "name": "友訊",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "2345",
+     "name": "智邦",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2419",
+     "name": "仲琦",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "3025",
+     "name": "星通",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "3047",
+     "name": "訊舟",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "3380",
+     "name": "明泰",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "3558",
+     "name": "神準",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "3596",
+     "name": "智易",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "3694",
+     "name": "海華",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "3704",
+     "name": "合勤控",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "4906",
+     "name": "正文",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "5353",
+     "name": "台林",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "5388",
+     "name": "中磊",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "6263",
+     "name": "普萊德",
+     "market": "上櫃",
+     "role": "核心"
+    },
+    {
+     "id": "6285",
+     "name": "啟碁",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "7805",
+     "name": "威聯通",
+     "market": "上櫃",
+     "role": "受惠"
+    }
+   ]
+  },
   "optics": {
    "name": "光學鏡頭",
    "follow": {
     "label": "幾乎不跟",
-    "corr_ex": 0.062,
-    "up_next": 0.002,
-    "down_next": -0.0021,
-    "up_win": 0.4898,
+    "corr_ex": 0.035,
+    "up_next": -0.0002,
+    "down_next": -0.0019,
+    "up_win": 0.4286,
     "sox_only": false
    },
    "tw": [
@@ -1899,12 +2002,12 @@
   "passive": {
    "name": "被動元件（MLCC／電阻／電感／石英）",
    "follow": {
-    "label": "幾乎不跟",
-    "corr_ex": 0.076,
-    "up_next": 0.0065,
-    "down_next": -0.0008,
+    "label": "有一點",
+    "corr_ex": 0.122,
+    "up_next": 0.0072,
+    "down_next": -0.002,
     "up_win": 0.6327,
-    "sox_only": false
+    "sox_only": true
    },
    "tw": [
     {
@@ -2023,7 +2126,7 @@
     },
     {
      "id": "6174",
-     "name": "安",
+     "name": "安碁",
      "market": "上櫃",
      "role": "核心"
     },
@@ -2105,9 +2208,9 @@
    "name": "AI PCB／CCL／載板",
    "follow": {
     "label": "明顯跟隨",
-    "corr_ex": 0.299,
-    "up_next": 0.0096,
-    "down_next": -0.0058,
+    "corr_ex": 0.34,
+    "up_next": 0.0123,
+    "down_next": -0.0104,
     "up_win": 0.7143,
     "sox_only": false
    },
@@ -2215,6 +2318,12 @@
      "role": "核心"
     },
     {
+     "id": "5439",
+     "name": "高技",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
      "id": "5469",
      "name": "瀚宇博",
      "market": "上市",
@@ -2286,10 +2395,10 @@
    "name": "PCB 上游材料（玻纖布／銅箔／鑽針）",
    "follow": {
     "label": "有一點",
-    "corr_ex": 0.101,
-    "up_next": 0.0054,
-    "down_next": -0.0023,
-    "up_win": 0.5918,
+    "corr_ex": 0.13,
+    "up_next": 0.0036,
+    "down_next": -0.0053,
+    "up_win": 0.5714,
     "sox_only": true
    },
    "tw": [
@@ -2352,12 +2461,12 @@
   "power_grid": {
    "name": "重電／電網",
    "follow": {
-    "label": "有一點",
-    "corr_ex": 0.164,
-    "up_next": 0.0019,
-    "down_next": -0.003,
-    "up_win": 0.5918,
-    "sox_only": true
+    "label": "幾乎不跟",
+    "corr_ex": 0.068,
+    "up_next": 0.0017,
+    "down_next": -0.0019,
+    "up_win": 0.5306,
+    "sox_only": false
    },
    "tw": [
     {
@@ -2397,6 +2506,12 @@
      "role": null
     },
     {
+     "id": "1608",
+     "name": "華榮",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
      "id": "1609",
      "name": "大亞",
      "market": "上市",
@@ -2421,38 +2536,8 @@
      "role": null
     },
     {
-     "id": "2301",
-     "name": "光寶科",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2308",
-     "name": "台達電",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2352",
-     "name": "佳世達",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2360",
-     "name": "致茂",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "2371",
      "name": "大同",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2395",
-     "name": "研華",
      "market": "上市",
      "role": null
     },
@@ -2463,81 +2548,9 @@
      "role": null
     },
     {
-     "id": "5309",
-     "name": "系統電",
-     "market": "上櫃",
-     "role": null
-    },
-    {
      "id": "5381",
      "name": "光譜",
      "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "5457",
-     "name": "宣德",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "5483",
-     "name": "中美晶",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6163",
-     "name": "華電網",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6278",
-     "name": "台表科",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6282",
-     "name": "康舒",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6441",
-     "name": "廣錠",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "6869",
-     "name": "雲豹能源",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6873",
-     "name": "泓德能源",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6994",
-     "name": "富威電力",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "8099",
-     "name": "大世科",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "8374",
-     "name": "羅昇",
-     "market": "上市",
      "role": null
     },
     {
@@ -2552,10 +2565,10 @@
    "name": "功率半導體（MOSFET／二極體）",
    "follow": {
     "label": "明顯跟隨",
-    "corr_ex": 0.282,
-    "up_next": 0.0095,
-    "down_next": -0.0076,
-    "up_win": 0.7347,
+    "corr_ex": 0.334,
+    "up_next": 0.0126,
+    "down_next": -0.0118,
+    "up_win": 0.8367,
     "sox_only": false
    },
    "tw": [
@@ -2643,10 +2656,10 @@
    "name": "機器人／人型機器人",
    "follow": {
     "label": "幾乎不跟",
-    "corr_ex": 0.07,
-    "up_next": 0.0022,
-    "down_next": -0.0008,
-    "up_win": 0.6122,
+    "corr_ex": 0.032,
+    "up_next": 0.0013,
+    "down_next": -0.0007,
+    "up_win": 0.5102,
     "sox_only": false
    },
    "tw": [
@@ -2669,28 +2682,10 @@
      "role": "核心"
     },
     {
-     "id": "2313",
-     "name": "華通",
+     "id": "2233",
+     "name": "宇隆",
      "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2328",
-     "name": "廣宇",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2340",
-     "name": "台亞",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2355",
-     "name": "敬鵬",
-     "market": "上市",
-     "role": null
+     "role": "受惠"
     },
     {
      "id": "2359",
@@ -2705,34 +2700,10 @@
      "role": null
     },
     {
-     "id": "2457",
-     "name": "飛宏",
+     "id": "2464",
+     "name": "盟立",
      "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2485",
-     "name": "兆赫",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3013",
-     "name": "晟銘電",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3163",
-     "name": "波若威",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "3588",
-     "name": "通嘉",
-     "market": "上市",
-     "role": null
+     "role": "核心"
     },
     {
      "id": "4540",
@@ -2765,26 +2736,14 @@
      "role": "核心"
     },
     {
-     "id": "4906",
-     "name": "正文",
+     "id": "4585",
+     "name": "達明",
      "market": "上市",
-     "role": null
-    },
-    {
-     "id": "5243",
-     "name": "乙盛-KY",
-     "market": "上市",
-     "role": null
+     "role": "核心"
     },
     {
      "id": "5392",
      "name": "能率",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "5439",
-     "name": "高技",
      "market": "上櫃",
      "role": null
     },
@@ -2801,34 +2760,16 @@
      "role": null
     },
     {
-     "id": "6269",
-     "name": "台郡",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6285",
-     "name": "啟",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6438",
-     "name": "迅得",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "6739",
      "name": "竹陞科技",
      "market": "上櫃",
      "role": null
     },
     {
-     "id": "6781",
-     "name": "AES-KY",
+     "id": "7750",
+     "name": "新代",
      "market": "上市",
-     "role": null
+     "role": "受惠"
     },
     {
      "id": "8374",
@@ -2842,10 +2783,10 @@
    "name": "半導體材料／特用化學",
    "follow": {
     "label": "有一點",
-    "corr_ex": 0.154,
-    "up_next": 0.0047,
-    "down_next": -0.0005,
-    "up_win": 0.6122,
+    "corr_ex": 0.173,
+    "up_next": 0.0058,
+    "down_next": -0.0026,
+    "up_win": 0.6531,
     "sox_only": true
    },
    "tw": [
@@ -2921,10 +2862,10 @@
    "name": "AI 伺服器零組件（滑軌／機殼／BMC）",
    "follow": {
     "label": "有一點",
-    "corr_ex": 0.172,
-    "up_next": 0.0047,
-    "down_next": -0.0043,
-    "up_win": 0.6327,
+    "corr_ex": 0.211,
+    "up_next": 0.0037,
+    "down_next": -0.0067,
+    "up_win": 0.5714,
     "sox_only": true
    },
    "tw": [
@@ -3041,11 +2982,11 @@
   "solar": {
    "name": "太陽能／綠能",
    "follow": {
-    "label": "有一點",
-    "corr_ex": 0.098,
-    "up_next": 0.0029,
-    "down_next": -0.001,
-    "up_win": 0.551,
+    "label": "幾乎不跟",
+    "corr_ex": 0.07,
+    "up_next": 0.0027,
+    "down_next": -0.0005,
+    "up_win": 0.5102,
     "sox_only": false
    },
    "tw": [
@@ -3111,46 +3052,137 @@
     }
    ]
   },
+  "steel": {
+   "name": "鋼鐵",
+   "follow": {
+    "label": "幾乎不跟",
+    "corr_ex": 0.018,
+    "up_next": 0.0018,
+    "down_next": 0.0028,
+    "up_win": 0.5102,
+    "sox_only": false
+   },
+   "tw": [
+    {
+     "id": "2002",
+     "name": "中鋼",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2006",
+     "name": "東和鋼鐵",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2010",
+     "name": "春源",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "2014",
+     "name": "中鴻",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "2020",
+     "name": "美亞",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "2023",
+     "name": "燁輝",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "2025",
+     "name": "千興",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "2027",
+     "name": "大成鋼",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2030",
+     "name": "彰源",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2031",
+     "name": "新光鋼",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "2032",
+     "name": "新鋼",
+     "market": "上市",
+     "role": "受惠"
+    },
+    {
+     "id": "2033",
+     "name": "佳大",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2034",
+     "name": "允強",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "2069",
+     "name": "運錩",
+     "market": "上市",
+     "role": "核心"
+    },
+    {
+     "id": "5009",
+     "name": "榮剛",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "5011",
+     "name": "久陽",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
+     "id": "5013",
+     "name": "強新",
+     "market": "上櫃",
+     "role": "受惠"
+    }
+   ]
+  },
   "tsmc": {
    "name": "台積電概念／CoWoS 供應鏈",
    "follow": {
     "label": "明顯跟隨",
-    "corr_ex": 0.359,
-    "up_next": 0.0063,
-    "down_next": -0.009,
-    "up_win": 0.7347,
-    "sox_only": true
+    "corr_ex": 0.393,
+    "up_next": 0.009,
+    "down_next": -0.0115,
+    "up_win": 0.7143,
+    "sox_only": false
    },
    "tw": [
-    {
-     "id": "1513",
-     "name": "中興電",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2329",
-     "name": "華泰",
-     "market": "上市",
-     "role": null
-    },
     {
      "id": "2330",
      "name": "台積電",
      "market": "上市",
      "role": "核心"
-    },
-    {
-     "id": "2345",
-     "name": "智邦",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "2365",
-     "name": "昆盈",
-     "market": "上市",
-     "role": null
     },
     {
      "id": "2404",
@@ -3159,20 +3191,8 @@
      "role": "受惠"
     },
     {
-     "id": "2441",
-     "name": "超豐",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "2449",
      "name": "京元電子",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "3013",
-     "name": "晟銘電",
      "market": "上市",
      "role": null
     },
@@ -3183,15 +3203,15 @@
      "role": "受惠"
     },
     {
+     "id": "3374",
+     "name": "精材",
+     "market": "上櫃",
+     "role": "受惠"
+    },
+    {
      "id": "3402",
      "name": "漢科",
      "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "3535",
-     "name": "晶彩科",
-     "market": "上市",
      "role": null
     },
     {
@@ -3201,22 +3221,10 @@
      "role": null
     },
     {
-     "id": "3563",
-     "name": "牧德",
-     "market": "上市",
-     "role": null
-    },
-    {
      "id": "3583",
      "name": "辛耘",
      "market": "上市",
      "role": "受惠"
-    },
-    {
-     "id": "3615",
-     "name": "安可",
-     "market": "上櫃",
-     "role": null
     },
     {
      "id": "3680",
@@ -3231,22 +3239,10 @@
      "role": null
     },
     {
-     "id": "4919",
-     "name": "新唐",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "5243",
-     "name": "乙盛-KY",
-     "market": "上市",
-     "role": null
-    },
-    {
-     "id": "6127",
-     "name": "九豪",
+     "id": "5536",
+     "name": "聖暉*",
      "market": "上櫃",
-     "role": null
+     "role": "受惠"
     },
     {
      "id": "6139",
@@ -3265,12 +3261,6 @@
      "name": "帆宣",
      "market": "上市",
      "role": "受惠"
-    },
-    {
-     "id": "6239",
-     "name": "力成",
-     "market": "上市",
-     "role": null
     },
     {
      "id": "6438",
@@ -3311,12 +3301,6 @@
     {
      "id": "8027",
      "name": "鈦昇",
-     "market": "上櫃",
-     "role": null
-    },
-    {
-     "id": "8074",
-     "name": "鉅橡",
      "market": "上櫃",
      "role": null
     }
