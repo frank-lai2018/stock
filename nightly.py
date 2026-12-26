@@ -62,7 +62,8 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
                唯讀重建 .local/lin_forward 快取（/lin-screener 網頁讀這份）、登錄當日名單、對帳 15% 移動停利／
                雙破季線清倉，寫 research/lin_forward/。daily 失敗就略過（不用不完整行情登錄 append-only 紀錄）。
                寫完後接著更新研究基準（research_lin_forward_q.py：電子九業 Q＋三層排序、三成後放寬停利）的
-               q_*.csv 與 q_latest.md；這段失敗時雙引擎紀錄仍完整，只是本工作會標成失敗。
+               q_*.csv 與 q_latest.md，最後封存熟股、新股與研究原排名到 .local/lin_predictions.sqlite3。
+               若後續步驟失敗，雙引擎紀錄仍完整，本工作會標成失敗。
                手動補跑：python nightly.py --only lin_forward（不發 LINE）
   line_lin_exits lin_forward 之後用 LINE 發強哥規則的逐檔賣出提醒（notify_lin_exits.py，幾秒）：交易帳上的股票碰到停損、
                從最高收盤價回落 15% 或大盤轉弱，當晚提醒隔天開盤賣。沒有新的該賣就不發；同一筆最多提醒三個晚上。

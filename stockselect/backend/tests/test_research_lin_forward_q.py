@@ -375,14 +375,15 @@ class TestClosedWeeks(unittest.TestCase):
 class TestNightlyOrder(unittest.TestCase):
     def test_official_records_are_finished_before_the_research_list(self):
         steps = []
-        with patch.object(fw, "refresh"), patch.object(fw, "scan", side_effect=lambda a: steps.append("scan") or ({}, None)), \
+        with patch("app.lin_prediction_daily.daily", side_effect=lambda d: steps.append(("predictions", d))), \
+                patch.object(fw, "refresh"), patch.object(fw, "scan", side_effect=lambda a: steps.append("scan") or ({"signal_day": "2026-12-24"}, None)), \
                 patch.object(fw, "evaluate", side_effect=lambda: steps.append("evaluate")), \
                 patch.object(fw, "write_latest", side_effect=lambda *a: steps.append("report")), \
                 patch.object(q, "daily", side_effect=lambda a: steps.append(("research", a))), patch("builtins.print"):
             fw.main(["scan", "--asof", "2026-12-17"])
             fw.main(["daily"])
         self.assertEqual(steps, ["scan", "evaluate", "report", ("research", "2026-12-17"),
-                                 "scan", "evaluate", "report", ("research", None)])
+                                 "scan", "evaluate", "report", ("research", None), ("predictions", "2026-12-24")])
 
     def test_failure_is_reported_after_the_official_records(self):
         done = []

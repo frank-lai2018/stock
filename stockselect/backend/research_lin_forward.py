@@ -442,6 +442,9 @@ def main(argv=None):
         write_latest(mrow, today, evaluate())
         print("已寫入", LATEST, flush=True)
         follow_up(getattr(args, "asof", None))
+        if args.cmd == "daily":
+            from app import lin_prediction_daily
+            lin_prediction_daily.daily(mrow["signal_day"])
     elif args.cmd == "evaluate":
         ev = evaluate()
         print(summary(ev).to_string(index=False) if ev is not None and len(ev) else "尚無紀錄", flush=True)
