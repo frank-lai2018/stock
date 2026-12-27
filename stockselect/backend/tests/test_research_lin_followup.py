@@ -24,7 +24,7 @@ class Followup(unittest.TestCase):
         self.assertEqual(len(read(79,"mentions")),296)
 
     def test_comparisons(self):
-        for n in [79, 80, 81, 82, 84]:
+        for n in [79, 80, 81, 82, 84, 85]:
             e = read(n,"events")
             self.assertEqual(len(set((r["day"],r["stock"]) for r in e)),102)
             self.assertTrue(all(r["prior"]<r["day"] for r in e))
@@ -66,3 +66,7 @@ class Followup(unittest.TestCase):
         self.assertEqual(morning(dates,dates[1]),0)
         self.assertIsNone(morning(dates,pd.Timestamp("2026-12-28")))
         self.assertTrue(all(x["us"]<x["day"] for x in read(84,"align")))
+    def test_observation_lag(self):
+        a = read(85,"observations")
+        self.assertEqual(len(a),14)
+        self.assertTrue(all(max(x["seen"],x["seen_old"])<=x["cutoff"] and x["data_date_old"]<x["data_date"] for x in a))
