@@ -24,7 +24,7 @@ class Followup(unittest.TestCase):
         self.assertEqual(len(read(79,"mentions")),296)
 
     def test_comparisons(self):
-        for n in [79]:
+        for n in [79, 80]:
             e = read(n,"events")
             self.assertEqual(len(set((r["day"],r["stock"]) for r in e)),102)
             self.assertTrue(all(r["prior"]<r["day"] for r in e))
@@ -36,3 +36,6 @@ class Followup(unittest.TestCase):
                 self.assertEqual(int(a["gain"])-int(a["lost"]),int(a["after"])-int(a["before"]))
                 self.assertEqual(int(a["paired"]),sum(bool(r["signal"] and r["matched"]) for r in g))
             self.assertEqual(sum(float(r["old"])<=20 for r in e),48)
+    def test_missing_branch_data(self):
+        self.assertFalse(any(x["repeat"] for x in read(80,"coverage")))
+        self.assertEqual(len(read(80,"days")),5)

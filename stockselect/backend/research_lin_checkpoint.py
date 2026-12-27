@@ -120,3 +120,19 @@ def compare(n, m, flag, title, method, notes, timing="前一晚"):
 {notes}
 
 公開單可能偏重贏家，重複個股與多輪試驗會放大偶然差異。此處衡量能否猜中公開買進，不衡量投資報酬。維持原榜，待新資料複驗。""")
+
+def snapshot(name, query):
+    """Cache small read-only research extracts locally, never store credentials in results."""
+    path = CACHE/(name+".csv")
+    if not path.exists():
+        import os, psycopg2
+        with psycopg2.connect(os.environ["DATABASE_URL"], options="-c max_parallel_workers_per_gather=0") as conn:
+            conn.set_session(readonly=True)
+            with conn.cursor() as cur, path.with_suffix(".tmp").open("wb") as f:
+                cur.copy_expert(f"COPY ({query}) TO STDOUT WITH CSV HEADER ENCODING 'UTF8'",f)
+        path.with_suffix(".tmp").replace(path)
+    return pd.read_csv(path,dtype={"stock_id":str,"code":str,"broker_id":str})
+
+
+def wide(m, frame, k):
+    return frame.pivot(index="trade_date",columns="stock_id",values=k).rename(index=pd.Timestamp).reindex(index=m.days,columns=m.ids)
