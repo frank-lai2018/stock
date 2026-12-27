@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { getLinScreener } from '../api'
 import LinFamiliarWatchlist from '../components/LinFamiliarWatchlist.vue'
 import LinForwardBoard from '../components/LinForwardBoard.vue'
+import LinQuotaWatchlist from '../components/LinQuotaWatchlist.vue'
 import LinPredictionBoard from '../components/LinPredictionBoard.vue'
 import LinHoldings from '../components/LinHoldings.vue'
 import LinNewWatchlist from '../components/LinNewWatchlist.vue'
@@ -106,7 +107,7 @@ onMounted(() => load())
         <p>清單依研究排序排列，同分以股票代號排序。價格為還原價。「符合條件」代表通過固定規則。</p>
       </section>
       <section v-if="data.weekly_warmup"><LinWeeklyWarmup :warmup="data.weekly_warmup" :engine="engine" :above-ma60="data.market.above_ma60" /></section>
-      <section v-if="data.familiar_watchlist || data.new_watchlist">
+      <section>
         <el-tabs v-model="watchTab">
           <el-tab-pane
             v-if="data.familiar_watchlist"
@@ -121,6 +122,9 @@ onMounted(() => load())
             name="new"
           >
             <LinNewWatchlist :watchlist="data.new_watchlist" />
+          </el-tab-pane>
+          <el-tab-pane name="quota" label="12＋4＋4 觀察" lazy>
+            <LinQuotaWatchlist :key="data.as_of" :day="data.as_of" />
           </el-tab-pane>
         </el-tabs>
       </section>

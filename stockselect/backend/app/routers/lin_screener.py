@@ -23,6 +23,17 @@ def forward_tracking():
     return lin_forward_board.report()
 
 
+@router.get("/quota")
+def quota(asof: date):
+    from ..lin_prediction_daily import watch
+    try:
+        return watch(asof.isoformat())
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    except FileNotFoundError as error:
+        raise HTTPException(503, "行情快取尚未備妥") from error
+
+
 @router.get("/predictions")
 def predictions(asof: date | None = None):
     return lin_predictions.report(asof.isoformat() if asof else None)

@@ -76,7 +76,7 @@ onMounted(() => { auth.ensureChecked(); load() })
     </div>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <template v-if="data">
-      <p>比對買進日前一個交易日收盤後的三份前 20 名。命中率代表公開買進的涵蓋率，與持股損益分開計算。</p>
+      <p>比對買進日前一個交易日收盤後的三份前 20 名與 12＋4＋4 觀察榜。命中率代表公開買進的涵蓋率，與持股損益分開計算。</p>
       <div class="metrics">
         <div class="progress">
           {{ data.total >= data.target ? '可做第一次檢查' : '第一次檢查進度' }}
@@ -88,6 +88,16 @@ onMounted(() => { auth.ensureChecked(); load() })
           <strong>{{ m.rate == null ? '—' : m.rate.toFixed(1) + '%' }}</strong>
           <small>{{ data.total ? '命中 ' + m.hits + ' / ' + data.total + ' 筆' : '等待可核對的前瞻單' }}</small>
         </div>
+      </div>
+      <div v-if="data.quota" class="paired">
+        <b>12＋4＋4 與研究原排名</b>
+        <template v-if="data.quota.total">
+          <span>共同前瞻 {{ data.quota.total }} 筆</span>
+          <span>觀察榜命中 {{ data.quota.hits }} 筆（{{ data.quota.rate }}%）</span>
+          <span>原榜命中 {{ data.quota.base }} 筆</span>
+          <span>多中 {{ data.quota.added }} 筆 · 掉出 {{ data.quota.lost }} 筆</span>
+        </template>
+        <span v-else>等待兩榜共同封存後的首筆前瞻單。試算和舊榜不計。</span>
       </div>
       <h3>標過和從沒標過的分開看</h3>
       <el-table :data="data.groups" class="groups">
@@ -121,7 +131,16 @@ onMounted(() => { auth.ensureChecked(); load() })
                 <span v-else>—</span>
               </template>
             </el-table-column>
+            <el-table-column label="12＋4＋4 觀察" min-width="165">
+              <template #default="{ row }">
+                <router-link v-if="data.quota?.rows[row.rank - 1]" :to="'/stock/' + data.quota.rows[row.rank - 1].stock">
+                  {{ data.quota.rows[row.rank - 1].stock }} {{ data.quota.rows[row.rank - 1].name }}
+                </router-link>
+                <span v-else>—</span>
+              </template>
+            </el-table-column>
           </el-table>
+          <p v-if="!data.quota?.rows.length">這天沒有封存 12＋4＋4。可到上方「12＋4＋4 觀察」查看訊號日試算。</p>
         </el-tab-pane>
         <el-tab-pane :label="'扣訊單明細（' + data.slips.length + '）'" name="events">
           <el-table :data="data.slips" stripe max-height="390" empty-text="尚未登錄新公開的買進或加碼">
@@ -142,6 +161,9 @@ onMounted(() => { auth.ensureChecked(); load() })
             <el-table-column label="樣本" width="90"><template #default="{ row }">{{ statuses[row.status] }}</template></el-table-column>
             <el-table-column v-for="m in data.methods" :key="m.id" :label="m.name" min-width="105">
               <template #default="{ row }"><span :class="{ hit: row.positions[m.id] && row.status === 'genuine' }">{{ position(row, m.id) }}</span></template>
+            </el-table-column>
+            <el-table-column label="12＋4＋4" min-width="115">
+              <template #default="{ row }"><span :class="{ hit: row.positions.quota && row.status === 'genuine' }">{{ position(row, 'quota') }}</span></template>
             </el-table-column>
             <el-table-column v-if="auth.isAdmin" label="更正" width="80">
               <template #default="{ row }">
@@ -179,6 +201,7 @@ h2 { margin:0; font-size:20px }
 h3 { margin:20px 0 8px; font-size:16px }
 p,.filters,small { color:#52667f; line-height:1.6; font-size:14px }
 .filters { margin:4px 0 14px }
+.paired { display:flex; flex-wrap:wrap; gap:8px 20px; background:#edf7f5; color:#145950; padding:14px 16px; border-radius:10px; margin-top:12px; font-size:14px }
 .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
 .metrics > div { background:#f5f8fb; padding:16px; border-radius:10px }
 .metrics .progress { background:#eef5ff; color:#164b96 }

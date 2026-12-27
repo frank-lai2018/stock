@@ -1,5 +1,6 @@
-"""Freeze both watchlists and the December 2026 Round 74 no_chips model after close."""
+"""Freeze the watchlists and both rankings derived from Round 74 after close."""
 import csv
+import json
 from datetime import datetime, time
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from . import db, lin_familiar_watchlist as fam, lin_new_watchlist as nw
 from . import lin_predictions as ledger, lin_streams
 
 
-def original(panel, folder, *, history_at_close=None, eligible=None):
+def original(panel, folder, *, history_at_close=None, eligible=None, full=False):
     """Round 74 features on the last session only. No fitting on new outcomes."""
     ids, days = panel["ids"], panel["days"]
     day = days[-1]
@@ -76,8 +77,57 @@ def original(panel, folder, *, history_at_close=None, eligible=None):
     if eligible is not None:
         eligible.update(ids[ready].tolist())
     order = np.flatnonzero(ready)
-    order = order[np.argsort(-scores[order], kind="stable")][:20]
+    order = order[np.argsort(-scores[order], kind="stable")]
+    if not full:
+        order = order[:20]
     return [dict(stock=str(ids[i]), name=str(panel["names"][i])) for i in order]
+
+
+QUOTA = {"recent": 12, "older": 4, "fresh": 4}
+
+
+def allocate(ranked, recent, titled):
+    """Round 103: reserve within each group, fill shortages, then preserve global order."""
+    seats = QUOTA.copy()
+    selected, rest = [], []
+    for rank, row in enumerate(ranked, 1):
+        stock = row["stock"]
+        group = "recent" if stock in recent else "older" if stock in titled else "fresh"
+        item = dict(row, original=rank, group=group)
+        if seats[group]:
+            seats[group] -= 1
+            selected.append(item)
+        else:
+            rest.append(item)
+        if len(selected) == 20:
+            break
+    return sorted(selected + rest[:20-len(selected)], key=lambda r: r["original"])
+
+
+def watch(day, folder=None):
+    """Prefer the first immutable snapshot. A rebuild never writes to the ledger."""
+    if ledger.DB.exists():
+        with ledger.connect() as con:
+            row = con.execute("""SELECT genuine, payload, warning FROM snapshots
+                                  JOIN snapshot_context USING(day) WHERE day=?""", (day,)).fetchone()
+        if row:
+            stored = json.loads(row["payload"]).get("quota")
+            if stored:
+                return dict(day=day, rows=stored, source="genuine" if row["genuine"] else "late",
+                            warning=row["warning"])
+    if day < "2026-12-24":
+        raise ValueError("12＋4＋4 自 2026-12-24 提供試算，較早日期不套用後來的權重")
+    folder = Path(folder or fw.FWD)
+    bars, sectors = folder / "bars.csv", folder / "sector.csv"
+    panel = nw._load_full_market(str(bars), str(sectors), nw._stamp([bars, sectors]), nw._stamp([nd.STOCK_XLSX]))
+    dt = pd.Timestamp(day)
+    if dt not in panel["days"]:
+        raise ValueError("查詢日沒有行情")
+    end = panel["days"].get_loc(dt) + 1
+    panel = {k: v[:end] if k in ("days", "h", "l", "c", "amt", "vol") else v for k,v in panel.items()}
+    history = fam._familiar_history(dt)
+    ranked = original(panel, folder, history_at_close=history, full=True)
+    return dict(day=day, rows=allocate(ranked, history[0], history[2]), source="preview", warning="")
 
 
 def daily(expected=None, folder=None, sync=True):
@@ -104,7 +154,7 @@ def daily(expected=None, folder=None, sync=True):
     b, s = nd.load("new", cache=folder / "neck")
     if b.c.index[-1] != panel["days"][-1]:
         raise ValueError("籌碼快取與股價日期不一致")
-    # All three rankers and the ledger share a single reading of the title and slip history.
+    # All rankers and the ledger share a single reading of the title and slip history.
     history = fam._familiar_history(pd.Timestamp(day))
     pools = {key: set() for key in ledger.METHODS}
     groups = {}
@@ -113,14 +163,16 @@ def daily(expected=None, folder=None, sync=True):
                       history_at_close=history, eligible=pools[key])
         rows = next(m["rows"] for m in result["methods"] if m["id"] == key)
         groups[key] = [dict(stock=r["stock"], name=r["name"]) for r in rows[:20]]
-    groups["no_chips"] = original(panel, folder, history_at_close=history, eligible=pools["no_chips"])
+    ranked = original(panel, folder, history_at_close=history, eligible=pools["no_chips"], full=True)
+    groups["no_chips"] = ranked[:20]
     context = dict(titled=sorted(history[2]), recent=sorted(history[0]), disclosed=sorted(history[3]),
+                   quota=allocate(ranked, history[0], history[2]),
                    pools={key: sorted(pool) for key, pool in pools.items()})
     now = datetime.now(fw.TZ)
     genuine = (now >= datetime.combine(pd.Timestamp(day).date(), time(13, 30), tzinfo=fw.TZ)
                and fw.is_genuine(day, day, now))
     ledger.freeze(days, groups, now, genuine, warning, context=context)
-    print(f"買進預測 {day} 三榜封存完成，前瞻={genuine}", flush=True)
+    print(f"買進預測 {day} 三榜及 12＋4＋4 封存完成，前瞻={genuine}", flush=True)
 
 
 if __name__ == "__main__":

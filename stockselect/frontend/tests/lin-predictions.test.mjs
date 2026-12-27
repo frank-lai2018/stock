@@ -35,3 +35,11 @@ test('a list that never holds a group is not a miss', () => {
   assert.equal(groupName([{ id: 'fresh', name: '從沒標過' }], 'fresh'), '從沒標過')
   assert.equal(groupName([], null), '—')
 })
+
+test('quota does not mark an older missing list as a miss', async () => {
+  const { quotaCsv } = await import('../src/utils/linPredictions.js')
+  assert.equal(position({ status: 'genuine', positions: {} }, 'quota'), '未封存')
+  assert.equal(position({ status: 'genuine', positions: { quota: null }, eligible: { quota: true } }, 'quota'), '未進前 20')
+  const csv = quotaCsv('2026-12-24', '試算', [{ rank: 3, stock: '2330', name: '台積電', group: 'older', original: 24 }])
+  assert.match(csv, /"試算","3","2330","台積電","較早標過","24","額外列入"/)
+})

@@ -20,6 +20,7 @@ export function videoId(input) {
 export function position(row, key) {
   if (row.status === 'repeat') return '—'
   if (row.status === 'missing') return '缺榜'
+  if (key === 'quota' && !Object.hasOwn(row.positions, key)) return '未封存'
   if (row.positions[key]) return '第 ' + row.positions[key] + ' 名'
   if (row.eligible?.[key] === false) return '不符合資格'
   return row.eligible?.[key] ? '未進前 20' : '未入榜（舊榜）'
@@ -42,4 +43,13 @@ export function slipBody(form) {
   if (!/^[1-9]\d{3}$/.test(form.stock)) throw new Error('請填入四位數股票代號')
   if (!form.day || !form.shown || form.shown < form.day) throw new Error('請確認買進日與首次公開日')
   return { stock: form.stock, day: form.day, act: form.act, shown: form.shown, second: form.second, video }
+}
+
+export const quotaGroups = { recent: '近期標過', older: '較早標過', fresh: '從沒標過' }
+
+export function quotaCsv(day, source, rows) {
+  const header = ['訊號日', '狀態', '榜內排名', '代號', '名稱', '標題紀錄', '原排名', '對照原榜']
+  return [header, ...rows.map(r => [day, source, r.rank, r.stock, r.name, quotaGroups[r.group], r.original,
+    r.original > 20 ? '額外列入' : '兩榜都有'])]
+    .map(line => line.map(x => '"' + String(x).replaceAll('"', '""') + '"').join(',')).join('\r\n')
 }

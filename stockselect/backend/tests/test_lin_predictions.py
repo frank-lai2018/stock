@@ -107,6 +107,43 @@ class Predictions(unittest.TestCase):
         self.assertFalse(rows["9876"]["eligible"]["leader"])
         self.assertFalse(rows["9876"]["reconstructed"])
 
+    def test_quota_allocates_by_group_and_preserves_order(self):
+        ranked = [dict(stock=str(i), name="A") for i in range(1000,1030)]
+        stocks = [r["stock"] for r in ranked]
+        result = job.allocate(ranked, set(stocks[:15]), set(stocks[:22]))
+        self.assertEqual([r["original"] for r in result], list(range(1,13))+[16,17,18,19,23,24,25,26])
+        self.assertEqual([r["group"] for r in result], ["recent"]*12+["older"]*4+["fresh"]*4)
+        short = job.allocate(ranked, set(stocks[:29]), set(stocks))
+        self.assertEqual([r["original"] for r in short], list(range(1,20))+[30])
+
+    def test_quota_uses_only_joint_genuine_snapshots(self):
+        pools = {k: [r["stock"] for r in v] for k,v in groups().items()}
+        pools["no_chips"] = [str(4000+i) for i in range(24)]
+        ranked = [dict(stock=k,name=k) for k in pools["no_chips"]]
+        recent = set(pools["no_chips"][:16])
+        quota = job.allocate(ranked, recent, set(pools["no_chips"][:20]))
+        ctx = dict(titled=pools["no_chips"][:20],recent=sorted(recent),disclosed=[],pools=pools,quota=quota)
+        boards = {**groups(),"no_chips":ranked[:20]}
+        p.freeze(DAYS[:1], groups(), NOW, True)
+        p.freeze(DAYS[:2], boards, NOW, True, context=ctx)
+        p.freeze(DAYS[:3], boards, NOW, False, context=ctx)
+        p.freeze(DAYS, groups(), NOW, True)
+        self.submit("3456")
+        self.submit("4020",2)
+        self.submit("4012",2)
+        self.submit("4001",2)
+        self.submit("4020",3)
+        self.submit("4002",3)
+        board = p.report(DAYS[1])
+        self.assertEqual(board["total"],4)
+        self.assertEqual(board["quota"],dict(total=3,hits=2,base=2,added=1,lost=1,rate=66.7,rows=quota))
+        self.assertNotIn("quota",board["slips"][-1]["positions"])
+        with patch.object(job,"original",side_effect=AssertionError):
+            self.assertEqual(job.watch(DAYS[1])["rows"],quota)
+            self.assertEqual(job.watch(DAYS[2])["source"],"late")
+        p.void(2,8)
+        self.assertEqual(p.report()["quota"]["added"],0)
+
     def test_previous_session_even_across_holiday_and_disclosure_delay(self):
         p.freeze(DAYS[:1], groups(), NOW, True)
         p.freeze(DAYS[:2], groups(), NOW, False)

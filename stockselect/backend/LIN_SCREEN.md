@@ -25,7 +25,9 @@
 
 ### 強哥買進預測對帳
 
-`daily` 在 Q 之後執行 `app.lin_prediction_daily.daily`。同一交易日只封存一次，三份名單同時寫入 `.local/lin_predictions.sqlite3`。直播同步失敗時使用本機標題並標示原因。新榜把三榜共用的標題紀錄、公開買進紀錄和各自的候選代號一併寫入 snapshot_context。缺少此紀錄的舊榜只回推標題分組，不猜漏選原因。熟股、新股沿用網頁的 pocket、leader。研究原排名依第 74 輪 no_chips 的 2026-12 權重計分，固定參數，不用未來公開單據重訓。單獨重試封存可在 backend 以已設定資料庫的環境執行 `python -m app.lin_prediction_daily`，需先有完整的最新快取。
+`daily` 在 Q 之後執行 `app.lin_prediction_daily.daily`。同一交易日只封存一次，原三榜與 12＋4＋4 觀察榜同時寫入 `.local/lin_predictions.sqlite3`。直播同步失敗時使用本機標題並標示原因。新榜把三榜共用的標題紀錄、公開買進紀錄和各自的候選代號一併寫入 snapshot_context。缺少此紀錄的舊榜只回推標題分組，不猜漏選原因。熟股、新股沿用網頁的 pocket、leader。研究原排名依第 74 輪 no_chips 的 2026-12 權重計分，固定參數，不用未來公開單據重訓。單獨重試封存可在 backend 以已設定資料庫的環境執行 `python -m app.lin_prediction_daily`，需先有完整的最新快取。
+
+第 103 輪的 12＋4＋4 依完整原分數排序，取近 20 場曾標 12、更早曾標 4、從沒標過 4，缺額照原名次補足。存於 snapshot_context.quota，與原榜共用候選池。查詢 `GET /api/lin-screener/quota?asof=YYYY-MM-DD` 優先讀封存，缺少時從 2026-12-24 起可試算，試算不寫榜。預測對帳的 quota 僅統計兩榜共同前瞻，舊日不補算。
 
 查詢使用 `GET /api/lin-screener/predictions?asof=YYYY-MM-DD`，省略日期時顯示最新封存。管理員以 `POST /api/lin-screener/predictions/slips` 登錄，以 `DELETE /api/lin-screener/predictions/slips/{id}` 撤銷並保留稽核紀錄。公開日與買進日分開，前者影響熟股判定，後者決定核對哪個交易日的排名。
 
