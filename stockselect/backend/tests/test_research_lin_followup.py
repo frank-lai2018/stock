@@ -75,3 +75,11 @@ class Followup(unittest.TestCase):
         self.assertEqual(len(pairs),10)
         self.assertTrue(all(x["day_add"]>x["day_buy"] for x in pairs))
         self.assertEqual(len(read(86,"actions")),128)
+    def test_universe_dates(self):
+        members = read(87,"members")
+        self.assertEqual(sum(x["october"]=="True" for x in members),200)
+        self.assertEqual(sum(x["december"]=="True" for x in members),143)
+        self.assertTrue(all(x["last"][:4]<x["year"] for x in read(87,"annual")))
+        p = [x for x in read(87,"paired") if x["segment"]=="2017-26"]
+        self.assertEqual(len(p),1000)
+        self.assertAlmostEqual(np.median([float(x["十月名單"]) for x in p]),24.42609742,6)
