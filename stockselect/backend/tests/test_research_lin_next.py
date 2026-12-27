@@ -37,7 +37,7 @@ class Next(unittest.TestCase):
         self.assertLess(scores[5,0],scores[5,1])
 
     def test_daily_lists(self):
-        for n in [91]:
+        for n in [91, 92]:
             daily = get(n,"daily")
             lookup = {x["day"]:x["stocks"].split() for x in daily}
             self.assertEqual(len(lookup),298)
@@ -52,3 +52,8 @@ class Next(unittest.TestCase):
                 self.assertEqual(len(g),int(a["total"]))
                 self.assertEqual(sum(int(x["hit"]) for x in g),int(a["after"]))
                 self.assertEqual(int(a["gain"])-int(a["loss"]),int(a["after"])-int(a["before"]))
+    def test_disclosed_only(self):
+        history = get(92,"signals")
+        for x in get(92,"events"):
+            expected = any(h["stock"]==x["stock"] and h["shown"]<=h["first"]<=x["prior"]<=h["last"] for h in history)
+            self.assertEqual(int(x["fired"]),int(expected))
