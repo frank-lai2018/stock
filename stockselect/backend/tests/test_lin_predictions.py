@@ -1,3 +1,4 @@
+import csv
 import tempfile
 import unittest
 from datetime import datetime
@@ -28,6 +29,7 @@ class Predictions(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         for obj in (patch.object(p, "DB", Path(temp.name) / "test.db"),
                     patch.object(p, "history", return_value=[(DAYS[0], "8234")]),
+                    patch.object(p, "titled", side_effect=lambda day: {"2454"} | ({"1234"} if day >= DAYS[2] else set())),
                     patch.object(p, "datetime")):
             obj.start()
             self.addCleanup(obj.stop)
@@ -99,6 +101,34 @@ class Predictions(unittest.TestCase):
         self.assertEqual(self.api.delete(URL + "/slips/" + str(hit["id"])).status_code, 200)
         self.assertEqual(p.report()["total"], 2)
         self.assertEqual(next(r["status"] for r in p.report()["slips"] if r["stock"] == "2454"), "late")
+
+    def test_titled_and_fresh_buys_are_counted_apart(self):
+        empty = {g["id"]: g for g in p.report()["groups"]}
+        self.assertEqual([(g["total"], g["methods"]["no_chips"]["rate"]) for g in empty.values()], [(0, None)] * 2)
+        for i in (1, 2, 3, 4):
+            p.freeze(DAYS[:i], groups(), NOW, True)
+        self.submit("2454")
+        self.submit("3456")
+        self.submit("9999")
+        self.submit("1234", 2)      # its first title comes the evening after, so still fresh here
+        self.submit("1234", 3)      # a repeat never counts
+        self.submit("8234")
+        board = self.api.get(URL).json()
+        got = {g["id"]: (g["total"], [g["methods"][k]["hits"] for k in p.METHODS]) for g in board["groups"]}
+        self.assertEqual(got, dict(titled=(1, [1, 0, 1]), fresh=(3, [0, 1, 0])))
+        self.assertEqual(sum(g["total"] for g in board["groups"]), board["total"])
+        for m in board["methods"]:
+            self.assertEqual(sum(g["methods"][m["id"]]["hits"] for g in board["groups"]), m["hits"])
+        self.assertEqual(board["groups"][1]["methods"]["leader"], dict(hits=1, rate=33.3, covered=True))
+        self.assertEqual([[g["methods"][k]["covered"] for k in p.METHODS] for g in board["groups"]],
+                         [[True, False, True], [False, True, True]])
+        self.assertEqual([r["group"] for r in board["slips"] if r["stock"] == "1234"], ["titled", "fresh"])
+
+    def test_past_results_are_those_of_round_97(self):
+        with (p.ROOT / "research/lin_round97/quarters.csv").open(encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        add = lambda k: sum(int(r[k]) for r in rows)
+        self.assertEqual(p.PAST, dict(titled=(add("old_hits"), add("old")), fresh=(add("new_hits"), add("new"))))
 
     def test_five_session_window_and_twenty_case_target(self):
         for i in (1, 6, 7, 8):

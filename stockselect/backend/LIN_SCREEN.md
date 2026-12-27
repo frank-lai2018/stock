@@ -27,7 +27,9 @@
 
 `daily` 在 Q 之後執行 `app.lin_prediction_daily.daily`。同一交易日只封存一次，三份名單同時寫入 `.local/lin_predictions.sqlite3`。直播同步失敗時使用本機標題並標示原因。熟股、新股沿用網頁的 pocket、leader。研究原排名依第 74 輪 no_chips 的 2026-12 權重計分，固定參數，不用未來公開單據重訓。單獨重試封存可在 backend 以已設定資料庫的環境執行 `python -m app.lin_prediction_daily`，需先有完整的最新快取。
 
-查詢使用 `GET /api/lin-screener/predictions?asof=YYYY-MM-DD`，省略日期時顯示最新封存。管理員以 `POST /api/lin-screener/predictions/slips` 登錄，以 `DELETE /api/lin-screener/predictions/slips/{id}` 撤銷並保留稽核紀錄。公開日與買進日分開，前者影響熟股判定，後者決定核對哪個交易日的排名。詳見[雙軌驗證 SOP](../../強哥選股與前瞻驗證SOP.md)。
+查詢使用 `GET /api/lin-screener/predictions?asof=YYYY-MM-DD`，省略日期時顯示最新封存。管理員以 `POST /api/lin-screener/predictions/slips` 登錄，以 `DELETE /api/lin-screener/predictions/slips/{id}` 撤銷並保留稽核紀錄。公開日與買進日分開，前者影響熟股判定，後者決定核對哪個交易日的排名。
+
+回應的 `groups` 把前瞻單分成標題標過和從沒標過，以買進前一交易日晚上為準。熟股只收標過的、新股只收沒標過的，另一群的 `covered` 為 false，畫面顯示「名單不含」。`past` 是第 97 輪研究原排名的歷史成績，不計入前瞻筆數。詳見[雙軌驗證 SOP](../../強哥選股與前瞻驗證SOP.md)。
 
 | 檔案（`research/lin_forward/`） | 內容 |
 | --- | --- |

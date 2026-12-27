@@ -17,6 +17,10 @@ HISTORY = ROOT / "research/lin_round49/slips.csv"
 START = "2026-12-25"
 TARGET = 20
 METHODS = {"pocket": "熟股口袋", "leader": "獨立新股", "no_chips": "研究原排名"}
+# 標過與否以買進前一交易日晚上為準，和第 74 至 98 輪相同。熟股、新股名單各只收其中一種。
+GROUPS = {"titled": "標題標過", "fresh": "從沒標過"}
+ONLY = {"pocket": "titled", "leader": "fresh"}
+PAST = {"titled": (43, 69), "fresh": (5, 33)}   # 第 97 輪：研究原排名在歷史 102 筆的命中與筆數
 
 
 class Slip(BaseModel):
@@ -95,6 +99,17 @@ def history():
         return [(r["day"], r["stock"]) for r in csv.DictReader(f) if r["act"] in ("buy", "add")]
 
 
+def titled(day):
+    """到這個交易日晚上為止，直播標題標過的股票。"""
+    import pandas as pd
+    from .lin_new_watchlist import seen_stocks    # 該模組會讀本檔的扣訊單，延後匯入避免循環
+    return seen_stocks(pd.Timestamp(day))[0]
+
+
+def rate(hits, total):
+    return round(100 * hits / total, 1) if total else None
+
+
 def report(asof=None):
     with connect() as con:
         con.execute("BEGIN")
@@ -114,8 +129,9 @@ def report(asof=None):
                 ranks[day] = json.loads(row[0])
 
     flags = {a["day"]: bool(a["genuine"]) for a in archived}
-    counts = dict.fromkeys(METHODS, 0)
-    total = 0
+    counts = {g: dict.fromkeys(METHODS, 0) for g in GROUPS}
+    totals = dict.fromkeys(GROUPS, 0)
+    named = {}
     last = {}
     # Include pre-cutoff buys so a repeat across the boundary cannot count as new.
     events = [(day, stock, None) for day, stock in history()]
@@ -134,13 +150,21 @@ def report(asof=None):
                   "genuine" if flags[before] else "late")
         positions = {k: next((j for j, item in enumerate(group, 1) if item["stock"] == stock), None)
                      for k, group in ranks.get(before, {}).items()}
-        r.update(before=before, status=status, positions=positions)
+        if before and before not in named:
+            named[before] = titled(before)
+        group = ("titled" if stock in named[before] else "fresh") if before else None
+        r.update(before=before, status=status, positions=positions, group=group)
         if status == "genuine":
-            total += 1
+            totals[group] += 1
             for k, pos in positions.items():
-                counts[k] += int(pos is not None)
+                counts[group][k] += int(pos is not None)
+    total = sum(totals.values())
+    hits = {k: sum(c[k] for c in counts.values()) for k in METHODS}
     return dict(days=days[::-1], archived=archived, selected=selected, ranks=ranks.get(selected, {}),
                 slips=slips[::-1], total=total, target=TARGET,
-                methods=[dict(id=k, name=v, hits=counts[k],
-                              rate=round(100 * counts[k] / total, 1) if total else None)
-                         for k, v in METHODS.items()])
+                methods=[dict(id=k, name=v, hits=hits[k], rate=rate(hits[k], total)) for k, v in METHODS.items()],
+                groups=[dict(id=g, name=name, total=totals[g],
+                             past=dict(hits=PAST[g][0], total=PAST[g][1], rate=rate(*PAST[g])),
+                             methods={k: dict(hits=counts[g][k], rate=rate(counts[g][k], totals[g]),
+                                              covered=ONLY.get(k, g) == g) for k in METHODS})
+                        for g, name in GROUPS.items()])

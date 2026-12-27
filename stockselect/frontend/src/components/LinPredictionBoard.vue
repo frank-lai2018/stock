@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { addLinSlip, getLinPredictions, voidLinSlip } from '../api'
 import { useAuthStore } from '../stores/auth'
-import { position, slipBody } from '../utils/linPredictions'
+import { groupHit, groupName, position, slipBody } from '../utils/linPredictions'
 
 const emit = defineEmits(['changed'])
 const auth = useAuthStore()
@@ -79,7 +79,7 @@ onMounted(() => { auth.ensureChecked(); load() })
       <p>比對買進日前一個交易日收盤後的三份前 20 名。命中率代表公開買進的涵蓋率，與持股損益分開計算。</p>
       <div class="metrics">
         <div class="progress">
-          {{ data.total >= data.target ? '已達複驗門檻' : '前瞻驗收進度' }}
+          {{ data.total >= data.target ? '可做第一次檢查' : '第一次檢查進度' }}
           <strong>{{ data.total }} / {{ data.target }} 筆</strong>
           <el-progress :percentage="Math.min(100, 100 * data.total / data.target)" :show-text="false" />
         </div>
@@ -89,6 +89,18 @@ onMounted(() => { auth.ensureChecked(); load() })
           <small>{{ data.total ? '命中 ' + m.hits + ' / ' + data.total + ' 筆' : '等待可核對的前瞻單' }}</small>
         </div>
       </div>
+      <h3>標過和從沒標過的分開看</h3>
+      <el-table :data="data.groups" class="groups">
+        <el-table-column prop="name" label="買進前一晚" min-width="105" />
+        <el-table-column label="前瞻筆數" min-width="85"><template #default="{ row }">{{ row.total }}</template></el-table-column>
+        <el-table-column v-for="m in data.methods" :key="m.id" :label="m.name" min-width="120">
+          <template #default="{ row }">{{ groupHit(row, m.id) }}</template>
+        </el-table-column>
+        <el-table-column label="研究原排名過去成績" min-width="150">
+          <template #default="{ row }">{{ row.past.hits }}／{{ row.past.total }}（{{ row.past.rate }}%）</template>
+        </el-table-column>
+      </el-table>
+      <p>標過的股票本來就比較好猜。他 2026 年下半年 33 筆買進有 30 筆標過，總命中率會因此變高。滿 {{ data.target }} 筆只是第一次檢查，過了不算證明，大約要 102 筆才看得出名單有沒有變準。過去成績是歷史回查，不計入前瞻筆數。</p>
       <p>最近封存 {{ data.archived[0]?.day || '尚無' }}　·　未計入 {{ excluded }}
         <span v-if="!auth.isAdmin">　·　請以管理員登入以登錄或撤銷扣訊單</span></p>
       <el-tabs v-model="tab">
@@ -117,6 +129,7 @@ onMounted(() => { auth.ensureChecked(); load() })
             <el-table-column label="股票" width="110">
               <template #default="{ row }">{{ row.stock }} {{ row.act === 'buy' ? '買進' : '加碼' }}</template>
             </el-table-column>
+            <el-table-column label="標題紀錄" width="100"><template #default="{ row }">{{ groupName(data.groups, row.group) }}</template></el-table-column>
             <el-table-column label="首次公開 ↗" width="125">
               <template #default="{ row }"><a :href="'https://www.youtube.com/watch?v=' + row.video + '&t=' + row.second + 's'" target="_blank" rel="noopener noreferrer">{{ row.shown }}</a></template>
             </el-table-column>
@@ -162,6 +175,7 @@ onMounted(() => { auth.ensureChecked(); load() })
 .head,.filters { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
 .head { justify-content:space-between }
 h2 { margin:0; font-size:20px }
+h3 { margin:20px 0 8px; font-size:16px }
 p,.filters,small { color:#52667f; line-height:1.6; font-size:14px }
 .filters { margin:4px 0 14px }
 .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }

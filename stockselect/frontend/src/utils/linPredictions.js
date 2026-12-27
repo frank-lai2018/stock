@@ -22,6 +22,17 @@ export function position(row, key) {
   return row.positions[key] ? '第 ' + row.positions[key] + ' 名' : '漏選'
 }
 
+/** 一群股票在某份名單的命中。熟股、新股名單本來就只收其中一群，不能當成漏選。 */
+export function groupHit(group, key) {
+  const m = group.methods[key]
+  if (!m.covered && !m.hits) return '名單不含'
+  return group.total ? `${m.hits}／${group.total}（${m.rate}%）` : '—'
+}
+
+export function groupName(groups, id) {
+  return groups.find(g => g.id === id)?.name || '—'
+}
+
 export function slipBody(form) {
   const video = videoId(form.source)
   if (!video) throw new Error('請填入 YouTube 直播網址或 11 碼影片 ID')
