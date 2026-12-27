@@ -37,7 +37,7 @@ class Next(unittest.TestCase):
         self.assertLess(scores[5,0],scores[5,1])
 
     def test_daily_lists(self):
-        for n in [91, 92, 93, 94]:
+        for n in [91, 92, 93, 94, 95]:
             daily = get(n,"daily")
             lookup = {x["day"]:x["stocks"].split() for x in daily}
             self.assertEqual(len(lookup),298)
@@ -70,3 +70,16 @@ class Next(unittest.TestCase):
         d[-1]["revenue_month"]="2026-02"
         self.assertEqual(list(turns(d)),[])
         self.assertTrue(all(x["available"]<x["first"]<=x["last"] for x in get(94,"signals")))
+
+    def test_first_breakout(self):
+        import numpy as np
+        from research_lin_round95 import first_breakout
+        x = np.ones((82,4))
+        x[80,:]=2
+        x[60,1]=1.5
+        x[10,2]=np.nan
+        x[80,3]=1
+        x[81,:]=3
+        f = first_breakout(x,x)
+        self.assertEqual(f[80].tolist(),[True,False,False,False])
+        self.assertFalse(f[81,0])
