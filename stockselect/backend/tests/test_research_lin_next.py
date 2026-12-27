@@ -37,7 +37,7 @@ class Next(unittest.TestCase):
         self.assertLess(scores[5,0],scores[5,1])
 
     def test_daily_lists(self):
-        for n in [91, 92, 93, 94, 95]:
+        for n in [91, 92, 93, 94, 95, 96]:
             daily = get(n,"daily")
             lookup = {x["day"]:x["stocks"].split() for x in daily}
             self.assertEqual(len(lookup),298)
@@ -83,3 +83,24 @@ class Next(unittest.TestCase):
         f = first_breakout(x,x)
         self.assertEqual(f[80].tolist(),[True,False,False,False])
         self.assertFalse(f[81,0])
+
+    def test_back_to_monthly_line(self):
+        import numpy as np
+        from research_lin_round96 import conditions
+        close = np.tile(100*1.004**np.arange(40.)[:,None],(1,5))
+        low = close*.999
+        volume = np.full_like(close,100.)
+        close[37:39] *= 1.1
+        low[37:39] *= 1.1
+        volume[39] = 50
+        ma = close[19:39].mean(axis=0)
+        close[39],low[39] = ma*1.01,ma*.99
+        volume[39,1] = 90          # not quiet
+        close[39,2] = ma[2]*.995   # closes below the line
+        low[39,3] = ma[3]*1.03     # never comes near it
+        volume[30,4] = np.nan      # a gap in the window
+        surge,quiet,hold,_ = conditions(close,low,volume)
+        self.assertTrue(surge[39].all())
+        self.assertFalse(surge[37].any())  # today's own surge does not count
+        self.assertEqual((surge&quiet&hold)[39].tolist(),[True,False,False,False,False])
+        self.assertTrue(all(x["fired"]=="0" for x in get(96,"events")))
