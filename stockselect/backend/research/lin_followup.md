@@ -1,0 +1,7 @@
+# 強哥研究續篇
+
+第 79 至 88 輪採探索性檢驗。保留第 74 輪原榜、正式規則和前瞻封存，歷史發現不回填。每份報告附逐筆資料，連結旁的數字是輪次。
+
+## 重現環境
+
+於 stockselect/backend 使用 Python、numpy、pandas、markdown-it-py 和既有研究依賴。執行 python research_lin_checkpoint.py 需要第 74 輪 .local/lin_round74 快照和既有研究資料。重建時逐筆斷言 102 筆原排名相符。研究資料不含完整會員交易或未公開虧損。各輪採同一試驗加分幅度，沒有搜尋最佳加分。當代主題分類來自倉庫根目錄 theme_defs.py，回看歷史可能高估關聯。
