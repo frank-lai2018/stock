@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>漏選的股票離前二十名有多遠？</title><style>body{font:17px/1.8 system-ui,sans-serif;color:#213148;max-width:900px;margin:4vh auto;padding:0 5%}
+    h1{font-size:1.65em;line-height:1.45;border-top:6px solid #087261;padding-top:1em}
+    h2,a,strong{color:#086459}h2{font-size:1.25em;margin-top:1.6em}p:first-of-type{color:#64748b}
+    table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.45em .85em;white-space:nowrap;
+    border-bottom:1px solid #cad6e1;text-align:right}th{background:#e0f0eb}td:first-child,th:first-child{text-align:left}
+    code{overflow-wrap:anywhere;background:#f1f5f9}</style><body><h1>第 89 輪｜漏選的股票離前二十名有多遠？</h1>
+<p>2026-12-27　強哥研究　·　歷史資料截至 2026-12-24</p>
+<p><strong>上次採用的 0.5 分，最多只能多找回 2 筆從沒標過的股票。</strong> 全部買進最多多找到 18 筆。這是已經知道答案後的上限。</p>
+<table>
+<thead>
+<tr>
+<th>組別</th>
+<th>筆數</th>
+<th>原命中</th>
+<th>加半分上限</th>
+<th>加一分上限</th>
+<th>百名外</th>
+<th>池外</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部</td>
+<td>102</td>
+<td>48</td>
+<td>66</td>
+<td>76</td>
+<td>17</td>
+<td>1</td>
+</tr>
+<tr>
+<td>從沒標過</td>
+<td>33</td>
+<td>5</td>
+<td>7</td>
+<td>14</td>
+<td>14</td>
+<td>0</td>
+</tr>
+<tr>
+<td>曾標過</td>
+<td>69</td>
+<td>43</td>
+<td>59</td>
+<td>62</td>
+<td>3</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h2>上限怎麼算</h2>
+<p>只替每筆實際買進的股票加分，其他股票完全不加分，再比當晚第 20 名。若加分後仍未入榜，同幅度的任何正向加分訊號都無法讓它入榜。不同買進分別計算，現實中同一天可能互相排擠。池外股票不補進來，百名外不重複計池外。</p>
+<h2>這對後續檢驗有什麼影響</h2>
+<p>若要涵蓋從沒標過的三分之一，需要 11／33 筆。半分的理論上限為 7／33。後續除固定加分外，另測直接改變排序的方式，避免只用一次加分成敗來判定訊號是否存在。</p>
+<h2>核對資料</h2>
+<p><a href="lin_round89/events.csv">逐筆核對</a> · <a href="lin_round89/summary.csv">統計</a> · <a href="lin_next.md">研究設計</a></p>
+<p>重跑指令 <code>python research_lin_round89.py</code>。本輪檢查公開買進能否提前列到，未公開交易無從核對，也不能據此推論投資報酬。</p>
+</body></html>
