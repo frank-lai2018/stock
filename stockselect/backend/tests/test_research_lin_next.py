@@ -37,7 +37,7 @@ class Next(unittest.TestCase):
         self.assertLess(scores[5,0],scores[5,1])
 
     def test_daily_lists(self):
-        for n in [91, 92, 93, 94, 95, 96]:
+        for n in [91, 92, 93, 94, 95, 96, 100, 101, 102]:
             daily = get(n,"daily")
             lookup = {x["day"]:x["stocks"].split() for x in daily}
             self.assertEqual(len(lookup),298)
@@ -52,6 +52,56 @@ class Next(unittest.TestCase):
                 self.assertEqual(len(g),int(a["total"]))
                 self.assertEqual(sum(int(x["hit"]) for x in g),int(a["after"]))
                 self.assertEqual(int(a["gain"])-int(a["loss"]),int(a["after"])-int(a["before"]))
+    def test_wait_bins_and_prior(self):
+        rows = get(99,"events")
+        self.assertEqual([(x["day"],x["stock"],x["prior"]) for x in rows],
+                         [(x["day"],x["stock"],x["prior"]) for x in get(89,"events")])
+        for x in rows:
+            self.assertEqual(int(x["broadcasts"]) < 0, x["new"]=="True")
+        self.assertEqual(sum(int(x["broadcasts"])>=20 for x in rows),24)
+        self.assertEqual(sum(int(x["eligible_buys"]) for x in get(99,"summary")),101)
+        self.assertEqual(sum(int(x["fired"]) for x in get(100,"events")),23)
+
+    def test_available_profit_proxy(self):
+        signals = get(101,"signals")
+        for s in signals:
+            self.assertEqual(s["usable"],max(s["end"],s["shown"]))
+        for x in get(101,"events"):
+            valid = [s for s in signals if s["stock"]==x["stock"] and s["usable"]<=x["prior"]]
+            last = max(valid,key=lambda s:s["day"]) if valid else None
+            self.assertEqual(x["fired"]=="1",last is not None and float(last["return20"])>0)
+        cohort = get(101,"cohort")
+        self.assertEqual(len(set(x["stock"] for x in cohort)), len(cohort))
+        self.assertTrue(all(x["end"]<="2026-12-24" for x in cohort))
+
+    def test_peers_exclude_target(self):
+        import numpy as np
+        from research_lin_round102 import peer_counts
+        pool = np.array([[True,True,True,True,False,True]])
+        count,hot = peer_counts(pool,np.array([[.2,.1,.01,.05,.5,.3]]),np.array(list("AAAAAB")))
+        self.assertEqual(count.tolist(),[[3,3,3,3,4,0]])
+        self.assertEqual(hot.tolist(),[[1,1,2,2,2,0]])
+
+    def test_fixed_quota_and_split(self):
+        import numpy as np
+        from research_lin_round103 import allocate,selection
+        a = allocate(np.arange(1,26),np.array([0]*23+[1,2]),(12,4,4))
+        self.assertEqual(a.tolist(),list(range(18))+[23,24])
+        self.assertEqual(selection({"first":[2,2,1],"other":[1,3,1]}),"other")
+        daily = {(x["strategy"],x["day"]): x["stocks"].split() for x in get(103,"daily")}
+        self.assertEqual(len(daily),298*4)
+        self.assertTrue(all(len(ids)==len(set(ids))==20 for ids in daily.values()))
+        events = get(103,"events")
+        for x in events:
+            if x["strategy"]!="原榜":
+                self.assertEqual(x["stock"] in daily[x["strategy"],x["day"]],x["hit"]=="1")
+            self.assertEqual(x["split"]=="early",x["day"]<"2026-07-01")
+        for s in get(103,"summary"):
+            g = [x for x in events if x["strategy"]==s["strategy"]]
+            self.assertEqual(len(g),102)
+            self.assertEqual(sum(int(x["hit"]) for x in g),int(s["total"]))
+            self.assertEqual(sum(int(s[k]) for k in ("recent","older","fresh")),int(s["total"]))
+
     def test_disclosed_only(self):
         history = get(92,"signals")
         for x in get(92,"events"):

@@ -186,7 +186,7 @@ def page(to=REPORT):
     assert caught["買進前標過", "no_chips"] > 70 and 45 < caught["更早以前標過", "no_chips"] < 50 and caught["從沒標過", "no_chips"] < 16 and lost < -15
     start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
 
-2026 年 12 月 25 日，12 月 27 日更新 · 98 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+2026 年 12 月 25 日，12 月 27 日更新 · 103 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
 
 **強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
 
@@ -275,13 +275,27 @@ def page(to=REPORT):
 
 {latest()}
 
+## 八、第 99 至 103 輪
+
+**維持原榜。** 每晚同樣只列 20 檔，把名額留給不同類型的股票，有一種分配多中兩筆，兩筆都在 2026 年 7 月。五季資料已反覆研究，還需要新的公開買進來核對。
+
+|檢查方法|命中／102 筆|結果|
+|---|---|---|
+|第 74 輪逐月原榜|48|比較基準|
+|[較早標過的股票重新轉強]({report(100)})|46|較早標過的多中 6 筆，其他少 8 筆|
+|[先前公開買進後 20 日上漲]({report(101)})|46|只能觀察股價，無法認定實際獲利|
+|[同業至少兩檔先漲一成]({report(102)})|43|多中 3 筆，掉出 8 筆|
+|[近期、較早、未標各留 12、4、4 席]({report(103)})|50|後兩季多中南電與聯電，差額仍可能是零|
+
+[第 99 輪]({report(99)}) 把標題拆開看。45 筆在最近 20 場標過，24 筆上一次標題之後已隔至少 20 場，其餘 33 筆從沒標過。較早標過這一組，上次標題後隔了 63 場才買進（中位數）。其中 24 筆前一晚近 5 日報酬全為正，但只靠這個特徵難以排除其他也在上漲的候選股。
+
 """
     links = f"""[買新股票前嘴巴有沒有先講，第七十八輪]({report(78)}) · [他賣股票那晚聽得出來嗎，第七十七輪]({report(77)}) · [早上看開盤找他買的股票，第七十六輪]({report(76)}) · [節目畫面會先露出下一檔嗎，第七十五輪]({report(75)}) · [公布之前找他會買的股票，第七十四輪]({report(74)}) · [八種大盤 K 線，第七十三輪]({report(73)}) · [外資賣到瘋，第七十二輪]({report(72)}) · [大盤長下影線，第七十一輪]({report(71)}) · [農曆年前的紅包行情，第七十輪]({report(70)}) · [合約負債，第六十九輪]({report(69)}) · [法人持股多少，第六十八輪]({report(68)}) · [年線還往上就照多頭做，第六十七輪]({report(67)}) · [不買低價銅板股，第六十六輪]({report(66)}) · [剔除虧損股，第六十五輪]({report(65)}) · [先賣一半與放寬停利，第六十四輪]({report(64)}) · [個股融資，第六十三輪]({report(63)}) · [每條規則值多少，第六十二輪]({report(62)}) · [星期幾，第六十一輪]({report(61)}) · [我們訂的數字，第六十輪]({report(60)}) · [換到非電子股，第五十七輪]({report(57)}) · [他怎麼說、怎麼做的總表，第五十二輪]({report(52)}) · [程式和名單的說明](../LIN_SCREEN.md) · [每筆交易](lin_overview/signals.csv) · [交易統計](lin_overview/trades.csv)
 """
     to.with_suffix(".md").write_text(start + numbers + first + links, encoding="utf8", newline="\n")
     body = MD.render(start) + bars(money, etf.cagr[FULL], etf.mdd[FULL]) + MD.render(first + links)
     body = re.sub(r"<table>", '<div class="scroll words"><table>', body).replace("</table>", "</table></div>")
-    body = re.sub(r'href="(lin_round(?:79|8\d|9[0-8])_20261227)\.md"', r'href="\1.html"', body)
+    body = re.sub(r'href="(lin_round(?:79|8\d|9\d|10[0-3])_20261227)\.md"', r'href="\1.html"', body)
     to.with_suffix(".html").write_text('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥選股邏輯總整理</title><style>'
                                        + STYLE + old.CSS + CSS + MORE + WORDS + "</style></head><body><main>" + body + "</main></body></html>", encoding="utf8", newline="\n")
 
