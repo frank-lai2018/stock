@@ -24,7 +24,7 @@ class Followup(unittest.TestCase):
         self.assertEqual(len(read(79,"mentions")),296)
 
     def test_comparisons(self):
-        for n in [79, 80, 81]:
+        for n in [79, 80, 81, 82]:
             e = read(n,"events")
             self.assertEqual(len(set((r["day"],r["stock"]) for r in e)),102)
             self.assertTrue(all(r["prior"]<r["day"] for r in e))
@@ -48,3 +48,7 @@ class Followup(unittest.TestCase):
         v,_,_ = signals(m,f)
         self.assertTrue(np.isnan(v[:3]).all())
         self.assertEqual(v[3].tolist(),[0,1])
+    def test_leader(self):
+        from research_lin_round82 import rotate
+        self.assertTrue(np.isnan(rotate(np.array([.15,.02,np.nan]))).all())
+        self.assertEqual(rotate(np.array([.10,.03,.05])).tolist(),[0,1,0])
