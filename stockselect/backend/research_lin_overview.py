@@ -184,9 +184,17 @@ def page(to=REPORT):
     assert not r76.read("verdict").passed.any() and round((morning["learned"] - morning["evening"]) * 1.02) == 2
     assert new.seen20 == 1 and not r75.read("verdict").passed.any()
     assert caught["買進前標過", "no_chips"] > 70 and 45 < caught["更早以前標過", "no_chips"] < 50 and caught["從沒標過", "no_chips"] < 16 and lost < -15
+    s111 = pd.read_csv(OUT.parent / "lin_round111/summary.csv", encoding="utf-8-sig").set_index("group")
+    s119 = pd.read_csv(OUT.parent / "lin_round119/summary.csv", encoding="utf-8-sig").set_index("key")
+    s120 = pd.read_csv(OUT.parent / "lin_round120/selection.csv", encoding="utf-8-sig").set_index("method")
+    q120 = pd.read_csv(OUT.parent / "lin_round120/quarters.csv", encoding="utf-8-sig").set_index("quarter")
+    assert (int(s111.loc["全部", "near"]), int(s111.loc["全部", "deep"]), int(s111.loc["全部", "boosted"])) == (2, 30, 67)
+    assert (int(s119.loc["fixed1", "hits"]), int(s119.loc["fixed5", "hits"]), int(s119.loc["orig_matched", "hits"])) == (49, 58, 66)
+    assert int(s120.loc["112 雙組轉強合併", "total"]) == 53 and int(s120.loc["112 雙組轉強合併", "late"]) == 24
+    assert q120["vs_fixed"].to_dict() == {"2025Q4": 2, "2026Q1": 0, "2026Q2": 1, "2026Q3": 0, "2026Q4": 0}
     start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
 
-2026 年 12 月 25 日，12 月 27 日更新 · 110 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+2026 年 12 月 25 日，12 月 27 日更新 · 120 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
 
 **強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
 
@@ -307,13 +315,32 @@ def page(to=REPORT):
 
 [第 110 輪跨期檢查]({report(110)}) 只看前三季會選第 106 輪。多抓到的高力與康舒都在前三季，後兩季與固定配額命中同樣的 24 筆。每檔只取後兩季第一次，兩者也都抓到 16／23 檔。目前沒有足夠證據再改排序。
 
+## 十、第 111 至 120 輪
+
+**維持固定 12＋4＋4 觀察，不改排序與正式通知。** [第 111 輪]({report(111)}) 檢查漏掉的 52 筆：只有 {int(s111.loc['全部', 'near'])} 筆離組內門檻差一兩名，{int(s111.loc['全部', 'deep'])} 筆差超過十名（從沒標過漏掉的 29 筆有 {int(s111.loc['從沒標過', 'deep'])} 筆差逾十名）；就算事前知道答案、只替那一檔加 0.5 分，最多也只能抓到 {int(s111.loc['全部', 'boosted'])}／102 筆。
+
+|每晚同為 20 檔|前三季 69 筆|後兩季 33 筆|全期 102 筆|
+|---|---|---|---|
+|研究原排名|26|22|48|
+|固定 12＋4＋4|26|24|50|
+|[112，較早轉強與未標領先同業合併]({report(112)})|29|24|53|
+|[113，最後一場標題末兩檔加分]({report(113)})|25|24|49|
+|[114，常見股月漲週回檔]({report(114)})|26|24|50|
+|[115，曾連續熱標的老股轉強]({report(115)})|27|24|51|
+|[116，未標組四項百分位取四席]({report(116)})|24|24|48|
+|[117，未標組原分與四項百分位各半]({report(117)})|25|24|49|
+|[118，保底 8＋3＋3、留 6 席跨組競爭]({report(118)})|24|23|47|
+
+- **拉長成五晚聯集主要是名單變長的效果。** [第 119 輪]({report(119)}) 在完整五晚的 294 個訊號晚（101 筆買進）比較，固定 12＋4＋4 五晚聯集命中由 {int(s119.loc['fixed1', 'hits'])} 筆升到 {int(s119.loc['fixed5', 'hits'])} 筆，但每晚平均要看 {s119.loc['fixed5', 'mean_stocks']:.2f} 檔，每萬觀察檔次由 {s119.loc['fixed1', 'per10000']:.2f} 降到 {s119.loc['fixed5', 'per10000']:.2f}；若直接用前一晚原榜取同樣檔數，命中達 {int(s119.loc['orig_matched', 'hits'])}／101 筆（每萬檔次 {s119.loc['orig_matched', 'per10000']:.2f}）。
+- **跨期與留一季檢查仍未過關。** [第 120 輪]({report(120)}) 只用前三季挑選會選第 112 輪（多抓高力、毅嘉、康舒三筆，都在前三季），後兩季與固定配額同為 24／33 筆，每檔只取後兩季首次也同為 16／23 檔；五季輪流留一季檢查顯示多出的命中集中在 2025Q4（+2）與 2026Q2（+1），其餘三季與固定配額一致。繼續累積 12 月 25 日以後的前瞻紀錄再驗。
+
 """
     links = f"""[買新股票前嘴巴有沒有先講，第七十八輪]({report(78)}) · [他賣股票那晚聽得出來嗎，第七十七輪]({report(77)}) · [早上看開盤找他買的股票，第七十六輪]({report(76)}) · [節目畫面會先露出下一檔嗎，第七十五輪]({report(75)}) · [公布之前找他會買的股票，第七十四輪]({report(74)}) · [八種大盤 K 線，第七十三輪]({report(73)}) · [外資賣到瘋，第七十二輪]({report(72)}) · [大盤長下影線，第七十一輪]({report(71)}) · [農曆年前的紅包行情，第七十輪]({report(70)}) · [合約負債，第六十九輪]({report(69)}) · [法人持股多少，第六十八輪]({report(68)}) · [年線還往上就照多頭做，第六十七輪]({report(67)}) · [不買低價銅板股，第六十六輪]({report(66)}) · [剔除虧損股，第六十五輪]({report(65)}) · [先賣一半與放寬停利，第六十四輪]({report(64)}) · [個股融資，第六十三輪]({report(63)}) · [每條規則值多少，第六十二輪]({report(62)}) · [星期幾，第六十一輪]({report(61)}) · [我們訂的數字，第六十輪]({report(60)}) · [換到非電子股，第五十七輪]({report(57)}) · [他怎麼說、怎麼做的總表，第五十二輪]({report(52)}) · [程式和名單的說明](../LIN_SCREEN.md) · [每筆交易](lin_overview/signals.csv) · [交易統計](lin_overview/trades.csv)
 """
     to.with_suffix(".md").write_text(start + numbers + first + links, encoding="utf8", newline="\n")
     body = MD.render(start) + bars(money, etf.cagr[FULL], etf.mdd[FULL]) + MD.render(first + links)
     body = re.sub(r"<table>", '<div class="scroll words"><table>', body).replace("</table>", "</table></div>")
-    body = re.sub(r'href="(lin_round(?:79|8\d|9\d|10\d|110)_20261227)\.md"', r'href="\1.html"', body)
+    body = re.sub(r'href="(lin_round(?:79|8\d|9\d|10\d|11\d|120)_20261227)\.md"', r'href="\1.html"', body)
     to.with_suffix(".html").write_text('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥選股邏輯總整理</title><style>'
                                        + STYLE + old.CSS + CSS + MORE + WORDS + "</style></head><body><main>" + body + "</main></body></html>", encoding="utf8", newline="\n")
 

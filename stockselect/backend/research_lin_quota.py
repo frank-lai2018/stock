@@ -1,4 +1,4 @@
-"""Common comparisons for 104–110. Only use past observations when forming a list."""
+"""Common comparisons for 104–118. Only use past observations when forming a list."""
 import numpy as np
 
 import research_lin_next as nxt
@@ -37,13 +37,13 @@ def summarize(rows, label, n, ref="fixed"):
                 lo=round(float(low),2),hi=round(float(high),2))
 
 
-def compare(n,m,title,method,flag=None,quotas=None,notes=""):
+def compare(n,m,title,method,flag=None,quotas=None,notes="",picker=None):
     rank = m.rank if flag is None else nxt.ranks(m.score + .5*flag)
     chosen = np.zeros_like(m.pool)
     days = []
     for t in m.times:
         quota = FIXED if quotas is None else quotas[t]
-        ids = allocate(rank[t], m.kind[t], quota)
+        ids = allocate(rank[t], m.kind[t], quota) if picker is None else picker(t)
         chosen[t,ids] = True
         assert np.all(m.pool[t,ids]) and len(set(ids))==20
         size = np.bincount(m.kind[t,ids],minlength=3)
