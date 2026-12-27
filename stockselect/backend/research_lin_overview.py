@@ -117,11 +117,44 @@ def followup():
 
 - **時段與加碼。** [第 83 輪]({report(83)})有時間的 {len(times)} 筆中，{times.between("09:00","09:29").sum()} 筆在開盤後半小時內。[第 86 輪]({report(86)})明標加碼的 {int(added.n)} 筆，{round(added.n*added.recent)} 筆近 20 場標過。兩者都缺完整交易紀錄。
 - **AI 名單換版。** [第 87 輪]({report(87)})用同樣固定參數回測 2017–26 年，200 檔舊版年化 {prev.cagr:.1f}%，143 檔新版 {now.cagr:.1f}%，最大回檔由 {prev.mdd:.1f}% 變為 {now.mdd:.1f}%。沒有更早的逐年名單，兩版都含事後選股偏差。前面引用的歷史成績沿用當時版本。
-- **圖卡日報。** [第 88 輪]({report(88)})的通知快照沒有配置入選。另以週四訊號模擬，共 {int(card.closed):,} 筆結算，其中 {int(card.paired):,} 筆可配對，圖卡平均 {card.paired_mean:+.2%}，同日進場持有 0050 六十日平均 {card.benchmark:+.2%}。這是單筆模擬，無法代表帳戶年化績效。
+- **圖卡日報。** [第 88 輪]({report(88)})的通知快照沒有配置入選。另以週四訊號模擬，共 {int(card.closed):,} 筆結算，其中 {int(card.paired):,} 筆可配對，圖卡平均 {card.paired_mean:+.2%}，同日進場持有 0050 六十日平均 {card.benchmark:+.2%}。這是單筆模擬，無法代表帳戶年化績效。"""
 
-## 七、下一次驗收
 
-七條規則維持不變。新公開買進去重、事前有榜滿 20 筆時複驗。研究基準需追蹤滿一年，且兩種停利皆出場至少 50 筆才評估。"""
+def latest():
+    """Rounds 89 to 98, all on the same 102 purchases and the same list of 20."""
+    def source(n, name="summary"):
+        return pd.read_csv(OUT.parent / f"lin_round{n}" / (name + ".csv"), encoding="utf-8-sig")
+    rows = []
+    for n,label in [(91,"改看近五晚最佳名次"),(92,"公開買進後五晚"),(93,"沉寂二十場後再被標"),(94,"月營收年增轉正"),
+                    (95,"隔二十天才再突破"),(96,"大漲後縮量回到月線")]:
+        x = source(n).set_index("group")
+        a,b = x.loc["全部"],x.loc["從沒標過"]
+        assert (a.total,a.before,b.total,b.before)==(102,48,33,5)
+        rows.append([rounds(n),label,str(int(a.after)),str(int(b.after))])
+    limit = source(89).set_index("group").loc["從沒標過"]
+    seats = source(90,"precision").query("group=='全部'").set_index("entry").hits
+    near = source(96,"signals").set_index("condition")
+    assert near.orders["月線附近站穩"]==0 and not source(97,"selection").passed.any()
+    q = source(97,"quarters")
+    late = q.tail(2)
+    draw = source(98).set_index("source").passed
+    power = source(98,"power").set_index("true").needed
+    return f"""## 七、第 89 至 98 輪
+
+**六種調整都沒有讓整體命中變多。最大的缺口是他第一次買的新面孔。** 十輪用同一份原榜和同樣 102 筆買進，原榜命中 48 筆，從沒標過的命中 5 筆。
+
+{words(["輪次","調整方法","全部命中","新股命中"],rows)}
+
+- **新面孔排得太後面。** 就算只替正確答案加 0.5 分，從沒標過的最多也只能命中 {int(limit.half)}／{int(limit.total)} 筆（[第 89 輪]({report(89)})）。
+- **不能只看新進榜的股票。** 這樣會漏掉原榜命中的 {seats["留榜"]}／{seats.sum()} 筆（[第 90 輪]({report(90)})）。
+- **他買進前一晚，沒有一筆在月線附近站穩。** 近五日大漲過的有 {near.orders["近五日大漲"]}／102 筆，候選股平常只有 {near.share["近五日大漲"]:.0%}（[第 96 輪]({report(96)})）。
+- **最近兩季他大多回頭買標過的股票。** 從沒標過的只有 {late.new.sum()}／{late.buys.sum()} 筆。原榜命中率變高，有一部分是題目變簡單（[第 97 輪]({report(97)})）。
+
+## 八、下一次驗收
+
+七條規則維持不變。新公開買進去重、事前有榜滿 20 筆時複驗，條件不改。研究基準需追蹤滿一年，且兩種停利皆出場至少 50 筆才評估。
+
+**20 筆只能當第一次檢查。** 名單準度不變時，過關機會可以是 {draw["五季全部"]:.0%}，也可以是 {draw["只用後兩季"]:.0%}，看他買的是不是標過的股票。要分得出命中率從 47% 進步到 60%，大約要 {power[.6]:.0f} 筆（[第 98 輪]({report(98)})）。"""
 
 
 def page(to=REPORT):
@@ -153,7 +186,7 @@ def page(to=REPORT):
     assert caught["買進前標過", "no_chips"] > 70 and 45 < caught["更早以前標過", "no_chips"] < 50 and caught["從沒標過", "no_chips"] < 16 and lost < -15
     start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
 
-2026 年 12 月 25 日，12 月 27 日更新 · 88 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+2026 年 12 月 25 日，12 月 27 日更新 · 98 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
 
 **強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
 
@@ -240,13 +273,15 @@ def page(to=REPORT):
 
 {followup()}
 
+{latest()}
+
 """
     links = f"""[買新股票前嘴巴有沒有先講，第七十八輪]({report(78)}) · [他賣股票那晚聽得出來嗎，第七十七輪]({report(77)}) · [早上看開盤找他買的股票，第七十六輪]({report(76)}) · [節目畫面會先露出下一檔嗎，第七十五輪]({report(75)}) · [公布之前找他會買的股票，第七十四輪]({report(74)}) · [八種大盤 K 線，第七十三輪]({report(73)}) · [外資賣到瘋，第七十二輪]({report(72)}) · [大盤長下影線，第七十一輪]({report(71)}) · [農曆年前的紅包行情，第七十輪]({report(70)}) · [合約負債，第六十九輪]({report(69)}) · [法人持股多少，第六十八輪]({report(68)}) · [年線還往上就照多頭做，第六十七輪]({report(67)}) · [不買低價銅板股，第六十六輪]({report(66)}) · [剔除虧損股，第六十五輪]({report(65)}) · [先賣一半與放寬停利，第六十四輪]({report(64)}) · [個股融資，第六十三輪]({report(63)}) · [每條規則值多少，第六十二輪]({report(62)}) · [星期幾，第六十一輪]({report(61)}) · [我們訂的數字，第六十輪]({report(60)}) · [換到非電子股，第五十七輪]({report(57)}) · [他怎麼說、怎麼做的總表，第五十二輪]({report(52)}) · [程式和名單的說明](../LIN_SCREEN.md) · [每筆交易](lin_overview/signals.csv) · [交易統計](lin_overview/trades.csv)
 """
     to.with_suffix(".md").write_text(start + numbers + first + links, encoding="utf8", newline="\n")
     body = MD.render(start) + bars(money, etf.cagr[FULL], etf.mdd[FULL]) + MD.render(first + links)
     body = re.sub(r"<table>", '<div class="scroll words"><table>', body).replace("</table>", "</table></div>")
-    body = re.sub(r'href="(lin_round(?:79|8[0-8])_20261227)\.md"', r'href="\1.html"', body)
+    body = re.sub(r'href="(lin_round(?:79|8\d|9[0-8])_20261227)\.md"', r'href="\1.html"', body)
     to.with_suffix(".html").write_text('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥選股邏輯總整理</title><style>'
                                        + STYLE + old.CSS + CSS + MORE + WORDS + "</style></head><body><main>" + body + "</main></body></html>", encoding="utf8", newline="\n")
 

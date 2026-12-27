@@ -146,3 +146,29 @@ class Next(unittest.TestCase):
             part = events[int(x["start"])-1:int(x["start"])+19]
             self.assertEqual(int(x["hits"]),sum(y["base"]=="True" for y in part))
             self.assertEqual(int(x["new"]),sum(y["new"]=="True" for y in part))
+
+    def test_reports_link_data(self):
+        import re
+        page = (ROOT/"lin_overview_20261225.html").read_text(encoding="utf8")
+        for n in range(89,99):
+            name = f"lin_round{n}_20261227"
+            self.assertIn(f'href="{name}.html"',page)
+            html = (ROOT/(name+".html")).read_text(encoding="utf8")
+            self.assertIn("<table>",html)
+            self.assertNotIn("nan",re.sub("<style>.*?</style>","",html,flags=re.S).lower())
+            for target in re.findall('href="([^"]+)"',html):
+                self.assertTrue((ROOT/target).is_file(),target)
+
+    def test_overview_counts(self):
+        """The sentences on the overview page, counted again from the single rows."""
+        text = (ROOT/"lin_overview_20261225.md").read_text(encoding="utf8").split("## 七、")[1]
+        for n in range(91,97):
+            e = get(n,"events")
+            hit = [sum(x["hit"]=="1" for x in e),sum(x["hit"]=="1" and x["new"]=="True" for x in e)]
+            self.assertRegex(text,rf"\| \[{n}\]\([^)]+\) \| [^|]+ \| {hit[0]} \| {hit[1]} \|")
+        e = get(89,"events")
+        self.assertIn(f"最多也只能命中 {sum(x['half']=='True' and x['new']=='True' for x in e)}／33 筆",text)
+        kept = [x for x in get(90,"events") if x["hit"]=="1"]
+        self.assertIn(f"漏掉原榜命中的 {sum(x['entered']=='False' for x in kept)}／{len(kept)} 筆",text)
+        late = [x for x in e if x["quarter"] in ("2026Q3","2026Q4")]
+        self.assertIn(f"從沒標過的只有 {sum(x['new']=='True' for x in late)}／{len(late)} 筆",text)

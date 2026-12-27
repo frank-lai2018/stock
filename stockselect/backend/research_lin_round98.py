@@ -88,8 +88,8 @@ def main():
 
 ## 過去每 20 筆差多少
 
-{table(["第幾筆起","期間","命中","不同股票","從沒標過","其中命中","標題新標","其中命中"],
-       [[x["start"],f"{x['first']} 至 {x['last']}",f"{x['hits']}／20",x["stocks"],x["new"],x["new_hits"],x["titles"],x["title_hits"]] for x in blocks])}
+{table(["期間","命中","不同股票","從沒標過","其中命中","標題新標","其中命中"],
+       [[f"{x['first']} 至 {x['last']}",f"{x['hits']}／20",x["stocks"],x["new"],x["new_hits"],x["titles"],x["title_hits"]] for x in blocks])}
 
 - 把 102 筆依日期排好，每連續 20 筆看一次，共 {len(rolling)} 組。命中最少 {min(hits)} 筆，最多 {max(hits)} 筆，{sum(x['passed'] for x in rolling)} 組達到一半。相鄰的組幾乎是同一批買進，不能當成 {len(rolling)} 次獨立考試。
 - 從沒標過的買進，一組最少 {min(fresh)} 筆，最多 {max(fresh)} 筆。
@@ -97,10 +97,10 @@ def main():
 
 ## 下一批 20 筆可能長什麼樣
 
-{table(["拿哪段來抽","買進","原命中率","命中筆數（九成範圍）","達到 10 筆","從沒標過（九成範圍）","一筆新股都沒有"],
+{table(["拿哪段來抽","買進","原命中率","命中筆數","達一半的機會","從沒標過筆數","完全沒有新股"],
        [[x["source"],x["buys"],f"{x['rate']:.0%}",f"{x['low']} 至 {x['high']}",f"{x['passed']:.0%}",f"{x['new_low']} 至 {x['new_high']}",f"{x['no_new']:.0%}" if x["no_new"]>=.005 else "不到 1%"] for x in summary])}
 
-兩列用的是同一份名單，差別在他買的股票。後兩季從沒標過的只有 {sum(x['new'] for x in late)}／{len(late)} 筆，本來就比較好猜。下次驗收要把標過的和從沒標過的分開列。
+筆數列的是九成範圍。兩列用的是同一份名單，差別在他買的股票。後兩季從沒標過的只有 {sum(x['new'] for x in late)}／{len(late)} 筆，本來就比較好猜。下次驗收要把標過的和從沒標過的分開列。
 
 ## 要幾筆才分得出來
 
