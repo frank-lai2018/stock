@@ -83,3 +83,42 @@ class Followup(unittest.TestCase):
         p = [x for x in read(87,"paired") if x["segment"]=="2017-26"]
         self.assertEqual(len(p),1000)
         self.assertAlmostEqual(np.median([float(x["十月名單"]) for x in p]),24.42609742,6)
+    def test_cards(self):
+        from datetime import date
+        events = read(88,"signals")
+        closed = []
+        last = {}
+        self.assertGreater(len(events),500)
+        self.assertEqual({x["day"][:4] for x in events},{str(k) for k in range(2017,2027)})
+        for x in events:
+            self.assertEqual(date.fromisoformat(x["day"]).weekday(),3)
+            self.assertLessEqual(x["available"],x["day"])
+            self.assertGreater(float(x["eps"]),0)
+            self.assertGreaterEqual(float(x["rs"]),70)
+            if x["execution_state"]=="closed":
+                self.assertTrue(x["day"]<x["entry_date"]<=x["exit_date"]<="2026-12-24")
+                self.assertLessEqual(float(x["actual_entry"]),float(x["cap"])+1e-7)
+                net = float(x["exit_price"])/float(x["actual_entry"])-1-.006
+                self.assertAlmostEqual(net,float(x["net_return"]),6)
+                closed.append(net)
+                if x["once"]=="True":
+                    self.assertGreaterEqual(x["day"],last.get(x["stock"],""))
+                    last[x["stock"]] = x["exit_date"]
+        total = read(88,"summary")[0]
+        self.assertEqual(len(closed),int(total["closed"]))
+        self.assertAlmostEqual(sum(closed)/len(closed),float(total["average"]),7)
+        alerts = read(88,"notifications")
+        self.assertEqual(len({x["observed_date"] for x in alerts}),44)
+        self.assertEqual(sum(int(x["chosen"]) for x in alerts),0)
+
+    def test_reports_link_data(self):
+        import re
+        page = (ROOT/"lin_overview_20261225.html").read_text(encoding="utf8")
+        for n in range(79,89):
+            name = f"lin_round{n}_20261227"
+            self.assertIn(f'href="{name}.html"',page)
+            html = (ROOT/(name+".html")).read_text(encoding="utf8")
+            self.assertIn("<table>",html)
+            self.assertNotIn("nan%",html.lower())
+            for target in re.findall('href="([^"]+)"',html):
+                self.assertTrue((ROOT/target).is_file(),target)
