@@ -186,7 +186,7 @@ def page(to=REPORT):
     assert caught["買進前標過", "no_chips"] > 70 and 45 < caught["更早以前標過", "no_chips"] < 50 and caught["從沒標過", "no_chips"] < 16 and lost < -15
     start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
 
-2026 年 12 月 25 日，12 月 27 日更新 · 103 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+2026 年 12 月 25 日，12 月 27 日更新 · 110 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
 
 **強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
 
@@ -289,13 +289,31 @@ def page(to=REPORT):
 
 [第 99 輪]({report(99)}) 把標題拆開看。45 筆在最近 20 場標過，24 筆上一次標題之後已隔至少 20 場，其餘 33 筆從沒標過。較早標過這一組，上次標題後隔了 63 場才買進（中位數）。其中 24 筆前一晚近 5 日報酬全為正，但只靠這個特徵難以排除其他也在上漲的候選股。
 
+## 九、第 104 至 110 輪
+
+**12＋4＋4 已加入觀察名單，保留固定配額。** 三組依序是近 20 場標過、更早標過、從沒標過。到「強哥雙策略」的「12＋4＋4 觀察」可查詢及匯出。在下方預測對帳看兩榜同時封存後的共同樣本。試算不計分。
+
+[第 104 輪]({report(104)}) 核對 298 晚，觀察榜平均每晚換掉原榜 4.11 檔。兩榜共同抓到 45 筆，只有觀察榜抓到 5 筆，只有原榜抓到 3 筆。去掉 2026 年 7 月，兩榜就打平。
+
+|每晚同為 20 檔|前三季 69 筆|後兩季 33 筆|全期 102 筆|
+|---|---|---|---|
+|研究原排名|26|22|48|
+|固定 12＋4＋4|26|24|50|
+|[105，近期再標加分]({report(105)})|25|25|50|
+|[106，較早標過且價量與外資轉強]({report(106)})|28|24|52|
+|[107，從沒標過且領先同業]({report(107)})|27|24|51|
+|[108，連續留榜]({report(108)})|25|21|46|
+|[109，依最近公開的買進調整名額]({report(109)})|24|24|48|
+
+[第 110 輪跨期檢查]({report(110)}) 只看前三季會選第 106 輪。多抓到的高力與康舒都在前三季，後兩季與固定配額命中同樣的 24 筆。每檔只取後兩季第一次，兩者也都抓到 16／23 檔。目前沒有足夠證據再改排序。
+
 """
     links = f"""[買新股票前嘴巴有沒有先講，第七十八輪]({report(78)}) · [他賣股票那晚聽得出來嗎，第七十七輪]({report(77)}) · [早上看開盤找他買的股票，第七十六輪]({report(76)}) · [節目畫面會先露出下一檔嗎，第七十五輪]({report(75)}) · [公布之前找他會買的股票，第七十四輪]({report(74)}) · [八種大盤 K 線，第七十三輪]({report(73)}) · [外資賣到瘋，第七十二輪]({report(72)}) · [大盤長下影線，第七十一輪]({report(71)}) · [農曆年前的紅包行情，第七十輪]({report(70)}) · [合約負債，第六十九輪]({report(69)}) · [法人持股多少，第六十八輪]({report(68)}) · [年線還往上就照多頭做，第六十七輪]({report(67)}) · [不買低價銅板股，第六十六輪]({report(66)}) · [剔除虧損股，第六十五輪]({report(65)}) · [先賣一半與放寬停利，第六十四輪]({report(64)}) · [個股融資，第六十三輪]({report(63)}) · [每條規則值多少，第六十二輪]({report(62)}) · [星期幾，第六十一輪]({report(61)}) · [我們訂的數字，第六十輪]({report(60)}) · [換到非電子股，第五十七輪]({report(57)}) · [他怎麼說、怎麼做的總表，第五十二輪]({report(52)}) · [程式和名單的說明](../LIN_SCREEN.md) · [每筆交易](lin_overview/signals.csv) · [交易統計](lin_overview/trades.csv)
 """
     to.with_suffix(".md").write_text(start + numbers + first + links, encoding="utf8", newline="\n")
     body = MD.render(start) + bars(money, etf.cagr[FULL], etf.mdd[FULL]) + MD.render(first + links)
     body = re.sub(r"<table>", '<div class="scroll words"><table>', body).replace("</table>", "</table></div>")
-    body = re.sub(r'href="(lin_round(?:79|8\d|9\d|10[0-3])_20261227)\.md"', r'href="\1.html"', body)
+    body = re.sub(r'href="(lin_round(?:79|8\d|9\d|10\d|110)_20261227)\.md"', r'href="\1.html"', body)
     to.with_suffix(".html").write_text('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥選股邏輯總整理</title><style>'
                                        + STYLE + old.CSS + CSS + MORE + WORDS + "</style></head><body><main>" + body + "</main></body></html>", encoding="utf8", newline="\n")
 

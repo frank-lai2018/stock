@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>固定配額多抓兩筆，換了多少名額？</title><style>body{font:17px/1.8 system-ui,sans-serif;color:#213148;max-width:900px;margin:4vh auto;padding:0 5%}
+    h1{font-size:1.65em;line-height:1.45;border-top:6px solid #087261;padding-top:1em}
+    h2,a,strong{color:#086459}h2{font-size:1.25em;margin-top:1.6em}p:first-of-type{color:#64748b}
+    table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.45em .85em;white-space:nowrap;
+    border-bottom:1px solid #cad6e1;text-align:right}th{background:#e0f0eb}td:first-child,th:first-child{text-align:left}
+    code{overflow-wrap:anywhere;background:#f1f5f9}</style><body><h1>第 104 輪｜固定配額多抓兩筆，換了多少名額？</h1>
+<p>2026-12-27　強哥研究　·　歷史資料截至 2026-12-24</p>
+<p><strong>每晚平均換掉原榜 4.11 檔，新增 5 筆，掉出 3 筆。</strong> 原榜每日平均換入 7.75 檔，觀察榜 7.26 檔。</p>
+<table>
+<thead>
+<tr>
+<th>範圍</th>
+<th>名額合計</th>
+<th>命中</th>
+<th>每萬席命中</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>兩榜都有</td>
+<td>4734</td>
+<td>45</td>
+<td>95.06</td>
+</tr>
+<tr>
+<td>只在觀察榜</td>
+<td>1226</td>
+<td>5</td>
+<td>40.78</td>
+</tr>
+<tr>
+<td>只在原榜</td>
+<td>1226</td>
+<td>3</td>
+<td>24.47</td>
+</tr>
+</tbody>
+</table>
+<p>每晚每檔算一席。只在某榜的兩列名額相同，直接比較差額。每萬席命中只認隔日有去重後公開買進的股票。兩榜都沒抓到的買進仍計入下表分母。</p>
+<table>
+<thead>
+<tr>
+<th>範圍</th>
+<th>樣本</th>
+<th>原榜</th>
+<th>觀察榜</th>
+<th>新增</th>
+<th>掉出</th>
+<th>差額下限</th>
+<th>上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部</td>
+<td>102</td>
+<td>48</td>
+<td>50</td>
+<td>5</td>
+<td>3</td>
+<td>-3.16</td>
+<td>7.41</td>
+</tr>
+<tr>
+<td>2025Q4</td>
+<td>22</td>
+<td>10</td>
+<td>10</td>
+<td>1</td>
+<td>1</td>
+<td>-12.5</td>
+<td>14.29</td>
+</tr>
+<tr>
+<td>2026Q1</td>
+<td>22</td>
+<td>8</td>
+<td>8</td>
+<td>1</td>
+<td>1</td>
+<td>-13.64</td>
+<td>13.64</td>
+</tr>
+<tr>
+<td>2026Q2</td>
+<td>25</td>
+<td>8</td>
+<td>8</td>
+<td>1</td>
+<td>1</td>
+<td>-12.5</td>
+<td>11.11</td>
+</tr>
+<tr>
+<td>2026Q3</td>
+<td>17</td>
+<td>9</td>
+<td>11</td>
+<td>2</td>
+<td>0</td>
+<td>0.0</td>
+<td>26.32</td>
+</tr>
+<tr>
+<td>2026Q4</td>
+<td>16</td>
+<td>13</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+<p>差額為觀察榜減原榜的涵蓋率，按買進日整組重抽 5,000 次，列 95% 區間的上下限（百分點）。每次去掉一個月份，剩餘的命中差額介於 +0 到 +3 筆。 每次去掉一檔股票，剩餘的命中差額介於 +1 到 +3 筆。</p>
+<p>本輪按月使用第 74 輪分數，觀察榜逐晚核對第 103 輪。檢查重複使用的歷史只能看敏感度。未來封存固定用 2026 年 12 月權重。</p>
+<h2>核對資料</h2>
+<p><a href="lin_round104/daily.csv">每日名單變動</a> · <a href="lin_round104/events.csv">逐筆核對</a> · <a href="lin_round104/omit.csv">逐月或逐股排除</a> · <a href="lin_round104/precision.csv">每席命中</a> · <a href="lin_round104/quarters.csv">逐季結果</a> · <a href="lin_round104/summary.csv">統計</a> · <a href="lin_next.md">研究設計</a></p>
+<p>重跑指令 <code>python research_lin_round104.py</code>。本輪檢查公開買進能否提前列到，未公開交易無從核對，也不能據此推論投資報酬。</p>
+</body></html>
