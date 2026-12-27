@@ -20,3 +20,11 @@ class Next(unittest.TestCase):
             self.assertLess(x["prior"],x["day"])
             for key,bonus in [("half",.5),("one",1)]:
                 self.assertEqual(x[key]=="True",bool(x["gap"]) and float(x["gap"])<=bonus)
+    def test_seats(self):
+        from collections import Counter
+        rows = get(90,"events")
+        self.assertEqual(set(Counter(x["day"] for x in rows).values()),{20})
+        baseline = {(x["day"],x["stock"]) for x in get(89,"events") if x["base"]=="True"}
+        self.assertEqual({(x["day"],x["stock"]) for x in rows if x["hit"]=="1"},baseline)
+        for state,p in zip(["True","False"],get(90,"precision")[:2]):
+            self.assertEqual(sum(x["entered"]==state for x in rows),int(p["seats"]))
