@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>有時刻的扣訊單，集中在開盤後嗎？</title><style>body{margin:4vh auto;padding:0 5%;max-width:860px;color:#223348;line-height:1.85;
+    font:17px/1.85 system-ui,sans-serif}h1{font-size:1.7em;border-top:5px solid #007566;padding-top:1em}
+    h2,a,strong{color:#006e60}table{border-collapse:collapse;width:100%;display:block;overflow:auto}
+    td,th{padding:.45rem .9rem;white-space:nowrap;border-bottom:1px solid #cbd6df}th{background:#e4f3ef}
+    code{overflow-wrap:anywhere;background:#eff3f4}p:first-of-type{color:#567}</style><body><h1>第 83 輪｜有時刻的扣訊單，集中在開盤後嗎？</h1>
+<p>2026-12-27　強哥研究　｜　歷史資料截至 2026-12-24</p>
+<p><strong>128 筆買進與加碼中，只有 35 筆有時刻。其中 19 筆（54.3%）在 09:00 至 09:29。</strong> 剔除日期僅靠旁邊報價推定的紀錄後，仍有 18／31。開盤前另列。</p>
+<table>
+<thead>
+<tr>
+<th>台北時間</th>
+<th style="text-align:right">買進</th>
+<th style="text-align:right">加碼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>開盤前</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>09:00–09:14</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>09:15–09:29</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>09:30–09:59</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>10:00–12:59</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>13:00 起</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>無時刻</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">13</td>
+</tr>
+</tbody>
+</table>
+<h2>能否確認突破才買？</h2>
+<p>只有 8 筆同時有時刻、明示價格與前一日最高價，其中 1 筆價格高於昨高。掛單、簡訊報價和成交價可能不同。日線無法還原發訊前是否剛突破、急拉或回檔，也不能用當日最高價倒推。</p>
+<p>第 49 輪原始紀錄按日期、股票、動作去重，保留相鄰日的不同通知，所以分母不同於預測榜。只採用 clock 欄，不把「早盤」猜成某一分鐘。部分時間來自轉述。缺時刻比例為 72.7%，無法推論全部交易的發訊時段。精確觸發條件仍需有時間戳的原訊息及對應分時成交資料。</p>
+<h2>核對資料</h2>
+<p><a href="lin_round83/clock.csv">clock</a> · <a href="lin_round83/distribution.csv">distribution</a></p>
+<p>在 backend 使用第 74 輪本機快取，先執行 <code>python research_lin_checkpoint.py</code> 建立共用資料，再執行 <code>python research_lin_round83.py</code>。資料需求與重跑方式見 <a href="lin_followup.md">說明</a>。</p>
+</body></html>

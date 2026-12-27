@@ -52,3 +52,10 @@ class Followup(unittest.TestCase):
         from research_lin_round82 import rotate
         self.assertTrue(np.isnan(rotate(np.array([.15,.02,np.nan]))).all())
         self.assertEqual(rotate(np.array([.10,.03,.05])).tolist(),[0,1,0])
+    def test_times(self):
+        from research_lin_round83 import period
+        self.assertNotEqual(period("08:59"),period("09:00"))
+        self.assertNotEqual(period("09:29"),period("09:30"))
+        d = read(83,"clock")
+        self.assertEqual(sum("09:00"<=x["clock"]<"09:30" for x in d),19)
+        self.assertEqual(sum(bool(x["clock"]) for x in d),35)
