@@ -37,7 +37,7 @@ class Next(unittest.TestCase):
         self.assertLess(scores[5,0],scores[5,1])
 
     def test_daily_lists(self):
-        for n in [91, 92]:
+        for n in [91, 92, 93]:
             daily = get(n,"daily")
             lookup = {x["day"]:x["stocks"].split() for x in daily}
             self.assertEqual(len(lookup),298)
@@ -57,3 +57,8 @@ class Next(unittest.TestCase):
         for x in get(92,"events"):
             expected = any(h["stock"]==x["stock"] and h["shown"]<=h["first"]<=x["prior"]<=h["last"] for h in history)
             self.assertEqual(int(x["fired"]),int(expected))
+    def test_comeback(self):
+        from research_lin_round93 import comeback
+        self.assertEqual(comeback([["A"]]+[[]]*19+[["A"]]),[])
+        self.assertEqual(comeback([["A"]]+[[]]*20+[["A","B"]]),[(21,"A",0)])
+        self.assertTrue(all(x["fired"]=="0" for x in get(93,"events") if x["new"]=="True"))
