@@ -37,7 +37,7 @@ class Next(unittest.TestCase):
         self.assertLess(scores[5,0],scores[5,1])
 
     def test_daily_lists(self):
-        for n in [91, 92, 93]:
+        for n in [91, 92, 93, 94]:
             daily = get(n,"daily")
             lookup = {x["day"]:x["stocks"].split() for x in daily}
             self.assertEqual(len(lookup),298)
@@ -62,3 +62,11 @@ class Next(unittest.TestCase):
         self.assertEqual(comeback([["A"]]+[[]]*19+[["A"]]),[])
         self.assertEqual(comeback([["A"]]+[[]]*20+[["A","B"]]),[(21,"A",0)])
         self.assertTrue(all(x["fired"]=="0" for x in get(93,"events") if x["new"]=="True"))
+    def test_release(self):
+        from research_lin_round94 import turns
+        d = [dict(stock_id="A",revenue_month="2025-12",available_date="2026-01-10",yoy_pct="0"),
+             dict(stock_id="A",revenue_month="2026-01",available_date="2026-02-10",yoy_pct="2")]
+        self.assertEqual(list(turns(d)),[("A","2026-01","2026-02-10")])
+        d[-1]["revenue_month"]="2026-02"
+        self.assertEqual(list(turns(d)),[])
+        self.assertTrue(all(x["available"]<x["first"]<=x["last"] for x in get(94,"signals")))
