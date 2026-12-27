@@ -24,7 +24,7 @@ class Followup(unittest.TestCase):
         self.assertEqual(len(read(79,"mentions")),296)
 
     def test_comparisons(self):
-        for n in [79, 80, 81, 82]:
+        for n in [79, 80, 81, 82, 84]:
             e = read(n,"events")
             self.assertEqual(len(set((r["day"],r["stock"]) for r in e)),102)
             self.assertTrue(all(r["prior"]<r["day"] for r in e))
@@ -59,3 +59,10 @@ class Followup(unittest.TestCase):
         d = read(83,"clock")
         self.assertEqual(sum("09:00"<=x["clock"]<"09:30" for x in d),19)
         self.assertEqual(sum(bool(x["clock"]) for x in d),35)
+    def test_us_clock(self):
+        import pandas as pd
+        from research_lin_round84 import morning
+        dates = pd.DatetimeIndex(["2026-12-18","2026-12-21"])
+        self.assertEqual(morning(dates,dates[1]),0)
+        self.assertIsNone(morning(dates,pd.Timestamp("2026-12-28")))
+        self.assertTrue(all(x["us"]<x["day"] for x in read(84,"align")))
