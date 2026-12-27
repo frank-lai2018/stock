@@ -70,3 +70,8 @@ class Followup(unittest.TestCase):
         a = read(85,"observations")
         self.assertEqual(len(a),14)
         self.assertTrue(all(max(x["seen"],x["seen_old"])<=x["cutoff"] and x["data_date_old"]<x["data_date"] for x in a))
+    def test_pair_direction(self):
+        pairs = read(86,"pairs")
+        self.assertEqual(len(pairs),10)
+        self.assertTrue(all(x["day_add"]>x["day_buy"] for x in pairs))
+        self.assertEqual(len(read(86,"actions")),128)
