@@ -123,3 +123,26 @@ class Next(unittest.TestCase):
             self.assertEqual(int(x["early"])+int(x["late"]),sum(int(float(a["hit"]))-int(float(a["base"])) for a in e))
         q = get(97,"quarters")
         self.assertEqual([sum(int(x[k]) for x in q) for k in ("buys","new","new_hits","old_hits")],[102,33,5,43])
+
+    def test_acceptance(self):
+        from math import comb
+        import numpy as np
+        from research_lin_round98 import describe, future, needed, tails
+        for n,p in [(20,.47),(33,.7)]:
+            exact = [sum(comb(n,i)*p**i*(1-p)**(n-i) for i in range(k,n+1)) for k in range(n+2)]
+            np.testing.assert_allclose(tails(n,p),exact,atol=1e-10)
+        self.assertGreater(needed(.47,.6),needed(.47,.7))
+        rows = [dict(day=str(d),stock=str(k),new=k==2,old=1 if k else 50) for d in range(4) for k in range(3)]
+        f = future(rows,size=6,draws=500)
+        self.assertEqual(np.unique(f,axis=0).tolist(),[[4,2,2]])      # whole days stay together
+        g = future(rows,size=1,draws=6000)
+        np.testing.assert_allclose(g.mean(axis=0),[2/3,1/3,1/3],atol=.03)
+        a = describe(rows[:6],[dict(day="1",hit=1),dict(day="3",hit=1)])
+        self.assertEqual([a[k] for k in ("buys","hits","passed","stocks","new","new_hits","titles","title_hits")],[6,4,0,3,2,2,1,1])
+        w = get(98,"windows")
+        self.assertEqual(sum(x["kind"]=="連續" for x in w),83)
+        events = sorted(get(89,"events"),key=lambda x:(x["day"],x["stock"]))
+        for x in w:
+            part = events[int(x["start"])-1:int(x["start"])+19]
+            self.assertEqual(int(x["hits"]),sum(y["base"]=="True" for y in part))
+            self.assertEqual(int(x["new"]),sum(y["new"]=="True" for y in part))

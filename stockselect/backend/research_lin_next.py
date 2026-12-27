@@ -64,7 +64,7 @@ def table(headers, rows):
 def publish(n,title,body):
     dest = OUT/f"lin_round{n}_20261227"
     names = {"events":"逐筆核對","summary":"統計","quarters":"逐季結果","daily":"每日名單變動",
-             "windows":"連續樣本","selection":"跨期比較","signals":"訊號來源","precision":"每席命中"}
+             "windows":"連續樣本","selection":"跨期比較","signals":"訊號來源","precision":"每席命中","power":"所需筆數"}
     links = " · ".join(f"[{names.get(p.stem,p.stem)}]({p.parent.name}/{p.name})"
                        for p in sorted((OUT/f"lin_round{n}").glob("*.csv")))
     md = (f"# 第 {n} 輪｜{title}\n\n2026-12-27　強哥研究　·　歷史資料截至 2026-12-24\n\n"+body.strip()
