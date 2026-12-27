@@ -80,3 +80,69 @@ def publish(n,title,body):
     html = MarkdownIt("commonmark",{"html":False}).enable("table").render(md)
     dest.with_suffix(".html").write_text(f'<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{css}</style><body>{html}</body></html>',encoding="utf8")
     print(body[:435])
+
+def compare(n, m, title, rule, details, flag=None, score=None):
+    """Compare one locked method with the same dated universe and monthly scores."""
+    if flag is not None:
+        assert flag.dtype==bool and flag.shape==m.score.shape
+        score = m.score+.5*flag
+    assert np.array_equal(np.isfinite(score),np.isfinite(m.score))
+    place = ranks(score)
+    data = [dict(**x,rank=int(place[x["t"],x["j"]]),base=int(x["old"]<=20),
+                 hit=int(place[x["t"],x["j"]]<=20),
+                 fired=int(flag[x["t"],x["j"]]) if flag is not None else "") for x in m.orders]
+    save(n,"events",data)
+    day = []
+    for t in m.times:
+        today = place[t]<=20
+        assert today.sum()==20
+        top = np.flatnonzero(today)
+        group = top[np.argsort(place[t,top])]
+        day.append(dict(evening=m.dates[t],day=m.dates[t+1],stocks=" ".join(m.ids[group]),
+                        changes=int((today&(m.rank[t]>20)).sum()),new=int((today&(m.ever[t]==0)).sum()),
+                        turnover=int((today&(place[t-1]>20)).sum()) if t>m.times[0] else "",
+                        fired=int((flag[t]&np.isfinite(m.score[t])).sum()) if flag is not None else ""))
+    save(n,"daily",day)
+
+    def metrics(label,rows):
+        deltas = {}
+        for x in rows:
+            deltas.setdefault(x["day"],[0,0])
+            deltas[x["day"]][0] += x["hit"]-x["base"]
+            deltas[x["day"]][1] += 1
+        v = np.array(list(deltas.values()))
+        sample = v[np.random.default_rng(n).integers(len(v),size=(5000,len(v)))].sum(axis=1)
+        lo,hi = np.percentile(sample[:,0]/sample[:,1]*100,[2.5,97.5])
+        return dict(group=label,total=len(rows),before=sum(x["base"] for x in rows),after=sum(x["hit"] for x in rows),
+                    gain=sum(x["hit"]>x["base"] for x in rows),loss=sum(x["hit"]<x["base"] for x in rows),
+                    lo=round(lo,2),hi=round(hi,2))
+
+    a = [metrics(k,[x for x in data if f(x)]) for k,f in GROUPS.items()]
+    b = [metrics(q,[x for x in data if x["quarter"]==q]) for q in sorted({x["quarter"] for x in data})]
+    save(n,"summary",a)
+    save(n,"quarters",b)
+    rows = [[x["group"],x["total"],x["before"],x["after"],x["gain"],x["loss"],f'{x["lo"]:+.1f} 至 {x["hi"]:+.1f}'] for x in a+b]
+    tab = table(["範圍","樣本","原榜","調整後","多中","掉出","差額區間（百分點）"],rows)
+    turnover = np.mean([d["turnover"] for d in day[1:]])
+    changes = np.mean([d["changes"] for d in day])
+    action = ""
+    if flag is not None:
+        missed = [x for x in data if not x["base"]]
+        action = (f"每日平均有 {np.mean([d['fired'] for d in day]):.1f} 檔候選符合，符合者加 0.5 分。"
+                  f"原本漏掉的 {len(missed)} 筆有 {sum(x['fired'] for x in missed)} 筆符合，其中 {a[0]['gain']} 筆擠進前 20。"
+                  "未觸發與缺資料都維持原分，不能將缺資料解讀成訊號不存在。")
+    publish(n,title,f"""**固定 20 席，整體由 48 筆變為 {a[0]['after']} 筆，從沒標過的由 5 筆變為 {a[1]['after']} 筆。** 相較原榜，每晚平均換掉 {changes:.2f} 檔。調整後每天平均有 {turnover:.2f} 檔新進榜。
+
+{tab}
+
+## 做法
+
+{rule}
+
+{action}
+
+## 限制
+
+{details}
+
+各月沿用第 74 輪原分數和候選池，資料只取到買進前一交易日晚。每組按買進日整日重抽 5,000 次，列命中率差的 95% 區間。同一股票可能跨日重複。差額為零的區間只代表樣本沒有淨變動，不證明效果為零。正式榜單不變。""")

@@ -28,3 +28,27 @@ class Next(unittest.TestCase):
         self.assertEqual({(x["day"],x["stock"]) for x in rows if x["hit"]=="1"},baseline)
         for state,p in zip(["True","False"],get(90,"precision")[:2]):
             self.assertEqual(sum(x["entered"]==state for x in rows),int(p["seats"]))
+    def test_peak_cutoff(self):
+        import numpy as np
+        from research_lin_round91 import peak
+        a = np.array([[1,2]]+[[3,2]]*5)
+        scores = peak(a,np.ones_like(a))
+        self.assertGreater(scores[4,0],scores[4,1])
+        self.assertLess(scores[5,0],scores[5,1])
+
+    def test_daily_lists(self):
+        for n in [91]:
+            daily = get(n,"daily")
+            lookup = {x["day"]:x["stocks"].split() for x in daily}
+            self.assertEqual(len(lookup),298)
+            self.assertTrue(all(len(set(v))==20 for v in lookup.values()))
+            events = get(n,"events")
+            self.assertEqual(len(events),102)
+            for x in events:
+                self.assertLess(x["prior"],x["day"])
+                self.assertEqual(x["stock"] in lookup[x["day"]],x["hit"]=="1")
+            for a in get(n,"summary")+get(n,"quarters"):
+                g = [x for x in events if a["group"] in ("全部",x["quarter"],"從沒標過" if x["new"]=="True" else "曾標過")]
+                self.assertEqual(len(g),int(a["total"]))
+                self.assertEqual(sum(int(x["hit"]) for x in g),int(a["after"]))
+                self.assertEqual(int(a["gain"])-int(a["loss"]),int(a["after"])-int(a["before"]))
