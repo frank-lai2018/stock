@@ -1,0 +1,13 @@
+﻿round,method,main,early,early_new,late,late_new,worst,passed
+91,近五晚最佳名次,True,-4,-3,-1,0,-4,False
+92,公開買進後五晚,True,-3,-1,0,0,-2,False
+93,沉寂後再點名,True,-2,0,0,0,-2,False
+94,營收年增轉正,True,0,0,0,0,0,False
+95,隔二十天首次突破,True,0,1,0,0,-1,False
+96,大漲後縮量回月線,True,-1,0,0,0,-1,False
+79,直播題材升溫,False,1,0,0,0,0,False
+80,主力合計,False,0,0,-1,0,0,False
+81,主動式 ETF 新增持股,False,0,0,-1,0,0,False
+82,同題材落後股,False,-4,-2,-1,0,-2,False
+84,美股題材隔夜漲,False,0,-1,-1,0,0,False
+85,大戶增加、零股戶減少,False,0,0,-2,0,0,False

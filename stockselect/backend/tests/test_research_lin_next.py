@@ -104,3 +104,22 @@ class Next(unittest.TestCase):
         self.assertFalse(surge[37].any())  # today's own surge does not count
         self.assertEqual((surge&quiet&hold)[39].tolist(),[True,False,False,False,False])
         self.assertTrue(all(x["fired"]=="0" for x in get(96,"events")))
+
+    def test_choice(self):
+        from research_lin_round97 import score, choose, EARLY
+        def rows(*x):
+            return [dict(quarter=q,new=n,base=b,hit=h) for q,n,b,h in x]
+        good = score(rows((EARLY[0],True,0,1),("2026Q4",False,1,0)))
+        self.assertTrue(good["passed"])            # the later loss is reported, never used to choose
+        self.assertEqual((good["early"],good["late"]),(1,-1))
+        self.assertFalse(score(rows((EARLY[0],True,0,1),(EARLY[1],True,0,1),(EARLY[2],False,1,0)))["passed"])
+        self.assertFalse(score(rows((EARLY[0],False,0,1)))["passed"])
+        self.assertIsNone(choose([dict(round=91,early=5,early_new=0,passed=False)]))
+        self.assertEqual(choose([dict(round=95,early=1,early_new=1,passed=True),dict(round=92,early=1,early_new=1,passed=True)])["round"],92)
+        table = get(97,"selection")
+        self.assertEqual(len(table),12)
+        for x in table:
+            e = get(int(x["round"]),"events")
+            self.assertEqual(int(x["early"])+int(x["late"]),sum(int(float(a["hit"]))-int(float(a["base"])) for a in e))
+        q = get(97,"quarters")
+        self.assertEqual([sum(int(x[k]) for x in q) for k in ("buys","new","new_hits","old_hits")],[102,33,5,43])
