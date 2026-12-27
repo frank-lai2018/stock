@@ -183,6 +183,15 @@ def main():
         except Exception as e:
             print(f"    ✗ 壓縮失敗：{e}"); fail += 1
 
+    # Private SQLite ledgers stay outside the rclone tree.
+    from backup_lin import DEST, SOURCE, FILES, snapshot
+    if any((SOURCE / name).exists() for name in FILES):
+        try:
+            print("強哥帳本本機備份", DEST if args.dry_run else snapshot())
+        except Exception as exc:
+            print(f"強哥帳本備份失敗 {exc}")
+            fail += 1
+
     # 4) 輪替本機日期資料夾
     print(f"\n[4] 輪替舊快照")
     if not args.dry_run or os.path.isdir(args.out_dir):

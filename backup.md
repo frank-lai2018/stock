@@ -146,3 +146,11 @@ psql -U postgres -f E:\restore\20260726_1430\globals_20260726_1430.sql
 - `data.zip` 每次全量壓縮，資料大時較耗時；週備份可接受。
 - rclone 首次上傳大檔較久，之後 rclone 會依大小 / 時間增量比對，只傳新增 / 變動。
 - 還原前務必確認要覆蓋的目標（DB / H:\data）正確，`--clean` 會刪除同名物件。
+
+## 強哥預測與直播帳本
+
+`nightly.py` 每次排到 lin_forward 都會另跑 `backup_lin.py`，即使行情更新失敗也會嘗試。執行 `backup_db.py` 也會另外做一次。兩個帳本依序用 SQLite 線上備份，逐一檢查資料表與完整性，兩者都成功才產生 ZIP。備份失敗列入排程失敗，不阻擋其他通知。
+
+檔案留在執行帳號的 `%LOCALAPPDATA%\StockSelect\lin_backups`，不隨 rclone 上傳，不自動清除。這是本機備份，搬機或防硬碟損壞請另存最新 ZIP 到其他裝置。
+
+還原時先把 ZIP 解到空目錄。確認有 `lin_predictions.sqlite3` 和 `lin_streams.sqlite3`，停止後端與夜間寫入，先把原帳本及伴隨的 WAL、SHM 等檔案整組另存移開，再把解出的兩檔放回 `stockselect/backend/.local/`。重啟後核對最近封存日、直播場次和扣訊單。

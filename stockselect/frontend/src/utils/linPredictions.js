@@ -18,8 +18,11 @@ export function videoId(input) {
 }
 
 export function position(row, key) {
-  if (row.status === 'repeat' || row.status === 'missing') return '—'
-  return row.positions[key] ? '第 ' + row.positions[key] + ' 名' : '漏選'
+  if (row.status === 'repeat') return '—'
+  if (row.status === 'missing') return '缺榜'
+  if (row.positions[key]) return '第 ' + row.positions[key] + ' 名'
+  if (row.eligible?.[key] === false) return '不符合資格'
+  return row.eligible?.[key] ? '未進前 20' : '未入榜（舊榜）'
 }
 
 /** 一群股票在某份名單的命中。熟股、新股名單本來就只收其中一群，不能當成漏選。 */

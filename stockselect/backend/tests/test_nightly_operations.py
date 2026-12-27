@@ -45,7 +45,7 @@ class NightlyOperationsTest(unittest.TestCase):
              patch.object(nightly,"recording"),patch.object(nightly,"run_cmd",side_effect=lambda cmd,cwd=None:ran.append(Path(cmd[1]).stem) or 0),\
              patch("sys.argv",["nightly.py","--date","2026-12-23","--dsn","postgresql://test@localhost/test","--skip-refresh"]),redirect_stdout(io.StringIO()):
             nightly.main()
-        self.assertEqual(ran,["fetch_broker_rankings","research_lin_forward","update_main_cost"])
+        self.assertEqual(ran,["fetch_broker_rankings","research_lin_forward","backup_lin","update_main_cost"])
         planned=[job[0] for job in nightly.plan_jobs(date(2026,12,23),{},None)]
         self.assertEqual(planned[-len(nightly.POST_NOTIFY):],list(nightly.POST_NOTIFY))
 
@@ -73,15 +73,18 @@ class NightlyOperationsTest(unittest.TestCase):
             return steps,code,shown.getvalue()
         thursday,wednesday="2026-12-31","2026-12-30"
         steps,code,shown=ran(thursday)
-        self.assertEqual((steps,code),(["daily_update","line","research_lin_forward","notify_lin_exits","notify_lin_weekly","notify_holdings","update_main_cost"],0))
+        self.assertEqual((steps,code),(["daily_update","line","research_lin_forward","backup_lin","notify_lin_exits","notify_lin_weekly","notify_holdings","update_main_cost"],0))
         for name in ("lin_exits","lin_weekly","holdings"):
             self.assertIn(f"line_{name} ✓",shown)
-        self.assertEqual(ran(wednesday)[0],["daily_update","line","research_lin_forward","notify_lin_exits","notify_holdings","update_main_cost"])      # 賣出提醒和持股診斷每晚都檢查
+        self.assertEqual(ran(wednesday)[0],["daily_update","line","research_lin_forward","backup_lin","notify_lin_exits","notify_holdings","update_main_cost"])      # 賣出提醒和持股診斷每晚都檢查
         for options in (("--skip-line",),("--skip-refresh",),("--only","lin_forward")):
             self.assertFalse([s for s in ran(thursday,*options)[0] if s.startswith("notify_")],options)
         self.assertEqual([s for s in ran(thursday,"--skip","lin_forward")[0] if s.startswith("notify_")],["notify_holdings"])                             # 持股診斷用不到強哥的資料
         steps,code,_=ran(thursday,broken=("daily_update",))                    # 行情失敗：不登錄，但要提醒名單沒有更新、賣出沒有檢查
-        self.assertEqual((steps,code),(["daily_update","line","notify_lin_exits","notify_lin_weekly","notify_holdings","update_main_cost"],1))
+        self.assertEqual((steps,code),(["daily_update","line","backup_lin","notify_lin_exits","notify_lin_weekly","notify_holdings","update_main_cost"],1))
+        steps,code,_=ran(thursday,broken=("backup_lin",))
+        self.assertEqual(code,1)
+        self.assertIn("notify_lin_weekly",steps)
         for name in ("lin_exits","lin_weekly","holdings"):                     # 一則發不出去，不影響後面的工作
             steps,code,shown=ran(thursday,broken=("notify_"+name,))
             self.assertEqual((steps[-3:],code),(["notify_lin_weekly","notify_holdings","update_main_cost"],1))

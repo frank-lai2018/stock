@@ -98,6 +98,7 @@ def scan_familiar_stocks(
     fallback_b: pd.DataFrame | None = None,
     fallback_s: dict | None = None,
     limit: int = DEFAULT_LIMIT,
+    *, history_at_close=None, eligible: set[str] | None = None,
 ) -> dict:
     """Compute point-in-time familiar-stock pocket & turning-strong watchlists up to `day`."""
     day = pd.Timestamp(day)
@@ -121,7 +122,7 @@ def scan_familiar_stocks(
     names = panel["names"]
     sectors = panel["sectors"]
 
-    named20_map, last_titled_map, ever_titled, disclosed, show_count = _familiar_history(day)
+    named20_map, last_titled_map, ever_titled, disclosed, show_count = history_at_close or _familiar_history(day)
     seen_mask = np.array([(sid in ever_titled) or (sid in disclosed) for sid in ids], dtype=bool)
     named20 = np.array([named20_map.get(sid, 0) for sid in ids], dtype=np.int32)
 
@@ -245,6 +246,8 @@ def scan_familiar_stocks(
         )
 
     pocket_ix = np.flatnonzero(ready & (named20 > 0))
+    if eligible is not None:
+        eligible.update(ids[pocket_ix].tolist())
     if len(pocket_ix):
         pocket_order = pocket_ix[
             np.lexsort((ids[pocket_ix], -amt20[pocket_ix], -cond_count[pocket_ix], -named20[pocket_ix]))

@@ -42,6 +42,8 @@ def connect():
             CREATE TABLE IF NOT EXISTS sessions(day TEXT PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS snapshots(
                 day TEXT PRIMARY KEY, recorded TEXT, genuine INTEGER, ranks TEXT, warning TEXT);
+            CREATE TABLE IF NOT EXISTS snapshot_context(
+                day TEXT PRIMARY KEY REFERENCES snapshots(day), payload TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS slips(
                 id INTEGER PRIMARY KEY, day TEXT, stock TEXT, act TEXT, shown TEXT,
                 video TEXT, second INTEGER, recorded TEXT, author TEXT, voided TEXT, void_by TEXT);
@@ -57,7 +59,7 @@ def disclosures():
         return con.execute("SELECT shown,stock FROM slips WHERE voided IS NULL").fetchall()
 
 
-def freeze(days, groups, recorded, genuine, warning=""):
+def freeze(days, groups, recorded, genuine, warning="", *, context=None):
     if set(groups) != set(METHODS):
         raise ValueError("三份榜單未齊")
     for group in groups.values():
@@ -65,9 +67,15 @@ def freeze(days, groups, recorded, genuine, warning=""):
             raise ValueError("榜單缺資料或代號重複")
     with connect() as con:
         con.executemany("INSERT OR IGNORE INTO sessions VALUES (?)", [(d,) for d in days])
-        return con.execute("INSERT OR IGNORE INTO snapshots VALUES (?,?,?,?,?)",
+        inserted = con.execute("INSERT OR IGNORE INTO snapshots VALUES (?,?,?,?,?)",
                            (days[-1], recorded.isoformat(timespec="seconds"), int(genuine),
                             json.dumps(groups, ensure_ascii=False, allow_nan=False), warning)).rowcount
+        if inserted and context is not None:
+            for key, rows in groups.items():
+                if not {item["stock"] for item in rows}.issubset(context["pools"][key]):
+                    raise ValueError("封存名單與候選範圍不一致")
+            con.execute("INSERT INTO snapshot_context VALUES (?,?)", (days[-1], json.dumps(context)))
+        return inserted
 
 
 def add(slip, author):
@@ -122,11 +130,14 @@ def report(asof=None):
         idx = {day: i for i, day in enumerate(days)}
         previous = {days[idx[r["day"]]-1] for r in slips if idx.get(r["day"], 0)}
         previous.add(selected)
-        ranks = {}
+        ranks, contexts = {}, {}
         for day in previous:
-            row = con.execute("SELECT ranks FROM snapshots WHERE day=?", (day,)).fetchone()
+            row = con.execute("""SELECT ranks, payload FROM snapshots
+                                 LEFT JOIN snapshot_context USING(day) WHERE day=?""", (day,)).fetchone()
             if row:
                 ranks[day] = json.loads(row[0])
+                if row[1]:
+                    contexts[day] = json.loads(row[1])
 
     flags = {a["day"]: bool(a["genuine"]) for a in archived}
     counts = {g: dict.fromkeys(METHODS, 0) for g in GROUPS}
@@ -150,10 +161,13 @@ def report(asof=None):
                   "genuine" if flags[before] else "late")
         positions = {k: next((j for j, item in enumerate(group, 1) if item["stock"] == stock), None)
                      for k, group in ranks.get(before, {}).items()}
-        if before and before not in named:
-            named[before] = titled(before)
-        group = ("titled" if stock in named[before] else "fresh") if before else None
-        r.update(before=before, status=status, positions=positions, group=group)
+        context = contexts.get(before)
+        if before in ranks and before not in named:
+            named[before] = set(context["titled"]) if context else titled(before)
+        group = ("titled" if stock in named[before] else "fresh") if before in named else None
+        eligible = {k: stock in pool for k, pool in context["pools"].items()} if context else {}
+        r.update(before=before, status=status, positions=positions, group=group,
+                 reconstructed=before in ranks and context is None, eligible=eligible)
         if status == "genuine":
             totals[group] += 1
             for k, pos in positions.items():

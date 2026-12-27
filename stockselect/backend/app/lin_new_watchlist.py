@@ -306,6 +306,7 @@ def scan_new_stocks(
     fallback_b: pd.DataFrame | None = None,
     fallback_s: dict | None = None,
     limit: int = DEFAULT_LIMIT,
+    *, history_at_close=None, eligible: set[str] | None = None,
 ) -> dict:
     """Compute the independent unseen-stock watchlist as of `day` with strict truncation `<= day`."""
     day = pd.Timestamp(day)
@@ -335,7 +336,7 @@ def scan_new_stocks(
     amt_sub = panel["amt"][: t + 1]
     vol_sub = panel["vol"][: t + 1]
 
-    titled, disclosed = seen_stocks(day)
+    titled, disclosed = history_at_close[2:4] if history_at_close else seen_stocks(day)
     cold = np.array([(sid not in titled) and (sid not in disclosed) for sid in ids], dtype=bool)
 
     if t < 60 or len(ids) == 0:
@@ -387,6 +388,8 @@ def scan_new_stocks(
         & np.isfinite(amt20)
     )
     pool = ready & cold
+    if eligible is not None:
+        eligible.update(ids[pool].tolist())
 
     # Peer 5-day average return across other `ready` stocks in the same industry (require >= 3 comparable peers).
     peer_mean = np.full(len(ids), np.nan, dtype=np.float64)

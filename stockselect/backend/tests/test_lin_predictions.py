@@ -61,13 +61,19 @@ class Predictions(unittest.TestCase):
         dates = pd.DatetimeIndex(DAYS)
         template = groups()
         def method(key):
-            return {"methods": [{"id": key, "rows": template[key]}]}
+            def scan(*args, eligible, **kwargs):
+                eligible.update(r["stock"] for r in template[key])
+                return {"methods": [{"id": key, "rows": template[key]}]}
+            return scan
+        def original(*args, eligible, **kwargs):
+            eligible.add("2454")
+            return template["no_chips"]
         with patch.object(nw, "_load_full_market", return_value={"days": dates}), \
              patch.object(job.lin_streams, "sync", side_effect=TimeoutError) as sync, \
              patch.object(job.nd, "load", return_value=(pd.DataFrame(index=dates, columns=["c"]), {})), \
-             patch.object(job.fam, "scan_familiar_stocks", return_value=method("pocket")), \
-             patch.object(nw, "scan_new_stocks", return_value=method("leader")), \
-             patch.object(job, "original", return_value=template["no_chips"]), \
+             patch.object(job.fam, "scan_familiar_stocks", side_effect=method("pocket")), \
+             patch.object(nw, "scan_new_stocks", side_effect=method("leader")), \
+             patch.object(job, "original", side_effect=original), \
              patch.object(job, "datetime", wraps=datetime) as clock:
             clock.now.return_value = datetime(2027, 1, 6, 21, tzinfo=p.TZ)
             job.daily(DAYS[-1])
@@ -77,6 +83,29 @@ class Predictions(unittest.TestCase):
         self.assertEqual(archive["ranks"], template)
         self.assertTrue(archive["archived"][0]["genuine"])
         self.assertIn("TimeoutError", archive["archived"][0]["warning"])
+
+    def test_frozen_scope_survives_late_sync_and_rerun(self):
+        pools = {k: [r["stock"] for r in v] for k, v in groups().items()}
+        pools["no_chips"].append("3456")
+        ctx = dict(titled=["2330", "2454", "1234"], recent=["2330", "2454"],
+                   disclosed=["9876"], pools=pools)
+        with self.assertRaises(ValueError):
+            p.freeze(DAYS[:1], groups(), NOW, True, context={**ctx, "pools": dict.fromkeys(pools, [])})
+        self.assertEqual(p.report()["archived"], [])
+        p.freeze(DAYS[:1], groups(), NOW, True, context=ctx)
+        p.freeze(DAYS[:1], groups(), NOW, True, context={**ctx, "titled": ["3456"]})
+        p.freeze(DAYS, groups(), NOW, True)
+        for stock in ("3456", "1234", "9876"):
+            self.submit(stock)
+        with patch.object(p, "titled", side_effect=AssertionError):
+            rows = {r["stock"]: r for r in p.report()["slips"]}
+        self.assertEqual(rows["3456"]["group"], "fresh")
+        self.assertTrue(rows["3456"]["eligible"]["no_chips"])
+        self.assertIsNone(rows["3456"]["positions"]["no_chips"])
+        self.assertEqual(rows["1234"]["group"], "titled")
+        self.assertFalse(rows["1234"]["eligible"]["pocket"])
+        self.assertFalse(rows["9876"]["eligible"]["leader"])
+        self.assertFalse(rows["9876"]["reconstructed"])
 
     def test_previous_session_even_across_holiday_and_disclosure_delay(self):
         p.freeze(DAYS[:1], groups(), NOW, True)
@@ -96,6 +125,7 @@ class Predictions(unittest.TestCase):
         self.assertCountEqual([s["status"] for s in board["slips"]],
                               ["genuine"] * 3 + ["repeat"] * 2 + ["missing", "late"])
         hit = next(r for r in board["slips"] if r["stock"] == "2454" and r["act"] == "buy")
+        self.assertTrue(hit["reconstructed"])
         self.assertEqual(hit["before"], DAYS[0])
         self.assertEqual(hit["positions"], dict(pocket=2, leader=None, no_chips=1))
         self.assertEqual(self.api.delete(URL + "/slips/" + str(hit["id"])).status_code, 200)

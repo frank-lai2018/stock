@@ -12,9 +12,12 @@ test('parse supported YouTube links and reject malformed sources', () => {
 })
 
 test('distinguish misses from missing, duplicate and ranked entries', () => {
-  assert.equal(position({ status: 'missing' }, 'leader'), '—')
+  assert.equal(position({ status: 'missing' }, 'leader'), '缺榜')
   assert.equal(position({ status: 'repeat' }, 'leader'), '—')
-  assert.equal(position({ status: 'genuine', positions: { leader: null } }, 'leader'), '漏選')
+  assert.equal(position({ status: 'genuine', positions: { leader: null } }, 'leader'), '未入榜（舊榜）')
+  const row = { status: 'genuine', positions: {}, eligible: { pocket: false, leader: true } }
+  assert.equal(position(row, 'pocket'), '不符合資格')
+  assert.equal(position(row, 'leader'), '未進前 20')
   assert.equal(position({ status: 'late', positions: { leader: 2 } }, 'leader'), '第 2 名')
 })
 

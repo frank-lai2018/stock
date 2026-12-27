@@ -12,7 +12,7 @@ from . import db, lin_familiar_watchlist as fam, lin_new_watchlist as nw
 from . import lin_predictions as ledger, lin_streams
 
 
-def original(panel, folder):
+def original(panel, folder, *, history_at_close=None, eligible=None):
     """Round 74 features on the last session only. No fitting on new outcomes."""
     ids, days = panel["ids"], panel["days"]
     day = days[-1]
@@ -37,7 +37,7 @@ def original(panel, folder):
     sales["rev_high"] = np.where(prev.notna(), sales.revenue > prev, np.nan)
     revenue = (sales.dropna(subset=["rev_high"]).sort_values("available_date", kind="stable")
                .drop_duplicates("stock_id", keep="last").set_index("stock_id").rev_high.reindex(ids))
-    counts, _, ever, disclosed, _ = fam._familiar_history(day)
+    counts, _, ever, disclosed, _ = history_at_close or fam._familiar_history(day)
     named = np.array([counts.get(s, 0) for s in ids])
     c = panel["c"][-61:]
     last = nw._ffill_2d(panel["c"])[-61:]
@@ -73,6 +73,8 @@ def original(panel, folder):
     with (ledger.ROOT / "research/lin_round74/weights.csv").open(encoding="utf-8-sig") as f:
         w = next(r for r in csv.DictReader(f) if r["way"] == "no_chips" and r["month"] == "2026-12")
     scores = sum(float(w[k]) * nw._places_1d(v, ready)[0] for k, v in features.items())
+    if eligible is not None:
+        eligible.update(ids[ready].tolist())
     order = np.flatnonzero(ready)
     order = order[np.argsort(-scores[order], kind="stable")][:20]
     return [dict(stock=str(ids[i]), name=str(panel["names"][i])) for i in order]
@@ -102,16 +104,22 @@ def daily(expected=None, folder=None, sync=True):
     b, s = nd.load("new", cache=folder / "neck")
     if b.c.index[-1] != panel["days"][-1]:
         raise ValueError("籌碼快取與股價日期不一致")
+    # All three rankers and the ledger share a single reading of the title and slip history.
+    history = fam._familiar_history(pd.Timestamp(day))
+    pools = {key: set() for key in ledger.METHODS}
     groups = {}
     for key, scan in (("pocket", fam.scan_familiar_stocks), ("leader", nw.scan_new_stocks)):
-        result = scan(pd.Timestamp(day), folder, fallback_b=b, fallback_s=s)
+        result = scan(pd.Timestamp(day), folder, fallback_b=b, fallback_s=s,
+                      history_at_close=history, eligible=pools[key])
         rows = next(m["rows"] for m in result["methods"] if m["id"] == key)
         groups[key] = [dict(stock=r["stock"], name=r["name"]) for r in rows[:20]]
-    groups["no_chips"] = original(panel, folder)
+    groups["no_chips"] = original(panel, folder, history_at_close=history, eligible=pools["no_chips"])
+    context = dict(titled=sorted(history[2]), recent=sorted(history[0]), disclosed=sorted(history[3]),
+                   pools={key: sorted(pool) for key, pool in pools.items()})
     now = datetime.now(fw.TZ)
     genuine = (now >= datetime.combine(pd.Timestamp(day).date(), time(13, 30), tzinfo=fw.TZ)
                and fw.is_genuine(day, day, now))
-    ledger.freeze(days, groups, now, genuine, warning)
+    ledger.freeze(days, groups, now, genuine, warning, context=context)
     print(f"買進預測 {day} 三榜封存完成，前瞻={genuine}", flush=True)
 
 

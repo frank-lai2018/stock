@@ -129,7 +129,7 @@ onMounted(() => { auth.ensureChecked(); load() })
             <el-table-column label="股票" width="110">
               <template #default="{ row }">{{ row.stock }} {{ row.act === 'buy' ? '買進' : '加碼' }}</template>
             </el-table-column>
-            <el-table-column label="標題紀錄" width="100"><template #default="{ row }">{{ groupName(data.groups, row.group) }}</template></el-table-column>
+            <el-table-column label="標題紀錄" width="148"><template #default="{ row }">{{ groupName(data.groups, row.group) }}{{ row.reconstructed ? '（回推）' : '' }}</template></el-table-column>
             <el-table-column label="首次公開 ↗" width="125">
               <template #default="{ row }"><a :href="'https://www.youtube.com/watch?v=' + row.video + '&t=' + row.second + 's'" target="_blank" rel="noopener noreferrer">{{ row.shown }}</a></template>
             </el-table-column>
@@ -151,6 +151,7 @@ onMounted(() => { auth.ensureChecked(); load() })
               </template>
             </el-table-column>
           </el-table>
+          <p>「不符合資格」表示不在該榜候選範圍，「未進前 20」表示有資格但排名不足。兩者都保留在全體涵蓋率的分母。舊榜沒有封存資格，標題紀錄依現有資料回推。</p>
           <p>同股距上次計入的買進或加碼不超過 5 個交易日，合併為一筆。缺榜、補登與重複單保留明細，排除於分母。</p>
         </el-tab-pane>
       </el-tabs>

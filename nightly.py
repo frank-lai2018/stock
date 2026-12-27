@@ -769,6 +769,14 @@ def main():
                     rc = 1
                 results.append(("lin_forward", rc == 0))
 
+            # Back up the ledgers even when a market refresh fails.
+            try:
+                rc = run_cmd([sys.executable, os.path.join(HERE, "backup_lin.py")], cwd=HERE)
+            except Exception as exc:
+                print("強哥帳本備份失敗", type(exc).__name__)
+                rc = 1
+            results.append(("lin_backup", rc == 0))
+
         if lin_exits_due(to_run, notify):
             print("\n----- LINE notification (lin_exits) -----")
             try:                    # 行情或大盤資料有沒有更新到今天由它自己檢查，沒有時會改發說明
