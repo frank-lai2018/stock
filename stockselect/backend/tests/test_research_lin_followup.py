@@ -24,7 +24,7 @@ class Followup(unittest.TestCase):
         self.assertEqual(len(read(79,"mentions")),296)
 
     def test_comparisons(self):
-        for n in [79, 80]:
+        for n in [79, 80, 81]:
             e = read(n,"events")
             self.assertEqual(len(set((r["day"],r["stock"]) for r in e)),102)
             self.assertTrue(all(r["prior"]<r["day"] for r in e))
@@ -39,3 +39,12 @@ class Followup(unittest.TestCase):
     def test_missing_branch_data(self):
         self.assertFalse(any(x["repeat"] for x in read(80,"coverage")))
         self.assertEqual(len(read(80,"days")),5)
+    def test_snapshot_time(self):
+        import pandas as pd
+        from types import SimpleNamespace
+        from research_lin_round81 import signals
+        m = SimpleNamespace(days=pd.date_range("2026-12-14",periods=5),ids=pd.Index(["2330","2454"]),score=np.zeros((5,2)))
+        f = pd.DataFrame(dict(etf_id=["A"]*2,as_of=m.days[:2],stocks=["2330","2330,2454"],n_stocks=[1,2],seen=["2026-12-14","2026-12-16 21:21"]))
+        v,_,_ = signals(m,f)
+        self.assertTrue(np.isnan(v[:3]).all())
+        self.assertEqual(v[3].tolist(),[0,1])
