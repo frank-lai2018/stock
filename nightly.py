@@ -75,6 +75,8 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   brooks     lin_forward 之後跑 ai_brook/brooks_research/monthly.py（Brooks 月選，約 10 秒）：更新大盤狀態、S1 名單與
                已存名單的結果，寫 stockselect/backend/.local/brooks/latest.json（/brooks 網頁讀這份）。每月最後一個
                交易日把名單存進 ai_brook/brooks_research/goal80/forward/，存過不再更改；當晚漏跑，下次會補存上個月底。
+               另外每晚存一份「每日短線」名單到 .local/brooks/short/ 並追蹤結果（nk_daily.py）；隔天開盤後才補跑的不存，
+               當天沒有名單時本工作標成失敗，月選部分照常更新。
                daily 失敗就略過。不發 LINE；手動補跑：python nightly.py --only brooks
 
 防重複：quarterly / dividend 是 FinMind 逐檔的重工作，用狀態檔 nightly_state.json 記錄
@@ -354,7 +356,7 @@ def plan_jobs(d, state, only, skip=()):
     jobs.append(("walkforward", "週日滾動驗證（重工作；成功後本週略過）", run, {"label": wl}))
     jobs.append(("broker_rankings", "決策與通知後更新候選與自選股當日 Top15 分點（隔日沖／官股檢查）", only in (None, "broker_rankings"), {}))
     jobs.append(("lin_forward", "決策與通知後更新強哥雙策略快取、前瞻登錄與對帳（daily 失敗則略過）", only in (None, "lin_forward"), {}))
-    jobs.append(("brooks", "更新 Brooks 月選；每月最後一個交易日存名單（daily 失敗則略過）", only in (None, "brooks"), {}))
+    jobs.append(("brooks", "更新 Brooks 月選並存每日短線名單；每月最後一個交易日存月選名單（daily 失敗則略過）", only in (None, "brooks"), {}))
     jobs.append(("main_cost", "決策與通知後更新候選、自選及追蹤股的主力成本（約 15 分鐘，排最後）", only in (None, "main_cost"), {}))
 
     if skip:            # --skip 最後統一蓋掉，語意單純：不管排程怎麼判，指定的就是不跑
@@ -807,7 +809,7 @@ def main():
         if any(job == "brooks" for job, _ in to_run):
             print("\n----- brooks -----")
             if not lin_forward_ready(results):
-                print("    daily 失敗，略過 Brooks 月選：不用不完整的行情存名單（下次執行會補存月底）")
+                print("    daily 失敗，略過 Brooks 月選：不用不完整的行情存名單（下次執行會補存月底；每日短線要在隔天開盤前補跑才會存）")
             else:
                 try:
                     rc = run_cmd(build_cmd("brooks", d, args.dsn, {}), cwd=HERE)
