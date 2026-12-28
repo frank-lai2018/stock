@@ -1,0 +1,33 @@
+﻿way,who,gate,value,passed
+half,Q,跌得比較淺,1.748244,True
+half,Q,比只照規則好,-0.273815,False
+half,Q,比只抱 0050 好,2.835358,True
+half,Q,大多數數字都有用,84.800000,True
+half,Q,不是碰巧,2.920532,True
+half,Q,換一群股票也有用,4.611157,True
+half,E2,跌得比較淺,2.567300,True
+half,E2,比只照規則好,1.997934,True
+half,E2,比只抱 0050 好,3.710607,True
+half,E2,大多數數字都有用,88.200000,True
+half,E2,不是碰巧,2.322388,True
+half,E2,換一群股票也有用,4.611157,True
+five,Q,跌得比較淺,2.162998,True
+five,Q,比只照規則好,1.707798,True
+five,Q,壞的那一成變好,3.046898,True
+five,Q,大多數數字都有用,80.800000,True
+five,Q,不是碰巧,0.375366,True
+five,Q,換一群股票也有用,0.785128,True
+five,E2,跌得比較淺,2.235913,True
+five,E2,比只照規則好,1.168556,True
+five,E2,壞的那一成變好,2.621556,True
+five,E2,大多數數字都有用,73.200000,False
+five,E2,不是碰巧,0.622559,True
+five,E2,換一群股票也有用,0.785128,True
+both,Q,跌得比較淺,2.587884,True
+both,Q,比只照規則好,-0.590234,False
+both,Q,大多數數字都有用,70.000000,False
+both,Q,不是碰巧,13.919067,False
+both,E2,跌得比較淺,-1.304012,False
+both,E2,比只照規則好,-1.530494,False
+both,E2,大多數數字都有用,74.000000,False
+both,E2,不是碰巧,4.751587,True
