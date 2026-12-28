@@ -1,0 +1,29 @@
+﻿rule,who,gate,value,passed
+always,Q,大多數數字都賺更多,93.00000000,True
+always,Q,三個時期都沒有少賺,0.68236589,True
+always,Q,回檔沒有比 0050 深,-9.37063793,False
+always,Q,不是碰巧,17.60559082,False
+always,Q,換一群股票也有用,3.78828240,True
+always,Q,跌得一樣深也比較好,-5.01923937,False
+always,Q,贏過簡單混搭,1.25490234,True
+always,E2,大多數數字都賺更多,99.60000000,True
+always,E2,三個時期都沒有少賺,3.02009837,True
+always,E2,回檔沒有比 0050 深,-7.48788316,False
+always,E2,不是碰巧,7.13806152,False
+always,E2,換一群股票也有用,3.78828240,True
+always,E2,跌得一樣深也比較好,-3.45109277,False
+always,E2,贏過簡單混搭,1.69143401,True
+rules,Q,大多數數字都賺更多,0.00000000,False
+rules,Q,三個時期都沒有少賺,-7.19516514,False
+rules,Q,回檔沒有比 0050 深,-10.02711110,False
+rules,Q,不是碰巧,99.14550781,False
+rules,Q,換一群股票也有用,-1.07789519,False
+rules,Q,跌得一樣深也比較好,-6.85230107,False
+rules,Q,贏過簡單混搭,-4.21149491,False
+rules,E2,大多數數字都賺更多,9.80000000,False
+rules,E2,三個時期都沒有少賺,-6.38486760,False
+rules,E2,回檔沒有比 0050 深,-7.75398881,False
+rules,E2,不是碰巧,82.00073242,False
+rules,E2,換一群股票也有用,-1.07789519,False
+rules,E2,跌得一樣深也比較好,-6.22325607,False
+rules,E2,贏過簡單混搭,-3.94025510,False

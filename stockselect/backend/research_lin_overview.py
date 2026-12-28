@@ -1,4 +1,4 @@
-"""What 62 rounds have shown so far, on one page: which of his rules work, how to use them, what was tried in vain, and where the lists are in the system.
+"""What 121 rounds have shown so far, on one page: which of his rules work, how to use them, what was tried in vain, and where the lists are in the system.
 The page quotes the saved results of rounds 60 to 62; only the finished trades are counted here. No database writes, and nothing official changes.
 
     python -X utf8 research_lin_overview.py trades     # finished trades with today's numbers, about half a minute
@@ -192,9 +192,13 @@ def page(to=REPORT):
     assert (int(s119.loc["fixed1", "hits"]), int(s119.loc["fixed5", "hits"]), int(s119.loc["orig_matched", "hits"])) == (49, 58, 66)
     assert int(s120.loc["112 雙組轉強合併", "total"]) == 53 and int(s120.loc["112 雙組轉強合併", "late"]) == 24
     assert q120["vs_fixed"].to_dict() == {"2025Q4": 2, "2026Q1": 0, "2026Q2": 1, "2026Q3": 0, "2026Q4": 0}
+    s121 = pd.read_csv(OUT.parent / "lin_round121/levels.csv", encoding="utf-8-sig").query("segment == @FULL").set_index(["way", "who"])
+    more121 = pd.read_csv(OUT.parent / "lin_round121/against.csv", encoding="utf-8-sig").query("segment == @FULL and base == 'now'").set_index(["way", "who"]).cagr
+    more121 = {k: more121["always", k] for k in WHO}
+    assert all(-31 < s121.mdd["now", k] < -28.5 and -42 < s121.mdd["always", k] < -41 and s121.cagr["rules", k] < s121.cagr["now", k] - 2 for k in WHO)
     start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
 
-2026 年 12 月 25 日，12 月 27 日更新 · 120 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+2026 年 12 月 25 日，12 月 28 日更新 · 121 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
 
 **強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
 
@@ -251,7 +255,8 @@ def page(to=REPORT):
     ["農曆年前不看大盤，照買不躲", "大盤從 11 月到年前確實比較會漲；放進帳戶每年約多 1 點，但換成非電子股那一關差一點沒過，先不改", rounds(70)],
     ["大盤留長下影線（地樁線）就當止跌、破例買", "之後沒有漲比較多，地板也沒有比較硬；放進帳戶兩套都少賺", rounds(71)],
     ["照大盤 K 線進出：一紅吃三黑、三級跳、兩黑夾一紅等八種", "他列的多半是喊對的幾次；27 年每一次都算，沒有一種看得出準", rounds(73)],
-    ["外資賣到瘋就是底部、外資轉買就止跌，照著進場", "之後大盤沒有漲比較多；放進帳戶兩套都少賺，最大回檔更深", rounds(72)]])}
+    ["外資賣到瘋就是底部、外資轉買就止跌，照著進場", "之後大盤沒有漲比較多；放進帳戶兩套都少賺，最大回檔更深", rounds(72)],
+    ["沒買股票的錢拿去買 0050", f"每年多賺 {num(more121['Q'], 0)} 到 {num(more121['E2'], 0)} 點，但最大回檔從三成變成四成；照大盤規則進出 0050 反而少賺，不改", rounds(121)]])}
 
 ## 四、想提早找到他會買的股票
 
@@ -283,7 +288,7 @@ def page(to=REPORT):
 
 {latest()}
 
-## 八、第 99 至 103 輪
+## 九、第 99 至 103 輪
 
 **維持原榜。** 每晚同樣只列 20 檔，把名額留給不同類型的股票，有一種分配多中兩筆，兩筆都在 2026 年 7 月。五季資料已反覆研究，還需要新的公開買進來核對。
 
@@ -297,7 +302,7 @@ def page(to=REPORT):
 
 [第 99 輪]({report(99)}) 把標題拆開看。45 筆在最近 20 場標過，24 筆上一次標題之後已隔至少 20 場，其餘 33 筆從沒標過。較早標過這一組，上次標題後隔了 63 場才買進（中位數）。其中 24 筆前一晚近 5 日報酬全為正，但只靠這個特徵難以排除其他也在上漲的候選股。
 
-## 九、第 104 至 110 輪
+## 十、第 104 至 110 輪
 
 **12＋4＋4 已加入觀察名單，保留固定配額。** 三組依序是近 20 場標過、更早標過、從沒標過。到「強哥雙策略」的「12＋4＋4 觀察」可查詢及匯出。在下方預測對帳看兩榜同時封存後的共同樣本。試算不計分。
 
@@ -315,7 +320,7 @@ def page(to=REPORT):
 
 [第 110 輪跨期檢查]({report(110)}) 只看前三季會選第 106 輪。多抓到的高力與康舒都在前三季，後兩季與固定配額命中同樣的 24 筆。每檔只取後兩季第一次，兩者也都抓到 16／23 檔。目前沒有足夠證據再改排序。
 
-## 十、第 111 至 120 輪
+## 十一、第 111 至 120 輪
 
 **維持固定 12＋4＋4 觀察，不改排序與正式通知。** [第 111 輪]({report(111)}) 檢查漏掉的 52 筆：只有 {int(s111.loc['全部', 'near'])} 筆離組內門檻差一兩名，{int(s111.loc['全部', 'deep'])} 筆差超過十名（從沒標過漏掉的 29 筆有 {int(s111.loc['從沒標過', 'deep'])} 筆差逾十名）；就算事前知道答案、只替那一檔加 0.5 分，最多也只能抓到 {int(s111.loc['全部', 'boosted'])}／102 筆。
 
@@ -340,7 +345,7 @@ def page(to=REPORT):
     to.with_suffix(".md").write_text(start + numbers + first + links, encoding="utf8", newline="\n")
     body = MD.render(start) + bars(money, etf.cagr[FULL], etf.mdd[FULL]) + MD.render(first + links)
     body = re.sub(r"<table>", '<div class="scroll words"><table>', body).replace("</table>", "</table></div>")
-    body = re.sub(r'href="(lin_round(?:79|8\d|9\d|10\d|11\d|120)_20261227)\.md"', r'href="\1.html"', body)
+    body = re.sub(r'href="(lin_round(?:79|8\d|9\d|10\d|11\d|120)_20261227|lin_round121_20261228)\.md"', r'href="\1.html"', body)
     to.with_suffix(".html").write_text('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥選股邏輯總整理</title><style>'
                                        + STYLE + old.CSS + CSS + MORE + WORDS + "</style></head><body><main>" + body + "</main></body></html>", encoding="utf8", newline="\n")
 
