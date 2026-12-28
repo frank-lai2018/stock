@@ -36,14 +36,15 @@
 
 ### Brooks 月選
 
-「選股與型態 → Brooks 月選」（`/brooks`）顯示 Al Brooks 研究的主力策略 S1 現在能不能買、最早何時可以買、名單前 20 檔，以及 C1、E1、G1 的狀態。輸入總資金可以算出每檔股數，並下載 CSV。頁面不需登入，只讀每晚算好的檔案。
+「選股與型態 → Brooks 月選」（`/brooks`）顯示 Al Brooks 研究的主力策略 S1 現在能不能買、最早何時可以買、名單前 20 檔，以及 C1、E1、G1 的狀態。輸入總資金可以算出每檔股數，並下載 CSV。「每日短線」分頁列出三項短線選股當天的名單與實際紀錄，屬於短線參考，不是正式策略。頁面不需登入，只讀每晚算好的檔案。
 
 - **每晚**　`nightly.py` 的 `brooks` 工作執行 `ai_brook/brooks_research/monthly.py`，寫 `backend/.local/brooks/latest.json`，API 為 `GET /api/brooks`。當晚 `daily` 失敗就略過。
 - **每月**　最後一個交易日把名單存進 `ai_brook/brooks_research/goal80/forward/*.csv`，第一份是 2026-12-31。存過就不再更改；當晚沒跑，下一次執行會補存上個月底。不能買的月份也會存，標示為「只對照」。這些 CSV 有進版控，記得提交。
+- **每天**　「每日短線」每晚存一份名單到 `backend/.local/brooks/short/日期.json`，第一份是 2026-12-28，做法在 `ai_brook/brooks_research/nk_daily.py`。存過不再更改，隔天開盤後才補跑的日子不存。大盤不允許的日子也存，標示為「只對照」。這些檔案只在執行更新的那台電腦，沒有進版控，也不在 `backup_db.py` 的備份範圍。當天法人資料沒到齊就沒有名單，`brooks` 工作會標成失敗，月選部分照常更新。
 - **結果**　每份名單當成一籃，隔天開盤買，用 S1 的規則追蹤，列出整籃、前 10 檔與同期加權指數。
 - **手動**　`python nightly.py --only brooks`，或在 `ai_brook/brooks_research` 執行 `python monthly.py --no-save`。
 
-規則、成績與限制見 [I_Brooks_有效策略.md](../ai_brook/I_Brooks_有效策略.md)。測試為 `python -X utf8 -m unittest tests.test_brooks`。
+規則、成績與限制見 [I_Brooks_有效策略.md](../ai_brook/I_Brooks_有效策略.md)。測試為 `python -X utf8 -m unittest tests.test_brooks tests.test_brooks_short`。
 
 ## 1. 目標
 

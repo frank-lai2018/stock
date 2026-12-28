@@ -1,18 +1,22 @@
 """每晚更新 Brooks 月選的狀態，月底自動存名單，並計算已存名單目前的結果。網頁 /brooks 讀這裡寫出的檔案。
 
+另外每晚存一份「每日短線」名單並計算實際紀錄，做法在 nk_daily.py。
+
 用法：
     python monthly.py                     最近一個交易日，寫到 stockselect/backend/.local/brooks/latest.json
     python monthly.py --date 2026-10-30   指定日期，只看狀態，不存名單
-    python monthly.py --no-save           不存名單
+    python monthly.py --no-save           不存名單，月選與每日短線都不存
     python monthly.py --out PATH          寫到別的檔案
     python monthly.py --dsn DSN           資料庫連線，沒給就用環境變數 DATABASE_URL 或 .env
 
-名單只在每月最後一個交易日存進 goal80/forward/，存過就不再更改。當晚電腦沒開，下一次執行會補存上個月底的名單。
+月選名單只在每月最後一個交易日存進 goal80/forward/，存過就不再更改。當晚電腦沒開，下一次執行會補存上個月底的名單。
+每日短線沒有更新成功時，月選照常寫出，只是結束代碼為 1，讓每晚更新標成失敗。
 規則與成績見 ai_brook/I_Brooks_有效策略.md。
 """
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -125,7 +129,25 @@ def records(s1, index):
     return sorted(out, key=lambda r: (r["signal"], r["strategy"]), reverse=True)
 
 
-def snapshot(day=None, save=True):
+def previous(path):
+    """上一次寫出的每日短線資料，沒有就回傳空的。"""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8")).get("short") or {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def short_term(index, save, old):
+    """每日短線的名單與實際紀錄。出錯時沿用上一次的內容並註明，不影響月選。"""
+    try:
+        import nk_daily
+        return nk_daily.snapshot(index, save)
+    except Exception as e:
+        print(f"  每日短線更新失敗：{type(e).__name__} {e}")
+        return dict(old, warning="今天的每日短線沒有更新成功，下面是上一次的內容。")
+
+
+def snapshot(day=None, save=True, old=None):
     import pandas as pd
     import s1
     index = s1.series(None)
@@ -153,7 +175,7 @@ def snapshot(day=None, save=True):
     return dict(as_of=day, generated=pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"), is_month_end=bool(is_end), notes=notes, market=state, strategies=strategies(state),
                 eligible=int(eligible), list=to_rows(lst), eligible_elec=int(eligible_e), list_elec=to_rows(lst_e),
                 markets=[dict(market=r.市場, id=r.代號, name=r.名稱, run=int(r.連續月數), allowed=bool(r.允許), close=rounded(r.收盤, 2)) for r in markets.itertuples()],
-                records=records(s1, index), first_record=FIRST)
+                records=records(s1, index), first_record=FIRST, short=short_term(s, save, old or {}))
 
 
 def write(data, path):
@@ -174,14 +196,21 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.dsn:
         os.environ["DATABASE_URL"] = a.dsn
-    data = snapshot(a.date, save=not (a.no_save or a.date))
+    data = snapshot(a.date, save=not (a.no_save or a.date), old=previous(a.out))
     write(data, a.out)
     m = data["market"]
     print(f"Brooks 月選　資料日 {data['as_of']}　S1 {'可以買' if m['allowed'] else '不能買'}：{m['reason']}　已存 {len(data['records'])} 份名單")
     for n in data["notes"]:
         print("  " + n)
+    d = data["short"]
+    if d.get("list"):
+        print(f"每日短線　{d['as_of']} 前 5 檔 " + "、".join(f"{r['id']} {r['name']}" for r in d["list"] if r["buy"]) + f"　{'可以買' if d['market']['allowed'] else '不能買，只對照'}　已存 {d['days']} 天")
+    for text in (d.get("warning"), d.get("note")):
+        if text:
+            print("  " + text)
     print(f"  寫到 {a.out}")
+    return 1 if d.get("warning") else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
