@@ -1,4 +1,4 @@
-"""What 123 rounds have shown so far, on one page: which of his rules work, how to use them, what was tried in vain, and where the lists are in the system.
+"""What 124 rounds have shown so far, on one page: which of his rules work, how to use them, what was tried in vain, and where the lists are in the system.
 The page quotes the saved results of rounds 60 to 62; only the finished trades are counted here. No database writes, and nothing official changes.
 
     python -X utf8 research_lin_overview.py trades     # finished trades with today's numbers, about half a minute
@@ -198,12 +198,14 @@ def page(to=REPORT):
     assert all(-31 < s121.mdd["now", k] < -28.5 and -42 < s121.mdd["always", k] < -41 and s121.cagr["rules", k] < s121.cagr["now", k] - 2 for k in WHO)
     m123 = pd.read_csv(OUT.parent / "lin_round123/against.csv", encoding="utf-8-sig").query("segment == @FULL and base == 'now' and way in ('skip', 'again')")
     assert (m123.cagr < 0).all() and len(m123) == 6
+    m124 = pd.read_csv(OUT.parent / "lin_round124/against.csv", encoding="utf-8-sig").query("segment == @FULL and base == 'now' and way == 'fair'").set_index("who").cagr
+    assert (m124 < -3).all() and len(m124) == 3
     s122 = pd.read_csv(OUT.parent / "lin_round122/levels.csv", encoding="utf-8-sig").query("segment == @FULL").set_index(["way", "who"])
     g122 = pd.read_csv(OUT.parent / "lin_round122/gates.csv", encoding="utf-8-sig").groupby(["way", "who"]).passed.agg(["sum", "size"])
     assert {k: tuple(map(int, v)) for k, v in zip(g122.index, g122.to_numpy())} == {("both", "E2"): (1, 4), ("both", "Q"): (1, 4), ("five", "E2"): (5, 6), ("five", "Q"): (6, 6), ("half", "E2"): (6, 6), ("half", "Q"): (5, 6)}
     start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
 
-2026 年 12 月 25 日，12 月 28 日更新 · 123 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+2026 年 12 月 25 日，12 月 28 日更新 · 124 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
 
 **強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
 
@@ -264,7 +266,8 @@ def page(to=REPORT):
     ["外資賣到瘋就是底部、外資轉買就止跌，照著進場", "之後大盤沒有漲比較多；放進帳戶兩套都少賺，最大回檔更深", rounds(72)],
     ["沒買股票的錢拿去買 0050", f"每年多賺 {num(more121['Q'], 0)} 到 {num(more121['E2'], 0)} 點，但最大回檔從三成變成四成；照大盤規則進出 0050 反而少賺，不改", rounds(121)],
     ["研究基準和正式策略各放一半的錢", "兩套買的股票太像，分開沒有比較穩", rounds(122)],
-    ["避開處置中的股票，或等處置股關完出來再買", "關完出來的頭一個星期電子股反而比較弱；兩種做法放進帳戶兩套都少賺，照舊不管有沒有在處置", rounds(123)]])}
+    ["避開處置中的股票，或等處置股關完出來再買", "關完出來的頭一個星期電子股反而比較弱；兩種做法放進帳戶兩套都少賺，照舊不管有沒有在處置", rounds(123)],
+    ["不買本益比高的突破股", f"本益比不高的沒有比較會漲；放進帳戶每年少賺 {num(-m124['Q'], 0)} 到 {num(-m124['E2'], 0)} 點，他自己買的也多半不便宜", rounds(124)]])}
 
 ## 四、想提早找到他會買的股票
 

@@ -1,0 +1,329 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>強哥研究 124｜本益比</title><style>
+*{box-sizing:border-box}body{margin:0;color:#183338;background:#e9f1ef;font:17px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:auto;background:white;padding:36px 5% 88px;border-top:6px solid #08685e}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.4}h1+p{color:#536969;font-size:15px}
+h2{font-size:23px;margin:42px 0 16px;padding-top:18px;border-top:1px solid #bccfcc}h3{font-size:19px}
+a,strong{color:#006157}li{margin-bottom:14px}pre,.scroll{overflow:auto}pre{background:#edf3f2;padding:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid #dfebe7;text-align:right}th{background:#163c43;color:white}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left}td:first-child{background:white}
+tr:hover td{background:#e0f4ef}aside{padding:16px;background:#f3f7f6}section{display:none;margin-top:14px}
+input{position:absolute;opacity:0}label{display:inline-block;cursor:pointer;margin:3px;padding:6px 12px;border-radius:5px;border:1px solid #8bb2ac;font-size:15px}
+input:checked+label{background:#046359;color:white}input:focus-visible+label{outline:3px solid #dab33b}
+.bar{display:grid;grid-template-columns:50px 1fr 76px;gap:10px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.bar strong{text-align:right;color:#17363b}.bar span{height:22px;position:relative;background:linear-gradient(90deg,transparent 49.9%,#95b0aa 50%,transparent 50.1%)}
+.bar b{position:absolute;top:4px;height:14px}
+@media print{main{padding:0}table{font-size:10px}td,th{padding:4px}label,input{display:none}section{display:block}aside{padding:0}}
+.rows{margin:20px 0;font-size:15px}.rows h4{margin:14px 0 2px;font-size:15px}.rows h4 em{display:inline-block;width:10px;height:10px;margin-right:8px}
+.row{display:grid;grid-template-columns:230px 1fr 40px;align-items:center;column-gap:16px}.row i{position:relative;display:block;height:28px;font-style:normal}.row b{font-weight:400;text-align:right}
+.row i *{position:absolute;box-sizing:border-box}.row u{top:0;bottom:0;width:1px;background:#8fa9a4}.row s{top:9px;height:10px;border-radius:4px;opacity:.28}
+.row i em{top:8px;width:12px;height:12px;margin-left:-6px;border:2.5px solid;border-radius:50%}.row small{top:4px;transform:translateX(-50%);white-space:nowrap;color:#526c6e;font-size:13px}
+td:nth-child(2),th:nth-child(2){text-align:left!important}@media(max-width:600px){.row{grid-template-columns:1fr 40px}.row i{grid-area:2/1/3/3}}
+figure{margin:28px 0;background:#f4f8f7;padding:20px;border-radius:10px}
+figcaption{font-weight:700;margin-bottom:10px}figure p{color:#466161;margin:8px 0;font-size:14px}
+.bar{grid-template-columns:136px 1fr 62px;margin:6px 0}.bar span{background:linear-gradient(90deg,transparent calc(50% - 1px),#86a6a1 0,#86a6a1 calc(50% + 1px),transparent 0)}
+.bar b{border-radius:2px}.bar span b.pos{background:#087568}.bar span b.neg{background:#b45729}
+.scroll{margin:12px 0 26px}code{overflow-wrap:anywhere}a{text-underline-offset:3px}
+@media(max-width:580px){main{padding:20px 4% 60px}figure{padding:12px 8px}.bar{grid-template-columns:102px 1fr 48px;font-size:13px;gap:5px}label{font-size:13px;padding:6px}td,th{padding:7px}}
+@media print{figure{break-inside:avoid}figure section{display:none!important}figure section:first-of-type{display:block!important}figcaption:after{content:"（2017–26）"}}
+td:nth-child(2),th:nth-child(2){text-align:right!important}td{font-variant-numeric:tabular-nums}
+.earn{display:grid;grid-template-columns:200px 1fr;align-items:center;padding:0}.earn span{font-size:15px}.earn i{position:relative;display:flex;align-items:center;gap:8px;height:30px;font-style:normal;font-size:15px;color:#17363b;font-variant-numeric:tabular-nums}
+.earn i b{height:16px;border-radius:0 4px 4px 0;background:#2a78d6}.earn i.plain b{background:#9db3b0}.earn i u{position:absolute;top:0;bottom:0;width:2px;background:#163c43}.earn i em{position:relative;font-style:normal;background:#f4f8f7;padding:0 4px}
+.earn i small{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:#17363b}
+.rows{padding:16px 20px}.rows figcaption+p{margin-bottom:14px}.row{grid-template-columns:200px 1fr 104px;padding:4px 0}.row u{background:#d5dfdc}.row u.zero{background:#5d7f79}.row i{height:44px}.row s{top:7px;background:#2a78d6}.row i em{top:6px;border-color:#2a78d6;background:#2a78d6}
+.row s.other{top:27px;background:#c8792b}.row i em.other{top:26px;border-color:#c8792b;background:#c8792b}.row i em.no{background:#f4f8f7}.row b{font-variant-numeric:tabular-nums;white-space:nowrap;line-height:21px}.row b span{display:block}.head i{height:24px}
+@media(max-width:600px){.earn{grid-template-columns:1fr}.earn i{height:26px}.earn i.axis{display:none}.row{grid-template-columns:1fr 104px}.head i:empty,.head span:empty,.head b:empty{display:none!important}}</style></head><body><main><h1>第一百二十四輪｜避開本益比高的突破股，兩套規則都少賺很多</h1>
+<p>2026 年 12 月 28 日 · 台灣股票 2012 年到 2026 年 12 月 18 日 · 標準在計算前寫定 · 不是投資建議</p>
+<p><strong>強哥說「本益比算出來也不過高，那我們再來考慮」。照著做，2017 到 2026 年研究基準每年少賺 3.8 點，正式策略少 5.4 點，所以不加本益比條件。他自己買的股票，多半也不便宜。</strong></p>
+<ul>
+<li><strong>一檔一檔比，本益比不高的沒有比較會漲。</strong> 突破後 40 個交易日，電子股少 0.84 點，非電子股多 0.23 點，都分不出是不是碰巧。</li>
+<li><strong>放進帳戶少賺，是因為少買太多。</strong> 突破的股票本來就偏貴，避開最貴的那幾成，等於丟掉四到五成的買進機會。和隨便少買一樣多檔比，結果差不多。</li>
+<li><strong>好處只有跌得淺一點。</strong> 最大回檔少 2.4 到 3.8 點，遠遠補不回少賺的部分。</li>
+<li><strong>他自己沒有照這句話做。</strong> 扣訊單 128 筆買進，17 筆沒有賺錢或沒有本益比；其餘 111 筆的本益比中間值是 50 倍，60% 落在當晚最貴的三分之一。</li>
+</ul>
+<figure class="rows" role="img" aria-label="本益比不高的突破股和其他突破股相比的差距"><figcaption>突破後 40 個交易日，本益比不高的比其他多漲幾點？</figcaption><p>同一晚突破、營收年增兩成以上的股票互相比，每季算一次再平均。上面藍色是電子股，下面橘色是非電子股。橫條是 99% 範圍；空心代表看不出來。</p><div class="row" title="不在最貴的三分之一：電子股 −0.84 點（範圍 −3.09 至 1.41，看不出來）；非電子股 +0.23 點（範圍 −2.38 至 2.84，看不出來）"><span>不在最貴的三分之一</span><i><u style="left:8.3%"></u><u style="left:29.2%"></u><u class=zero style="left:50.0%"></u><u style="left:70.8%"></u><u style="left:91.7%"></u><s class="" style="left:24.3%;width:calc(61.7% - 24.3%)"></s><em class=" no" style="left:43.0%"></em><s class="other" style="left:30.2%;width:calc(73.6% - 30.2%)"></s><em class="other no" style="left:51.9%"></em></i><b><span>電子 −0.84</span><span>非電子 +0.23</span></b></div><div class="row" title="最便宜的三分之一：電子股 −1.59 點（範圍 −4.07 至 0.90，看不出來）；非電子股 +1.20 點（範圍 −1.98 至 4.37，看不出來）"><span>最便宜的三分之一</span><i><u style="left:8.3%"></u><u style="left:29.2%"></u><u class=zero style="left:50.0%"></u><u style="left:70.8%"></u><u style="left:91.7%"></u><s class="" style="left:16.1%;width:calc(57.5% - 16.1%)"></s><em class=" no" style="left:36.8%"></em><s class="other" style="left:33.5%;width:calc(86.4% - 33.5%)"></s><em class="other no" style="left:60.0%"></em></i><b><span>電子 −1.59</span><span>非電子 +1.20</span></b></div><div class="row head"><span></span><i><small style="left:8.3%">−5.0</small><small style="left:29.2%">−2.5</small><small style="left:50.0%">0</small><small style="left:70.8%">+2.5</small><small style="left:91.7%">+5.0</small></i><b></b></div></figure><h2>一、怎麼測</h2>
+<ul>
+<li><strong>本益比。</strong> 證交所和櫃買中心每天公布的數字，股價除以最近四季每股盈餘，當晚就知道。</li>
+<li><strong>用排名，不用固定倍數。</strong> 整體本益比的中間值從 2012 年 12 倍升到 2026 年 18 倍，所以每天和同一晚有賺錢、成交金額夠大的股票比。「不高」就是不在最貴的三分之一。</li>
+<li><strong>一檔一檔比。</strong> 大盤在季線上、收盤創 12 週新高、營收年增兩成以上的股票，同一晚互相比，每季一個數字，做法同<a href="lin_round65_20261225.md">第六十五輪</a>。</li>
+<li><strong>放進帳戶。</strong> 沿用<a href="lin_round62_20261225.md">第六十二輪</a>的 500 組數字和五個星期幾，每組 200 種買進順序。「多貴才不買」平均分成三種：最貴的一半、三分之一、四分之一。另外配一個隨便少買一樣多檔的對照。</li>
+<li><strong>沒有本益比的股票照買。</strong> 虧損股在第六十五輪已經測過，剔除會變差。</li>
+</ul>
+<h2>二、本益比不高的突破股，後來比較會漲嗎？</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>同一晚的突破股互相比</th>
+<th style="text-align:right">5 天</th>
+<th style="text-align:right">20 天</th>
+<th style="text-align:right">40 天</th>
+<th style="text-align:right">60 天</th>
+<th style="text-align:right">40 天的 99% 範圍</th>
+<th style="text-align:right">40 天的判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不在最貴的三分之一，電子股</td>
+<td style="text-align:right">−0.25 點</td>
+<td style="text-align:right">−0.78 點</td>
+<td style="text-align:right">−0.84 點</td>
+<td style="text-align:right">−0.81 點</td>
+<td style="text-align:right">−3.09 至 1.41</td>
+<td style="text-align:right">看不出來</td>
+</tr>
+<tr>
+<td>不在最貴的三分之一，非電子股</td>
+<td style="text-align:right">−0.58 點</td>
+<td style="text-align:right">−0.49 點</td>
+<td style="text-align:right">+0.23 點</td>
+<td style="text-align:right">−1.04 點</td>
+<td style="text-align:right">−2.38 至 2.84</td>
+<td style="text-align:right">看不出來</td>
+</tr>
+<tr>
+<td>最便宜的三分之一，電子股</td>
+<td style="text-align:right">−0.58 點</td>
+<td style="text-align:right">−1.26 點</td>
+<td style="text-align:right">−1.59 點</td>
+<td style="text-align:right">−2.49 點</td>
+<td style="text-align:right">−4.07 至 0.90</td>
+<td style="text-align:right">看不出來</td>
+</tr>
+<tr>
+<td>最便宜的三分之一，非電子股</td>
+<td style="text-align:right">−0.07 點</td>
+<td style="text-align:right">+0.85 點</td>
+<td style="text-align:right">+1.20 點</td>
+<td style="text-align:right">+0.33 點</td>
+<td style="text-align:right">−1.98 至 4.37</td>
+<td style="text-align:right">看不出來</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>判定只看「不在最貴的三分之一」和 40 天，其他只作說明。</li>
+<li>電子股裡，最便宜的三分之一四種天數都比較弱，但範圍都跨過零，不能說「越便宜越差」。</li>
+</ul>
+<h2>三、放進規則有沒有用？</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>和現行規則比，500 組的中間值</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+<th style="text-align:right">最大回檔差，2017–26</th>
+<th style="text-align:right">變好的組，2017–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究基準，不買本益比高的</td>
+<td style="text-align:right">−1.7 點</td>
+<td style="text-align:right">−4.3 點</td>
+<td style="text-align:right">−2.6 點</td>
+<td style="text-align:right">−3.8 點</td>
+<td style="text-align:right">+2.4 點</td>
+<td style="text-align:right">17%</td>
+</tr>
+<tr>
+<td>研究基準，隨便少買一樣多檔</td>
+<td style="text-align:right">−0.7 點</td>
+<td style="text-align:right">−3.5 點</td>
+<td style="text-align:right">−3.3 點</td>
+<td style="text-align:right">−3.2 點</td>
+<td style="text-align:right">+1.1 點</td>
+<td style="text-align:right">22%</td>
+</tr>
+<tr>
+<td>正式策略，不買本益比高的</td>
+<td style="text-align:right">−1.1 點</td>
+<td style="text-align:right">−4.3 點</td>
+<td style="text-align:right">−10.2 點</td>
+<td style="text-align:right">−5.4 點</td>
+<td style="text-align:right">+3.8 點</td>
+<td style="text-align:right">2%</td>
+</tr>
+<tr>
+<td>正式策略，隨便少買一樣多檔</td>
+<td style="text-align:right">−1.1 點</td>
+<td style="text-align:right">−4.1 點</td>
+<td style="text-align:right">−8.6 點</td>
+<td style="text-align:right">−5.2 點</td>
+<td style="text-align:right">+0.7 點</td>
+<td style="text-align:right">5%</td>
+</tr>
+<tr>
+<td>非電子股，不買本益比高的</td>
+<td style="text-align:right">−1.7 點</td>
+<td style="text-align:right">−1.6 點</td>
+<td style="text-align:right">−8.3 點</td>
+<td style="text-align:right">−3.7 點</td>
+<td style="text-align:right">+0.8 點</td>
+<td style="text-align:right">11%</td>
+</tr>
+<tr>
+<td>非電子股，隨便少買一樣多檔</td>
+<td style="text-align:right">−0.8 點</td>
+<td style="text-align:right">−2.0 點</td>
+<td style="text-align:right">−4.4 點</td>
+<td style="text-align:right">−2.6 點</td>
+<td style="text-align:right">−0.2 點</td>
+<td style="text-align:right">19%</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>事前標準</th>
+<th style="text-align:right">研究基準</th>
+<th style="text-align:right">正式策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大多數數字都賺更多</td>
+<td style="text-align:right">16.6%（沒過）</td>
+<td style="text-align:right">1.6%（沒過）</td>
+</tr>
+<tr>
+<td>三個時期都沒有少賺</td>
+<td style="text-align:right">−4.3 點（沒過）</td>
+<td style="text-align:right">−10.2 點（沒過）</td>
+</tr>
+<tr>
+<td>回檔沒有變深</td>
+<td style="text-align:right">+1.9 點（過）</td>
+<td style="text-align:right">+3.1 點（過）</td>
+</tr>
+<tr>
+<td>不是碰巧</td>
+<td style="text-align:right">93.5%（沒過）</td>
+<td style="text-align:right">90.1%（沒過）</td>
+</tr>
+<tr>
+<td>換一群股票也有用</td>
+<td style="text-align:right">−3.7 點（沒過）</td>
+<td style="text-align:right">−3.7 點（沒過）</td>
+</tr>
+<tr>
+<td>贏過隨便挑</td>
+<td style="text-align:right">−0.6 點（沒過）</td>
+<td style="text-align:right">−0.2 點（沒過）</td>
+</tr>
+<tr>
+<td>通過項數</td>
+<td style="text-align:right">1／6</td>
+<td style="text-align:right">1／6</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>丟掉的機會太多。</strong> 2017 到 2026 年，研究基準的買進訊號有 43% 被擋掉，正式策略有 51%。錢常常閒著。</li>
+<li><strong>擋得越多，少賺越多。</strong> 2017 到 2026 年，三組股票都是這樣：</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>和現行規則比，每年差幾點</th>
+<th style="text-align:right">2012–16</th>
+<th style="text-align:right">2017–23</th>
+<th style="text-align:right">2024–26</th>
+<th style="text-align:right">2017–26</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究基準，最貴的一半不買</td>
+<td style="text-align:right">−2.5 點</td>
+<td style="text-align:right">−9.2 點</td>
+<td style="text-align:right">−4.5 點</td>
+<td style="text-align:right">−8.2 點</td>
+</tr>
+<tr>
+<td>研究基準，最貴的三分之一不買</td>
+<td style="text-align:right">−0.5 點</td>
+<td style="text-align:right">−3.4 點</td>
+<td style="text-align:right">−0.8 點</td>
+<td style="text-align:right">−2.8 點</td>
+</tr>
+<tr>
+<td>研究基準，最貴的四分之一不買</td>
+<td style="text-align:right">−1.7 點</td>
+<td style="text-align:right">−2.9 點</td>
+<td style="text-align:right">−1.6 點</td>
+<td style="text-align:right">−1.9 點</td>
+</tr>
+<tr>
+<td>正式策略，最貴的一半不買</td>
+<td style="text-align:right">−3.4 點</td>
+<td style="text-align:right">−5.7 點</td>
+<td style="text-align:right">−12.9 點</td>
+<td style="text-align:right">−7.5 點</td>
+</tr>
+<tr>
+<td>正式策略，最貴的三分之一不買</td>
+<td style="text-align:right">−0.5 點</td>
+<td style="text-align:right">−3.8 點</td>
+<td style="text-align:right">−11.0 點</td>
+<td style="text-align:right">−5.3 點</td>
+</tr>
+<tr>
+<td>正式策略，最貴的四分之一不買</td>
+<td style="text-align:right">+0.0 點</td>
+<td style="text-align:right">−3.1 點</td>
+<td style="text-align:right">−6.4 點</td>
+<td style="text-align:right">−3.8 點</td>
+</tr>
+<tr>
+<td>非電子股，最貴的一半不買</td>
+<td style="text-align:right">−3.2 點</td>
+<td style="text-align:right">−2.4 點</td>
+<td style="text-align:right">−11.1 點</td>
+<td style="text-align:right">−4.8 點</td>
+</tr>
+<tr>
+<td>非電子股，最貴的三分之一不買</td>
+<td style="text-align:right">−0.8 點</td>
+<td style="text-align:right">−1.2 點</td>
+<td style="text-align:right">−7.4 點</td>
+<td style="text-align:right">−3.3 點</td>
+</tr>
+<tr>
+<td>非電子股，最貴的四分之一不買</td>
+<td style="text-align:right">−1.0 點</td>
+<td style="text-align:right">−1.3 點</td>
+<td style="text-align:right">−7.9 點</td>
+<td style="text-align:right">−3.1 點</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>這和<a href="lin_round41_20261224.md">第四十一輪</a>、<a href="lin_round51_20261224.md">第五十一輪</a>看到的一致：帳戶的獲利靠少數大飆股，那些股票多半本來就不便宜。</li>
+</ul>
+<h2>四、猜測和限制</h2>
+<ul>
+<li><strong>我猜對的：</strong> 一檔一檔比看不出來，放進帳戶會少賺。<strong>猜錯的：</strong> 我以為本益比不高的會好一點點，電子股其實略差。</li>
+<li><strong>照事前寫定的決定：</strong> 沒有全過，現行做法不改。本益比的門檻、排名方式、看幾季盈餘都不再換著測。</li>
+<li><strong>這裡只測到一部分。</strong> 他多半用法人預估的盈餘，這輪只有過去四季的。他也說過，漲價的循環股、有 AI 題材的股票不能這樣看。</li>
+<li><strong>早年缺資料。</strong> 2012 到 2015 年有 10% 到 15% 的突破電子股沒有本益比，多半是後來下市的。</li>
+<li><strong>正式策略的 AI 名單是事後挑的</strong>（<a href="lin_round87_20261227.md">第八十七輪</a>）。500 組共用同一段歷史，不是 500 次獨立驗證。</li>
+<li><strong>碰巧的機會。</strong> 高低標記隨機重排 1,000 次，單一群誤判「說對」最多 0.6%，兩群同時誤判是 0。</li>
+<li><strong>核對時改過一處。</strong> 第一次核對發現，有一檔的排名剛好是三分之一，因為小數誤差被主程式算進「最便宜的三分之一」。改正後重算，平均差距和判定都沒變。</li>
+<li><strong>核對。</strong> 現行規則重跑 6,000 個結果，和舊存檔完全相同。另寫一套程式從股價重算，2,819 項全部相符。</li>
+</ul>
+<p><a href="lin_round124/design.md">事前設計</a> · <a href="lin_round124/count.csv">每年筆數</a> · <a href="lin_round124/his.csv">他買進時的本益比</a> · <a href="lin_round124/quarters.csv">每季差距</a> · <a href="lin_round124/comparisons.csv">各項比較</a> · <a href="lin_round124/judged.csv">判定</a> · <a href="lin_round124/settings.csv">500 組數字</a> · <a href="lin_round124/gates.csv">標準</a> · <a href="lin_round124/levels.csv">各做法的中間值</a> · <a href="lin_round124/against.csv">差距</a> · <a href="lin_round124/by_cut.csv">三種門檻</a> · <a href="lin_round124/results.csv">每組帳戶結果</a> · <a href="lin_round124/years.csv">每年成長差距</a> · <a href="lin_round124/same_as_before.csv">和前輪存檔核對</a> · <a href="lin_round124/audit.csv">獨立核對</a></p>
+<p>在 backend 目錄執行，須先備妥第四十三、五十二、五十七、六十到六十三輪本機快取；第一支程式只讀資料庫。</p>
+<pre><code>python -X utf8 research_lin_round124_fetch.py
+python -X utf8 research_lin_round124.py prepare
+python -X utf8 research_lin_round124.py stocks
+python -X utf8 research_lin_round124.py accounts --workers 4
+python -X utf8 research_lin_round124.py summary
+python -X utf8 research_lin_round124_audit.py 4
+python -X utf8 research_lin_round124_html.py
+python -X utf8 -m unittest discover -s tests -p &quot;test_research_lin_round124.py&quot;
+</code></pre>
+</main></body></html>
