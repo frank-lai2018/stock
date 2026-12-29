@@ -149,7 +149,7 @@ def save_state(state):
 # FINMIND_MAX_PER_HOUR=550）就得睡到視窗釋放 → 平常上班日晚上跑不完，一律排週日。
 #   capreduction / dividend 各 1 資料集 ≈ 2,300 次 ≈ 4~5hr（兩者同日跑則共用額度，會接著排隊）
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
-JOBS = ["backfill", "daily", "chips", "broker_inbox", "market_activity", "main_cost", "broker_rankings",
+JOBS = ["backfill", "daily", "chips", "broker_inbox", "memory", "market_activity", "main_cost", "broker_rankings",
         "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
         "renko", "wave_cost", "backtest", "walkforward", "lin_forward", "brooks"]   # --only / --skip 可指定的工作名
@@ -215,6 +215,7 @@ def plan_jobs(d, state, only, skip=()):
     jobs.append(("daily", "每晚固定（休市日自動跳過；應開市卻沒資料會重試，仍沒有則失敗）", run, {}))
     jobs.append(("chips", f"核對近 {BACKFILL_DAYS} 天法人／融資／外資持股，沒抓完整的日期重抓（非必要工作）", only in (None, "chips"), {}))
     jobs.append(("broker_inbox", "掃描官方分點 CSV 收件夾自動入庫並歸檔（無檔案時立即跳過）", only in (None, "broker_inbox"), {}))
+    jobs.append(("memory", "記憶體報價 CSV 入庫並歸檔（無檔案時略過）", only in (None, "memory"), {}))
     jobs.append(("market_activity", "官方借券／當沖，更新最近三交易日（含修訂）", only in (None, "market_activity"), {}))
 
     # holderdist：集保股權分散（TDCC 週資料；便宜且 idempotent，每晚檢查自動抓最新週）
@@ -520,6 +521,8 @@ def build_cmd(job, d, dsn, extra):
         return [sys.executable, os.path.join(HERE, "fetch_broker_rankings.py"), "--candidates", "--save-db", "--dsn", dsn]
     if job == "broker_inbox":
         return [sys.executable, os.path.join(HERE, "import_broker_flow.py"), "--scan-inbox", "--dsn", dsn]
+    if job == "memory":
+        return [sys.executable, os.path.join(BACKTEST_DIR, "memory_admin.py"), "scan", "--dsn", dsn]
     if job == "lin_forward":
         return [sys.executable, LIN_FORWARD, "daily", "--dsn", dsn]   # cwd=BACKTEST_DIR：快取路徑相對於後端
     if job == "brooks":
@@ -674,7 +677,7 @@ def main():
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     if skip - set(JOBS):
         raise SystemExit(f"--skip 有無效工作名：{sorted(skip - set(JOBS))}；可選：{JOBS}")
-    if args.only in (*POST_NOTIFY, "broker_inbox", "chips"):
+    if args.only in (*POST_NOTIFY, "broker_inbox", "memory", "chips"):
         args.skip_refresh = True
     notify = not (args.only or args.skip_refresh or args.skip_line or skip & {"daily", "quarterly", "revenue"})
 

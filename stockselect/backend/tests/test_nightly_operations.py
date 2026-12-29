@@ -19,6 +19,14 @@ import update_prices
 
 
 class NightlyOperationsTest(unittest.TestCase):
+    def test_memory_inbox_is_independent(self):
+        day = date(2026, 12, 29)
+        jobs = nightly.plan_jobs(day, {}, "memory")
+        self.assertEqual([job[0] for job in jobs if job[2]], ["memory"])
+        cmd = nightly.build_cmd("memory", day, "local-test", {})
+        self.assertEqual(Path(cmd[1]).name, "memory_admin.py")
+        self.assertEqual(cmd[2:], ["scan", "--dsn", "local-test"])
+
     def test_walk_forward_runs_only_sunday_unless_forced(self):
         def should_run(d,state=None,only=None):
             return next(job[2] for job in nightly.plan_jobs(d,state or {},only) if job[0]=="walkforward")

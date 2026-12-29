@@ -8,6 +8,7 @@ export const DIRECT_NAV_LINKS = [
 export function buildNavGroups({ hasLinStreams = false } = {}) {
   const marketItems = [
     { path: '/themes', icon: '🔥', label: '族群熱度', desc: '市場題材與產業鏈排行、20 日輪動熱力圖' },
+    { path: '/memory', icon: '💾', label: '記憶體報價', desc: '現貨與合約走勢、台股疊圖、月營收與法人買賣超' },
     { path: '/us-themes', icon: '🌎', label: '美台題材', desc: '美股昨晚強勢籃子、20 日強弱四象限' },
     { path: '/active-etf', icon: '🏦', label: '主動 ETF', desc: '主動式 ETF 每日進出、共識排行與超額表現' },
   ]

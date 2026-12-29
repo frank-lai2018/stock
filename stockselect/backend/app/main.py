@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import CORS_ORIGINS
 from .routers import lin_streams, lin_screener
-from .routers import broker_flow, brooks
+from .routers import broker_flow, brooks, memory
 from .routers import active_etf, agent, auth, decision, drawings, drill, line, market, patterns, portfolio, screen, stock, themes, watchlist, weekly, strategy_lab
 
 app = FastAPI(title="stockselect API", description="台股選股系統後端（讀 twstock）", version="0.1.0")
@@ -30,6 +30,7 @@ app.include_router(drawings.router)
 app.include_router(drill.router)
 app.include_router(line.router)
 app.include_router(market.router)
+app.include_router(memory.router)
 app.include_router(patterns.router)
 app.include_router(portfolio.router)
 app.include_router(screen.router)
