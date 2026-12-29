@@ -13,7 +13,7 @@ from . import db
 import stock_paths
 
 TAIPEI = timezone(timedelta(hours=8))
-INBOX = Path(stock_paths.folder("MEMORY_INBOX_DIR", str(Path(stock_paths.DATA_DIR) / "MemoryInbox")))
+INBOX = Path(stock_paths.MEMORY_INBOX_DIR)
 FIELDS = ("series", "kind", "quoted_on", "published_at", "usd", "source", "url", "note", "recorded_at")
 # 規格固定計價單位，不把晶圓、模組和裸晶片混算。關聯僅供觀察。
 GROUPS = [

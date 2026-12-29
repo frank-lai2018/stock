@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from psycopg2 import errors
 
-from .. import auth, db, memory_quotes as quotes
+from .. import auth, db, memory_fetch, memory_quotes as quotes
+import stock_paths
 
 router = APIRouter(prefix="/api/memory", tags=["memory"])
 SETUP = "請先在專案根目錄執行 stockselect/backend/memory_admin.py init，並確認資料庫權限"
@@ -71,6 +72,7 @@ def dashboard():
         except errors.InsufficientPrivilege:
             raise HTTPException(503, SETUP) from None
     return {"today": today, "setup": None if ready else SETUP, "history": history,
+            "auto_fetch": stock_paths.MEMORY_AUTO_FETCH,
             "groups": [dict(name=name, specs=specs, codes=codes) for name, specs, codes in quotes.GROUPS],
             "fields": quotes.FIELDS[:-1], **market(today)}
 
@@ -95,3 +97,25 @@ def scan(user: dict = Depends(auth.require_admin)):
     if not storage_ready():
         raise HTTPException(503, SETUP)
     return quotes.scan()
+
+
+class FetchOnline(BaseModel):
+    mode: str = Field(default="all", pattern="^(all|api|web)$")
+    preview: bool = False
+    allow_source_switch: bool = False
+
+
+@router.post("/fetch")
+def fetch_online(body: FetchOnline, user: dict = Depends(auth.require_admin)):
+    if not storage_ready():
+        raise HTTPException(503, SETUP)
+    try:
+        return memory_fetch.sync_online(
+            body.mode,
+            preview=body.preview,
+            allow_source_switch=body.allow_source_switch,
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    except (errors.UndefinedTable, errors.InsufficientPrivilege):
+        raise HTTPException(503, SETUP) from None

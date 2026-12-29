@@ -215,7 +215,7 @@ def plan_jobs(d, state, only, skip=()):
     jobs.append(("daily", "每晚固定（休市日自動跳過；應開市卻沒資料會重試，仍沒有則失敗）", run, {}))
     jobs.append(("chips", f"核對近 {BACKFILL_DAYS} 天法人／融資／外資持股，沒抓完整的日期重抓（非必要工作）", only in (None, "chips"), {}))
     jobs.append(("broker_inbox", "掃描官方分點 CSV 收件夾自動入庫並歸檔（無檔案時立即跳過）", only in (None, "broker_inbox"), {}))
-    jobs.append(("memory", "記憶體報價 CSV 入庫並歸檔（無檔案時略過）", only in (None, "memory"), {}))
+    jobs.append(("memory", "記憶體免費報價自動抓取（依 MEMORY_AUTO_FETCH）＋收件夾 CSV 入庫歸檔", only in (None, "memory"), {}))
     jobs.append(("market_activity", "官方借券／當沖，更新最近三交易日（含修訂）", only in (None, "market_activity"), {}))
 
     # holderdist：集保股權分散（TDCC 週資料；便宜且 idempotent，每晚檢查自動抓最新週）

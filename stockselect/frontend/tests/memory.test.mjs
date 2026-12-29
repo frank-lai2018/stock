@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { compileTemplate, parse } from '@vue/compiler-sfc'
 import { before, change, compareStock, csvLine, monthsBack, overlay, rangeStats, summary, weeklyAverage } from '../src/utils/memory.js'
 
 const points = [['2026-11-30',23.11], ['2026-12-07',22.87]]
@@ -39,3 +41,12 @@ test('tied percentiles and quoted CSV text', () => {
   assert.equal(rangeStats([['a',8], ['b',8]]).rank,50)
   assert.equal(csvLine(['a,b','"data"',null]),'"a,b","""data""",""')
 })
+for (const relPath of ['../src/views/MemoryView.vue', '../src/components/MemoryImport.vue', '../src/components/MemoryChart.vue']) {
+  test(`${relPath} parses and compiles cleanly with no template errors`, () => {
+    const sfc = readFileSync(new URL(relPath, import.meta.url), 'utf8')
+    const { descriptor, errors } = parse(sfc)
+    assert.equal(errors.length, 0)
+    const compiled = compileTemplate({ source: descriptor.template.content, filename: relPath, id: relPath })
+    assert.equal(compiled.errors.length, 0)
+  })
+}

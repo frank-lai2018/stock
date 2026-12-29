@@ -232,6 +232,8 @@ tar -xf "D:\stock_backup\<日期>\data.zip" -C D:\stock_data
    |---|---|
    | `STOCK_DATA_DIR` | 資料根目錄，例如 `D:\stock_data` |
    | `STOCK_BACKUP_DIR` | 備份根目錄，例如 `D:\stock_backup` |
+   | `MEMORY_INBOX_DIR` | 記憶體報價 CSV 收件夾，例如 `D:\stock_data\MemoryInbox`；留空則自動用 `STOCK_DATA_DIR\MemoryInbox` |
+   | `MEMORY_AUTO_FETCH` | 記憶體免費報價自動抓取模式：`all`（官方免費 API＋公開網頁快照，本機研究預設）、`api`、`web` 或 `off` |
    | `STOCK_PYTHON` | 第 3.3 節裝好的 `python.exe` 完整路徑；`where python` 第一行就是它的話可以留空 |
    | `DATABASE_URL` | postgres 帳號的連線字串。密碼抄舊電腦 `run_nightly.bat` 裡的那組 |
 

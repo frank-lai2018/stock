@@ -12,6 +12,8 @@ export const getBrooks = () => api.get('/brooks').then(r => r.data)
 export const getMemory = () => api.get('/memory').then(r => r.data)
 export const importMemory = (content, preview) => api.post('/memory/import', { content, preview }).then(r => r.data)
 export const scanMemory = () => api.post('/memory/scan', {}).then(r => r.data)
+export const fetchMemoryOnline = (mode = 'all', preview = false, allow_source_switch = false) =>
+  api.post('/memory/fetch', { mode, preview, allow_source_switch }, { timeout: 60000 }).then(r => r.data)
 export const getBrokerFlowStatus = () => api.get('/broker-flow/status').then(r => r.data)
 export const importBrokerFlowCSV = (body) => api.post('/broker-flow/import', body).then(r => r.data)
 export const scanBrokerInbox = () => api.post('/broker-flow/scan-inbox', {}, { timeout: 60000 }).then(r => r.data)
