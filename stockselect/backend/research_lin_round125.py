@@ -27,7 +27,7 @@ WAYS = dict(now="現行，不限產業", cap="同產業有上限", cap_random="�
 
 
 def save(df, name):
-    df.to_csv(OUT / f"{name}.csv", index=False, encoding="utf-8-sig", float_format="%.6f")
+    df.to_csv(OUT / f"{name}.csv", index=False, encoding="utf-8-sig", float_format="%.8f")
 
 
 def read(name, **q):
@@ -65,7 +65,7 @@ def mixed_up(code, rng):
 
 def books(m, x, lots, groups, cap, n=r62.N):
     """The accounts of r67.side_by_side for one market; those with a table of groups (days by stocks) hold at most `cap` stocks of a group, None: no limit.
-    Returns equity, purchases, purchases that the limit moved to a later stock or prevented, and the largest number of stocks of one group: versions by accounts by days."""
+    Returns equity, purchases, candidates skipped because of the limit: versions by accounts by days."""
     G = len(groups)
     slots, loss, fall, T, N = x["slots"], x["stop"] / 100, x["trail"] / 100, len(m.days), G * n
     rows, week, want = np.arange(N), {int(i) + 1: k for k, i in enumerate(m.t)}, r67.chosen(m)
