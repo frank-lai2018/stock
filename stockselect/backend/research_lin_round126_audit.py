@@ -215,6 +215,18 @@ def run(workers=2):
             for what, theirs, value, close in (("次數", row.times, len(actual), 0), ("平均", row["mean"], np.mean(actual), 1e-6), ("平常", row.usual, np.mean([np.mean(p) for p in pools]), 1e-6), ("達到的機會", row.up, up, .02), ("不到的機會", row.down, down, .02)):
                 check(f"{name} {what_} {what}", float(theirs), float(value), close)
 
+    details = r("record_details", parse_dates=["day"])
+    values, pools = asked("record")
+    records = [i for i in first_only(at["record"]) if np.isfinite(gain(i, 20))]
+    check("創高逐筆比較的列數", len(details), len(records))
+    for row, i, value, pool in zip(details.itertuples(), records, values, pools):
+        day = str(x[i][0].date())
+        check(f"{day} 逐筆比較日期", str(row.day.date()), day)
+        check(f"{day} 對照日數", row.observations, len(pool))
+        check(f"{day} 事件漲跌", row.observed, value)
+        check(f"{day} 對照平均", row.usual, np.mean(pool))
+        check(f"{day} 與對照差距", row.gap, value - np.mean(pool))
+
     # sampled accounts
     res = r("results")
     check("帳戶結果表列數", len(res), 500 * 3 * 5 * 4)

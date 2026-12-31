@@ -84,5 +84,65 @@ class DesignTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256(text).hexdigest(), seal)
 
 
+class SavedResultsTest(unittest.TestCase):
+    def test_record_details_use_all_twenty_events(self):
+        detail = q.read("record_details", parse_dates=["day"])
+        pd.testing.assert_frame_equal(detail, q.record_details(q.market()), atol=1e-7, rtol=1e-10)
+        row = q.read("claims").set_index("claim").loc["record"]
+        self.assertEqual(len(detail), row.times)
+        self.assertAlmostEqual(detail.observed.mean(), row["mean"], places=7)
+        self.assertAlmostEqual(detail.usual.mean(), row.usual, places=7)
+        self.assertTrue((detail.observations >= 10).all())
+        self.assertTrue(detail.day.is_unique)
+        np.testing.assert_allclose(detail.gap, detail.observed - detail.usual, atol=2e-8)
+        self.assertEqual(set(detail.nsmallest(2, "observed").day.dt.strftime("%Y-%m-%d")), {"2026-07-01", "2026-10-15"})
+
+    def test_full_matrix_and_gates(self):
+        d = q.read("results")
+        self.assertEqual(len(d), 30000)
+        self.assertFalse(d.duplicated(["who", "n", "way", "segment"]).any())
+        self.assertEqual(set(d.way), set(w.WAYS))
+        self.assertTrue((d.groupby(["who", "segment", "way"]).n.nunique() == 500).all())
+        self.assertEqual(len(d.groupby(["who", "segment", "way"])), 60)
+        self.assertTrue((d.groupby("n").length.nunique() == 1).all())
+        self.assertEqual(d.drop_duplicates("n").length.value_counts().sort_index().tolist(), [167, 167, 166])
+        same = q.read("same_as_before")
+        self.assertEqual(same.runs.sum(), 6000)
+        self.assertTrue((same[["cagr", "mdd", "entries"]] == 0).all().all())
+        g = q.read("gates")
+        self.assertEqual(len(g), 24)
+        pd.testing.assert_frame_equal(g, w.gates(d, q.read("years")), atol=1e-6)
+        audit = q.read("audit")
+        self.assertGreater(len(audit), 2000)
+        self.assertTrue(audit.same.all())
+
+    def test_excluding_last_year(self):
+        y = q.read("years")
+        by_year = q.read("by_year").set_index(["who", "year"])
+        for who in w.WHO:
+            earlier = y[(y.who == who) & (y.year < 2026)]
+            self.assertEqual(len(earlier), 14)
+            for rule in w.RULES:
+                self.assertAlmostEqual(by_year.loc[(who, "不含 2026"), rule], (earlier[rule] - earlier.now).mean(), places=7)
+
+    def test_report(self):
+        import re
+        import tempfile
+        from pathlib import Path
+        import research_lin_round126_html as page
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "round126"
+            page.render(target)
+            for ext in (".html", ".md"):
+                saved = page.REPORT.with_suffix(ext).read_text(encoding="utf8")
+                self.assertEqual(saved, target.with_suffix(ext).read_text(encoding="utf8"))
+                self.assertNotIn("nan%", saved)
+            links = re.findall(r"\]\(([^)]+)\)", saved)
+            self.assertEqual(len(links), 19)
+            for link in links:
+                self.assertTrue((page.REPORT.parent / link).is_file(), link)
+            self.assertEqual(target.with_suffix(".html").read_text(encoding="utf8").count('class="year"'), 20)
+
+
 if __name__ == "__main__":
     unittest.main()

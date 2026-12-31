@@ -159,11 +159,20 @@ def extra(x):
     return pd.DataFrame(rows)
 
 
+def record_details(x):
+    """Descriptive only. Keep each original comparison pool when examining the influence of individual records."""
+    at, pools, value = asked(x, "record")
+    observed = value[at]
+    usual = np.array([value[p].mean() for p in pools])
+    return pd.DataFrame(dict(day=x.index[at], observations=[len(p) for p in pools],
+                             observed=observed, usual=usual, gap=observed - usual))
+
+
 def everything():
     x = market()
     got = checks(x)
     assert (got.value == got.wanted).all(), got
-    for name, table in (("checks", got), ("claims", claims(x)), ("fake", fake_claims(x)), ("each_time", each_time(x)), ("extra", extra(x))):
+    for name, table in (("checks", got), ("claims", claims(x)), ("fake", fake_claims(x)), ("each_time", each_time(x)), ("extra", extra(x)), ("record_details", record_details(x))):
         save(table, name)
         yield name, read(name)
 
