@@ -54,5 +54,43 @@ class DesignTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(text).hexdigest(), "3ec361cdc18248251649a0a3812bea7e3e6f01cf67a7a2ac582023b06d117958")
 
 
+class ResultTest(unittest.TestCase):
+    def test_paired_comparisons(self):
+        import research_lin_round125_html as page
+        d, p = q.read("results"), q.read("pairs")
+        self.assertEqual(len(d), 18000)
+        self.assertEqual(len(p), 18000)
+        self.assertFalse(d.duplicated(["who", "segment", "n", "way"]).any())
+        self.assertFalse(p.duplicated(["who", "segment", "n", "way", "base"]).any())
+        self.assertTrue((d.loc[d.way == "now", "passed"] == 0).all())
+        self.assertTrue((q.read("audit").same).all())
+        self.assertEqual(q.read("same_as_before").runs.sum(), 6000)
+        raw = page.comparisons()
+        for w in q.WHO:
+            a = p[(p.who == w) & (p.way == "cap") & (p.base == "now") & (p.segment == q.FULL)]
+            self.assertEqual(len(a), 500)
+            self.assertAlmostEqual(raw.mdd[w], a.shallower.median(), delta=2e-6)
+        import pandas as pd
+        pd.testing.assert_frame_equal(q.gates(p, q.read("years")), q.read("gates"), atol=1e-6)
+
+    def test_report_is_current(self):
+        import tempfile
+        import re
+        from pathlib import Path
+        import research_lin_round125_html as page
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "report"
+            page.render(target)
+            for ext in (".html", ".md"):
+                text = target.with_suffix(ext).read_text(encoding="utf8")
+                self.assertEqual(text, page.REPORT.with_suffix(ext).read_text(encoding="utf8"))
+                self.assertNotIn("nan%", text)
+            links = re.findall(r"\]\(([^)]+)\)", text)
+            self.assertGreaterEqual(len(links), 12)
+            for link in links:
+                self.assertTrue((page.REPORT.parent / link).is_file(), link)
+            self.assertEqual(target.with_suffix(".html").read_text(encoding="utf8").count('class="pair main"'), 3)
+
+
 if __name__ == "__main__":
     unittest.main()

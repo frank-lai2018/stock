@@ -1,4 +1,4 @@
-"""What 124 rounds have shown so far, on one page: which of his rules work, how to use them, what was tried in vain, and where the lists are in the system.
+"""What 126 rounds have shown so far, on one page: which of his rules work, how to use them, what was tried in vain, and where the lists are in the system.
 The page quotes the saved results of rounds 60 to 62; only the finished trades are counted here. No database writes, and nothing official changes.
 
     python -X utf8 research_lin_overview.py trades     # finished trades with today's numbers, about half a minute
@@ -84,7 +84,7 @@ def words(header, rows):
 
 def report(n):
     """File name of the report of a round."""
-    return next(OUT.parent.glob(f"lin_round{n}_2026*.md")).name
+    return next(OUT.parent.glob(f"lin_round{n}_20??????.md")).name
 
 
 def rounds(*numbers):
@@ -200,12 +200,16 @@ def page(to=REPORT):
     assert (m123.cagr < 0).all() and len(m123) == 6
     m124 = pd.read_csv(OUT.parent / "lin_round124/against.csv", encoding="utf-8-sig").query("segment == @FULL and base == 'now' and way == 'fair'").set_index("who").cagr
     assert (m124 < -3).all() and len(m124) == 3
+    m125 = pd.read_csv(OUT.parent / "lin_round125/against.csv", encoding="utf-8-sig").query("segment == @FULL and base == 'now' and way == 'cap'").set_index("who")
+    assert m125.loc["Q", "gain"] < 0 < m125.loc["E2", "gain"] and (m125.better < 75).all()
+    m126 = pd.read_csv(OUT.parent / "lin_round126/against.csv", encoding="utf-8-sig").query("segment == @FULL and base == 'now' and way in ('alarm', 'pause') and who in ('Q', 'E2')").set_index(["way", "who"])
+    assert len(m126) == 4 and (m126.cagr < 0).all()
     s122 = pd.read_csv(OUT.parent / "lin_round122/levels.csv", encoding="utf-8-sig").query("segment == @FULL").set_index(["way", "who"])
     g122 = pd.read_csv(OUT.parent / "lin_round122/gates.csv", encoding="utf-8-sig").groupby(["way", "who"]).passed.agg(["sum", "size"])
     assert {k: tuple(map(int, v)) for k, v in zip(g122.index, g122.to_numpy())} == {("both", "E2"): (1, 4), ("both", "Q"): (1, 4), ("five", "E2"): (5, 6), ("five", "Q"): (6, 6), ("half", "E2"): (6, 6), ("half", "Q"): (5, 6)}
     start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
 
-2026 年 12 月 25 日，12 月 28 日更新 · 124 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+2026 年 12 月 25 日，2027 年 1 月 1 日更新 · 126 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
 
 **強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
 
@@ -267,7 +271,9 @@ def page(to=REPORT):
     ["沒買股票的錢拿去買 0050", f"每年多賺 {num(more121['Q'], 0)} 到 {num(more121['E2'], 0)} 點，但最大回檔從三成變成四成；照大盤規則進出 0050 反而少賺，不改", rounds(121)],
     ["研究基準和正式策略各放一半的錢", "兩套買的股票太像，分開沒有比較穩", rounds(122)],
     ["避開處置中的股票，或等處置股關完出來再買", "關完出來的頭一個星期電子股反而比較弱；兩種做法放進帳戶兩套都少賺，照舊不管有沒有在處置", rounds(123)],
-    ["不買本益比高的突破股", f"本益比不高的沒有比較會漲；放進帳戶每年少賺 {num(-m124['Q'], 0)} 到 {num(-m124['E2'], 0)} 點，他自己買的也多半不便宜", rounds(124)]])}
+    ["不買本益比高的突破股", f"本益比不高的沒有比較會漲；放進帳戶每年少賺 {num(-m124['Q'], 0)} 到 {num(-m124['E2'], 0)} 點，他自己買的也多半不便宜", rounds(124)],
+    ["同產業最多持有 2 或 3 檔", f"2017–26 年最大回檔減輕 {num(m125.shallower['Q'])} 到 {num(m125.shallower['E2'])} 個百分點。調到相同回檔後，研究基準和正式策略分別只有 {num(m125.better['Q'])}%、{num(m125.better['E2'], 0)}% 的設定勝出，維持不限產業", rounds(125)],
+    ["外資台指期淨空單創一年新高就停買或清倉", f"2017–26 年停買並清倉，研究基準年化少 {num(-m126.cagr['alarm', 'Q'], 2)} 個百分點，正式策略少 {num(-m126.cagr['alarm', 'E2'], 2)} 個百分點。只停買也少賺，維持季線規則", rounds(126)]])}
 
 ## 四、想提早找到他會買的股票
 
@@ -293,7 +299,7 @@ def page(to=REPORT):
 - **好處有一大塊來自電子股。** 同一套規則換成非電子股，每年只剩大約 {w["all"]["others", FULL]:.0f}%。
 - **正式策略的 {way.cagr["E2", "week"]:.0f}% 可能還偏高。** AI 名單是事後挑的。
 - **真正的驗證才剛開始。** 規則是從同一段歷史挑出來的，要等每晚的紀錄滿一年、至少 50 筆出場，才能下結論。
-- **現在照規則不買。** 12 月 24 日加權收在季線下。
+- **2026 年 12 月 24 日的追蹤紀錄**顯示加權收在季線下，當時照規則不買。
 
 {followup()}
 
