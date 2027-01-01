@@ -4,9 +4,9 @@
 
 - [x] 1.1 逐張核對 63 張直播截圖與逐字稿，建立 `research/lin_round128/verified_cases.csv`（記錄原表截止日、核實可見截止日、畫面價格證據、時點狀態與標線用途分類），並確認 63 筆欄位與來源齊全
 - [x] 1.2 在開始選線計算前撰寫並提交 `research/lin_round128/design.md`，鎖定時點採用規則、用途分類定義與第 127 輪固定選線對照基準，以 git 提交紀錄確認設計先於結果
-- [ ] 1.3 實作 `research_lin_round128.py` 與遮價練習頁 `research_lin_round128_view.py`，固定第 127 輪選線法輸出校正前後全體與各用途子群結果（`lines.csv`、`summary.csv`、`practice.html`），並以單核心限流執行完成
-- [ ] 1.4 實作不共用選線模組的獨立核對程式 `research_lin_round128_audit.py` 與單元測試 `tests/test_research_lin_round128.py`，確認 `audit.csv` 差異為 0 且 `unittest` 全數通過
-- [ ] 1.5 撰寫第 128 輪研究報告 `research/lin_round128_20270101.md` 並更新總整理 `research_lin_overview.py`，確認內部連結檢查與第 127、128 輪回歸測試皆通過
+- [x] 1.3 實作 `research_lin_round128.py` 與遮價練習頁 `research_lin_round128_view.py`，固定第 127 輪選線法輸出校正前後全體與各用途子群結果（`lines.csv`、`summary.csv`、`practice.html`），並以單核心限流執行完成
+- [x] 1.4 實作不共用選線模組的獨立核對程式 `research_lin_round128_audit.py` 與單元測試 `tests/test_research_lin_round128.py`，確認 `audit.csv` 差異為 0 且 `unittest` 全數通過
+- [x] 1.5 撰寫第 128 輪研究報告 `research/lin_round128_20270101.md` 並更新總整理 `research_lin_overview.py`，確認內部連結檢查與第 127、128 輪回歸測試皆通過
 
 ## 2. 第 129 輪：波峰群聚與影線／實體選價比較
 
