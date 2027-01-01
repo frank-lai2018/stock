@@ -34,9 +34,9 @@
 
 ## 6. 第 133 輪：頸線突破、假突破與回測確認
 
-- [ ] 6.1 撰寫並預先提交 `research/lin_round133/design.md`，固定前五輪無洩漏頸線定義並訂定突破、假突破失敗與回測守穩的事件判準，以 git 提交紀錄確認設計先於計算
-- [ ] 6.2 實作 `research_lin_round133.py` 與獨立核對 `research_lin_round133_audit.py`，分開統計突破、回測與失敗事件的後續表現並確認核對差異為 0
-- [ ] 6.3 新增 `tests/test_research_lin_round133.py`、產出第 133 輪報告與總整理更新，並執行第 127 至 133 輪全套單元測試確認零回歸錯誤
+- [x] 6.1 撰寫並預先提交 `research/lin_round133/design.md`，固定前五輪無洩漏頸線定義並訂定突破、假突破失敗與回測守穩的事件判準，以 git 提交紀錄確認設計先於計算
+- [x] 6.2 實作 `research_lin_round133.py` 與獨立核對 `research_lin_round133_audit.py`，分開統計突破、回測與失敗事件的後續表現並確認核對差異為 0
+- [x] 6.3 新增 `tests/test_research_lin_round133.py`、產出第 133 輪報告與總整理更新，並執行第 127 至 133 輪全套單元測試確認零回歸錯誤
 
 ## Workflow follow-up
 
