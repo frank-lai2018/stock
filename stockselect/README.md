@@ -192,6 +192,25 @@ stockselect/
 
 **安全**：`filters` 走**白名單**（`filters.py` 只允許已知欄位/運算子），一律**參數化查詢**。DB 帳號建議另開 App 專用角色：市場資料表只給 SELECT，僅對交易帳、自選股、畫線及 `decision_signal_log` 等 App 表給寫入權限。
 
+### 整理後端時，和舊版比對
+
+`compare_api.py` 用同一份資料執行新舊兩版，逐欄比較 API 回應、每晚排程的輸出、資料庫和本機檔案。只整理程式、不改功能時，結果應該完全相同。
+
+先 commit 改動，再到 `stockselect/backend` 執行。`--base` 填正式環境目前的 commit，`python` 用執行每晚排程的那一個，不是 `.venv`：
+
+```powershell
+python compare_api.py --base <commit>
+```
+
+- 兩版都在暫存資料夾執行，用的是臨時的 PostgreSQL 和本機資料的複本。執行期間不能連到外部，也不能寫入其他資料夾。正式資料庫只會讀取，結束後暫存資料全部刪除。
+- 有差異時會列出位置和新舊值。明顯變慢的 API 也會列出，但不算差異。
+- 執行時間、登入權杖這類每次必然不同的內容不比較，其他欄位全部比較。
+- 需要連到外部的功能（抓報價、同步直播、發 LINE）只比得到離線時的結果。執行 Agent 和研究回測的 API 只送出格式錯誤的請求，不會真的執行。
+- 執行一次約 9 分鐘，暫存檔約需 6 GB。避開 21:20 的夜間更新。
+- 新增或移除 API 時，要同時更新 `compare_api_requests.txt`。漏掉任何一個，`tests/test_compare_api.py` 就會失敗，工具也會停止。
+
+改到策略檔案時，還要用 `compare_rules.py` 比對歷史回測，見[策略實驗與驗證](策略實驗與驗證.md)。
+
 ---
 
 ## 6. 資料層：`mv_stock_snapshot`（地基）

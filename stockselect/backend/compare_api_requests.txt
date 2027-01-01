@@ -1,0 +1,344 @@
+# compare_api.py 的請求清單。依序送給新舊兩版，再逐欄比較回應。每個 API 操作至少要有一行，漏掉時工具會停止。
+#
+# 格式：方法 網址 [舊版應回的狀態碼，省略是 200] [JSON 內容] [-> 名稱]
+#   {2330,2317}  展開成多個請求
+#   {day}        執行時才知道的值：day 最新交易日、earlier 五個交易日前、thursday 最近一個週四的交易日、category 既有的自選股分類、
+#                theme 族群、sell 一筆賣出交易、slip 下一個登錄編號、broker_csv 分點日報、memory_csv 記憶體報價
+#   -> 名稱      記住回應的 id，後面可以用 {名稱}
+# 清單用管理者帳號執行。未登入、一般帳號使用管理功能和格式錯誤的請求由工具自動產生，不用寫在這裡。
+
+# 系統、大盤
+GET /api/health
+GET /api/health/data
+GET /api/industries
+GET /api/strategies
+GET /api/patterns
+GET /api/search?q={2330,台積,50,%25,}
+GET /api/search?q=1&limit=5
+GET /api/market/overview
+GET /api/market/index
+GET /api/market/index?days={5,3000}&index_id={TWSE,TPEx,NONE}
+GET /api/market/margin?days={1,60}&market={ALL,TWSE,TPEx}
+GET /api/market/moneyflow?market={上市,上櫃}
+GET /api/market/sectors?market={上市,上櫃}
+GET /api/market/movers?type={gainers,losers,active}&limit={15,50}
+
+# 個股：上市、上櫃、ETF、沒有最新行情、查無此股
+GET /api/stock/{2330,2454,3260,6488}
+GET /api/stock/9999 404
+GET /api/stock/{2330,3260,0050}/prices?tf={D,W,M}&bars=60&adj={0,1}
+GET /api/stock/{2330,9999}/prices?with_cost=true
+GET /api/stock/2330/prices?tf=X 400
+GET /api/stock/{2330,3260,1589,9999}/chips?days={60,500}
+GET /api/stock/{2330,3260,9999}/margin?tf={D,W,M,Q}&bars=30
+GET /api/stock/2330/margin?tf=X 400
+GET /api/stock/{2330,3260,9999}/inst?tf={D,W,M,Q}&bars=30
+GET /api/stock/2330/inst?tf=X 400
+GET /api/stock/{2330,3260,0050,9999}/levels?tf={D,W,M}
+GET /api/stock/2330/levels?tf=X 400
+GET /api/stock/{2330,3260,2867,9999}/patterns?days=120
+GET /api/stock/{2330,3260,2867,9999}/vpa?days=120
+GET /api/stock/{2330,0050,9999}/etf
+GET /api/stock/{2330,2454,0050,9999}/dividends
+GET /api/stock/{2330,3260,0050,9999}/fundamentals
+GET /api/stock/{2330,3260,9999}/profitability?quarters={4,40}
+GET /api/stock/{2330,3260,9999}/holders?weeks=52
+GET /api/stock/{2330,3260,9999}/holders/report
+GET /api/stock/{2330,3260,9999}/valuation?years={1,3}
+POST /api/stock/2330/main-cost 502
+POST /api/stock/{0050,9999}/main-cost 422
+
+# 族群、主動式 ETF
+GET /api/themes/options
+GET /api/themes/ranking?layer={2,3}&limit=20
+GET /api/themes/heatmap?layer={2,3}&days=10&top=10
+GET /api/themes/heatmap?metric={heat_rank,ret_5d,ret_20d,breadth_ma20}
+GET /api/themes/heatmap?metric=x 400
+GET /api/themes/members?code={theme}
+GET /api/themes/members?code=none 404
+GET /api/themes/of?stock_id={2330,2317,9999}
+GET /api/themes/today?top=5&picks=2
+GET /api/themes/us-compare
+GET /api/active-etf/overview
+GET /api/active-etf/today?top=3
+GET /api/active-etf/consensus?days={1,5}&side={buy,sell}&limit=30
+GET /api/active-etf/consensus?date={earlier}
+GET /api/active-etf/fund/{00981A,00980A,00403A}
+GET /api/active-etf/fund/00981A?date={earlier}
+GET /api/active-etf/fund/9999 404
+GET /api/active-etf/stock/{2330,2454,9999}?days=60
+GET /api/active-etf/relative?side={up,down}&window=10&limit=20
+GET /api/active-etf/relative?date={earlier}
+GET /api/active-etf/vs-trust?top=10&days=30
+GET /api/active-etf/vs-trust?date={earlier}
+GET /api/active-etf/backtest
+GET /api/active-etf/backtest/events?signal={basket,buy1,buy2,exit,new,sell1,sell2,none}&limit=30
+GET /api/active-etf/basket
+
+# 選股
+GET /api/screen/backtest
+GET /api/screen/backtest/events?pattern={double_bottom,flag,darvas_box}&limit=30
+GET /api/screen/backtest/events?pattern=none 400
+GET /api/screen/breakout-patterns?group={bottom,top,continuation,all}
+GET /api/screen/pattern?pattern={hammer,bull_engulfing,doji}&limit=50
+GET /api/screen/pattern?pattern=none 400
+GET /api/screen/pattern-breakout?group={bottom,top,continuation,bull}&limit=50
+GET /api/screen/pattern-breakout?mode=near&near_band=0.03&security_type=etf
+GET /api/screen/pattern-breakout?stock_id=2330&recent=25
+GET /api/screen/pattern-breakout?stock_ids=2330,2317,3260&pattern=double_bottom
+GET /api/screen/pattern-breakout?pattern=none 400
+GET /api/screen/pattern-breakout?stock_id=9999 404
+GET /api/screen/breakout-ranking?recent=10&eps_min=1&revenue_month_streak=2&revenue_quarter_streak=1&gross_margin_quarter_streak=1
+GET /api/screen/breakout-ranking?stock_ids=2330,2317,3260&recent=25&pattern=double_bottom
+GET /api/screen/breakout-ranking?stock_id=9999 404
+GET /api/screen/breakout-ranking?pattern=double_top 400
+GET /api/screen/price-action?lookback=10&expiry=10&chart_pattern=double_bottom&eps_min=1&revenue_month_streak=2&revenue_quarter_streak=1&gross_margin_quarter_streak=1
+GET /api/screen/price-action?stock_ids=2330,2317,3260
+GET /api/screen/price-action?stock_id=9999 404
+GET /api/screen/price-action?chart_pattern=none 400
+GET /api/screen/weekly-breakout?limit=100
+GET /api/screen/weekly-breakout?stock_ids=2330,2317,3260
+GET /api/screen/weekly-breakout?stock_id=9999 404
+GET /api/screen/growth?sort={eps_yoy,rev_yoy,per_pctile}&limit=50
+GET /api/screen/growth?accel=eps&industry=半導體業&desc=false
+GET /api/screen/growth?theme_codes={ai_server,none}&security_type=stock&min_amt=0
+GET /api/screen/growth?sort=x 400
+POST /api/screen {}
+POST /api/screen {"filters": {"ret_12_1_min": 0.15, "above_ma60": true, "inst_net_20d_min": 0, "amt20_min": 20000000, "in_universe": true}, "sort": "ret_12_1"}
+POST /api/screen {"filters": {"roe_min": 15, "per_max": 15, "rev_yoy_min": 10, "debt_ratio_max": 60, "in_universe": true}, "sort": "roe"}
+POST /api/screen {"filters": {"dividend_yield_min": 4, "roe_min": 8, "debt_ratio_max": 50, "market": "上市"}, "sort": "dividend_yield"}
+POST /api/screen {"filters": {"above_ma60": true, "margin_chg_20d_max": 0, "margin_util_max": 30, "industry": "半導體業"}, "sort": "inst_net_20d"}
+POST /api/screen {"filters": {"trend_template": true, "rs_rating_min": 70, "ma200_up": true, "pct_from_low_min": 0.25}, "sort": "rs_rating", "limit": 100}
+POST /api/screen {"filters": {"vcp": true, "near_pivot_min": 0.9}, "sort": "near_pivot"}
+POST /api/screen {"filters": {"renko_bull": true, "renko_run_min": 2, "renko_tlb_agree": true, "tlb_bull": true}, "sort": "renko_run"}
+POST /api/screen {"filters": {"renko_fresh_bull": true, "renko_flip_days_max": 10}, "sort": "renko_flip_days", "desc": false}
+POST /api/screen {"filters": {"mf_accumulate": true, "vpa_accum_min": 1}, "sort": "vpa_accum_20d"}
+POST /api/screen {"filters": {"mf_distribute": true, "vpa_distrib_min": 1}, "sort": "vpa_distrib_20d"}
+POST /api/screen {"filters": {"eps_yoy_accel": true, "eps_accel": true, "gross_margin_chg_min": 0}, "sort": "eps_yoy"}
+POST /api/screen {"filters": {"big1000_up_weeks_min": 2, "retail_chg_max": 0, "big1000_chg_min": 0}, "sort": "big1000_chg"}
+POST /api/screen {"filters": {"per_pctile_max": 30, "per_pctile_min": 1, "eps_yoy_min": 0, "eps_ttm_min": 1, "pbr_max": 3}, "sort": "per_pctile", "desc": false}
+POST /api/screen {"filters": {"trust_above_cost": true, "trust_gap_max": 10, "foreign_above_cost": true, "avwap_above": true}}
+POST /api/screen {"filters": {"aetf_buy_5d_min": 2, "aetf_held_min": 4}, "sort": "amt20"}
+POST /api/screen {"filters": {"aetf_sell_5d_min": 2, "theme": "ai_server"}, "sort": "amt20"}
+POST /api/screen {"filters": {"security_type": "etf", "不存在的條件": 1}, "sort": "不存在的排序", "limit": 5}
+
+# 今日決策中心
+GET /api/screen/daily-decision
+GET /api/screen/daily-decision?mode={momentum,trend_hold}&gate={trend_template,breakout,consolidation,weekly,reclaim,w_bottom,lin_bojin}&limit=30
+GET /api/screen/daily-decision?mode=classic&limit=30
+GET /api/screen/daily-decision?account_kind=model&limit=30
+GET /api/screen/daily-decision?force=true&limit=30
+GET /api/screen/daily-decision?min_amt=100000000&recent=5&lookback=3&expiry=3&eps_min=1&revenue_yoy_min=10&gross_margin_chg_min=0&limit=30
+GET /api/screen/daily-decision?capital=500000&available_capital=100000&lot_size=1&risk_per_trade_pct=1&max_new_positions=5&max_industry_positions=3&max_position_pct=40&max_total_positions=20&max_total_risk_pct=8&limit=30
+GET /api/screen/daily-decision?ranking=growth_quality&limit=30
+GET /api/screen/daily-decision?theme_codes={theme}&limit=30
+GET /api/screen/daily-decision?combine={weekly_structure,weekly,breakout,consolidation,price_action,holder_concentration,growth_quality,lin_bojin}&limit=20
+GET /api/screen/daily-decision?combine={trust_accumulation,foreign_buying,institution_sync,short_covering,low_daytrade,low_margin_growth,holders_retail,effective_volume}&limit=20
+GET /api/screen/daily-decision?combine={broker_accumulation,broker_no_distribution,main_cost_near,main_cost_above,main_cost_cross,main_cost_rising}&limit=20
+GET /api/screen/daily-decision?combine={trust_cost_above,trust_cost_near,trust_cost_support,foreign_cost_above,avwap_above,avwap_near}&limit=20
+GET /api/screen/daily-decision?combine=trust_accumulation,foreign_buying,avwap_above&combine_logic={all,any}&limit=20
+GET /api/screen/daily-decision?account_kind=x 422
+GET /api/screen/daily-decision?ranking=x 422
+GET /api/screen/daily-decision?combine=x 422
+GET /api/screen/daily-decision?combine=breakout&combine_logic=x 422
+GET /api/screen/daily-decision?theme_codes=none 422
+GET /api/screen/daily-decision/snapshot?account_kind={model,personal}&mode={momentum,trend_hold}&gate={trend_template,breakout,consolidation,weekly,reclaim,w_bottom,lin_bojin}
+GET /api/screen/daily-decision/snapshot?mode=classic
+GET /api/screen/daily-decision/snapshot?gate=x 422
+GET /api/screen/daily-decision/history?limit=100
+GET /api/screen/daily-decision/history?mode={classic,momentum,trend_hold}&date_from={earlier}&date_to={day}&limit=50
+GET /api/screen/daily-decision/history?gate={breakout,consolidation,weekly,lin_bojin}&selected_only=true&limit=50
+GET /api/screen/daily-decision/history?outcome_status={pending,win,loss,timeout,trend,skipped}&limit=30
+GET /api/screen/daily-decision/history?strategy={breakout,price_action}&stock_id=2330
+GET /api/screen/daily-decision/history?legacy=true&limit=30
+GET /api/screen/daily-decision/factor-research
+GET /api/screen/daily-decision/growth-research
+GET /api/screen/daily-decision/walk-forward
+GET /api/screen/daily-decision/research
+GET /api/screen/daily-decision/research?lot_size=1000
+GET /api/screen/daily-decision/research?lot_size=5 422
+GET /api/screen/daily-decision/research/status
+# 研究回測和 Agent 會在背景執行，只確認格式錯誤時會拒絕
+POST /api/screen/daily-decision/research/run 422 {"lot_size": 5}
+POST /api/screen/daily-decision/research/run 422 {"start_date": "x"}
+GET /api/agent/status
+POST /api/agent/run 422 {"refresh_news": true}
+
+# 自選股
+GET /api/watchlist/categories
+GET /api/watchlist/{category}/items
+GET /api/watchlist/{category}/price-action
+GET /api/watchlist/{category}/breakout
+GET /api/watchlist/0/items
+GET /api/watchlist/0/price-action
+GET /api/watchlist/0/breakout
+POST /api/watchlist/categories {"name": " 比對測試 "} -> category_new
+POST /api/watchlist/categories 409 {"name": "比對測試"}
+POST /api/watchlist/categories 400 {"name": " "}
+PUT /api/watchlist/categories/{category_new} {"name": "比對測試二"}
+PUT /api/watchlist/categories/{category_new} 400 {"name": ""}
+PUT /api/watchlist/categories/0 404 {"name": "比對測試三"}
+POST /api/watchlist/items {"category_id": "{category_new}", "stock_id": "2330", "note": "測試", "snapshot": {"pattern": "flag", "breakout": {"target": 9999, "breakout_date": "{earlier}"}}} -> item
+POST /api/watchlist/items {"category_id": "{category_new}", "stock_id": "2330"}
+POST /api/watchlist/items 404 {"category_id": "{category_new}", "stock_id": "9999"}
+POST /api/watchlist/items 404 {"category_id": 0, "stock_id": "2330"}
+POST /api/watchlist/items/bulk {"category_id": "{category_new}", "items": [{"stock_id": "2317"}, {"stock_id": "3260", "snapshot": {"pattern": "flag"}}, {"stock_id": "9999"}, {"stock_id": " "}]}
+POST /api/watchlist/items/bulk 404 {"category_id": 0, "items": []}
+GET /api/watchlist/{category_new}/items
+GET /api/watchlist/{category_new}/price-action?lookback=10&expiry=10
+GET /api/watchlist/{category_new}/breakout?recent=25
+DELETE /api/watchlist/items/{item}
+DELETE /api/watchlist/items/0
+GET /api/watchlist/categories
+DELETE /api/watchlist/categories/{category_new}
+GET /api/watchlist/{category_new}/items
+
+# 手繪線
+GET /api/drawings?stock_id={2303,3090,2337,2330}
+GET /api/drawings/alerts?band={0.02,0.3}
+POST /api/drawings {"stock_id": "2330", "tool": "rayLine", "points": [{"timestamp": 1790000000000, "value": 900}, {"timestamp": 1795000000000, "value": 1000.5}], "styles": {"color": "#f00"}, "note": "測試"} -> line
+POST /api/drawings {"stock_id": "2330", "period": "W", "adj": false, "tool": "priceChannelLine", "points": [{"timestamp": 1790000000000, "value": 900}, {"timestamp": 1795000000000, "value": 1000}, {"timestamp": 1792000000000, "value": 950}]}
+POST /api/drawings 400 {"stock_id": "", "tool": "rayLine", "points": []}
+POST /api/drawings 400 {"stock_id": "2330", "tool": "x", "points": []}
+POST /api/drawings 400 {"stock_id": "2330", "tool": "rayLine", "points": [{}]}
+PUT /api/drawings/{line} {"points": [{"timestamp": 1791000000000, "value": 910}, {"timestamp": 1795000000000, "value": 1010}], "styles": {"color": "#0f0"}, "note": "改過"}
+PUT /api/drawings/{line} {}
+PUT /api/drawings/0 404 {"note": "x"}
+GET /api/drawings?stock_id=2330&period={D,W}&adj={true,false}
+GET /api/drawings/alerts?band=1
+DELETE /api/drawings/{line}
+DELETE /api/drawings?stock_id=2330&period=W&adj=false
+GET /api/drawings?stock_id=2330&period=W&adj=false
+
+# 看圖練習
+POST /api/drill/new?bars=60&horizon=10 -> drill
+POST /api/drill/{drill}/reveal 400
+POST /api/drill/{drill}/answer 400 {"dir": "x"}
+POST /api/drill/{drill}/answer {"dir": "bull", "support": 90, "resistance": 110.5, "entry": true, "stop": 88, "confidence": 4, "note": "測試"}
+POST /api/drill/{drill}/answer 400 {"dir": "bear"}
+POST /api/drill/{drill}/reveal
+POST /api/drill/{drill}/reveal
+POST /api/drill/0/answer 404 {"dir": "bull"}
+POST /api/drill/0/reveal 404
+GET /api/drill/stats
+GET /api/drill/history?limit=10
+
+# 持股與交易帳
+GET /api/portfolio
+GET /api/portfolio?year={2026,2025,2000}&peak_min=0.05&giveback=0.3&stop_pct=-0.05
+GET /api/trades
+GET /api/trades?year=2026&stock_id=1815
+GET /api/trades/review
+POST /api/trades {"stock_id": "2330", "action": "buy", "trade_date": "{earlier}", "shares": 1000, "price": 1000.5, "fee": 1425, "tax": 0, "trade_type": "現股", "note": "測試"} -> trade
+POST /api/trades {"stock_id": "2330", "action": "sell", "trade_date": "{day}", "shares": 400, "price": 1010} -> trade_sell
+POST /api/trades 400 {"stock_id": "2330", "action": "x", "trade_date": "{day}", "shares": 1, "price": 1}
+POST /api/trades 400 {"stock_id": "2330", "action": "buy", "trade_date": "{day}", "shares": 0, "price": 1}
+POST /api/trades 404 {"stock_id": "9999", "action": "buy", "trade_date": "{day}", "shares": 1, "price": 1}
+GET /api/portfolio
+GET /api/trades?stock_id=2330
+GET /api/lin-screener/holdings
+DELETE /api/trades/{trade_sell}
+DELETE /api/trades/{trade_sell} 404
+
+# 策略實驗
+GET /api/strategy-lab
+GET /api/strategy-lab/evidence
+GET /api/strategy-lab/evidence?stock_id={2330,9999}
+GET /api/strategy-lab/diagnose?stock_id={2330,2317,9999}&observed={day}
+GET /api/strategy-lab/diagnose?stock_id=2330&observed=2000-01-01
+GET /api/strategy-lab/diagnose?stock_id=23&observed={day} 422
+POST /api/strategy-lab/journal {"trade_id": "{trade}", "strategy": "breakout", "version": "v1", "signal_date": "{earlier}", "planned_stop": 900, "stop_date": "{day}", "exit_reason": "測試", "deviation": "無"}
+POST /api/strategy-lab/journal 422 {"trade_id": "{sell}", "strategy": "breakout", "version": "v1", "signal_date": "{earlier}", "planned_stop": 900}
+POST /api/strategy-lab/journal 422 {"trade_id": 999999999, "strategy": "breakout", "version": "v1", "signal_date": "{earlier}"}
+POST /api/strategy-lab/journal 422 {"trade_id": "{trade}", "strategy": "breakout", "version": "v1", "signal_date": "{earlier}", "stop_date": "{day}"}
+POST /api/strategy-lab/publications {"stock_id": "2330", "source": "https://mops.twse.com.tw/mops/web/test", "published_at": "2026-12-01T10:00:00+08:00", "title": "測試公告"}
+POST /api/strategy-lab/publications {"stock_id": "2330", "source": "https://mops.twse.com.tw/mops/web/test", "published_at": "2026-12-01T10:00:00+08:00", "title": "測試公告"}
+POST /api/strategy-lab/publications 422 {"stock_id": "2330", "source": "https://example.com/", "published_at": "2026-12-01T10:00:00+08:00", "title": "測試公告"}
+POST /api/strategy-lab/publications 422 {"stock_id": "2330", "source": "https://mops.twse.com.tw/", "published_at": "2099-01-01T10:00:00+08:00", "title": "測試公告"}
+POST /api/strategy-lab/sources/sync
+POST /api/strategy-lab/paper/update
+GET /api/strategy-lab
+DELETE /api/trades/{trade}
+
+# 強哥選股、直播、Brooks
+GET /api/lin-screener
+GET /api/lin-screener?asof={earlier}
+GET /api/lin-screener?asof={thursday}
+GET /api/lin-screener?asof=2000-01-01 422
+GET /api/lin-screener/forward
+GET /api/lin-screener/quota?asof={day}
+GET /api/lin-screener/quota?asof=2026-12-01 422
+GET /api/lin-screener/predictions
+GET /api/lin-screener/predictions?asof={day}
+POST /api/lin-screener/predictions/slips 201 {"stock": "2330", "day": "{day}", "shown": "{day}", "act": "buy", "video": "abcdefghijk", "second": 60}
+POST /api/lin-screener/predictions/slips 422 {"stock": "2330", "day": "{day}", "shown": "{day}", "act": "buy", "video": "abcdefghijk", "second": 60}
+POST /api/lin-screener/predictions/slips 422 {"stock": "2330", "day": "{day}", "shown": "2099-01-01", "act": "buy", "video": "abcdefghijk", "second": 60}
+GET /api/lin-screener/predictions?asof={day}
+DELETE /api/lin-screener/predictions/slips/{slip}
+DELETE /api/lin-screener/predictions/slips/{slip} 404
+GET /api/lin-streams
+GET /api/lin-streams?since={earlier}
+GET /api/lin-streams/deep-pullback
+POST /api/lin-streams/sync 502
+GET /api/brooks
+
+# 分點
+GET /api/broker-flow/status
+POST /api/broker-flow/import {"stock_id": "2317", "trade_date": "{day}", "market": "twse", "content": "{broker_csv}"}
+POST /api/broker-flow/import {"stock_id": "2317", "trade_date": "{day}", "market": "twse", "content": "{broker_csv}"}
+POST /api/broker-flow/import 422 {"stock_id": "2317", "trade_date": "{day}", "market": "tpex", "content": "{broker_csv}"}
+POST /api/broker-flow/import 422 {"stock_id": "2317", "trade_date": "2000-01-01", "market": "twse", "content": "{broker_csv}"}
+POST /api/broker-flow/import 422 {"stock_id": "2317", "trade_date": "{day}", "market": "twse", "content": "x"}
+POST /api/broker-flow/import-auto {"files": [{"filename": "2317.csv", "content": "{broker_csv}"}, {"filename": "x.csv", "content": "x"}, {"filename": "2317_20991231.csv", "content": "{broker_csv}"}]}
+POST /api/broker-flow/scan-inbox
+POST /api/broker-flow/refresh-rankings {"stocks": ["2330"], "force": true}
+GET /api/broker-flow/status
+GET /api/screen/daily-decision?combine=broker_accumulation&limit=20
+
+# 記憶體報價
+GET /api/memory
+POST /api/memory/import {"content": "{memory_csv}"}
+POST /api/memory/import {"content": "{memory_csv}", "preview": false}
+POST /api/memory/import {"content": "{memory_csv}", "preview": false}
+POST /api/memory/import 422 {"content": "x"}
+POST /api/memory/scan
+POST /api/memory/fetch {"mode": "all", "preview": true}
+GET /api/memory
+
+# LINE 總開關
+GET /api/line
+PUT /api/line {"on": false}
+GET /api/line
+PUT /api/line {"on": true}
+
+# 帳號。改密碼和登出會影響登入狀態，放在最後
+GET /api/auth/me
+GET /api/auth/admin/users
+POST /api/auth/admin/users {"username": "compare-third", "password": "third-password", "display_name": "第三人"} -> third
+POST /api/auth/admin/users 409 {"username": "compare-third", "password": "third-password"}
+POST /api/auth/admin/users 422 {"username": "compare-fourth", "password": "third-password", "role": "x"}
+POST /api/auth/admin/users 422 {"username": "x", "password": "third-password"}
+POST /api/auth/admin/users/{third}/reset-password {"new_password": "third-password-2"}
+POST /api/auth/admin/users/0/reset-password 404 {"new_password": "third-password-2"}
+PATCH /api/auth/admin/users/{third}/active {"is_active": false}
+POST /api/auth/login 403 {"username": "compare-third", "password": "third-password-2"}
+PATCH /api/auth/admin/users/{third}/active {"is_active": true}
+PATCH /api/auth/admin/users/0/active 404 {"is_active": true}
+PUT /api/auth/admin/settings {"allow_register": false}
+POST /api/auth/register 403 {"username": "compare-fifth", "password": "fifth-password"}
+PUT /api/auth/admin/settings {"allow_register": true}
+POST /api/auth/login 401 {"username": "compare-third", "password": "wrong-password"}
+POST /api/auth/login {"username": "compare-third", "password": "third-password-2", "remember": true}
+GET /api/auth/me
+GET /api/trades
+GET /api/portfolio
+GET /api/screen/daily-decision?limit=30
+GET /api/screen/daily-decision/snapshot?account_kind=personal
+POST /api/auth/change-password 400 {"current_password": "wrong-password", "new_password": "third-password-3"}
+POST /api/auth/change-password {"current_password": "third-password-2", "new_password": "third-password-3"}
+POST /api/auth/logout
+GET /api/auth/me
+GET /api/trades 401
+POST /api/auth/register {"username": "compare-fifth", "password": "fifth-password", "display_name": "第五人"}
+GET /api/auth/me
+POST /api/auth/register 409 {"username": "compare-fifth", "password": "fifth-password"}
