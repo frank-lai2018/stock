@@ -16,9 +16,9 @@
 
 ## 3. 第 130 輪：底部形態區段與結構辨識
 
-- [ ] 3.1 撰寫並預先提交 `research/lin_round130/design.md`，定義 W 底、N 字底、圓弧／U 底及多重／不規則底的完整底部區間與次級轉折排除規則，以 git 提交紀錄確認設計先於計算
-- [ ] 3.2 實作 `research_lin_round130.py` 與獨立核對 `research_lin_round130_audit.py`，輸出各形態子群選線結果並確認核對差異為 0
-- [ ] 3.3 新增 `tests/test_research_lin_round130.py` 並產出第 130 輪報告與總整理更新，確認單元測試全數通過
+- [x] 3.1 撰寫並預先提交 `research/lin_round130/design.md`，定義 W 底、N 字底、圓弧／U 底及多重／不規則底的完整底部區間與次級轉折排除規則，以 git 提交紀錄確認設計先於計算
+- [x] 3.2 實作 `research_lin_round130.py` 與獨立核對 `research_lin_round130_audit.py`，輸出各形態子群選線結果並確認核對差異為 0
+- [x] 3.3 新增 `tests/test_research_lin_round130.py` 並產出第 130 輪報告與總整理更新，確認單元測試全數通過
 
 ## 4. 第 131 輪：上升／下降趨勢線與頸線交會
 
