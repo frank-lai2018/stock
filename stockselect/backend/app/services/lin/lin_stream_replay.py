@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime, time, timedelta
 from statistics import mean
 
-from ... import db
+from ...repositories import lin as repository, market as markets
 from ...strategies import execution, weekly_breakout
 from ...strategies.decision_center import ROUND_TRIP_COST
 from . import lin_streams as streams
@@ -127,22 +127,13 @@ def report(since=None):
     now = datetime.now(streams.TZ)
     shows = [s for s in streams.archive() if s.published <= now and s.day <= now.date()
              and (since is None or s.day >= since)]
-    names = {r["stock_id"]: r["name"] for r in db.query(
-        "SELECT stock_id,name FROM stock WHERE security_type='stock'")}
+    names = repository.stock_names()
     eligible, warnings = streams.resolve(shows, names)
     ids = sorted({sid for s in eligible for sid in s["stocks"]})
-    params = {"ids": ids, "lo": min((s.day for s in shows), default=now.date())-timedelta(days=620),
-              "hi": now.date()}
-    calendar = [r["trade_date"] for r in db.query("""
-        SELECT trade_date FROM market_index WHERE index_id='TWSE'
-        AND trade_date BETWEEN %(lo)s AND %(hi)s ORDER BY trade_date""", params)]
+    start = min((s.day for s in shows), default=now.date())-timedelta(days=620)
+    calendar = markets.trading_days(start, now.date())
     prices = defaultdict(dict)
-    for bar in db.query("""
-        SELECT stock_id,trade_date,open::float8 raw_open,high::float8 raw_high,low::float8 raw_low,
-               close::float8 raw_close,adj_open::float8 AS open,adj_high::float8 AS high,
-               adj_low::float8 AS low,adj_close::float8 AS close,volume,amount
-        FROM price_daily WHERE stock_id=ANY(%(ids)s) AND trade_date BETWEEN %(lo)s AND %(hi)s
-        ORDER BY stock_id,trade_date""", params):
+    for bar in repository.replay_bars(ids, start, now.date()):
         if all(bar[k] and bar[k] > 0 for k in ("open", "high", "low", "close", "raw_close")):
             prices[bar["stock_id"]][bar["trade_date"]] = bar
     patterns = {}

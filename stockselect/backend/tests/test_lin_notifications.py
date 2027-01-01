@@ -147,7 +147,7 @@ class LinNotificationsTest(unittest.TestCase):
                  patch.object(dg, "load_holding_checks", side_effect=AssertionError("日報不看持股")), \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
                 with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \
-                     patch("app.db.execute"), patch("app.services.decision.decision_snapshots.save"):
+                     patch("app.db.execute"), patch("app.repositories.decision_records.save"):
                     capture.main(["--line-snapshot", str(original), "--lin-line-snapshot", str(lin_path)])
             scanner.assert_called_once()
             self.assertTrue(scanner.call_args.kwargs["include_lin_bojin"])

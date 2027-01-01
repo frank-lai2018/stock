@@ -99,7 +99,7 @@ class BrokerFlowTest(TestCase):
                     return [{'trade_date': date(2026, 12, 17), 'volume': 9999, 'low': 50.0, 'high': 52.0}]
                 return []
 
-            with patch.object(b.db, 'query', side_effect=fake_query):
+            with patch('app.db.query', side_effect=fake_query):
                 rep = b.scan_inbox(inbox, directory=store, persist_pg=False)
 
             self.assertEqual(rep['total'], 2)

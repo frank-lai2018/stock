@@ -1,18 +1,16 @@
 """強哥公開買進對帳。名單逐日封存，扣訊單可撤銷，評分依交易日重算。"""
 import csv
 import json
-import sqlite3
-from contextlib import closing, contextmanager
 from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ...paths import BACKEND_DIR, LOCAL_DIR
+from ...paths import BACKEND_DIR
+from ...repositories import lin as repository
 from .lin_streams import TZ
 
 ROOT = BACKEND_DIR
-DB = LOCAL_DIR / "lin_predictions.sqlite3"
 HISTORY = ROOT / "research/lin_round49/slips.csv"
 START = "2026-12-25"
 TARGET = 20
@@ -33,43 +31,16 @@ class Slip(BaseModel):
     second: int = Field(ge=0, le=86400)
 
 
-@contextmanager
-def connect():
-    DB.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(DB, timeout=15)) as con, con:
-        con.row_factory = sqlite3.Row
-        con.executescript("""
-            CREATE TABLE IF NOT EXISTS sessions(day TEXT PRIMARY KEY);
-            CREATE TABLE IF NOT EXISTS snapshots(
-                day TEXT PRIMARY KEY, recorded TEXT, genuine INTEGER, ranks TEXT, warning TEXT);
-            CREATE TABLE IF NOT EXISTS snapshot_context(
-                day TEXT PRIMARY KEY REFERENCES snapshots(day), payload TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS slips(
-                id INTEGER PRIMARY KEY, day TEXT, stock TEXT, act TEXT, shown TEXT,
-                video TEXT, second INTEGER, recorded TEXT, author TEXT, voided TEXT, void_by TEXT);
-            CREATE UNIQUE INDEX IF NOT EXISTS one_buy ON slips(day,stock) WHERE voided IS NULL;
-        """)
-        yield con
-
-
-def disclosures():
-    if not DB.exists():
-        return []
-    with connect() as con:
-        return con.execute("SELECT shown,stock FROM slips WHERE voided IS NULL").fetchall()
-
-
 def freeze(days, groups, recorded, genuine, warning="", *, context=None):
     if set(groups) != set(METHODS):
         raise ValueError("三份榜單未齊")
     for group in groups.values():
         if not 0 < len(group) <= 20 or len({r["stock"] for r in group}) != len(group):
             raise ValueError("榜單缺資料或代號重複")
-    with connect() as con:
-        con.executemany("INSERT OR IGNORE INTO sessions VALUES (?)", [(d,) for d in days])
-        inserted = con.execute("INSERT OR IGNORE INTO snapshots VALUES (?,?,?,?,?)",
-                           (days[-1], recorded.isoformat(timespec="seconds"), int(genuine),
-                            json.dumps(groups, ensure_ascii=False, allow_nan=False), warning)).rowcount
+    with repository.predictions() as con:
+        repository.add_sessions(con, days)
+        inserted = repository.add_snapshot(con, days[-1], recorded.isoformat(timespec="seconds"), int(genuine),
+                                           json.dumps(groups, ensure_ascii=False, allow_nan=False), warning)
         if inserted and context is not None:
             for key, rows in groups.items():
                 if not {item["stock"] for item in rows}.issubset(context["pools"][key]):
@@ -80,7 +51,7 @@ def freeze(days, groups, recorded, genuine, warning="", *, context=None):
                 codes = {item["stock"] for item in quota}
                 if len(quota) != min(20, len(pool)) or len(codes) != len(quota) or not codes <= pool:
                     raise ValueError("12＋4＋4 檔數或候選範圍不一致")
-            con.execute("INSERT INTO snapshot_context VALUES (?,?)", (days[-1], json.dumps(context)))
+            repository.add_context(con, days[-1], json.dumps(context))
         return inserted
 
 
@@ -88,24 +59,17 @@ def add(slip, author):
     now = datetime.now(TZ)
     if not START <= slip.shown.isoformat() <= now.date().isoformat() or slip.day > slip.shown:
         raise ValueError("首次公開日須自 2026-12-25 起、不得晚於今天或早於買進日")
-    with connect() as con:
-        con.execute("BEGIN IMMEDIATE")
-        if not con.execute("SELECT 1 FROM sessions WHERE day=?", (slip.day.isoformat(),)).fetchone():
+    with repository.predictions("BEGIN IMMEDIATE") as con:
+        if not repository.has_session(con, slip.day.isoformat()):
             raise ValueError("買進日不在已更新的交易日中，請確認日期或等盤後更新")
-        try:
-            con.execute("""INSERT INTO slips(day,stock,act,shown,video,second,recorded,author)
-                           VALUES(?,?,?,?,?,?,?,?)""",
-                        (slip.day.isoformat(), slip.stock, slip.act, slip.shown.isoformat(),
-                         slip.video, slip.second, now.isoformat(), str(author)))
-        except sqlite3.IntegrityError as exc:
-            raise ValueError("同股同日已登錄，重播不需再登錄") from exc
+        if not repository.add_slip(con, slip.day.isoformat(), slip.stock, slip.act, slip.shown.isoformat(),
+                                   slip.video, slip.second, now.isoformat(), str(author)):
+            raise ValueError("同股同日已登錄，重播不需再登錄")
 
 
 def void(slip_id, author):
-    with connect() as con:
-        if not con.execute("UPDATE slips SET voided=?,void_by=? WHERE id=? AND voided IS NULL",
-                           (datetime.now(TZ).isoformat(), str(author), slip_id)).rowcount:
-            raise ValueError("找不到此筆有效登錄")
+    if not repository.void_slip(slip_id, datetime.now(TZ).isoformat(), str(author)):
+        raise ValueError("找不到此筆有效登錄")
 
 
 def history():
@@ -116,7 +80,7 @@ def history():
 def titled(day):
     """到這個交易日晚上為止，直播標題標過的股票。"""
     import pandas as pd
-    from .lin_new_watchlist import seen_stocks    # 該模組會讀本檔的扣訊單，延後匯入避免循環
+    from .lin_new_watchlist import seen_stocks
     return seen_stocks(pd.Timestamp(day))[0]
 
 
@@ -125,21 +89,17 @@ def rate(hits, total):
 
 
 def report(asof=None):
-    with connect() as con:
-        con.execute("BEGIN")
-        days = [r[0] for r in con.execute("SELECT day FROM sessions ORDER BY day")]
-        archived = [dict(r) for r in con.execute(
-            "SELECT day,recorded,genuine,warning FROM snapshots ORDER BY day DESC")]
+    with repository.predictions("BEGIN") as con:
+        days = repository.sessions(con)
+        archived = repository.snapshots(con)
         selected = asof or (archived[0]["day"] if archived else None)
-        slips = [dict(r) for r in con.execute(
-            "SELECT id,day,stock,act,shown,video,second FROM slips WHERE voided IS NULL ORDER BY day,stock")]
+        slips = repository.slips(con)
         idx = {day: i for i, day in enumerate(days)}
         previous = {days[idx[r["day"]]-1] for r in slips if idx.get(r["day"], 0)}
         previous.add(selected)
         ranks, contexts = {}, {}
         for day in previous:
-            row = con.execute("""SELECT ranks, payload FROM snapshots
-                                 LEFT JOIN snapshot_context USING(day) WHERE day=?""", (day,)).fetchone()
+            row = repository.snapshot(con, day)
             if row:
                 ranks[day] = json.loads(row[0])
                 if row[1]:

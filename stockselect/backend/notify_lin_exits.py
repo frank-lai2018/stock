@@ -13,10 +13,11 @@ import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
+from app.paths import LOCAL_DIR
 from app.services import line_notify, notification_calendar
 
 TAIPEI = timezone(timedelta(hours=8))
-MEMORY = line_notify.LOCAL_DIR / "lin_exits.json"     # 從哪天起的賣出點才提醒、每一筆提醒過幾次
+MEMORY = LOCAL_DIR / "lin_exits.json"     # 從哪天起的賣出點才提醒、每一筆提醒過幾次
 TIMES = 3
 
 

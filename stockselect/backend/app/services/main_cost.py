@@ -5,7 +5,6 @@ from decimal import Decimal, ROUND_HALF_UP
 import re
 from urllib.request import urlopen
 
-from .. import db
 from ..repositories import main_cost_store as store
 
 read = store.read
@@ -181,23 +180,12 @@ def save_chart(sid, chart, bars, source='cmoney'):
     return len(samples)
 
 
-def price_bars(sid, day, start=None):
-    return db.query("""
-        WITH dates AS (SELECT DISTINCT trade_date FROM market_index
-            WHERE trade_date<=%(day)s AND (%(start)s::date IS NULL OR trade_date>=%(start)s)
-            ORDER BY trade_date DESC LIMIT %(limit)s)
-        SELECT d.trade_date,p.close,p.high,p.low,p.amount,p.volume FROM dates d
-        LEFT JOIN price_daily p ON p.stock_id=%(id)s AND p.trade_date=d.trade_date
-        ORDER BY d.trade_date
-    """, {'id': sid, 'day': day, 'start': start, 'limit': 80 if start is None else None})
-
-
 def rebuild(sid, day, *, tracked=False):
     """只使用 PostgreSQL 內的原始淨額重算，缺日不補零，保留最後有效交易日。"""
     raw = store.observations(sid, day)
     if not raw:
         raise ValueError('尚無可用主力資料')
-    bars = price_bars(sid, day, raw[0]['trade_date'])
+    bars = store.price_bars(sid, day, raw[0]['trade_date'])
     by_date = {str(r['trade_date']): r for r in raw}
     series = {}
     missing = []
@@ -213,9 +201,7 @@ def rebuild(sid, day, *, tracked=False):
         series[d] = (float(r['raw_close']), r['net_shares'])
     if not series:
         raise ValueError('無符合行情的主力交易日')
-    actions = db.query("""SELECT action_date FROM corp_action WHERE stock_id=%(id)s
-        AND action_date BETWEEN %(start)s AND %(end)s AND share_ratio IS DISTINCT FROM 1""",
-        {'id':sid, 'start':min(series), 'end':day})
+    actions = store.share_changes(sid, min(series), day)
     points = reconcile(series, bars, {str(a['action_date']) for a in actions}, allow_partial=True)
     invalid = sorted(series.keys() - {p['date'] for p in points})
     for p in points:
@@ -242,7 +228,7 @@ def update(sid, day, *, tracked=False, offline=False, force=False, history_only=
         raise ValueError('代號格式異常')
     import fetch_broker_rankings as rankings
     day = date.fromisoformat(str(day))
-    bars = price_bars(sid, day)
+    bars = store.price_bars(sid, day)
     if not bars or bars[-1]['trade_date'] != day or not bars[-1]['close'] or not bars[-1]['volume']:
         raise ValueError('最新行情不完整')
     store.sync_brokers(sid, day)
@@ -257,7 +243,7 @@ def update(sid, day, *, tracked=False, offline=False, force=False, history_only=
         try:
             with urlopen(SOURCE.format(sid), timeout=15) as resp:
                 fresh = parse_chart(resp.read(3_000_000).decode('utf8'), sid)
-            history = price_bars(sid, day, min(fresh)) if min(fresh) < str(bars[0]['trade_date']) else bars
+            history = store.price_bars(sid, day, min(fresh)) if min(fresh) < str(bars[0]['trade_date']) else bars
             save_chart(sid, fresh, history)
             if str(day) in fresh and abs(float(bars[-1]['close']) - fresh[str(day)][0]) <= .005:
                 need_today = False

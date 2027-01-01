@@ -43,11 +43,12 @@
 
 每一項都包含：更新相關測試、從例外清單移除對應項目，並用 `compare_api.py` 確認結果相同。
 
-- [ ] 4.1 `services/decision/` 的 SQL 移到 `decision_records` 和 `themes`，不含 `decision_calibration` 和 `research_results`。驗證：每日決策快照、策略研究室和模擬帳戶的結果相同
-- [ ] 4.2 `services/lin/` 的 SQL 移到 `repositories/lin.py`，包含本機 SQLite。驗證：強哥相關 API、`notify_lin_exits.py --dry-run` 和 `notify_lin_weekly.py --dry-run` 的結果相同
-- [ ] 4.3 籌碼、成本線、營收、記憶體報價、券商分點和資料健康的 SQL 移到各自的 repository。驗證：相關 API、`wave_cost_etl.py` 和 `update_main_cost.py --offline` 的結果相同
-- [ ] 4.4 `line_notify` 的本機 SQLite 移到 `repositories/line_log.py`。驗證：總開關和防重的測試通過，`nightly.py` 啟動時仍不會載入 `config` 或 `db`
-- [ ] 4.5 更新 `系統功能與排程流程.md` 的程式對照表，並做整合驗證。驗證：例外清單只剩 `decision_center`、`decision_calibration`、`research_results`，規則指紋沒有改變，全部測試沒有新增失敗，`compare_api.py` 全部相同
+- [x] 4.1 `services/decision/` 的 SQL 移到 `decision_records`、`strategy_lab` 和 `themes`，不含 `decision_calibration` 和 `research_results`。驗證：每日決策快照、策略研究室和模擬帳戶的結果相同
+- [x] 4.2 `services/lin/` 的 SQL 移到 `repositories/lin.py`，包含本機 SQLite。驗證：強哥相關 API、`notify_lin_exits.py --dry-run` 和 `notify_lin_weekly.py --dry-run` 的結果相同
+- [x] 4.3 籌碼、成本線、營收、記憶體報價、券商分點和資料健康的 SQL 移到各自的 repository。驗證：相關 API、`wave_cost_etl.py` 和 `update_main_cost.py --offline` 的結果相同
+- [x] 4.4 `line_notify` 的本機 SQLite 移到 `repositories/line_log.py`。驗證：總開關和防重的測試通過，`nightly.py` 啟動時仍不會載入 `config` 或 `db`
+- [x] 4.5 更新 `系統功能與排程流程.md` 的程式對照表，並做整合驗證。驗證：例外清單只剩 `decision_center`、`decision_calibration`、`research_results`，規則指紋沒有改變，全部測試沒有新增失敗，`compare_api.py` 全部相同
+  - 結果：2,246 個測試沒有新增失敗，規則指紋沒有改變。`compare_api.py` 以 `0b3c1a9` 為舊版，把第 3、4 組一起比較 9,302 項，全部相同，第 3 組漏記網址的問題也沒有再發生。兩版各送出約 15,260 句 SQL，差異只有空白寫法，以及重設密碼時查帳號多讀幾個欄位；都沒有資料庫錯誤。
 
 ## 5. 拆開 `decision_center`
 

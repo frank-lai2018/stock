@@ -185,7 +185,7 @@ class MemoryQuotesTest(unittest.TestCase):
 
     def test_backup_retains_original_time(self):
         raw, = quotes.parse_csv(HEADER + QUOTE)
-        with patch.object(quotes.db, "query", return_value=[dict(zip(quotes.COLUMNS.split(","), raw))]):
+        with patch.object(db, "query", return_value=[dict(zip(repository.COLUMNS.split(","), raw))]):
             backup = quotes.export_csv()
         self.assertEqual(quotes.parse_csv(backup, restore=True), [raw])
         with self.assertRaisesRegex(ValueError, "移機"):

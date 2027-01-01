@@ -5,6 +5,11 @@ from . import users
 _ensured = False
 
 
+def storage_ready():
+    """交易帳建立過了沒有；只讀取的程式不會建立資料表。"""
+    return bool(db.query("SELECT to_regclass('public.trade_log') AS t")[0]["t"])
+
+
 def ensure_tables():
     global _ensured
     if _ensured:

@@ -7,7 +7,7 @@
 from copy import deepcopy
 import re
 
-from ... import db
+from ...repositories import themes as repository
 
 MAX_THEMES = 30
 
@@ -40,25 +40,12 @@ def filter_scan(scan, codes):
     """只篩選未截斷的掃描結果；不修改共用快取。沒有成分或訊號時回空清單。"""
     if not codes:
         return scan
-    themes = db.query(
-        "SELECT t.code, t.layer, CASE WHEN t.layer=2 AND c.name IS NOT NULL "
-        "THEN c.name || ' > ' || t.name ELSE t.name END AS name "
-        "FROM theme t LEFT JOIN theme c ON t.layer=2 AND c.parent_code IS NULL "
-        "AND c.code=split_part(t.code, ':', 1) || ':' || split_part(t.code, ':', 2) AND c.code<>t.code "
-        "WHERE t.is_active AND t.code=ANY(%(codes)s)", {"codes": list(codes)})
-    by_code = {theme["code"]: theme for theme in themes}
+    by_code = {theme["code"]: theme for theme in repository.chosen(list(codes))}
     missing = [code for code in codes if code not in by_code]
     if missing:
         raise ValueError("不存在或停用的族群：" + "、".join(missing))
-    members = db.query(
-        "SELECT DISTINCT chosen.code, st.stock_id FROM theme chosen "
-        "JOIN theme member ON (member.code=chosen.code OR member.parent_code=chosen.code) AND member.is_active "
-        "JOIN stock_theme st ON st.theme_id=member.theme_id "
-        "WHERE chosen.is_active AND chosen.code=ANY(%(codes)s) AND st.valid_to IS NULL "
-        "AND ((member.layer=2 AND st.status='confirmed') "
-        "OR (member.layer=3 AND st.status IN ('confirmed', 'seed')))", {"codes": list(codes)})
     memberships = {}
-    for member in members:
+    for member in repository.chosen_members(list(codes)):
         memberships.setdefault(member["stock_id"], set()).add(member["code"])
     scoped = {**scan, "items": []}
     for item in scan.get("items", []):
@@ -92,15 +79,8 @@ def attach_display_themes(response):
     stock_ids = sorted({item["stock_id"] for item in items})
     if not stock_ids:
         return response
-    members = db.query(
-        "SELECT DISTINCT st.stock_id, t.code, t.name, t.layer FROM stock_theme st "
-        "JOIN theme t USING (theme_id) "
-        "WHERE st.stock_id=ANY(%(ids)s) AND st.valid_to IS NULL AND t.is_active "
-        "AND ((t.layer=2 AND t.parent_code IS NOT NULL AND st.status='confirmed') "
-        "OR (t.layer=3 AND st.status IN ('confirmed', 'seed'))) "
-        "ORDER BY st.stock_id, t.layer DESC, t.code", {"ids": stock_ids})
     by_stock = {}
-    for member in members:
+    for member in repository.labels(stock_ids):
         by_stock.setdefault(member["stock_id"], []).append(member)
     labels = {}
     for stock_id, themes in by_stock.items():
@@ -148,24 +128,14 @@ def attach_item_themes(items):
     if not stock_ids:
         return items
     try:
-        has_tbl = db.query("SELECT to_regclass('public.stock_theme') AS t")[0]["t"] is not None
+        if not repository.memberships_ready():
+            return items
     except Exception:
         return items
-    if not has_tbl:
-        return items
 
-    members = db.query(
-        "SELECT DISTINCT st.stock_id, t.code, t.parent_code, t.name, t.layer "
-        "FROM stock_theme st JOIN theme t USING (theme_id) "
-        "WHERE st.stock_id = ANY(%(ids)s) AND st.valid_to IS NULL AND t.is_active "
-        "AND ((t.layer = 2 AND t.parent_code IS NOT NULL AND st.status = 'confirmed') "
-        "OR (t.layer = 3 AND st.status IN ('confirmed', 'seed'))) "
-        "ORDER BY st.stock_id, t.layer DESC, t.code",
-        {"ids": stock_ids},
-    )
     by_stock = {}
     codes_by_stock = {}
-    for m in members:
+    for m in repository.labels_with_parent(stock_ids):
         sid = m["stock_id"]
         by_stock.setdefault(sid, []).append(m)
         bucket = codes_by_stock.setdefault(sid, set())

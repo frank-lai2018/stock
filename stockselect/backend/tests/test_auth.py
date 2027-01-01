@@ -225,7 +225,7 @@ class AuthAndIsolationTest(unittest.TestCase):
             latest.assert_not_called()
 
     def test_strategy_lab_hides_private_journals_for_guest_and_isolates_users(self):
-        with tempfile.TemporaryDirectory() as folder, patch.object(lab, "LOCAL", folder):
+        with tempfile.TemporaryDirectory() as folder, patch("app.repositories.strategy_lab.LOCAL", folder):
             # 模擬 User 1 與 User 2 各自建立履歷
             with patch("app.db.query", return_value=[{"id": 10, "stock_id": "2330", "action": "buy", "trade_date": date(2026, 11, 1), "shares": 1000, "price": 900}]):
                 lab.save_journal(10, {"strategy": "A", "version": "v1", "signal_date": "2026-11-01"}, user_id=1)

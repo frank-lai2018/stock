@@ -8,7 +8,7 @@ decision_center.scan_market 的 lookback／expiry、weekly_breakout.analyze，�
 """
 from datetime import timedelta
 
-from ... import db
+from ...repositories import market as markets
 from ...strategies.execution import day, number
 
 PA_PRIORITY_SCORE = 75     # 裸 K 觸發後 ≥ 75 分、沒有紅字才是 priority
@@ -176,9 +176,7 @@ def attach(response, lookback=5, expiry=5, calendar=None):
                if s.get("key") == "price_action" and _wanted(s) and s.get("signal_date")]
     as_of = day(response["as_of"]) if response.get("as_of") else None
     if signals and calendar is None and as_of:
-        calendar = [r["trade_date"] for r in db.query(
-            "SELECT trade_date FROM market_index WHERE index_id='TWSE' AND trade_date>%(s)s AND trade_date<=%(e)s",
-            {"s": min(signals), "e": as_of})]
+        calendar = markets.trading_days_after(min(signals), as_of)
     days = sorted(day(d) for d in (calendar or []))
     gate = response.get("gate")            # 原始規則是 None：沒有篩選條件
     for item in items:

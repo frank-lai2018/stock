@@ -192,7 +192,7 @@ class ReportTest(unittest.TestCase):
             if "FROM stock " in sql:
                 return [dict(stock_id=s, name="甲" + s, security_type="etf" if s.startswith("00") else "stock") for s in params["ids"] if s != "9999"]
             return [dict(b, stock_id=s) for s in params["ids"] for b in prices.get(s, []) if params["since"] <= b["trade_date"] <= params["as_of"]]
-        with patch.object(x.db, "query", side_effect=query), patch.object(x, "weak_days", return_value=weak), patch.object(x, "published", return_value=lists or {}):
+        with patch("app.db.query", side_effect=query), patch.object(x, "weak_days", return_value=weak), patch.object(x, "published", return_value=lists or {}):
             return x.report(**q), asked
 
     def test_order_names_lists_and_funds(self):

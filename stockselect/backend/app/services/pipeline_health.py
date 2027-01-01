@@ -3,8 +3,8 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 from statistics import median
 
-from .. import db
 from ..paths import LOCAL_DIR
+from ..repositories import pipeline_health as repository
 from ..repositories import pipeline_monitor
 from .notification_calendar import cached_years, confirmed_closures
 from .scan_cache import ScanCache
@@ -44,14 +44,7 @@ def decision_health(scan, now=None):
         health.update(healthy=False, reason=f"行情落後：應有 {expected}，目前 {as_of or '無資料'}，暫停新倉")
     elif health.get("healthy") is True:
         try:
-            rows = db.query(
-                "WITH recent AS (SELECT trade_date FROM market_index WHERE index_id='TWSE' "
-                "AND trade_date<%(d)s ORDER BY trade_date DESC LIMIT 5), "
-                "dates AS (SELECT %(d)s::date AS trade_date UNION ALL SELECT trade_date FROM recent) "
-                "SELECT p.trade_date, CASE WHEN s.market LIKE '上市%%' THEN '上市' ELSE '上櫃' END AS market,"
-                " count(*) AS n FROM dates JOIN price_daily p USING (trade_date) JOIN stock s USING (stock_id) "
-                "WHERE s.security_type='stock' AND s.market IN ('上市','上市臺灣創新板','上櫃') "
-                "AND p.adj_close>0 GROUP BY p.trade_date,2", {"d": as_of}, timeout_ms=3000)
+            rows = repository.price_counts(as_of)
         except Exception:
             health.update(healthy=False, reason="無法查核上市及上櫃行情涵蓋率，暫停新倉")
         else:
@@ -72,21 +65,13 @@ def decision_health(scan, now=None):
     return {**scan, "data_health": health}
 
 
-def _latest(table, column, index_id=None):
-    if not db.query("SELECT to_regclass(%(t)s) AS t", {"t": table}, timeout_ms=3000)[0]["t"]:
-        return None
-    where = " WHERE index_id='TWSE'" if index_id else ""
-    rows = db.query(f"SELECT {column} AS d FROM {table}{where} ORDER BY {column} DESC LIMIT 1", timeout_ms=3000)
-    return rows[0]["d"] if rows else None
-
-
 def inspect():
     now = datetime.now(ZoneInfo("Asia/Taipei"))
     rows = []
     actual = None
     for label, table, column in DAILY:
         try:
-            latest = _latest(table, column, table == "market_index")
+            latest = repository.latest(table, column, twse_only=table == "market_index")
             if table == "price_daily":
                 actual = latest
             rows.append({"label": label, "table": table, "latest": latest, "frequency": "daily"})
@@ -97,12 +82,10 @@ def inspect():
         r["status"] = "missing" if r["latest"] is None else ("ok" if r["latest"] >= expected else "needs_check")
     for label, table, column, max_age in LOW:
         try:
-            latest = _latest(table, column)
+            latest = repository.latest(table, column)
             coverage = None
             if latest is not None:
-                key = "etf_id" if table == "etf_snapshot" else "stock_id"
-                coverage = db.query(f"SELECT count(DISTINCT {key})::int AS n FROM {table} WHERE {column}=%(d)s",
-                                    {"d": latest}, timeout_ms=3000)[0]["n"]
+                coverage = repository.coverage(table, column, latest)
             rows.append({"label": label, "table": table, "latest": latest, "frequency": "periodic",
                          "coverage": coverage,
                          "status": "missing" if latest is None else ("ok" if (now.date()-latest).days <= max_age else "needs_check")})

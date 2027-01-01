@@ -74,7 +74,7 @@ class DeepPullbackTests(unittest.TestCase):
             self.assertEqual(result["items"][0]["selected"], above is True)
 
     def test_stale_snapshot_stops_scan(self):
-        with patch.object(dp.db, "query", side_effect=[[{"d": date(2026, 1, 6)}], [{"d": date(2026, 1, 5)}]]), \
+        with patch("app.db.query", side_effect=[[{"d": date(2026, 1, 6)}], [{"d": date(2026, 1, 5)}]]), \
              patch.object(dc, "market_regime", return_value={"above": True}):
             result = dp.scan_latest()
         self.assertIn("warning", result)

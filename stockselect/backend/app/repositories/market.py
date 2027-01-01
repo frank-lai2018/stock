@@ -1,4 +1,4 @@
-"""大盤的指數、漲跌家數、融資融券、產業表現和漲跌榜。"""
+"""大盤的指數、漲跌家數、融資融券、產業表現和漲跌榜，以及各功能共用的交易日。"""
 from .. import db
 
 # 近 15 日視窗內、每檔最新一日的當日漲跌（用還原價算，等同交易所漲跌幅參考）
@@ -8,6 +8,20 @@ _LATEST = (
     "  row_number() OVER (PARTITION BY stock_id ORDER BY trade_date DESC) AS rn "
     "FROM price_daily WHERE trade_date > (SELECT max(trade_date)-15 FROM price_daily)"
 )
+
+
+def trading_days(start, end):
+    """start 到 end 的交易日，由舊到新。"""
+    return [r["trade_date"] for r in db.query(
+        "SELECT trade_date FROM market_index WHERE index_id='TWSE' "
+        "AND trade_date BETWEEN %(start)s AND %(end)s ORDER BY trade_date", {"start": start, "end": end})]
+
+
+def trading_days_after(day, end):
+    """day 之後（不含當天）到 end 的交易日。"""
+    return [r["trade_date"] for r in db.query(
+        "SELECT trade_date FROM market_index WHERE index_id='TWSE' AND trade_date>%(s)s AND trade_date<=%(e)s",
+        {"s": day, "e": end})]
 
 
 def last_two_closes(index_id):

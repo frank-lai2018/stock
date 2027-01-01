@@ -1,4 +1,4 @@
-"""族群的每日熱度、成分股，主動 ETF 在族群的買賣，以及美台題材對照。"""
+"""族群的每日熱度、成分股和股票的族群標籤，主動 ETF 在族群的買賣，以及美台題材對照。"""
 from .. import db
 
 # L2 顯示名稱帶上所屬鏈：「半導體 > IC設計 > 光通訊IC」（theme.name 本身只存節點名）
@@ -106,6 +106,70 @@ def options():
         f"GROUP BY t.code, t.name, t.layer, c.name "
         "HAVING t.layer = 3 OR count(DISTINCT st.stock_id) >= 3 "
         "ORDER BY t.layer DESC, name")
+
+
+# ---- 決策和選股結果的族群標籤 ----
+def storage_ready():
+    tables = db.query("SELECT to_regclass('public.theme') AS t, to_regclass('public.stock_theme') AS st")[0]
+    return bool(tables["t"] and tables["st"])
+
+
+def memberships_ready():
+    return db.query("SELECT to_regclass('public.stock_theme') AS t")[0]["t"] is not None
+
+
+def chosen(codes):
+    """指定族群的代碼、層級和完整名稱；不存在或停用的不會列出。"""
+    return db.query(
+        "SELECT t.code, t.layer, CASE WHEN t.layer=2 AND c.name IS NOT NULL "
+        "THEN c.name || ' > ' || t.name ELSE t.name END AS name "
+        "FROM theme t LEFT JOIN theme c ON t.layer=2 AND c.parent_code IS NULL "
+        "AND c.code=split_part(t.code, ':', 1) || ':' || split_part(t.code, ':', 2) AND c.code<>t.code "
+        "WHERE t.is_active AND t.code=ANY(%(codes)s)", {"codes": codes})
+
+
+def chosen_members(codes):
+    """指定族群（含直接子節點）的有效成分股。"""
+    return db.query(
+        "SELECT DISTINCT chosen.code, st.stock_id FROM theme chosen "
+        "JOIN theme member ON (member.code=chosen.code OR member.parent_code=chosen.code) AND member.is_active "
+        "JOIN stock_theme st ON st.theme_id=member.theme_id "
+        "WHERE chosen.is_active AND chosen.code=ANY(%(codes)s) AND st.valid_to IS NULL "
+        "AND ((member.layer=2 AND st.status='confirmed') "
+        "OR (member.layer=3 AND st.status IN ('confirmed', 'seed')))", {"codes": codes})
+
+
+def names_of_stocks(stock_ids):
+    """每檔股票所屬的有效族群名稱。"""
+    return db.query(
+        "SELECT DISTINCT st.stock_id,t.name FROM stock_theme st JOIN theme t USING(theme_id) "
+        "WHERE st.stock_id=ANY(%(ids)s) AND st.valid_to IS NULL AND t.is_active "
+        "AND ((t.layer=2 AND st.status='confirmed') OR (t.layer=3 AND st.status IN ('confirmed','seed'))) "
+        "ORDER BY st.stock_id,t.name", {"ids": stock_ids})
+
+
+def labels(stock_ids):
+    """每檔股票的族群標籤，不含整條產業鏈的 L2 根節點；L3 在前。"""
+    return db.query(
+        "SELECT DISTINCT st.stock_id, t.code, t.name, t.layer FROM stock_theme st "
+        "JOIN theme t USING (theme_id) "
+        "WHERE st.stock_id=ANY(%(ids)s) AND st.valid_to IS NULL AND t.is_active "
+        "AND ((t.layer=2 AND t.parent_code IS NOT NULL AND st.status='confirmed') "
+        "OR (t.layer=3 AND st.status IN ('confirmed', 'seed'))) "
+        "ORDER BY st.stock_id, t.layer DESC, t.code", {"ids": stock_ids})
+
+
+def labels_with_parent(stock_ids):
+    """同 labels，另外附上上一層的代碼 parent_code。"""
+    return db.query(
+        "SELECT DISTINCT st.stock_id, t.code, t.parent_code, t.name, t.layer "
+        "FROM stock_theme st JOIN theme t USING (theme_id) "
+        "WHERE st.stock_id = ANY(%(ids)s) AND st.valid_to IS NULL AND t.is_active "
+        "AND ((t.layer = 2 AND t.parent_code IS NOT NULL AND st.status = 'confirmed') "
+        "OR (t.layer = 3 AND st.status IN ('confirmed', 'seed'))) "
+        "ORDER BY st.stock_id, t.layer DESC, t.code",
+        {"ids": stock_ids},
+    )
 
 
 # ---- 主動 ETF 的買賣 ----

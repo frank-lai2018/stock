@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import csv
-from contextlib import closing
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -16,9 +15,8 @@ import json
 from pathlib import Path
 import re
 import shutil
-import sqlite3
 
-from .. import config, db
+from .. import config
 from ..paths import LOCAL_DIR
 from ..repositories import broker_flow as repository
 from ..repositories import stock as stocks
@@ -35,67 +33,8 @@ SOURCES = {
     'tpex': 'https://www.tpex.org.tw/zh-tw/mainboard/trading/info/brokerBS.html',
 }
 
-SUMMARY_SCHEMA = """CREATE TABLE IF NOT EXISTS broker_flow_summary (
-    stock_id VARCHAR(16) NOT NULL,
-    trade_date DATE NOT NULL,
-    source VARCHAR(24) NOT NULL,
-    market VARCHAR(8),
-    signal VARCHAR(24),
-    buy_volume BIGINT,
-    sell_volume BIGINT,
-    branch_count INT,
-    buy_branches INT,
-    sell_branches INT,
-    branch_diff INT,
-    top15_buy_net_shares BIGINT,
-    top15_sell_net_shares BIGINT,
-    top15_net_shares BIGINT,
-    volume_coverage_pct NUMERIC(8,2),
-    concentration_pct NUMERIC(10,4),
-    daytrade_buy_shares BIGINT,
-    daytrade_buy_pct NUMERIC(8,2),
-    gov_bank_net_shares BIGINT,
-    digest VARCHAR(64),
-    source_url TEXT,
-    observed_at TIMESTAMPTZ NOT NULL,
-    payload JSONB,
-    PRIMARY KEY (stock_id, trade_date, source)
-)"""
-
-DETAIL_SCHEMA = """CREATE TABLE IF NOT EXISTS broker_flow_detail (
-    stock_id VARCHAR(16) NOT NULL,
-    trade_date DATE NOT NULL,
-    source VARCHAR(24) NOT NULL,
-    broker_id VARCHAR(8) NOT NULL,
-    broker_name TEXT,
-    buy_shares BIGINT NOT NULL,
-    sell_shares BIGINT NOT NULL,
-    net_shares BIGINT NOT NULL,
-    buy_amount NUMERIC(20,2),
-    sell_amount NUMERIC(20,2),
-    buy_avg_price NUMERIC(12,4),
-    sell_avg_price NUMERIC(12,4),
-    is_daytrade BOOLEAN NOT NULL DEFAULT FALSE,
-    is_gov_bank BOOLEAN NOT NULL DEFAULT FALSE,
-    PRIMARY KEY (stock_id, trade_date, source, broker_id)
-)"""
-
-_pg_ready = False
-
-
 class WaitingForPriceError(ValueError):
     """CSV 格式正確，但 price_daily 尚未更新至該交易日，保留於收件夾等待下次掃描。"""
-
-
-def ensure_pg_tables():
-    global _pg_ready
-    if _pg_ready:
-        return
-    db.execute(SUMMARY_SCHEMA)
-    db.execute("CREATE INDEX IF NOT EXISTS idx_broker_summary_date ON broker_flow_summary (trade_date DESC)")
-    db.execute(DETAIL_SCHEMA)
-    db.execute("CREATE INDEX IF NOT EXISTS idx_broker_detail_broker ON broker_flow_detail (broker_id, trade_date DESC)")
-    _pg_ready = True
 
 
 def decode_csv_bytes(raw: bytes) -> str:
@@ -309,31 +248,9 @@ def parse_csv(text, sid, day):
 
 def persist_to_pg(data, branches=None, *, source='official_csv'):
     """將分點彙總與分點聚合明細寫入 PostgreSQL（冪等 upsert）。"""
-    ensure_pg_tables()
+    repository.ensure_tables()
     summary_payload = {k: v for k, v in data.items() if k != 'branches'}
-    db.execute(
-        "INSERT INTO broker_flow_summary ("
-        " stock_id, trade_date, source, market, signal, buy_volume, sell_volume,"
-        " branch_count, buy_branches, sell_branches, branch_diff,"
-        " top15_buy_net_shares, top15_sell_net_shares, top15_net_shares,"
-        " volume_coverage_pct, concentration_pct, daytrade_buy_shares, daytrade_buy_pct,"
-        " gov_bank_net_shares, digest, source_url, observed_at, payload"
-        ") VALUES ("
-        " %(stock_id)s, %(trade_date)s, %(source)s, %(market)s, %(signal)s, %(buy_volume)s, %(sell_volume)s,"
-        " %(branch_count)s, %(buy_branches)s, %(sell_branches)s, %(branch_diff)s,"
-        " %(top15_buy_net_shares)s, %(top15_sell_net_shares)s, %(top15_net_shares)s,"
-        " %(volume_coverage_pct)s, %(concentration_pct)s, %(daytrade_buy_shares)s, %(daytrade_buy_pct)s,"
-        " %(gov_bank_net_shares)s, %(digest)s, %(source_url)s, %(observed_at)s, %(payload)s::jsonb"
-        ") ON CONFLICT (stock_id, trade_date, source) DO UPDATE SET "
-        " market=EXCLUDED.market, signal=EXCLUDED.signal, buy_volume=EXCLUDED.buy_volume,"
-        " sell_volume=EXCLUDED.sell_volume, branch_count=EXCLUDED.branch_count,"
-        " buy_branches=EXCLUDED.buy_branches, sell_branches=EXCLUDED.sell_branches,"
-        " branch_diff=EXCLUDED.branch_diff, top15_buy_net_shares=EXCLUDED.top15_buy_net_shares,"
-        " top15_sell_net_shares=EXCLUDED.top15_sell_net_shares, top15_net_shares=EXCLUDED.top15_net_shares,"
-        " volume_coverage_pct=EXCLUDED.volume_coverage_pct, concentration_pct=EXCLUDED.concentration_pct,"
-        " daytrade_buy_shares=EXCLUDED.daytrade_buy_shares, daytrade_buy_pct=EXCLUDED.daytrade_buy_pct,"
-        " gov_bank_net_shares=EXCLUDED.gov_bank_net_shares, digest=EXCLUDED.digest,"
-        " source_url=EXCLUDED.source_url, observed_at=EXCLUDED.observed_at, payload=EXCLUDED.payload",
+    repository.save_summary(
         {
             'stock_id': data['stock_id'],
             'trade_date': data['trade_date'],
@@ -362,11 +279,7 @@ def persist_to_pg(data, branches=None, *, source='official_csv'):
     )
     rows = branches if branches is not None else data.get('branches') or []
     if rows:
-        db.execute(
-            "DELETE FROM broker_flow_detail WHERE stock_id=%(s)s AND trade_date=%(d)s AND source=%(src)s",
-            {'s': data['stock_id'], 'd': data['trade_date'], 'src': source},
-        )
-        detail_vals = [
+        repository.replace_detail(data['stock_id'], data['trade_date'], source, [
             (
                 data['stock_id'], data['trade_date'], source,
                 b['broker_id'], b.get('name'),
@@ -376,15 +289,7 @@ def persist_to_pg(data, branches=None, *, source='official_csv'):
                 bool(b.get('is_daytrade')), bool(b.get('is_gov_bank')),
             )
             for b in rows
-        ]
-        db.execute_many(
-            "INSERT INTO broker_flow_detail ("
-            " stock_id, trade_date, source, broker_id, broker_name,"
-            " buy_shares, sell_shares, net_shares, buy_amount, sell_amount,"
-            " buy_avg_price, sell_avg_price, is_daytrade, is_gov_bank"
-            ") VALUES %s",
-            detail_vals,
-        )
+        ])
 
 
 def save_top15_rankings(rows, price_volume, market=None, source_url=None):
@@ -456,12 +361,11 @@ def save(text, sid, day, market, price_volume, directory=ROOT, *, persist_pg=Non
         concentration_pct=round(data['top15_net_shares'] / data['buy_volume'] * 100, 4),
     )
     directory = Path(directory)
-    use_pg = (directory.resolve() == ROOT.resolve() and bool(db.DATABASE_URL)) if persist_pg is None else bool(persist_pg)
+    use_pg = (directory.resolve() == ROOT.resolve() and repository.enabled()) if persist_pg is None else bool(persist_pg)
 
     directory.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(directory / 'imports.sqlite3')) as conn, conn:
-        conn.execute('CREATE TABLE IF NOT EXISTS imports(stock_id TEXT,trade_date TEXT,digest TEXT,observed_at TEXT,payload TEXT,PRIMARY KEY(stock_id,trade_date,digest))')
-        previous = conn.execute('SELECT payload FROM imports WHERE stock_id=? AND trade_date=? AND digest=?', (sid, str(day), digest)).fetchone()
+    with repository.imports(directory) as conn:
+        previous = repository.find_import(conn, sid, str(day), digest)
         if previous:
             reused = {**json.loads(previous[0]), 'reused': True}
             if use_pg:
@@ -469,7 +373,7 @@ def save(text, sid, day, market, price_volume, directory=ROOT, *, persist_pg=Non
                 persist_to_pg({**data, 'observed_at': reused.get('observed_at', data['observed_at'])}, branches, source='official_csv')
             return reused
         (directory / f'{sid}-{day}-{digest}.csv').write_text(text, encoding='utf8')
-        conn.execute('INSERT INTO imports VALUES(?,?,?,?,?)', (sid, str(day), digest, data['observed_at'], json.dumps(data, ensure_ascii=False)))
+        repository.add_import(conn, sid, str(day), digest, data['observed_at'], json.dumps(data, ensure_ascii=False))
 
     if use_pg:
         persist_to_pg(data, branches, source='official_csv')
@@ -494,7 +398,7 @@ def import_auto(raw_bytes: bytes, filename: str = '', *, explicit_stock: str | N
     if not re.fullmatch(r'\d{4,6}[A-Z]?', sid):
         raise ValueError(f'無法從檔名或內容辨識股票代號（檔名：{filename or "未命名"}）')
 
-    stock_rows = db.query("SELECT stock_id, market FROM stock WHERE stock_id=%(s)s", {'s': sid})
+    stock_rows = repository.market(sid)
     if not stock_rows:
         raise ValueError(f'股票代號 {sid} 不在系統主檔中')
     market = _resolve_market(stock_rows[0]['market'])
@@ -512,20 +416,13 @@ def import_auto(raw_bytes: bytes, filename: str = '', *, explicit_stock: str | N
         day_str = hints['trade_date'].isoformat()
 
     if day_str:
-        px = db.query(
-            "SELECT trade_date, volume FROM price_daily WHERE stock_id=%(s)s AND trade_date=%(d)s",
-            {'s': sid, 'd': day_str},
-        )
+        px = repository.volume(sid, day_str)
         if not px:
             raise WaitingForPriceError(f'{sid} 在 {day_str} 尚無行情資料，保留待 nightly 更新行情後再匯入')
         price_vol = px[0]['volume']
     else:
         # TWSE 原始 CSV 經常不含日期 → 以近 7 個交易日的成交量（±5%）與高低價區間自動比對唯一日期
-        recent = db.query(
-            "SELECT trade_date, volume, low, high FROM price_daily "
-            "WHERE stock_id=%(s)s AND volume > 0 ORDER BY trade_date DESC LIMIT 7",
-            {'s': sid},
-        )
+        recent = repository.recent_volumes(sid)
         if not recent:
             raise WaitingForPriceError(f'{sid} 查無近期行情，無法自動配對交易日')
         matched = []
@@ -691,22 +588,11 @@ def scan_inbox(inbox_dir=None, *, directory=ROOT, persist_pg=None):
 
 
 def _pg_latest(ids, as_of):
-    if not ids or not db.DATABASE_URL:
+    if not ids or not repository.enabled():
         return {}
     try:
-        exists = db.query("SELECT to_regclass('public.broker_flow_summary') AS t")[0]['t'] is not None
-        if not exists:
-            return {}
-        rows = db.query(
-            "SELECT DISTINCT ON (stock_id) stock_id, source, payload "
-            "FROM broker_flow_summary "
-            "WHERE trade_date <= %(d)s AND stock_id = ANY(%(ids)s) "
-            "ORDER BY stock_id, trade_date DESC, "
-            "  CASE WHEN source = 'official_csv' THEN 0 ELSE 1 END, observed_at DESC",
-            {'d': str(as_of), 'ids': list(ids)},
-        )
         out = {}
-        for r in rows:
+        for r in repository.latest_summaries(list(ids), str(as_of)):
             p = dict(r['payload'] or {})
             p.setdefault('source', r['source'])
             out[r['stock_id']] = p
@@ -718,31 +604,18 @@ def _pg_latest(ids, as_of):
 def recent_summaries(limit=100):
     """回傳 PostgreSQL（優先）＋ 本機 SQLite 近期分點彙總紀錄。"""
     merged = {}
-    if db.DATABASE_URL:
+    if repository.enabled():
         try:
-            exists = db.query("SELECT to_regclass('public.broker_flow_summary') AS t")[0]['t'] is not None
-            if exists:
-                rows = db.query(
-                    "SELECT stock_id, trade_date, source, payload FROM broker_flow_summary "
-                    "ORDER BY trade_date DESC, observed_at DESC LIMIT %(n)s",
-                    {'n': int(limit)},
-                )
-                for r in rows:
-                    p = dict(r['payload'] or {})
-                    p.setdefault('source', r['source'])
-                    merged[(r['stock_id'], str(r['trade_date']), r['source'])] = p
+            for r in repository.recent_summaries(int(limit)):
+                p = dict(r['payload'] or {})
+                p.setdefault('source', r['source'])
+                merged[(r['stock_id'], str(r['trade_date']), r['source'])] = p
         except Exception:
             pass
-    path = ROOT / 'imports.sqlite3'
-    if path.exists():
-        with closing(sqlite3.connect(f'{path.resolve().as_uri()}?mode=ro', uri=True)) as conn:
-            for sid, day, raw in conn.execute(
-                'SELECT stock_id, trade_date, payload FROM imports ORDER BY trade_date DESC, observed_at DESC LIMIT ?',
-                (int(limit),),
-            ).fetchall():
-                p = json.loads(raw)
-                p.setdefault('source', 'official_csv')
-                merged.setdefault((sid, day, p['source']), p)
+    for sid, day, raw in repository.recent_imports(ROOT, int(limit)):
+        p = json.loads(raw)
+        p.setdefault('source', 'official_csv')
+        merged.setdefault((sid, day, p['source']), p)
     return sorted(merged.values(), key=lambda r: (r.get('trade_date', ''), r.get('observed_at', '')), reverse=True)[:limit]
 
 
@@ -780,22 +653,14 @@ def latest(ids, as_of, directory=ROOT):
     out = {}
     if directory.resolve() == ROOT.resolve():
         out.update(_pg_latest(ids, as_of))
-    path = directory / 'imports.sqlite3'
-    if path.exists():
-        with closing(sqlite3.connect(f'{path.resolve().as_uri()}?mode=ro', uri=True)) as conn:
-            rows = conn.execute(
-                'SELECT stock_id,payload FROM imports WHERE trade_date<=? AND stock_id IN ('
-                + ','.join('?' for _ in ids) + ') ORDER BY trade_date,observed_at',
-                (str(as_of), *ids),
-            ).fetchall()
-        for sid, raw in rows:
-            p = json.loads(raw)
-            p.setdefault('source', 'official_csv')
-            existing = out.get(sid)
-            if not existing or p['trade_date'] > existing['trade_date'] or (
-                p['trade_date'] == existing['trade_date'] and existing.get('source') != 'official_csv'
-            ):
-                out[sid] = p
+    for sid, raw in repository.imports_until(directory, ids, str(as_of)):
+        p = json.loads(raw)
+        p.setdefault('source', 'official_csv')
+        existing = out.get(sid)
+        if not existing or p['trade_date'] > existing['trade_date'] or (
+            p['trade_date'] == existing['trade_date'] and existing.get('source') != 'official_csv'
+        ):
+            out[sid] = p
     return out
 
 

@@ -90,7 +90,7 @@ class HolderDataTest(unittest.TestCase):
         rows[2]["quality_ok"] = False
         self.assertFalse(h.concentration(rows, "2026-10-08")["passed"])
 
-    @patch.object(h.db, "query")
+    @patch("app.db.query")
     def test_query_bounds_grades_and_known_versions_and_uses_single_price_join(self, query):
         query.return_value = [raw()]
         known = datetime(2026, 10, 9, tzinfo=timezone.utc)

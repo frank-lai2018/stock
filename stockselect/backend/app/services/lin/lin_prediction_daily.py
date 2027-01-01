@@ -9,7 +9,7 @@ import pandas as pd
 
 import research_lin_forward as fw
 import research_lin_neck_data as nd
-from ... import db
+from ...repositories import lin as repository
 from . import lin_familiar_watchlist as fam, lin_new_watchlist as nw, lin_predictions as ledger, lin_streams
 
 
@@ -17,12 +17,7 @@ def original(panel, folder, *, history_at_close=None, eligible=None, full=False)
     """Round 74 features on the last session only. No fitting on new outcomes."""
     ids, days = panel["ids"], panel["days"]
     day = days[-1]
-    data = db.query("""
-        SELECT p.stock_id, p.trade_date, p.high, p.low, i.foreign_net
-        FROM price_daily p LEFT JOIN inst_trades i USING (stock_id,trade_date)
-        WHERE p.trade_date BETWEEN %(start)s AND %(end)s
-    """, {"start": days[-5].date(), "end": day.date()})
-    extra = pd.DataFrame(data)
+    extra = pd.DataFrame(repository.foreign_net(days[-5].date(), day.date()))
     extra["trade_date"] = pd.to_datetime(extra.trade_date)
     extra["stock_id"] = extra.stock_id.str.strip()
     def matrix(field):
@@ -106,15 +101,12 @@ def allocate(ranked, recent, titled):
 
 def watch(day, folder=None):
     """Prefer the first immutable snapshot. A rebuild never writes to the ledger."""
-    if ledger.DB.exists():
-        with ledger.connect() as con:
-            row = con.execute("""SELECT genuine, payload, warning FROM snapshots
-                                  JOIN snapshot_context USING(day) WHERE day=?""", (day,)).fetchone()
-        if row:
-            stored = json.loads(row["payload"]).get("quota")
-            if stored:
-                return dict(day=day, rows=stored, source="genuine" if row["genuine"] else "late",
-                            warning=row["warning"])
+    row = repository.context(day)
+    if row:
+        stored = json.loads(row["payload"]).get("quota")
+        if stored:
+            return dict(day=day, rows=stored, source="genuine" if row["genuine"] else "late",
+                        warning=row["warning"])
     if day < "2026-12-24":
         raise ValueError("12＋4＋4 自 2026-12-24 提供試算，較早日期不套用後來的權重")
     folder = Path(folder or fw.FWD)
@@ -138,10 +130,9 @@ def daily(expected=None, folder=None, sync=True):
     day = days[-1]
     if expected and day != expected:
         raise ValueError("行情日與對帳日不一致")
-    with ledger.connect() as con:
-        if con.execute("SELECT 1 FROM snapshots WHERE day=?", (day,)).fetchone():
-            print(f"買進預測 {day} 已封存，維持原排名")
-            return
+    if repository.is_frozen(day):
+        print(f"買進預測 {day} 已封存，維持原排名")
+        return
     warning = ""
     if sync:
         try:

@@ -214,7 +214,7 @@ class WeeklyResistanceTest(TestCase):
                  patch.object(dc, "record_candidates", return_value=0), \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
                 with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \
-                     patch("app.db.execute"), patch("app.services.decision.decision_snapshots.save"):
+                     patch("app.db.execute"), patch("app.repositories.decision_records.save"):
                     capture.main(["--lin-line-snapshot", str(path)])
             snapshot = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(snapshot["response"]["lin_bojin_observation_count"], 1)

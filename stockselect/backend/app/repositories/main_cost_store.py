@@ -1,4 +1,4 @@
-"""主力成本的 PostgreSQL 儲存。原始淨股數與推算部位分開，僅保存已核價的來源資料。"""
+"""主力成本的 PostgreSQL 儲存，以及核對和重算用的行情。原始淨股數與推算部位分開，僅保存已核價的來源資料。"""
 from psycopg2.extras import Json, execute_values
 
 from .. import db
@@ -71,6 +71,25 @@ def observations(sid, day):
         ORDER BY trade_date, CASE source WHEN 'official_csv' THEN 1 WHEN 'cmoney' THEN 2
                               WHEN 'nstock_top15' THEN 3 ELSE 4 END, source
     """, {'id': sid, 'day': day})
+
+
+def price_bars(sid, day, start=None):
+    """截至 day 每個交易日的行情，由舊到新，沒有行情的日子也有一列；沒有指定 start 時取最近 80 天。"""
+    return db.query("""
+        WITH dates AS (SELECT DISTINCT trade_date FROM market_index
+            WHERE trade_date<=%(day)s AND (%(start)s::date IS NULL OR trade_date>=%(start)s)
+            ORDER BY trade_date DESC LIMIT %(limit)s)
+        SELECT d.trade_date,p.close,p.high,p.low,p.amount,p.volume FROM dates d
+        LEFT JOIN price_daily p ON p.stock_id=%(id)s AND p.trade_date=d.trade_date
+        ORDER BY d.trade_date
+    """, {'id': sid, 'day': day, 'start': start, 'limit': 80 if start is None else None})
+
+
+def share_changes(sid, start, end):
+    """期間內股數有變動（或無法確認）的日子，主力成本從那天重新起算。"""
+    return db.query("""SELECT action_date FROM corp_action WHERE stock_id=%(id)s
+        AND action_date BETWEEN %(start)s AND %(end)s AND share_ratio IS DISTINCT FROM 1""",
+        {'id':sid, 'start':start, 'end':end})
 
 
 def sync_brokers(sid, day):

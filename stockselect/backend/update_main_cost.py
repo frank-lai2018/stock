@@ -43,7 +43,7 @@ def import_legacy(path, main_cost, day):
         for sid, summary, points in conn.execute('SELECT sid,summary,points FROM estimates'):
             chart = {p['date']: (p['close'], p['net']) for p in json.loads(points)}
             if chart:
-                bars = main_cost.price_bars(sid, day, min(chart))
+                bars = main_cost.store.price_bars(sid, day, min(chart))
                 main_cost.save_chart(sid, chart, bars, source='legacy')
                 main_cost.rebuild(sid, day, tracked=bool(json.loads(summary).get('tracked')))
 

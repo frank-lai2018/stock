@@ -1,17 +1,13 @@
 """研究工作台：本機追加式稽核資料；讀取不執行同步、回測或改寫交易帳。"""
-from contextlib import contextmanager
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
-from pathlib import Path
 import re
-import sqlite3
 from urllib.request import Request, urlopen
 
-from ...paths import LOCAL_DIR
+from ...repositories import decision_records, strategy_lab as repository
 from .paper_account import update as paper_update
 
-LOCAL = LOCAL_DIR / 'strategy_lab'
 TAIPEI = timezone(timedelta(hours=8))
 SOURCES = {
     'twse_disposal': 'https://openapi.twse.com.tw/v1/announcement/punish',
@@ -27,35 +23,13 @@ def encode(value):
     return json.dumps(value, ensure_ascii=False, default=str, sort_keys=True, allow_nan=False)
 
 
-@contextmanager
-def connect(write=False, directory=None):
-    folder = Path(directory or LOCAL)
-    path = folder / 'audit.sqlite3'
-    if not write and not path.exists():
-        yield None
-        return
-    if write:
-        folder.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path if write else path.resolve().as_uri()+'?mode=ro', uri=not write, timeout=20)
-    conn.row_factory = sqlite3.Row
-    try:
-        if write:
-            conn.executescript('CREATE TABLE IF NOT EXISTS evidence (id INTEGER PRIMARY KEY, source TEXT, stock_id TEXT, '
-                'observed_at TEXT, published_at TEXT, digest TEXT, payload TEXT, UNIQUE(source,stock_id,digest));'
-                'CREATE TABLE IF NOT EXISTS trade_journal (id INTEGER PRIMARY KEY, trade_id INTEGER, created_at TEXT, payload TEXT);'
-                'CREATE TABLE IF NOT EXISTS paper (id INTEGER PRIMARY KEY, created_at TEXT, digest TEXT UNIQUE, payload TEXT);')
-        yield conn
-        if write:
-            conn.commit()
-    finally:
-        conn.close()
+def _record(source, sid, payload, published_at=None):
+    raw = encode(payload)
+    return source, sid, datetime.now(TAIPEI).isoformat(), published_at, hashlib.sha256(raw.encode()).hexdigest(), raw
 
 
 def archive(source, sid, payload, published_at=None, directory=None):
-    raw = encode(payload)
-    with connect(True, directory) as conn:
-        return conn.execute('INSERT OR IGNORE INTO evidence(source,stock_id,observed_at,published_at,digest,payload) VALUES(?,?,?,?,?,?)',
-            (source, sid, datetime.now(TAIPEI).isoformat(), published_at, hashlib.sha256(raw.encode()).hexdigest(), raw)).rowcount
+    return repository.add_evidence([_record(source, sid, payload, published_at)], directory)
 
 
 def sync_sources():
@@ -66,16 +40,13 @@ def sync_sources():
                 rows = json.load(response)
             if not isinstance(rows, list) or not rows:
                 raise ValueError('empty feed')
-            added = 0
+            records = []
+            for row in rows:
+                sid = next((str(row[k]).strip() for k in row if k.lower()=='code' or any(s in k.lower() for s in ('公司代號','證券代號','證券代碼','securitiescompanycode','securitiescode','stockcode'))), '')
+                if re.fullmatch(r'[A-Za-z0-9]{4,8}', sid):
+                    records.append(_record(url, sid, row))
             # 一次交易寫入整個來源，重跑相同版本不重複。
-            with connect(True) as conn:
-                for row in rows:
-                    sid = next((str(row[k]).strip() for k in row if k.lower()=='code' or any(s in k.lower() for s in ('公司代號','證券代號','證券代碼','securitiescompanycode','securitiescode','stockcode'))), '')
-                    if not re.fullmatch(r'[A-Za-z0-9]{4,8}', sid):
-                        continue
-                    raw = encode(row)
-                    added += conn.execute('INSERT OR IGNORE INTO evidence(source,stock_id,observed_at,published_at,digest,payload) VALUES(?,?,?,?,?,?)',
-                        (url,sid,datetime.now(TAIPEI).isoformat(),None,hashlib.sha256(raw.encode()).hexdigest(),raw)).rowcount
+            added = repository.add_evidence(records)
             results.append({'source':name,'status':'ready','received':len(rows),'added':added})
         except Exception as exc:
             results.append({'source':name,'status':'failed','error':type(exc).__name__})
@@ -83,26 +54,11 @@ def sync_sources():
 
 
 def evidence(sid=None, disposal=False):
-    clauses=[]
-    params=[]
-    if sid:
-        clauses.append('stock_id=?'); params.append(sid)
-    if disposal:
-        clauses.append("(source LIKE '%punish' OR source LIKE '%disposal_information')")
-    with connect() as conn:
-        rows = conn.execute('SELECT * FROM evidence '+('WHERE '+' AND '.join(clauses)+' ' if clauses else '')+'ORDER BY id DESC LIMIT 200', params).fetchall() if conn else []
-    return [{**dict(r),'payload':json.loads(r['payload'])} for r in rows]
+    return [{**dict(r),'payload':json.loads(r['payload'])} for r in repository.evidence(sid, disposal)]
 
 
 def save_journal(trade_id, payload, user_id=None):
-    from ... import db
-    if user_id is not None:
-        trade = db.query(
-            'SELECT id,stock_id,action,trade_date,shares,price FROM trade_log WHERE id=%(id)s AND user_id=%(uid)s',
-            {'id': trade_id, 'uid': int(user_id)},
-        )
-    else:
-        trade = db.query('SELECT id,stock_id,action,trade_date,shares,price FROM trade_log WHERE id=%(id)s', {'id': trade_id})
+    trade = repository.trade(trade_id) if user_id is None else repository.own_trade(trade_id, int(user_id))
     if not trade:
         raise ValueError('交易編號不存在或無權存取')
     if payload.get("planned_stop") is not None and trade[0]["action"] != "buy":
@@ -110,21 +66,16 @@ def save_journal(trade_id, payload, user_id=None):
     raw = {**payload, 'trade': dict(trade[0])}
     if user_id is not None:
         raw['user_id'] = int(user_id)
-    with connect(True) as conn:
-        conn.execute('INSERT INTO trade_journal(trade_id,created_at,payload) VALUES(?,?,?)',
-                     (trade_id, datetime.now(TAIPEI).isoformat(), encode(raw)))
+    repository.add_journal(trade_id, datetime.now(TAIPEI).isoformat(), encode(raw))
     return {'status': 'saved', 'message': '已追加策略履歷；保留先前版本，不改寫原交易帳。'}
 
 
 def journals(limit=200, user_id=None, include_legacy=False):
-    with connect() as conn:
-        if user_id is None:
-            rows = conn.execute('SELECT * FROM trade_journal ORDER BY id DESC' + (' LIMIT 200' if limit else '')).fetchall() if conn else []
-            return [{**dict(r), 'payload': json.loads(r['payload'])} for r in rows]
-        rows = conn.execute('SELECT * FROM trade_journal ORDER BY id DESC').fetchall() if conn else []
+    if user_id is None:
+        return [{**dict(r), 'payload': json.loads(r['payload'])} for r in repository.journals(recent=bool(limit))]
     uid = int(user_id)
     out = []
-    for r in rows:
+    for r in repository.journals(recent=False):
         p = json.loads(r['payload'])
         owner = p.get('user_id')
         if owner == uid or (include_legacy and owner is None):
@@ -137,20 +88,12 @@ def journals(limit=200, user_id=None, include_legacy=False):
 def attribution(records, user_id=None):
     if not records:
         return []
-    from ... import db
     from ...strategies import ledger
     metadata = {}
     for r in records:
         metadata.setdefault(r['trade_id'], r['payload'])
     grouped = {}
-    if user_id is not None:
-        txns_rows = db.query(
-            'SELECT id,stock_id,action,trade_date,shares,price,fee,tax FROM trade_log WHERE user_id=%(uid)s ORDER BY trade_date,id',
-            {'uid': int(user_id)},
-        )
-    else:
-        txns_rows = db.query('SELECT id,stock_id,action,trade_date,shares,price,fee,tax FROM trade_log ORDER BY trade_date,id')
-    for t in txns_rows:
+    for t in repository.trades() if user_id is None else repository.own_trades(int(user_id)):
         grouped.setdefault(t['stock_id'], []).append(t)
     totals = {}
     for txns in grouped.values():
@@ -185,19 +128,15 @@ def restrictions(items, observed):
 
 
 def diagnose(sid, observed):
-    from ... import db
-    from . import decision_snapshots
-    if not decision_snapshots.exists():
+    if not decision_records.exists():
         return {'status':'unavailable','message':'尚無保存的歷史掃描；不能以今日資料冒充歷史。'}
-    rows=db.query('SELECT fingerprint,scan,created_at FROM decision_scan_snapshot WHERE observed_date=%(d)s ORDER BY created_at DESC',{'d':observed})
     found=[]
-    for row in rows:
+    for row in decision_records.scans(observed):
         item=next((x for x in row['scan'].get('items',[]) if x['stock_id']==sid),None)
         if item:
             found.append({'fingerprint':row['fingerprint'],'created_at':row['created_at'],'stock':item})
-    captures=db.query("SELECT mode,gate,capture_version,response FROM decision_capture WHERE observed_date=%(d)s AND account_kind='model'",{'d':observed})
     decisions=[]
-    for row in captures:
+    for row in decision_records.model_captures(observed):
         item=next((x for x in row['response'].get('items',[]) if x['stock_id']==sid),None)
         if item:
             decisions.append({'mode':row['mode'],'gate':row['gate'],'version':row['capture_version'],
@@ -212,13 +151,7 @@ def overview(include_private=True, user_id=None, include_legacy_journals=False):
     from .. import pipeline_health
     from . import paper_account, research_results, research_jobs, walk_forward
     identity = (research_results.fingerprint(), paper_account.VERSION, decision_center.DEFAULT_MODE, decision_center.DEFAULT_GATE)
-    with connect() as conn:
-        row = conn.execute(
-            "SELECT payload,created_at,(json_extract(payload,'$.fingerprint')=? "
-            "AND json_extract(payload,'$.paper_version')=? AND json_extract(payload,'$.mode')=? "
-            "AND json_extract(payload,'$.gate')=?) AS current FROM paper "
-            "ORDER BY COALESCE(current,0) DESC,json_extract(payload,'$.as_of') DESC,id DESC LIMIT 1",
-            identity).fetchone() if conn else None
+    row = repository.latest_paper(identity)
     if include_private:
         records = journals(200, user_id=user_id, include_legacy=include_legacy_journals)
         attr = attribution(journals(None, user_id=user_id, include_legacy=include_legacy_journals), user_id=user_id)

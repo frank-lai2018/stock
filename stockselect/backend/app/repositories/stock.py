@@ -49,6 +49,10 @@ def latest_price_date():
     return db.query("SELECT max(trade_date) AS d FROM price_daily")[0]["d"]
 
 
+def latest_snapshot_date():
+    return db.query("SELECT max(as_of_date) AS d FROM mv_stock_snapshot")[0]["d"]
+
+
 def _ohlc(adjusted):
     return (("adj_open", "adj_high", "adj_low", "adj_close") if adjusted
             else ("open", "high", "low", "close"))   # 白名單欄位，安全內插

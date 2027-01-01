@@ -11,7 +11,7 @@ RESULT_PATH = research_results.ROOT / "research" / "growth_quality_v1.json"
 def fingerprint():
     digest = hashlib.sha256(research_results.fingerprint().encode())
     for path in [research_results.ROOT / name for name in
-                 ("app/services/growth_quality.py", "app/services/decision/growth_research.py",
+                 ("app/services/growth_quality.py", "app/repositories/growth.py", "app/services/decision/growth_research.py",
                   "app/services/decision/decision_combinations.py", "backtest_growth_quality.py")]:
         digest.update(path.name.encode())
         digest.update(path.read_bytes().replace(b"\r\n", b"\n"))

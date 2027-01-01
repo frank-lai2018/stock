@@ -87,16 +87,17 @@ routers --> services --> repositories --> db.py --> PostgreSQL
 
 例外是今日決策頁：`services/decision/` 是資料夾，所以流程放在 `services/decision/decision_page.py`。它只供網頁使用，不和決策 8 的 `daily_decision.py` 放在一起，否則改畫面也會被當成規則變更。
 
-查詢很少或關係密切的模組共用一個 repository：
+`strategy_lab`、`broker_flow`、`pipeline_health` 和 `wave_cost` 也是一個 service 對一個同名的 repository。查詢很少或關係密切的模組則共用一個 repository：
 
 | repository | 收錄的查詢來源 |
 |---|---|
 | `screen` | `screen`、`patterns`、`weekly`、`decision` 四個 router |
 | `stock` | `stock` router，以及各功能共用的股票名稱、快照、K 線和最新行情日 |
+| `market` | `market` router、`entry_conditions`，以及各功能共用的交易日 |
 | `themes` | `themes` router、`decision_themes` |
 | `memory_quotes` | `memory` router、`memory_quotes`、`memory_fetch` |
 | `users` | `auth` |
-| `decision_records` | `decision_snapshots`、`decision_digest`、`entry_conditions`、`holding_risk`、`paper_account`、`strategy_lab`，以及決策歷史 |
+| `decision_records` | `decision_snapshots`、`decision_digest`、`holding_risk`、`paper_account`，以及決策歷史 |
 | `decision_rules` | 規則專用，見決策 8 |
 | `lin` | `services/lin/` 的全部查詢 |
 | `chips` | `free_chip_filters`、`holder_data` |

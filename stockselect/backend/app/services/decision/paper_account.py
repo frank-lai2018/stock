@@ -13,56 +13,38 @@ class PaperWaiting(ValueError):
 
 
 def update(mode=None, gate=None):
-    from ... import db
+    from ...repositories import decision_records as repository, market as trading_calendar, screen, strategy_lab as lab_records
     from ...strategies import decision_center, portfolio_sim, strategy_policy
     from .. import pipeline_health
-    from . import decision_snapshots, research_results, strategy_lab
+    from . import research_results, strategy_lab
 
     mode = mode or decision_center.DEFAULT_MODE
     gate = gate or decision_center.DEFAULT_GATE
-    if not decision_snapshots.exists():
+    if not repository.exists():
         raise PaperWaiting("尚無每日決策快照")
     if not strategy_policy.policy(mode, gate)["can_allocate"]:
         raise ValueError("此策略已停止新倉配置")
     fingerprint = research_results.fingerprint()
     capture_version = f"{fingerprint}/{strategy_policy.VERSION}/20000000"
-    generation = db.query("SELECT (SELECT max(as_of_date) FROM mv_stock_snapshot) AS snapshot,"
-                          "(SELECT max(trade_date) FROM price_daily) AS price")[0]
+    generation = screen.data_dates()
     latest = generation["price"]
     checked = pipeline_health.decision_health(
         {"as_of": latest, "data_health": {"healthy": bool(latest and generation["snapshot"] == latest)}})
     if not checked["data_health"]["healthy"]:
         raise ValueError(checked["data_health"]["reason"])
-    captures = db.query(
-        "SELECT observed_date,response FROM decision_capture WHERE account_kind='model' "
-        "AND mode=%(mode)s AND gate=%(gate)s AND capture_version=%(version)s "
-        "AND observed_date BETWEEN %(start)s AND %(latest)s "
-        "AND response #>> '{account_context,forward_eligible}'='true' "
-        "AND response #>> '{data_health,healthy}'='true' "
-        "AND created_at>=(observed_date+time '13:30') AT TIME ZONE 'Asia/Taipei' "
-        "AND created_at<(observed_date+1)::timestamp AT TIME ZONE 'Asia/Taipei' "
-        "ORDER BY observed_date",
-        {"mode": mode, "gate": gate, "version": capture_version,
-         "start": strategy_policy.FORWARD_FROM, "latest": latest})
+    captures = repository.forward_captures(mode, gate, capture_version, strategy_policy.FORWARD_FROM, latest)
     if not captures:
         raise PaperWaiting("等待本版首個當日盤後訊號快照")
 
     by_date = {row["observed_date"]: row["response"]["items"] for row in captures}
     markets = {row["observed_date"]: row["response"].get("market") for row in captures}
     start = min(by_date)
-    dates = [row["trade_date"] for row in db.query(
-        "SELECT trade_date FROM market_index WHERE index_id='TWSE' "
-        "AND trade_date BETWEEN %(start)s AND %(latest)s ORDER BY trade_date",
-        {"start": start, "latest": latest})]
+    dates = trading_calendar.trading_days(start, latest)
     if not dates or dates[0] != start or dates[-1] != latest or not by_date.keys() <= set(dates):
         raise ValueError("加權指數交易日尚未對齊行情，等待下次更新")
     ids = sorted({item["stock_id"] for items in by_date.values() for item in items} | {"0050"})
     bars = {sid: [] for sid in ids}
-    for row in db.query(
-        "SELECT stock_id,trade_date,adj_open AS open,adj_high AS high,adj_low AS low,adj_close AS close,"
-        "open AS raw_open,high AS raw_high,low AS raw_low,close AS raw_close,volume,amount FROM price_daily "
-        "WHERE stock_id=ANY(%(ids)s) AND trade_date BETWEEN %(since)s AND %(latest)s ORDER BY stock_id,trade_date",
-        {"ids": ids, "since": start - timedelta(days=180), "latest": latest}):
+    for row in repository.bars(ids, start - timedelta(days=180), latest):
         bars[row["stock_id"]].append(dict(row))
     result = portfolio_sim.run(dates, by_date, bars, markets, mode, gate, capital=CAPITAL, lot_size=LOT_SIZE)
     benchmark = [bar for bar in bars["0050"] if bar["trade_date"] > start]
@@ -80,9 +62,7 @@ def update(mode=None, gate=None):
     if research_results.fingerprint() != fingerprint:
         raise PaperWaiting("規則版本已更新，等待以新版重算")
     raw = strategy_lab.encode(result)
-    with strategy_lab.connect(True) as conn:
-        conn.execute("INSERT OR IGNORE INTO paper(created_at,digest,payload) VALUES(?,?,?)",
-                     (datetime.now(strategy_lab.TAIPEI).isoformat(), hashlib.sha256(raw.encode()).hexdigest(), raw))
+    lab_records.add_paper(datetime.now(strategy_lab.TAIPEI).isoformat(), hashlib.sha256(raw.encode()).hexdigest(), raw)
     return result
 
 

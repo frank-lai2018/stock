@@ -7,7 +7,7 @@
 from datetime import date, datetime
 from math import isfinite
 
-from .. import db
+from ..repositories import chips as repository
 
 MAX_GAP_DAYS = 10
 MAX_AGE_DAYS = 14
@@ -67,43 +67,7 @@ def series(stock_ids, weeks=104, as_of=None, known_at=None, with_prices=False):
     ids = list(stock_ids)
     if not ids:
         return {}
-    params = {"ids": ids, "n": max(4, min(int(weeks), 520)), "d": as_of or date.today(), "known": known_at}
-    price_select = ", p.close, p.trade_date AS price_date" if with_prices else ""
-    price_join = (" LEFT JOIN LATERAL (SELECT close, trade_date FROM price_daily p WHERE p.stock_id=z.stock_id "
-                  "AND p.trade_date<=z.data_date ORDER BY trade_date DESC LIMIT 1) p ON true") if with_prices else ""
-    rows = db.query("""
-      WITH grouped AS (
-        SELECT h.stock_id, h.data_date,
-          count(*) FILTER (WHERE level BETWEEN 1 AND 15) AS level_count,
-          count(*) FILTER (WHERE level BETWEEN 1 AND 15 AND holders>=0 AND shares>=0 AND pct BETWEEN 0 AND 100) AS valid_count,
-          sum(shares) FILTER (WHERE level BETWEEN 1 AND 15) AS graded_shares,
-          sum(holders) FILTER (WHERE level BETWEEN 1 AND 15) AS graded_holders,
-          max(shares) FILTER (WHERE level=17) AS official_shares,
-          max(holders) FILTER (WHERE level=17) AS official_holders,
-          max(shares) FILTER (WHERE level=16) AS adjustment_shares,
-          sum(pct) FILTER (WHERE level=15) AS big1000_pct,
-          sum(holders) FILTER (WHERE level BETWEEN 1 AND 2) AS small_holders,
-          sum(shares) FILTER (WHERE level=15) AS big1000_shares,
-          sum(holders) FILTER (WHERE level=15) AS big1000_holders,
-          sum(pct) FILTER (WHERE level BETWEEN 12 AND 15) AS big400_pct,
-          sum(shares) FILTER (WHERE level BETWEEN 12 AND 15) AS big400_shares,
-          sum(holders) FILTER (WHERE level BETWEEN 12 AND 15) AS big400_holders,
-          sum(pct) FILTER (WHERE level BETWEEN 4 AND 11) AS mid_pct,
-          sum(pct) FILTER (WHERE level BETWEEN 1 AND 3) AS retail_pct,
-          max(holders) FILTER (WHERE level=12) AS holders_400_600,
-          max(holders) FILTER (WHERE level=13) AS holders_600_800,
-          max(holders) FILTER (WHERE level=14) AS holders_800_1000,
-          o.first_seen_at, o.values_seen_at, o.published_at,
-          greatest(o.first_seen_at, o.values_seen_at, o.published_at) AS available_at
-        FROM shareholding_dist h LEFT JOIN shareholding_observation o USING (stock_id, data_date)
-        WHERE h.stock_id=ANY(%(ids)s) AND h.data_date<=%(d)s
-          AND (%(known)s::timestamptz IS NULL OR
-               greatest(o.first_seen_at,o.values_seen_at,o.published_at)<=%(known)s::timestamptz)
-        GROUP BY h.stock_id,h.data_date,o.first_seen_at,o.values_seen_at,o.published_at
-      ), ranked AS (
-        SELECT *, row_number() OVER (PARTITION BY stock_id ORDER BY data_date DESC) AS rn FROM grouped
-      ) SELECT z.*
-    """ + price_select + " FROM ranked z" + price_join + " WHERE rn<=%(n)s ORDER BY z.stock_id,z.data_date", params)
+    rows = repository.holders(ids, max(4, min(int(weeks), 520)), as_of or date.today(), known_at, with_prices)
     result = {sid: [] for sid in ids}
     for row in rows:
         result[row["stock_id"]].append(normalize(row))

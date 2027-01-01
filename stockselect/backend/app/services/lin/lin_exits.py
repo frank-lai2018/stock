@@ -17,7 +17,7 @@ import pandas as pd
 import research_lin_forward as fw
 import research_lin_forward_q as fq
 
-from ... import db
+from ...repositories import lin as repository
 from ...strategies import execution, ledger
 from . import lin_screener
 
@@ -61,18 +61,6 @@ def positions(transactions):
             mine = [dict(user=user, stock=stock, day=min(day for day, _ in gifts), shares=sum(shares for _, shares in gifts), price=None)]
         out += mine
     return out
-
-
-def transactions(user_id=None, until=None):
-    """一個使用者的交易；沒有指定時只看管理者的（LINE 收件人是這台電腦的主人，不能收到別人的持股）。"""
-    if not db.query("SELECT to_regclass('public.trade_log') AS t")[0]["t"]:
-        return []
-    who = "t.user_id = %(user)s" if user_id is not None else "(t.user_id IS NULL OR u.role = 'admin')"
-    return db.query(
-        "SELECT t.id, t.user_id, t.stock_id, t.action, t.trade_date, t.shares, t.price, t.fee, t.tax "
-        f"FROM trade_log t LEFT JOIN app_user u ON u.id = t.user_id WHERE {who} "
-        "AND (%(until)s::date IS NULL OR t.trade_date <= %(until)s) ORDER BY t.trade_date, t.id",
-        {"user": user_id, "until": until})
 
 
 # ---------- 規則 ----------
@@ -153,18 +141,16 @@ def on_list(position, lists):
 def report(user_id=None, until=None):
     """網頁與 LINE 共用：每一筆還沒賣的股票的檢查結果。該賣的排前面（越新越前面），其餘照離賣出價的遠近排。"""
     until = execution.day(until) if until else None
-    as_of = db.query("SELECT max(trade_date) AS d FROM price_daily WHERE %(until)s::date IS NULL OR trade_date <= %(until)s", {"until": until})[0]["d"]
-    mine = positions(transactions(user_id, until))
+    as_of = repository.price_date(until)
+    mine = positions(repository.trades(user_id, until))
     ids = sorted({p["stock"] for p in mine})
-    info = {r["stock_id"]: r for r in db.query("SELECT stock_id, name, security_type FROM stock WHERE stock_id = ANY(%(ids)s)", {"ids": ids})} if ids else {}
+    info = repository.securities(ids) if ids else {}
     name = lambda stock: (info.get(stock) or {}).get("name") or stock
     funds = {stock for stock in ids if (info.get(stock) or {}).get("security_type") == "etf"}
     mine = [p for p in mine if p["stock"] not in funds]
     bars, days = {}, []
     if mine:
-        for r in db.query("SELECT stock_id, trade_date, adj_low AS low, adj_close AS close, low AS raw_low, high AS raw_high, close AS raw_close FROM price_daily "
-                          "WHERE stock_id = ANY(%(ids)s) AND trade_date BETWEEN %(since)s AND %(as_of)s ORDER BY stock_id, trade_date",
-                          {"ids": sorted({p["stock"] for p in mine}), "since": min(p["day"] for p in mine), "as_of": as_of}):
+        for r in repository.exit_bars(sorted({p["stock"] for p in mine}), min(p["day"] for p in mine), as_of):
             bars.setdefault(r["stock_id"], []).append(r)
         days = sorted({execution.day(b["trade_date"]) for rows in bars.values() for b in rows} | ({as_of} if as_of else set()))
     weak, checked = weak_days()

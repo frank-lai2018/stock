@@ -163,6 +163,7 @@ def fetch_and_persist(stocks, *, save_db=True, skip_existing=True, sleep_sec=1.5
     """抓取指定股票最新交易日 Top15 分點排行，通過收盤核對後存檔並寫入 PostgreSQL。"""
     sys.path.insert(0, str(BACKEND))
     from app import db
+    from app.repositories import broker_flow as repository
     from app.services import broker_flow
     latest_row = db.query("SELECT max(trade_date) AS d FROM price_daily")[0]
     day = latest_row['d']
@@ -171,7 +172,7 @@ def fetch_and_persist(stocks, *, save_db=True, skip_existing=True, sleep_sec=1.5
 
     existing = set()
     if save_db and skip_existing:
-        broker_flow.ensure_pg_tables()
+        repository.ensure_tables()
         existing = {
             r['stock_id'] for r in db.query(
                 "SELECT stock_id FROM broker_flow_summary WHERE trade_date=%(d)s AND source='nstock_top15' AND stock_id=ANY(%(ids)s)",

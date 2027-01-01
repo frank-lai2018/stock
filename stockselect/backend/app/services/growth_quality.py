@@ -6,7 +6,7 @@
 from datetime import date, timedelta
 from math import expm1, isfinite, log
 
-from .. import db
+from ..repositories import growth as repository
 
 VERSION = "revenue-quality-v1"
 LABEL = "營收成長品質（實驗）"
@@ -114,14 +114,7 @@ def series(stock_ids, as_of):
     """單次查詢每檔最多18月；NULL可得日不回填，避免把未知當已知。"""
     if not stock_ids:
         return {}
-    rows = db.query(
-        "SELECT stock_id,revenue_month,revenue,available_date FROM ("
-        "SELECT stock_id,revenue_month,revenue,available_date,"
-        "row_number() OVER(PARTITION BY stock_id ORDER BY revenue_month DESC) rn "
-        "FROM monthly_revenue WHERE stock_id=ANY(%(ids)s) AND available_date<%(as_of)s "
-        "AND available_date>=revenue_month+interval '1 month' "
-        "AND revenue_month<date_trunc('month',%(as_of)s::date)) q "
-        "WHERE rn<=18 ORDER BY stock_id,revenue_month", {"ids": list(stock_ids), "as_of": day(as_of)})
+    rows = repository.known_revenue(list(stock_ids), day(as_of))
     grouped = {}
     for row in rows:
         grouped.setdefault(row["stock_id"], []).append(row)

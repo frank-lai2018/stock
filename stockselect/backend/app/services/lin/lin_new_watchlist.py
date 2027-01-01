@@ -17,7 +17,8 @@ import pandas as pd
 
 import research_lin_neck_data as nd
 from ...paths import BACKEND_DIR
-from . import lin_predictions, lin_streams
+from ...repositories import lin as repository
+from . import lin_streams
 
 ROOT = BACKEND_DIR
 TITLES_R38 = ROOT / "research" / "lin_round38" / "titles.csv"
@@ -75,9 +76,9 @@ def watch_paths(folder: Path) -> list[Path]:
         TITLES_R38,
         TITLES_R74,
         SLIPS_R49,
-        lin_predictions.DB,
+        repository.PREDICTIONS,
         ROOT / "research" / "lin_streams.json",
-        lin_streams.ARCHIVE,
+        repository.STREAMS,
         nd.STOCK_XLSX,
     ]
 
@@ -207,14 +208,14 @@ def _cached_history(history_stamp: tuple, xlsx_stamp: tuple) -> tuple[list[tuple
         sdf = sdf[sdf["act"].isin(["buy", "add"]) & sdf["shown"].notna() & sdf["stock"].notna()]
         slips = [(pd.Timestamp(r.shown), str(r.stock).strip()) for r in sdf.itertuples(index=False)]
 
-    slips.extend((pd.Timestamp(day), stock) for day, stock in lin_predictions.disclosures())
+    slips.extend((pd.Timestamp(day), stock) for day, stock in repository.disclosures())
     return shows, slips
 
 
 def seen_stocks(day: pd.Timestamp, extra_names: dict[str, str] | None = None) -> tuple[set[str], set[str]]:
     """Return (titled_stocks_up_to_day, slip_stocks_shown_up_to_day) using only information available on `day`."""
-    h_stamp = _stamp([TITLES_R38, TITLES_R74, SLIPS_R49, lin_predictions.DB,
-                      ROOT / "research" / "lin_streams.json", lin_streams.ARCHIVE])
+    h_stamp = _stamp([TITLES_R38, TITLES_R74, SLIPS_R49, repository.PREDICTIONS,
+                      ROOT / "research" / "lin_streams.json", repository.STREAMS])
     x_stamp = _stamp([nd.STOCK_XLSX])
     shows, slips = _cached_history(h_stamp, x_stamp)
     titled = {sid for s_day, codes in shows if s_day <= day for sid in codes}

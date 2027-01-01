@@ -28,7 +28,7 @@ class Predictions(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        for obj in (patch.object(p, "DB", Path(temp.name) / "test.db"),
+        for obj in (patch("app.repositories.lin.PREDICTIONS", Path(temp.name) / "test.db"),
                     patch.object(p, "history", return_value=[(DAYS[0], "8234")]),
                     patch.object(p, "titled", side_effect=lambda day: {"2454"} | ({"1234"} if day >= DAYS[2] else set())),
                     patch.object(p, "datetime")):

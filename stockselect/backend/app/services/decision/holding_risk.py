@@ -1,5 +1,5 @@
 """依 FIFO 未平倉買批及最近保存的停損計算剩餘風險。"""
-from ... import db
+from ...repositories import decision_records as repository
 from ...strategies import execution
 from . import strategy_lab
 
@@ -32,10 +32,8 @@ def attach(items, positions, estimate_pct, user_id=None, include_legacy_journals
 
     factors = {}
     if factor_keys:
-        rows = db.query(
-            "SELECT stock_id,trade_date,adj_close/NULLIF(close,0) AS factor FROM price_daily "
-            "WHERE stock_id=ANY(%(ids)s) AND trade_date=ANY(%(dates)s::date[])",
-            {"ids": sorted({sid for sid, _ in factor_keys}), "dates": sorted({day for _, day in factor_keys})})
+        rows = repository.adjustment_factors(
+            sorted({sid for sid, _ in factor_keys}), sorted({day for _, day in factor_keys}))
         factors = {(row["stock_id"], str(row["trade_date"])): execution.number(row["factor"]) for row in rows}
 
     for item, lot, journal, stop, reference in lots:

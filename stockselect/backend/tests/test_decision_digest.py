@@ -155,7 +155,7 @@ class DigestAndCliTest(unittest.TestCase):
     def test_upstream_failure_alert_does_not_need_db(self):
         with patch.object(cli.line_notify, "credentials", return_value=AUTH), \
              patch.object(cli.line_notify, "send_once", return_value={"message": "accepted"}) as send, \
-             patch.object(dg.db, "query", side_effect=AssertionError("no DB")), \
+             patch("app.db.query", side_effect=AssertionError("no DB")), \
              contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(cli.main(["--failed-jobs", "daily,refresh"]), 0)
         self.assertIn("daily、refresh", send.call_args.args[1])

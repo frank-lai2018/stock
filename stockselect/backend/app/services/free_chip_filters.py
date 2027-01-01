@@ -1,7 +1,7 @@
 """免費籌碼因子，使用與行情完全對齊的交易日，缺值不通過。"""
 from datetime import datetime, timezone
 from math import isfinite
-from .. import db
+from ..repositories import chips as repository
 from . import holder_data
 
 LABELS = {
@@ -14,12 +14,6 @@ LABELS = {
     'holders_retail': '大戶增散戶減：近4期千張增、5張以下戶數減（實驗）',
     'effective_volume': '有效量突破：扣當沖量 ≥前20日均量1.5倍（實驗）',
 }
-
-SCHEMA = '''CREATE TABLE IF NOT EXISTS stock_market_activity (
- stock_id text NOT NULL, trade_date date NOT NULL,
- short_balance_shares bigint, daytrade_volume_shares bigint,
- short_observed_at timestamptz, daytrade_observed_at timestamptz,
- PRIMARY KEY(stock_id,trade_date))'''
 
 
 def num(v):
@@ -104,19 +98,7 @@ def attach_scan(scan, codes):
     if not selected or not scan.get('items'):
         return scan
     ids = [r['stock_id'] for r in scan['items']]
-    params = {'ids': ids, 'd': scan['as_of']}
-    has_activity = db.query("SELECT to_regclass('public.stock_market_activity') AS t")[0]['t'] is not None
-    activity_fields = ',a.short_balance_shares,a.daytrade_volume_shares' if has_activity else \
-        ',NULL::bigint AS short_balance_shares,NULL::bigint AS daytrade_volume_shares'
-    activity_join = ' LEFT JOIN stock_market_activity a USING(stock_id,trade_date)' if has_activity else ''
-    rows = db.query('''WITH days AS (SELECT DISTINCT trade_date FROM market_index
-        WHERE trade_date<=%(d)s ORDER BY trade_date DESC LIMIT 21), ids AS
-        (SELECT unnest(%(ids)s::text[]) AS stock_id)
-        SELECT ids.stock_id,days.trade_date,p.volume,i.foreign_net,i.trust_net,m.margin_balance'''
-        + activity_fields + ''' FROM ids CROSS JOIN days LEFT JOIN price_daily p USING(stock_id,trade_date)
-        LEFT JOIN inst_trades i USING(stock_id,trade_date)
-        LEFT JOIN margin_trading m USING(stock_id,trade_date)''' + activity_join +
-        ' ORDER BY ids.stock_id,days.trade_date DESC', params)
+    rows = repository.daily(ids, scan['as_of'])
     grouped = {}
     for row in rows:
         grouped.setdefault(row['stock_id'], []).append(row)

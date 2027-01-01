@@ -7,9 +7,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from psycopg2.extras import execute_values
-
-from .. import db
+from ..repositories import memory_quotes as repository
 import stock_paths
 
 TAIPEI = timezone(timedelta(hours=8))
@@ -105,36 +103,17 @@ def parse_csv(content, *, restore=False):
     return list(rows.values())
 
 
-COLUMNS = "series,kind,quoted_on,published_at,date_only,usd,source,url,note,recorded_at"
-
-
 def save(rows, preview=False):
-    """鎖定同時進行的網頁與批次操作。有衝突時整批回滾，不覆蓋舊機資料。"""
-    new = []
-    with db._wcursor() as cur:
-        cur.execute("SELECT pg_advisory_xact_lock(728352017)")
-        # 按「規格、類型、報價日、公布時間」比對，重複匯入保留原登錄時間。
-        for start in range(0, len(rows), 500):
-            batch = rows[start:start+500]
-            execute_values(cur, f"""SELECT {COLUMNS} FROM public.memory_quote
-                WHERE (series,kind,quoted_on,published_at) IN (%s)""",
-                [r[:4] for r in batch], page_size=500)
-            existing = {tuple(r.values())[:4]: tuple(r.values())[4:-1] for r in cur.fetchall()}
-            for row in batch:
-                if row[:4] not in existing:
-                    new.append(row)
-                elif existing[row[:4]] != row[4:-1]:
-                    raise ValueError(f"{row[0]} {row[1]} {row[2]} 與已存資料衝突，整批未寫入。更正請另填較晚的公布時間")
-        if new and not preview:
-            execute_values(cur, f"INSERT INTO public.memory_quote ({COLUMNS}) VALUES %s", new)
-    return {"total": len(rows), "new": len(new), "skipped": len(rows)-len(new), "preview": preview}
+    """只增不改：已經有的略過，內容不同就整批不寫入。"""
+    new = repository.add_new(rows, preview)
+    return {"total": len(rows), "new": new, "skipped": len(rows)-new, "preview": preview}
 
 
 def export_csv():
     stream = StringIO(newline="")
     writer = csv.writer(stream)
     writer.writerow(FIELDS)
-    for row in db.query(f"SELECT {COLUMNS} FROM public.memory_quote ORDER BY 1,2,3,4"):
+    for row in repository.everything():
         stamp = row["published_at"]
         row["published_at"] = stamp.strftime("%Y-%m-%d" if row["date_only"] else "%Y-%m-%d %H:%M")
         row["recorded_at"] = row["recorded_at"].astimezone(timezone.utc).isoformat()

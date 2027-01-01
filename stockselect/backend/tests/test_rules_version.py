@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 import capture_daily_decisions
 from app import db, rules_version
-from app.services.decision import decision_snapshots, factor_research, growth_research, research_results, walk_forward
+from app.repositories import decision_records
+from app.services.decision import factor_research, growth_research, research_results, walk_forward
 from app.services.lin import deep_pullback
 from app.strategies import decision_center
 
@@ -84,6 +85,7 @@ class VersionedReportTest(TableTestCase):
         names = ("app/services/decision/walk_forward.py", "app/services/decision/growth_research.py",
                  "app/services/decision/decision_combinations.py", "app/services/decision/factor_research.py",
                  "app/services/growth_quality.py", "app/services/holder_data.py", "app/services/wave_cost.py",
+                 "app/repositories/growth.py", "app/repositories/chips.py", "app/repositories/wave_cost.py",
                  "backtest_growth_quality.py", "backtest_factors.py")
         versions = []
         for style, newline in (("lf", b"\n"), ("crlf", b"\r\n")):
@@ -136,7 +138,7 @@ class VersionedReportTest(TableTestCase):
 
     def test_nightly_capture_stops_before_writing_when_table_is_broken(self):
         self.write("{")
-        with patch.object(decision_center, "ensure_tables"), patch.object(decision_snapshots, "prepare"), \
+        with patch.object(decision_center, "ensure_tables"), patch.object(decision_records, "prepare"), \
                 patch.object(db, "query") as query, patch.object(db, "execute") as execute, \
                 self.assertRaisesRegex(RuntimeError, "規則版本對照表"):
             capture_daily_decisions.main([])

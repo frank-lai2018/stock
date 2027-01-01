@@ -1,18 +1,16 @@
 """強哥直播研究。首次收錄的標題固定，影片中事後揭曉的資訊另存。"""
-from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 import json
 import re
-import sqlite3
 from urllib.request import urlopen
 import xml.etree.ElementTree as ET
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from ...paths import BACKEND_DIR, LOCAL_DIR
+from ...paths import BACKEND_DIR
+from ...repositories import lin as repository
 
 ROOT = BACKEND_DIR
-ARCHIVE = LOCAL_DIR / "lin_streams.sqlite3"
 CHANNEL = "UCEPmOaQYeo9x2whf6zUeaTA"
 FEED = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}"
 TZ = timezone(timedelta(hours=8))
@@ -67,23 +65,16 @@ def seed():
 
 
 def save(episodes):
-    ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
     now = datetime.now(TZ)
     added, changed = 0, []
-    with closing(sqlite3.connect(ARCHIVE)) as con, con:
-        con.execute("""CREATE TABLE IF NOT EXISTS episodes (
-            video TEXT PRIMARY KEY, payload TEXT NOT NULL, captured_at TEXT NOT NULL)""")
+    with repository.streams() as con:
         for item in seed() + list(episodes):
             if item.published > now or item.day > now.date():
                 continue
-            cursor = con.execute("INSERT OR IGNORE INTO episodes VALUES(?,?,?)",
-                                 (item.video, item.model_dump_json(), now.isoformat()))
-            if cursor.rowcount:
+            if repository.add_episode(con, item.video, item.model_dump_json(), now.isoformat()):
                 added += 1
-            else:
-                old = con.execute("SELECT payload FROM episodes WHERE video=?", (item.video,)).fetchone()
-                if Episode.model_validate_json(old[0]) != item:
-                    changed.append(item.video)
+            elif Episode.model_validate_json(repository.episode(con, item.video)) != item:
+                changed.append(item.video)
     return {"added": added, "changed": sorted(set(changed))}
 
 
@@ -94,10 +85,8 @@ def sync():
 
 def archive():
     items = {s.video: s for s in seed()}
-    if ARCHIVE.exists():
-        with closing(sqlite3.connect(ARCHIVE)) as con:
-            for video, data in con.execute("SELECT video,payload FROM episodes"):
-                items[video] = Episode.model_validate_json(data)
+    for video, data in repository.episodes():
+        items[video] = Episode.model_validate_json(data)
     return sorted(items.values(), key=lambda s: (s.day, s.published))
 
 

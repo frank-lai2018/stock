@@ -18,8 +18,8 @@ import pandas as pd
 
 import research_lin_growth as g
 import research_lin_neck_data as nd
+from ...repositories import lin as repository
 from . import lin_new_watchlist as nw
-from . import lin_streams
 
 DEFAULT_LIMIT = 30
 RECENT_STREAMS = 20
@@ -68,8 +68,8 @@ def _familiar_history(day: pd.Timestamp) -> tuple[dict[str, int], dict[str, str]
     """Point-in-time (`<= day`) familiar-stock stats:
     (named20_counts, last_titled_iso, ever_titled_set, disclosed_slip_set, total_shows_upto_day).
     """
-    h_stamp = nw._stamp([nw.TITLES_R38, nw.TITLES_R74, nw.SLIPS_R49, nw.lin_predictions.DB,
-                         nw.ROOT / "research" / "lin_streams.json", lin_streams.ARCHIVE])
+    h_stamp = nw._stamp([nw.TITLES_R38, nw.TITLES_R74, nw.SLIPS_R49, repository.PREDICTIONS,
+                         nw.ROOT / "research" / "lin_streams.json", repository.STREAMS])
     x_stamp = nw._stamp([nd.STOCK_XLSX])
     shows, slips = nw._cached_history(h_stamp, x_stamp)
 

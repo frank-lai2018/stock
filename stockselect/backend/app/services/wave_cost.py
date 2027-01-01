@@ -15,7 +15,7 @@ from collections import deque
 from datetime import date, datetime
 from math import isfinite
 
-from .. import db
+from ..repositories import wave_cost as repository
 
 FIFO_WINDOW_DAYS = 240       # 波段 FIFO 批次最長保留交易日數（約 1 年）
 MIN_FIFO_SHARES = 1000.0     # 至少剩餘 1 張才視為有效持倉，避免除權零股殘留
@@ -34,34 +34,6 @@ LABELS = {
     "avwap_above": "收盤站上突破日錨定 VWAP（免費PG）",
     "avwap_near": "接近突破日錨定 VWAP：收盤 0%～+5%（免費PG）",
 }
-
-SCHEMA = """CREATE TABLE IF NOT EXISTS wave_cost_state (
-    stock_id VARCHAR(16) PRIMARY KEY,
-    as_of DATE NOT NULL,
-    close NUMERIC(12,4),
-    adj_close NUMERIC(12,4),
-    trust_cost NUMERIC(12,4),
-    trust_adj_cost NUMERIC(12,4),
-    trust_lots NUMERIC(14,2),
-    trust_gap_pct NUMERIC(10,4),
-    trust_rising BOOLEAN,
-    foreign_cost NUMERIC(12,4),
-    foreign_adj_cost NUMERIC(12,4),
-    foreign_lots NUMERIC(14,2),
-    foreign_gap_pct NUMERIC(10,4),
-    foreign_rising BOOLEAN,
-    avwap NUMERIC(12,4),
-    avwap_adj NUMERIC(12,4),
-    avwap_anchor_date DATE,
-    avwap_days SMALLINT,
-    avwap_gap_pct NUMERIC(10,4),
-    updated_at TIMESTAMP
-)"""
-
-
-def ensure_table():
-    db.execute(SCHEMA)
-    db.execute("CREATE INDEX IF NOT EXISTS idx_wave_cost_as_of ON wave_cost_state (as_of)")
 
 
 def _num(value):
@@ -330,18 +302,7 @@ def summarize(points):
 def _load_share_ratios(stock_ids, start_date=None, end_date=None):
     if not stock_ids:
         return {}
-    conds = ["stock_id = ANY(%(ids)s)", "share_ratio IS NOT NULL", "share_ratio > 0", "share_ratio <> 1"]
-    params = {"ids": list(stock_ids)}
-    if start_date:
-        conds.append("action_date >= %(s)s")
-        params["s"] = start_date
-    if end_date:
-        conds.append("action_date <= %(e)s")
-        params["e"] = end_date
-    rows = db.query(
-        "SELECT stock_id, action_date, share_ratio FROM corp_action WHERE " + " AND ".join(conds),
-        params,
-    )
+    rows = repository.share_ratios(list(stock_ids), start_date, end_date)
     out = {}
     for r in rows:
         sid = r["stock_id"]
@@ -355,47 +316,17 @@ def load_batch_bars(stock_ids, start_date=None, end_date=None, limit_bars=None):
     """批次由 PostgreSQL 載入價量＋三大法人（由舊到新）。"""
     if not stock_ids:
         return {}
-    params = {"ids": list(stock_ids)}
     if limit_bars:
-        end_cond = ""
+        floor_d = end_d = None
         if end_date:
             end_d = date.fromisoformat(_iso(end_date)[:10])
             # 每年約 245 交易日，往前抓 max(limit_bars * 1.8, 540) 日曆天足夠涵蓋 limit_bars 根日線，避免全表掃描 16 年
             floor_d = date.fromordinal(max(1, end_d.toordinal() - max(int(limit_bars * 2), 560)))
-            end_cond = " AND p.trade_date BETWEEN %(floor_d)s AND %(e)s"
-            params["floor_d"] = floor_d
-            params["e"] = end_d
-        params["n"] = int(limit_bars)
-        sql = (
-            "SELECT stock_id, trade_date, open, high, low, close, adj_open, adj_high, adj_low, adj_close, "
-            "volume, amount, trust_net, foreign_net, foreign_dealer_net FROM ("
-            "  SELECT p.stock_id, p.trade_date, p.open, p.high, p.low, p.close, "
-            "         p.adj_open, p.adj_high, p.adj_low, p.adj_close, p.volume, p.amount, "
-            "         i.trust_net, i.foreign_net, i.foreign_dealer_net, "
-            "         row_number() OVER (PARTITION BY p.stock_id ORDER BY p.trade_date DESC) AS rn "
-            "  FROM price_daily p "
-            "  LEFT JOIN inst_trades i ON i.stock_id = p.stock_id AND i.trade_date = p.trade_date "
-            f"  WHERE p.stock_id = ANY(%(ids)s) AND p.adj_close IS NOT NULL{end_cond}"
-            ") z WHERE rn <= %(n)s ORDER BY stock_id, trade_date"
-        )
+        rows = repository.last_bars(list(stock_ids), int(limit_bars), floor_d, end_d)
     else:
-        conds = ["p.stock_id = ANY(%(ids)s)", "p.adj_close IS NOT NULL"]
-        if start_date:
-            conds.append("p.trade_date >= %(s)s")
-            params["s"] = start_date
-        if end_date:
-            conds.append("p.trade_date <= %(e)s")
-            params["e"] = end_date
-        sql = (
-            "SELECT p.stock_id, p.trade_date, p.open, p.high, p.low, p.close, "
-            "p.adj_open, p.adj_high, p.adj_low, p.adj_close, p.volume, p.amount, "
-            "i.trust_net, i.foreign_net, i.foreign_dealer_net "
-            "FROM price_daily p "
-            "LEFT JOIN inst_trades i ON i.stock_id = p.stock_id AND i.trade_date = p.trade_date "
-            "WHERE " + " AND ".join(conds) + " ORDER BY p.stock_id, p.trade_date"
-        )
+        rows = repository.bars(list(stock_ids), start_date, end_date)
     grouped = {}
-    for row in db.query(sql, params):
+    for row in rows:
         grouped.setdefault(row["stock_id"], []).append(row)
     return grouped
 
@@ -459,12 +390,8 @@ def read_states(stock_ids, as_of=None):
     """由 wave_cost_state 讀取已落地的最新波段成本；若表不存在或日期不符則回空或補算。"""
     if not stock_ids:
         return {}
-    exists = db.query("SELECT to_regclass('public.wave_cost_state') AS t")[0]["t"] is not None
-    if not exists:
-        return {}
-    rows = db.query("SELECT * FROM wave_cost_state WHERE stock_id = ANY(%(ids)s)", {"ids": list(stock_ids)})
     out = {}
-    for r in rows:
+    for r in repository.states(list(stock_ids)):
         if as_of and _iso(r["as_of"])[:10] != _iso(as_of)[:10]:
             continue
         out[r["stock_id"]] = {

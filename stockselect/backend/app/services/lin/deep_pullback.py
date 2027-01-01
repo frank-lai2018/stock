@@ -4,8 +4,9 @@ from itertools import groupby
 import json
 from math import isfinite
 
-from ... import db, rules_version
+from ... import rules_version
 from ...paths import BACKEND_DIR
+from ...repositories import lin as repository, stock as stocks
 from ...strategies import decision_center
 from ..decision import research_results
 from .lin_stream_replay import descending_break
@@ -85,37 +86,18 @@ def detect(bars, rs, eps):
 
 def scan_latest():
     """Read-only watchlist. Never send experimental signals to the allocation pipeline."""
-    latest = db.query("SELECT max(trade_date) AS d FROM price_daily")[0]["d"]
+    latest = stocks.latest_price_date()
     result = dict(version=VERSION, as_of=latest, market=None, items=[], scanned=0)
     if not latest:
         return dict(result, warning="無可用行情")
     result["market"] = decision_center.market_regime(latest)
-    if db.query("SELECT max(as_of_date) AS d FROM mv_stock_snapshot")[0]["d"] != latest:
+    if stocks.latest_snapshot_date() != latest:
         return dict(result, warning="RS 快照與最新行情日期不一致，暫停掃描")
-    rows = db.query("""
-        SELECT s.stock_id,s.name,s.rs_rating,f.eps
-        FROM mv_stock_snapshot s
-        CROSS JOIN LATERAL (
-            SELECT eps::float8 FROM fundamentals_quarterly
-            WHERE stock_id=s.stock_id AND available_date<=%(day)s
-            ORDER BY period_date DESC LIMIT 1
-        ) f
-        WHERE s.as_of_date=%(day)s AND s.security_type='stock' AND s.rs_rating>=90 AND f.eps>0
-        ORDER BY s.stock_id
-    """, {"day": latest})
+    rows = repository.strong_stocks(latest)
     if not rows:
         return result
     history = defaultdict(list)
-    for b in db.query("""
-        SELECT * FROM unnest(%(ids)s::text[]) AS s(stock_id)
-        CROSS JOIN LATERAL (
-            SELECT trade_date,adj_open::float8 AS open,adj_high::float8 AS high,
-                   adj_low::float8 AS low,adj_close::float8 AS close,close::float8 AS raw_close,
-                   volume,amount::float8 AS amount
-            FROM price_daily WHERE stock_id=s.stock_id AND trade_date<=%(day)s
-            ORDER BY trade_date DESC LIMIT %(n)s
-        ) p ORDER BY s.stock_id,trade_date
-    """, {"ids": [r["stock_id"] for r in rows], "day": latest, "n": LOOKBACK}):
+    for b in repository.last_bars([r["stock_id"] for r in rows], latest, LOOKBACK):
         history[b["stock_id"]].append(b)
     for r in rows:
         bars = history[r["stock_id"]]

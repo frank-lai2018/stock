@@ -22,11 +22,11 @@ class DecisionThemesTest(unittest.TestCase):
                      "items": [candidate("OTHER", 99), candidate("MEMORY", 95), candidate("BOTH", 90)]}
 
     def filtered(self, memberships):
-        with patch.object(decision_themes.db, "query", side_effect=[self.themes, memberships]):
+        with patch("app.db.query", side_effect=[self.themes, memberships]):
             return decision_themes.filter_scan(self.scan, ("ccl", "memory"))
 
     def test_empty_selection_preserves_global_scan_without_membership_queries(self):
-        with patch.object(decision_themes.db, "query") as query:
+        with patch("app.db.query") as query:
             self.assertIs(decision_themes.filter_scan(self.scan, ()), self.scan)
         query.assert_not_called()
 
@@ -67,7 +67,7 @@ class DecisionThemesTest(unittest.TestCase):
         self.assertEqual(scoped["theme_filter"]["member_count"], 0)
 
     def test_unknown_or_inactive_theme_is_rejected_instead_of_silently_broadening_scope(self):
-        with patch.object(decision_themes.db, "query", return_value=[]):
+        with patch("app.db.query", return_value=[]):
             with self.assertRaisesRegex(ValueError, "不存在或停用"):
                 decision_themes.filter_scan(self.scan, ("missing",))
 
@@ -97,7 +97,7 @@ class DisplayThemesTest(unittest.TestCase):
             {"stock_id": "2337", "code": "memory", "name": "記憶體（DRAM／NAND／HBM）", "layer": 3},
             {"stock_id": "5425", "code": "power_semi", "name": "功率半導體（MOSFET／二極體）", "layer": 3},
         ]
-        with patch.object(decision_themes.db, "query", return_value=members) as query:
+        with patch("app.db.query", return_value=members) as query:
             decision_themes.attach_display_themes(response)
         self.assertEqual([[t["name"] for t in row["display_themes"]] for row in response["items"]],
                          [["被動元件"], ["CCL", "PCB"], ["記憶體"], ["功率元件"]])
@@ -112,7 +112,7 @@ class DisplayThemesTest(unittest.TestCase):
             {"stock_id": "PRODUCT", "code": "two", "name": "記憶體IC", "layer": 2},
             {"stock_id": "PRODUCT", "code": "three", "name": "其他", "layer": 2},
         ]
-        with patch.object(decision_themes.db, "query", return_value=members):
+        with patch("app.db.query", return_value=members):
             decision_themes.attach_display_themes(response)
         self.assertEqual([t["name"] for t in response["items"][0]["display_themes"]], ["記憶體IC"])
         self.assertEqual(response["items"][1]["display_themes"], [])
@@ -125,7 +125,7 @@ class DisplayThemesTest(unittest.TestCase):
             market={"above": True}, lot_size=1)
         response["items"][0]["themes"] = [{"code": "selected", "name": "篩選命中族群"}]
         before = deepcopy(response)
-        with patch.object(decision_themes.db, "query", return_value=[
+        with patch("app.db.query", return_value=[
             {"stock_id": "3026", "code": "passive", "name": "被動元件", "layer": 3}
         ]):
             decision_themes.attach_display_themes(response)
@@ -136,7 +136,7 @@ class DisplayThemesTest(unittest.TestCase):
     def test_excluded_candidates_receive_groups_in_same_batch_with_independent_labels(self):
         response = {"items": [{"stock_id": "A"}],
                     "combination_filter": {"excluded_items": [{"stock_id": "A"}, {"stock_id": "B"}]}}
-        with patch.object(decision_themes.db, "query", return_value=[
+        with patch("app.db.query", return_value=[
             {"stock_id": "A", "code": "memory", "name": "記憶體", "layer": 3}
         ]) as query:
             decision_themes.attach_display_themes(response)
@@ -148,7 +148,7 @@ class DisplayThemesTest(unittest.TestCase):
         self.assertEqual(excluded[1]["display_themes"], [])
 
     def test_empty_response_does_not_query_memberships(self):
-        with patch.object(decision_themes.db, "query") as query:
+        with patch("app.db.query") as query:
             decision_themes.attach_display_themes({"items": []})
         query.assert_not_called()
 
@@ -160,7 +160,7 @@ class DisplayThemesTest(unittest.TestCase):
             {"stock_id": "3491", "code": "leo_sat", "parent_code": None, "name": "低軌衛星", "layer": 3},
             {"stock_id": "5388", "code": "networking", "parent_code": None, "name": "網通設備／Wi-Fi 7／交換器", "layer": 3},
         ]
-        with patch.object(decision_themes.db, "query", side_effect=[[{"t": "stock_theme"}], members]):
+        with patch("app.db.query", side_effect=[[{"t": "stock_theme"}], members]):
             decision_themes.attach_item_themes(items)
         self.assertEqual(items[0]["theme_codes"], ["cpo", "tpex:D000:D120", "tpex:D000:D125"])
         self.assertEqual([t["name"] for t in items[0]["display_themes"]], ["CPO"])

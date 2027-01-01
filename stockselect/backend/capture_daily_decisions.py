@@ -35,12 +35,13 @@ def main(argv=None):
 
     # 設好 DATABASE_URL 後才載入 app.config。
     from app import db
+    from app.repositories import decision_records
     from app.services import pipeline_health
     from app.services.decision import decision_snapshots, entry_conditions, research_results
     from app.strategies import decision_center, lin_bojin, strategy_policy
 
     decision_center.ensure_tables()
-    decision_snapshots.prepare()
+    decision_records.prepare()
     fingerprint = research_results.fingerprint()
     capture_version = fingerprint + "/" + strategy_policy.VERSION + "/" + str(args.min_amt)
     latest = db.query("SELECT max(as_of_date) AS d FROM mv_stock_snapshot")[0]["d"]
@@ -87,14 +88,14 @@ def main(argv=None):
                 eligible = response["account_context"]["forward_eligible"] and args.min_amt == 20_000_000
                 recorded = decision_center.record_candidates(
                     scan, response, mode, gate, calibration_fingerprint=fingerprint if eligible else None)
-                decision_snapshots.save(response, "model", capture_version)
+                decision_records.save(response, "model", capture_version)
             if (mode, gate, "personal") not in saved:
                 personal = decision_center.build_decision_response(
                     scan, rows, holdings, limit=500, mode=mode, market=market, gate=gate, enforce_policy=True)
                 entry_conditions.attach(personal)
                 lin_bojin.attach(personal, scan)
                 decision_snapshots.attach_account(personal, "personal")
-                decision_snapshots.save(personal, "personal", capture_version)
+                decision_records.save(personal, "personal", capture_version)
             name = f"{mode}/{gate}" if mode != "classic" else mode
             parts.append(f"{name}：入選 {response['summary']['selected']}、新增觀察 {recorded}")
     if args.line_snapshot or args.lin_line_snapshot:
@@ -102,7 +103,7 @@ def main(argv=None):
         for gate, path in (("breakout", args.line_snapshot), (lin_bojin.KEY, args.lin_line_snapshot)):
             if path:
                 response = decision_digest.build_response(scan, holdings, market, gate=gate)
-                decision_snapshots.save(response, "notification", capture_version)
+                decision_records.save(response, "notification", capture_version)
                 snapshot = decision_digest.make_snapshot(response, args.date)
                 path.write_text(json.dumps(snapshot, ensure_ascii=False, default=str), encoding="utf-8")
     above = market.get("above")

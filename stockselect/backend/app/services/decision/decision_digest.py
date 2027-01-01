@@ -7,7 +7,7 @@
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
-from ... import db
+from ...repositories import decision_records as repository, market as markets, stock as stocks, themes as theme_records
 from ...strategies import decision_center as dc, execution, ledger, lin_bojin, swings
 from ..line_notify import NotificationError, fit_text
 from . import decision_themes, entry_conditions
@@ -124,11 +124,7 @@ def holding_checks(transactions, histories, calendar, as_of, names=None):
 
 def load_holding_checks(as_of):
     """只看管理者的交易帳；LINE 收件人是這台電腦的主人，不能混進其他帳號的持股。"""
-    if not db.query("SELECT to_regclass('public.trade_log') AS t")[0]["t"]:
-        return []
-    txns = db.query("SELECT t.id,t.stock_id,t.action,t.trade_date,t.shares,t.price,t.fee,t.tax "
-                    "FROM trade_log t LEFT JOIN app_user u ON u.id=t.user_id "
-                    "WHERE (t.user_id IS NULL OR u.role='admin') AND t.trade_date<=%(d)s ORDER BY t.trade_date,t.id", {"d": as_of})
+    txns = repository.admin_trades(as_of)
     by_id = {}
     for txn in txns:
         by_id.setdefault(txn["stock_id"], []).append(txn)
@@ -138,20 +134,11 @@ def load_holding_checks(as_of):
         return []
     since = min(execution.day(as_of) - timedelta(days=150),
                 min(execution.day(pos["first_open_date"]) for pos in positions.values()))
-    rows = db.query(
-        "SELECT stock_id,trade_date,adj_open AS open,adj_high AS high,adj_low AS low,adj_close AS close,"
-        " open AS raw_open,high AS raw_high,low AS raw_low,close AS raw_close,volume,amount "
-        "FROM price_daily WHERE stock_id=ANY(%(ids)s) AND trade_date BETWEEN %(since)s AND %(d)s "
-        "ORDER BY stock_id,trade_date", {"ids": list(positions), "since": since, "d": as_of})
     histories = {}
-    for row in rows:
+    for row in repository.bars(list(positions), since, as_of):
         histories.setdefault(row["stock_id"], []).append(row)
-    calendar = [r["trade_date"] for r in db.query(
-        "SELECT trade_date FROM market_index WHERE index_id='TWSE' "
-        "AND trade_date BETWEEN %(since)s AND %(d)s ORDER BY trade_date", {"since": since, "d": as_of})]
-    names = {r["stock_id"]: r["name"] for r in db.query(
-        "SELECT stock_id,name FROM stock WHERE stock_id=ANY(%(ids)s)", {"ids": list(positions)})}
-    return holding_checks(txns, histories, calendar, as_of, names)
+    calendar = markets.trading_days(since, as_of)
+    return holding_checks(txns, histories, calendar, as_of, stocks.names(list(positions)))
 
 
 def enrich_selected(response):
@@ -166,24 +153,15 @@ def enrich_selected(response):
         return
     ids = [x["stock_id"] for x in selected]
     histories = {}
-    for row in db.query(
-        "SELECT * FROM (SELECT stock_id,trade_date,adj_open AS open,adj_high AS high,adj_low AS low,"
-        "adj_close AS close,volume,amount,row_number() OVER(PARTITION BY stock_id ORDER BY trade_date DESC) rn "
-        "FROM price_daily WHERE stock_id=ANY(%(ids)s) AND trade_date<=%(d)s) x "
-        "WHERE rn<=150 ORDER BY stock_id,trade_date", {"ids": ids, "d": response["as_of"]}):
+    for row in repository.last_bars(ids, response["as_of"]):
         histories.setdefault(row["stock_id"], []).append(row)
     for item in selected:
         strategy = next(s for s in item["strategies"] if s["key"] == "breakout")
         pattern = swings.ALL[strategy["pattern"]](histories.get(item["stock_id"], []), recent=3) or {}
         item["notification_vol_ratio"] = _f(pattern.get("vol_ratio"))
-    tables = db.query("SELECT to_regclass('public.theme') AS t, to_regclass('public.stock_theme') AS st")[0]
-    if not tables["t"] or not tables["st"]:
+    if not theme_records.storage_ready():
         return
-    for row in db.query(
-        "SELECT DISTINCT st.stock_id,t.name FROM stock_theme st JOIN theme t USING(theme_id) "
-        "WHERE st.stock_id=ANY(%(ids)s) AND st.valid_to IS NULL AND t.is_active "
-        "AND ((t.layer=2 AND st.status='confirmed') OR (t.layer=3 AND st.status IN ('confirmed','seed'))) "
-        "ORDER BY st.stock_id,t.name", {"ids": ids}):
+    for row in theme_records.names_of_stocks(ids):
         item = next(x for x in selected if x["stock_id"] == row["stock_id"])
         item.setdefault("notification_themes", []).append(row["name"])
 

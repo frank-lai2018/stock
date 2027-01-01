@@ -33,7 +33,8 @@ def cutoff(day):
 def fingerprint():
     digest = hashlib.sha256(research_results.fingerprint().encode())
     for path in ("app/services/decision/factor_research.py", "app/services/growth_quality.py",
-                 "app/services/holder_data.py", "app/services/wave_cost.py",
+                 "app/services/holder_data.py", "app/services/wave_cost.py", "app/repositories/growth.py",
+                 "app/repositories/chips.py", "app/repositories/wave_cost.py",
                  "backtest_growth_quality.py", "backtest_factors.py"):
         digest.update(path.encode())
         digest.update((research_results.ROOT / path).read_bytes().replace(b"\r\n", b"\n"))

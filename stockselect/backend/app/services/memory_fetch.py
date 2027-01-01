@@ -18,7 +18,7 @@ import json
 import re
 import urllib.request
 
-from .. import db
+from ..repositories import memory_quotes as repository
 from . import memory_quotes as quotes
 
 MODES = ("all", "api", "web", "off")
@@ -398,17 +398,10 @@ def collect_quotes(mode="all", fetcher=default_fetcher, now=None):
 
 def _existing_state():
     """讀取資料庫現有鍵值與各規格最新報價，供去重、防雜訊與跨口徑隔離判斷。"""
-    rows = db.query("""
-        SELECT series, kind, quoted_on,
-               to_char(published_at, CASE WHEN date_only THEN 'YYYY-MM-DD' ELSE 'YYYY-MM-DD HH24:MI' END) AS pub,
-               usd, source
-        FROM public.memory_quote
-        ORDER BY series, kind, quoted_on, published_at
-    """)
     keys = set()
     latest = {}
     dates_by_sk = {}
-    for r in rows:
+    for r in repository.versions():
         day_str = r["quoted_on"].strftime("%Y-%m-%d")
         sk = (r["series"], r["kind"])
         keys.add((r["series"], r["kind"], day_str, r["pub"]))

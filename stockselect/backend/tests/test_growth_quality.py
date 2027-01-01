@@ -106,7 +106,7 @@ class GrowthQualityTest(unittest.TestCase):
     def test_batch_query_bounds_dates_and_months_and_keeps_source_unchanged(self):
         source = scan(candidate("A", [weekly()]))
         original = deepcopy(source)
-        with patch.object(g.db, "query", return_value=history()) as query:
+        with patch("app.db.query", return_value=history()) as query:
             out = g.attach_scan(source)
         self.assertEqual(query.call_count, 1)
         sql, params = query.call_args.args
