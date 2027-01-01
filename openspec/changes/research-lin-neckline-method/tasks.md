@@ -28,9 +28,9 @@
 
 ## 5. 第 132 輪：月 K、週 K、日 K 多週期頸線整合
 
-- [ ] 5.1 撰寫並預先提交 `research/lin_round132/design.md`，定義截至可見截止日的月、週、日多週期 K 棒彙整與跨週期頸線對應規則，以 git 提交紀錄確認設計先於計算
-- [ ] 5.2 實作 `research_lin_round132.py` 與獨立核對 `research_lin_round132_audit.py`，比較單一週期與多週期整合的選線表現並確認核對差異為 0
-- [ ] 5.3 新增 `tests/test_research_lin_round132.py` 並產出第 132 輪報告與總整理更新，確認單元測試全數通過
+- [x] 5.1 撰寫並預先提交 `research/lin_round132/design.md`，定義截至可見截止日的月、週、日多週期 K 棒彙整與跨週期頸線對應規則，以 git 提交紀錄確認設計先於計算
+- [x] 5.2 實作 `research_lin_round132.py` 與獨立核對 `research_lin_round132_audit.py`，比較單一週期與多週期整合的選線表現並確認核對差異為 0
+- [x] 5.3 新增 `tests/test_research_lin_round132.py` 並產出第 132 輪報告與總整理更新，確認單元測試全數通過
 
 ## 6. 第 133 輪：頸線突破、假突破與回測確認
 
