@@ -5,7 +5,7 @@ from xml.etree.ElementTree import ParseError
 
 from fastapi import APIRouter, HTTPException
 
-from .. import deep_pullback, lin_stream_replay, lin_streams, research_results
+from .. import deep_pullback, lin_stream_replay, lin_streams, research_results, rules_version
 
 router = APIRouter(prefix="/api/lin-streams", tags=["強哥直播研究"])
 
@@ -22,7 +22,7 @@ def deep_pullback_watch():
     if path.is_file():
         report = json.loads(path.read_text(encoding="utf-8"))
         if (report.get("version") == deep_pullback.VERSION
-                and report.get("fingerprint") == research_results.fingerprint()):
+                and rules_version.resolve(report.get("fingerprint")) == research_results.fingerprint()):
             response["backtest"] = report
     return response
 

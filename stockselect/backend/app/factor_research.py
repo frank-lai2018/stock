@@ -4,7 +4,7 @@ import hashlib
 import json
 from zoneinfo import ZoneInfo
 
-from . import portfolio_sim, research_results
+from . import portfolio_sim, research_results, rules_version
 
 
 PATH = research_results.ROOT / "research" / "factor_increment_v1.json"
@@ -34,7 +34,7 @@ def fingerprint():
                  "app/wave_cost.py", "backtest_growth_quality.py", "backtest_factors.py"):
         digest.update(path.encode())
         digest.update((research_results.ROOT / path).read_bytes().replace(b"\r\n", b"\n"))
-    return digest.hexdigest()
+    return rules_version.resolve(digest.hexdigest())
 
 
 def load_report():
@@ -44,7 +44,7 @@ def load_report():
         return {"status": "unvalidated", "message": "尚無因子增量研究"}
     except (OSError, ValueError):
         return {"status": "unavailable", "message": "因子增量研究報告無法讀取"}
-    if report.get("fingerprint") != fingerprint():
+    if rules_version.resolve(report.get("fingerprint")) != fingerprint():
         return {"status": "outdated", "message": "規則版本已更新，請重跑因子增量研究"}
     return report
 

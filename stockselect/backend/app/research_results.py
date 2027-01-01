@@ -6,14 +6,15 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
-from . import db, decision_center, portfolio_sim
+from . import db, decision_center, portfolio_sim, rules_version
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULT_PATH = ROOT / "research" / "decision_backtest_v3.json"
 # 版本涵蓋進入點及其遞迴 import 的本地模組（含函式內 import），新增相依檔案時自動納入。
 ENTRY_POINTS = ("backtest_decision_center.py", "app/decision_center.py", "app/research_results.py")
-# 連線、設定與背景工作不影響規則或績效；滾動驗證另有自己的版本。
-EXCLUDED = frozenset({"app/config.py", "app/db.py", "app/holding_risk.py", "app/research_jobs.py", "app/walk_forward.py"})
+# 連線、設定、背景工作與版本查表不影響規則或績效；滾動驗證另有自己的版本。
+EXCLUDED = frozenset({"app/config.py", "app/db.py", "app/holding_risk.py", "app/research_jobs.py",
+                      "app/rules_version.py", "app/walk_forward.py"})
 
 
 @lru_cache(maxsize=256)
@@ -43,13 +44,19 @@ def sources():
     return dict(sorted(found.items()))
 
 
-def fingerprint():
+def source_fingerprint():
+    """目前程式內容的指紋；搬檔案或改註解也會改變。"""
     digest = hashlib.sha256()
     snapshot_sql = ROOT.parent / "sql" / "mv_stock_snapshot.sql"
     for name, source in [*sources().items(), (snapshot_sql.name, snapshot_sql.read_bytes())]:
         digest.update(name.encode())
         digest.update(source.replace(b"\r\n", b"\n"))
     return digest.hexdigest()
+
+
+def fingerprint():
+    """規則版本代號，寫入資料庫與報告；程式登記為同一版時維持不變。"""
+    return rules_version.resolve(source_fingerprint())
 
 
 def report_path(lot_size=1):
@@ -64,7 +71,7 @@ def load_report(lot_size=1):
         result = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"status": "unavailable", "message": "研究結果檔無法讀取", "variants": []}
-    if result.get("fingerprint") != fingerprint():
+    if rules_version.resolve(result.get("fingerprint")) != fingerprint():
         return {"status": "outdated", "message": "規則已改變，需重跑同版本回測", "variants": []}
     return result
 

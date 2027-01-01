@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from app import research_results as research
-from app import decision_center, strategy_policy
+from app import decision_center, rules_version, strategy_policy
 
 
 class ResearchTest(unittest.TestCase):
@@ -32,6 +32,18 @@ class ResearchTest(unittest.TestCase):
                      'app/support_recovery.py', 'app/pullback_shadow.py', 'app/patterns.py', 'app/strategy_policy.py'):
             self.assertIn(path, covered)
         self.assertFalse(covered & research.EXCLUDED)
+        self.assertNotIn('app/rules_version.py', covered)
+
+    def test_registered_code_keeps_its_version_until_edited(self):
+        files = {'app/a.py': b'x = 1\n'}
+        with tempfile.TemporaryDirectory() as folder, patch.object(research, 'sources', lambda: files):
+            table = Path(folder) / 'rules_versions.json'
+            table.write_text(json.dumps({research.source_fingerprint(): {'version': 'a' * 64, 'note': 'moved'}}))
+            with patch.object(rules_version, 'PATH', table):
+                self.assertEqual(research.fingerprint(), 'a' * 64)
+                files['app/a.py'] = b'x = 2\n'
+                self.assertNotEqual(research.fingerprint(), 'a' * 64)
+                self.assertEqual(research.fingerprint(), research.source_fingerprint())
 
     def test_validation_requires_matching_lot_and_filters(self):
         settings = {**strategy_policy.model_settings(), "lot_size": 1000, "ranking": "rs",

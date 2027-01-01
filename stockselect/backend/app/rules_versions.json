@@ -1,0 +1,22 @@
+{
+  "2b0f5084cc9fc7b8f1a5dd64bf82b458c6a8b227a7363db02083bfeae8731a5a": {
+    "version": "6c0db1c3b1e7643e29d1e97247b1360a2cb790033af9ef875914e49007164893",
+    "note": "滾動驗證：加入對照表前的程式，與 6c0db1c3 只差換行格式"
+  },
+  "04704de6f03607fc7d2560f131dd66ffa6ea51c8df7309517562773343c6c626": {
+    "version": "09ca2a545dae3ae25971a211d3557c3b947f23cba5fa8543151b0e100ed02538",
+    "note": "加入版本對照表，規則未變",
+    "verified": {
+      "base": "fe0449603576fd1170364890a5f8fb75688c927e",
+      "date": "2027-01-01"
+    }
+  },
+  "b525519ce0f5bfd793af655aa7b11cf8b78b73ba28647f12d63836bac6febe0c": {
+    "version": "6c0db1c3b1e7643e29d1e97247b1360a2cb790033af9ef875914e49007164893",
+    "note": "加入版本對照表，規則未變",
+    "verified": {
+      "base": "fe0449603576fd1170364890a5f8fb75688c927e",
+      "date": "2027-01-01"
+    }
+  }
+}

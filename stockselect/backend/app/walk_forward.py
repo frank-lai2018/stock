@@ -4,16 +4,20 @@ from pathlib import Path
 import hashlib
 import json
 
-from . import execution, portfolio_sim, research_results, strategy_policy
+from . import execution, portfolio_sim, research_results, rules_version, strategy_policy
 
 RESULT_PATH = research_results.ROOT / "research" / "walk_forward_v1.json"
 
 
-def fingerprint():
+def source_fingerprint():
     h = hashlib.sha256(research_results.fingerprint().encode())
-    h.update(Path(__file__).read_bytes())
+    h.update(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
     h.update(strategy_policy.VERSION.encode())
     return h.hexdigest()
+
+
+def fingerprint():
+    return rules_version.resolve(source_fingerprint())
 
 
 def folds(calendar, train_days=252, test_days=63, embargo_days=60):
@@ -126,7 +130,7 @@ def load_report():
         return {"status":"unvalidated","message":"尚無滾動驗證結果；重工作排週日執行","folds":[]}
     try:
         data=json.loads(RESULT_PATH.read_text(encoding="utf-8"))
-        if data.get("fingerprint") != fingerprint():
+        if rules_version.resolve(data.get("fingerprint")) != fingerprint():
             return {"status":"outdated","message":"規則已變更，需重跑滾動驗證","folds":[]}
         return data
     except (OSError,ValueError):

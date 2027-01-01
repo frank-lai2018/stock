@@ -2,7 +2,7 @@
 import hashlib
 import json
 
-from . import research_results
+from . import research_results, rules_version
 
 RESULT_PATH = research_results.ROOT / "research" / "growth_quality_v1.json"
 
@@ -13,8 +13,8 @@ def fingerprint():
                  ("growth_quality.py", "growth_research.py", "decision_combinations.py")
                  ] + [research_results.ROOT / "backtest_growth_quality.py"]:
         digest.update(path.name.encode())
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    return rules_version.resolve(digest.hexdigest())
 
 
 def load_report():
@@ -24,6 +24,6 @@ def load_report():
         report = json.loads(RESULT_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"status": "unavailable", "message": "營收品質研究檔無法讀取", "variants": []}
-    if report.get("fingerprint") != fingerprint():
+    if rules_version.resolve(report.get("fingerprint")) != fingerprint():
         return {"status": "outdated", "message": "營收品質規則已變更，需重跑研究", "variants": []}
     return report
