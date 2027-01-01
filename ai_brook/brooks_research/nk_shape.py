@@ -1,6 +1,6 @@
 """第一百階段：型態完成、突破頸線才買的短線做法。規則見 goal80/protocol.md 的亥之一百。
 
-型態定義沿用選股系統的 stockselect/backend/app/swings.py（只算當天收盤剛突破），改成一次掃完整段歷史。
+型態定義沿用選股系統的 stockselect/backend/app/strategies/swings.py（只算當天收盤剛突破），改成一次掃完整段歷史。
 用法：python nk_shape.py prep 樣本… | find 樣本 [第幾份/共幾份] | join 樣本… | rest 樣本… | show [組…] | when | now　樣本為 台股90、台股old、台股new、上櫃
 prep 把成交日排緊的開高低收與成交額存成檔案，find 找出突破，join 合併並算出進出結果，
 rest 找同樣位置但沒有型態的股票當對照，show 列出結果；只寫「挑選」時不會顯示驗證樣本，寫全部四組才會存檔，

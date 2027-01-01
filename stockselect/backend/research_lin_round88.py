@@ -1,6 +1,6 @@
 """LINE chart card study. Never send messages or modify the application."""
 from research_lin_checkpoint import CACHE, snapshot, export, publish, pd, np
-from app import execution, lin_bojin
+from app.strategies import execution, lin_bojin
 
 END = "2026-12-24"
 PARAMS = dict(stop_pct=.08,exit_ma=50,horizon=60,cost_pct=.006,slippage=.001)

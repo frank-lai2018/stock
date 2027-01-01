@@ -6,8 +6,10 @@ from unittest.mock import MagicMock, patch
 
 from fastapi import HTTPException
 
-from app import auth, config, db, decision_center as dc, strategy_lab as lab
+from app import auth, config, db
 from app.routers import decision, portfolio, strategy_lab as lab_router
+from app.services.decision import strategy_lab as lab
+from app.strategies import decision_center as dc
 
 
 class FakeCursor:
@@ -229,9 +231,9 @@ class AuthAndIsolationTest(unittest.TestCase):
             self.assertEqual([r["trade_id"] for r in j2], [20])
 
             # 未登入呼叫 router overview：回傳空 journals/attribution 並標記 private_locked
-            with patch("app.research_results.fingerprint", return_value="fp"), \
-                 patch("app.research_jobs.status", return_value={"status": "idle"}), \
-                 patch("app.walk_forward.load_report", return_value={"status": "unavailable"}):
+            with patch("app.services.decision.research_results.fingerprint", return_value="fp"), \
+                 patch("app.services.decision.research_jobs.status", return_value={"status": "idle"}), \
+                 patch("app.services.decision.walk_forward.load_report", return_value={"status": "unavailable"}):
                 guest_ov = lab_router.overview(user=None)
                 self.assertTrue(guest_ov["private_locked"])
                 self.assertEqual(guest_ov["journals"], [])

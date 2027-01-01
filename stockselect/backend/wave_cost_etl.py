@@ -15,7 +15,8 @@ from datetime import date, datetime, timedelta
 import os
 import time
 
-from app import db, wave_cost as wc
+from app import db
+from app.services import wave_cost as wc
 
 MIN_BARS = 20
 LOOKBACK_CALENDAR_DAYS = 520

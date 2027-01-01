@@ -5,9 +5,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import capture_daily_decisions
-from app import (db, decision_center, decision_snapshots, deep_pullback, factor_research, growth_research, research_results,
-                 rules_version, walk_forward)
+from app import db, rules_version
 from app.routers import lin_streams
+from app.services.decision import decision_snapshots, factor_research, growth_research, research_results, walk_forward
+from app.services.lin import deep_pullback
+from app.strategies import decision_center
 
 OLD, NEW, OTHER = "a" * 64, "b" * 64, "c" * 64
 
@@ -80,18 +82,19 @@ class VersionedReportTest(TableTestCase):
 
     def test_newline_style_does_not_change_the_version(self):
         self.write({})
-        names = ("app/walk_forward.py", "app/growth_quality.py", "app/growth_research.py", "app/decision_combinations.py",
-                 "app/factor_research.py", "app/holder_data.py", "app/wave_cost.py", "backtest_growth_quality.py",
-                 "backtest_factors.py")
+        names = ("app/services/decision/walk_forward.py", "app/services/decision/growth_research.py",
+                 "app/services/decision/decision_combinations.py", "app/services/decision/factor_research.py",
+                 "app/services/growth_quality.py", "app/services/holder_data.py", "app/services/wave_cost.py",
+                 "backtest_growth_quality.py", "backtest_factors.py")
         versions = []
         for style, newline in (("lf", b"\n"), ("crlf", b"\r\n")):
             root = self.folder / style
-            (root / "app").mkdir(parents=True)
             for name in names:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
                 source = (research_results.ROOT / name).read_bytes().replace(b"\r\n", b"\n")
                 (root / name).write_bytes(source.replace(b"\n", newline))
             with patch.object(research_results, "ROOT", root), patch.object(research_results, "fingerprint", return_value=OLD), \
-                    patch.object(walk_forward, "__file__", str(root / "app" / "walk_forward.py")):
+                    patch.object(walk_forward, "__file__", str(root / names[0])):
                 versions.append({m.__name__: m.fingerprint() for m in (walk_forward, growth_research, factor_research)})
         self.assertEqual(versions[0], versions[1])
 

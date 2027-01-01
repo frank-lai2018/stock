@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import notify_lin_exits as nx
-from app import lin_exits
+from app.services.lin import lin_exits
 
 DAYS = [date(2026, 12, 24), date(2026, 12, 28), date(2026, 12, 29)]
 TODAY = DAYS[-1]

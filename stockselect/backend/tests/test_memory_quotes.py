@@ -9,8 +9,9 @@ from unittest.mock import patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app import auth, memory_fetch, memory_quotes as quotes
+from app import auth
 from app.routers import memory
+from app.services import memory_fetch, memory_quotes as quotes
 import memory_admin
 
 

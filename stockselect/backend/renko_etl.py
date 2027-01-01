@@ -9,7 +9,7 @@ r"""renko_etl.py — 全市場算 Renko / 三線反轉「狀態」，寫進 renk
   renko_bricks / brick         總磚數、用的磚高（樣本量與參數稽核用）
   tlb_dir / tlb_run / tlb_flip_* 三線反轉的同組欄位（較敏感，可當第二確認）
 
-磚高一律 k × ATR(n)，**每檔各自算、整段固定**（見 app/nison_charts.py 的說明）。
+磚高一律 k × ATR(n)，**每檔各自算、整段固定**（見 app/strategies/nison_charts.py 的說明）。
 
 用法（在 stockselect/backend 下，需可讀 .env 的 DATABASE_URL）：
   python renko_etl.py                      # 全母體（mv_stock_snapshot.in_universe）
@@ -24,7 +24,8 @@ r"""renko_etl.py — 全市場算 Renko / 三線反轉「狀態」，寫進 renk
 import argparse
 from datetime import datetime
 
-from app import db, nison_charts as nc
+from app import db
+from app.strategies import nison_charts as nc
 
 BARS = 750            # 每檔取最近幾根日線（≈3 年，足夠讓磚數穩定）
 CHUNK = 200           # 一次撈幾檔的日線（控制記憶體：200 檔 × 750 根 ≈ 15 萬列）

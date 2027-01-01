@@ -2,7 +2,7 @@
 import unittest
 from datetime import date
 
-from app import execution, support_reclaim as sr, w_bottom as wb
+from app.strategies import execution, support_reclaim as sr, w_bottom as wb
 
 # 6672 騰輝電子-KY：9/17 放量黑 K 回測 285 支撐、9/18 紅 K 收復黑 K 半身
 RECLAIM = [

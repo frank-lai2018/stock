@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 import research_lin_forward as fw
-from app import lin_exits as x
+from app.services.lin import lin_exits as x
 
 D = [date(2026, 12, 1) + timedelta(k) for k in range(60)]       # 測試用的交易日，不管週末
 

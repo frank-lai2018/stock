@@ -49,7 +49,7 @@ class AgentRunner:
 
     @staticmethod
     def _latest():
-        from app.decision_digest import LIN_PROFILE
+        from app.services.decision.decision_digest import LIN_PROFILE
         return storage.latest_report(LIN_PROFILE)
 
     def status(self):

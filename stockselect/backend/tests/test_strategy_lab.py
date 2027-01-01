@@ -2,7 +2,8 @@ from datetime import date
 import tempfile
 import unittest
 from unittest.mock import patch
-from app import strategy_lab as lab, holding_risk, ledger
+from app.services.decision import strategy_lab as lab, holding_risk
+from app.strategies import ledger
 
 class StrategyLabTest(unittest.TestCase):
     def test_read_does_not_create_storage_and_revision_is_append_only(self):
@@ -37,15 +38,15 @@ class StrategyLabTest(unittest.TestCase):
         self.assertEqual([x['sell_trade_id'] for x in closed],[3,3])
 
     def test_diagnostic_never_reconstructs_missing_history_with_current_data(self):
-        with patch('app.decision_snapshots.exists',return_value=True),patch('app.db.query',return_value=[]),patch.object(lab,'evidence',return_value=[]):
+        with patch('app.services.decision.decision_snapshots.exists',return_value=True),patch('app.db.query',return_value=[]),patch.object(lab,'evidence',return_value=[]):
             r=lab.diagnose('6672',date(2026,8,19))
             self.assertEqual(r['status'],'unavailable')
             self.assertFalse(r['scans'])
 
     def test_paper_does_not_invent_forward_snapshots(self):
         today = date(2026, 11, 6)
-        with patch('app.decision_snapshots.exists', return_value=True), \
-             patch('app.pipeline_health.decision_health', side_effect=lambda scan: scan), \
+        with patch('app.services.decision.decision_snapshots.exists', return_value=True), \
+             patch('app.services.pipeline_health.decision_health', side_effect=lambda scan: scan), \
              patch('app.db.query', side_effect=[[{'snapshot': today, 'price': today}], []]), \
              patch.object(lab, 'connect') as connect:
             with self.assertRaisesRegex(ValueError, '盤後訊號快照'):
@@ -65,8 +66,8 @@ class StrategyLabTest(unittest.TestCase):
         queries = [[{'snapshot': latest, 'price': latest}], [capture],
                    [{'trade_date': d} for d in (observed, latest)], quotes]
         with tempfile.TemporaryDirectory() as folder, patch.object(lab, 'LOCAL', folder), \
-             patch('app.decision_snapshots.exists', return_value=True), \
-             patch('app.pipeline_health.decision_health', side_effect=lambda scan: scan), \
+             patch('app.services.decision.decision_snapshots.exists', return_value=True), \
+             patch('app.services.pipeline_health.decision_health', side_effect=lambda scan: scan), \
              patch('app.db.query', side_effect=queries * 2):
             result = lab.paper_update()
             self.assertEqual(result['missing_signal_days'], 1)

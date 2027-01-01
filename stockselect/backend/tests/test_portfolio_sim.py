@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from app import decision_center as dc, portfolio_sim
+from app.strategies import decision_center as dc, portfolio_sim
 from test_decision_center import candidate, EMPTY_HOLDINGS
 from test_execution import START, bar
 

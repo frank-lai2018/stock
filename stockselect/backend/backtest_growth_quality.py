@@ -10,7 +10,10 @@ import pickle
 import sys
 
 import backtest_decision_center as baseline
-from app import db, decision_center as dc, growth_quality as growth, growth_research, portfolio_sim, research_results
+from app import db
+from app.services import growth_quality as growth
+from app.services.decision import growth_research, research_results
+from app.strategies import decision_center as dc, portfolio_sim
 
 VARIANTS = [
     {"code": "rs", "label": "RS基準", "ranking": "rs", "filter": False},

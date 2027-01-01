@@ -13,7 +13,7 @@ import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
-from app import line_notify, notification_calendar
+from app.services import line_notify, notification_calendar
 
 TAIPEI = timezone(timedelta(hours=8))
 MEMORY = line_notify.LOCAL_DIR / "lin_exits.json"     # 從哪天起的賣出點才提醒、每一筆提醒過幾次
@@ -124,7 +124,7 @@ def main(argv=None):
         if not args.dry_run and day != today:
             print("歷史或未來日期，略過 LINE 推播。")
             return 0
-        from app import lin_exits                   # 連線字串設定好以後才能載入
+        from app.services.lin import lin_exits                   # 連線字串設定好以後才能載入
         data = lin_exits.report(until=day)
         if not data["rows"]:
             print("交易帳上沒有要檢查的股票。")

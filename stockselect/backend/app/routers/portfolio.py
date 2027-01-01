@@ -8,7 +8,8 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from .. import auth, db, diagnose, ledger, patterns, review
+from .. import auth, db
+from ..strategies import diagnose, ledger, patterns, review
 from .stock import levels as compute_levels
 
 router = APIRouter(prefix="/api", tags=["portfolio"])

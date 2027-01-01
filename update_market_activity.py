@@ -15,7 +15,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'stockselect' / 'backend'))
 from app import db
-from app.free_chip_filters import SCHEMA
+from app.services.free_chip_filters import SCHEMA
 
 
 def parse(payload, day, kind):

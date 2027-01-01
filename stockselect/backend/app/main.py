@@ -47,5 +47,5 @@ def health():
 
 @app.get("/api/health/data")
 def data_health():
-    from . import pipeline_health
+    from .services import pipeline_health
     return pipeline_health.status()

@@ -3,9 +3,9 @@
 本文件定義選股系統所有 TAG（預設策略）與價量訊號的**量化判定條件**，對應程式碼：
 
 - 特徵計算：[`sql/mv_stock_snapshot.sql`](sql/mv_stock_snapshot.sql)（每檔一列的特徵快照，每晚刷新）
-- 條件白名單：[`backend/app/filters.py`](backend/app/filters.py)
+- 條件白名單：[`backend/app/repositories/filters.py`](backend/app/repositories/filters.py)
 - 預設策略：[`backend/app/routers/screen.py`](backend/app/routers/screen.py)
-- VPA 逐根訊號：[`backend/app/vpa.py`](backend/app/vpa.py)（個股頁「價量診斷」）
+- VPA 逐根訊號：[`backend/app/strategies/vpa.py`](backend/app/strategies/vpa.py)（個股頁「價量診斷」）
 
 > 所有價格計算一律用 **還原價（adj_close）**，交易日以 `row_number()` 位移（rn=1 為最新交易日）。
 > 紅=偏多、綠=偏空（台股慣例）。
@@ -153,7 +153,7 @@
 ## 9. 型態突破（底部反轉）— 獨立頁 `/breakout`
 
 出處：技術形態學（底部反轉型態突破）。**非 MV 布林欄位**——需波峰波谷偵測，由 Python 波段
-模組 [`swings.py`](backend/app/swings.py) 全市場掃描，走專用端點
+模組 [`swings.py`](backend/app/strategies/swings.py) 全市場掃描，走專用端點
 `GET /api/screen/pattern-breakout?pattern=<key>`（前端獨立頁「型態突破」；型態目錄
 `GET /api/screen/breakout-patterns`）。排序：突破日新→舊、其次 RS。
 
@@ -225,7 +225,7 @@
 
 ## 附錄：VPA 逐根價量訊號定義
 
-用於個股頁「價量診斷」（[`vpa.py`](backend/app/vpa.py)）與 tag 7/8 的近20日計數（SQL 版門檻相同）。
+用於個股頁「價量診斷」（[`vpa.py`](backend/app/strategies/vpa.py)）與 tag 7/8 的近20日計數（SQL 版門檻相同）。
 以「**前 20 根**」的均量、均振幅為基準：
 
 - `vr`（量能倍數）= 當日量 / 前20日均量
@@ -249,10 +249,10 @@
 
 ## 9. 持股診斷評分 `diagnose`
 
-持股診斷頁（`/portfolio`）對每檔持股的綜合體檢。程式：[`backend/app/diagnose.py`](backend/app/diagnose.py)。
+持股診斷頁（`/portfolio`）對每檔持股的綜合體檢。程式：[`backend/app/strategies/diagnose.py`](backend/app/strategies/diagnose.py)。
 
 **資料模型**：交易明細帳 `trade_log`（見 [`sql/trade_log.sql`](sql/trade_log.sql)，後端首次呼叫自動建立）為真實來源，
-每列一筆買/賣（含日期、股數、價、手續費、證交稅）。未平倉持股與已實現損益由 [`backend/app/ledger.py`](backend/app/ledger.py)
+每列一筆買/賣（含日期、股數、價、手續費、證交稅）。未平倉持股與已實現損益由 [`backend/app/strategies/ledger.py`](backend/app/strategies/ledger.py)
 的 **FIFO 引擎**推導：賣單依買進先進先出配對，買進手續費攤入成本、賣出手續費/稅於平倉時實現。
 診斷對象＝各檔的未平倉部位（股數＝買−賣、成本＝剩餘買批加權均價）。
 

@@ -6,7 +6,10 @@ import sys
 
 import backtest_decision_center as baseline
 from backtest_growth_quality import enrich
-from app import db, decision_center as dc, factor_research as study, holder_data, research_results, wave_cost
+from app import db
+from app.services import holder_data, wave_cost
+from app.services.decision import factor_research as study, research_results
+from app.strategies import decision_center as dc
 
 
 def eligible(by_date, markets):
@@ -182,6 +185,6 @@ def main():
 
 
 if __name__ == "__main__":
-    from app.research_jobs import research_lock
+    from app.services.decision.research_jobs import research_lock
     with research_lock():
         main()

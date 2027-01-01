@@ -2,7 +2,8 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from .. import auth, line_notify
+from .. import auth
+from ..services import line_notify
 
 router = APIRouter(prefix="/api/line", tags=["LINE 通知"], dependencies=[Depends(auth.require_admin)])
 

@@ -4,8 +4,9 @@ import tempfile
 from unittest import TestCase
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-from app import broker_flow as b, auth
+from app import auth
 from app.main import app
+from app.services import broker_flow as b
 
 
 def sample(reverse=False):

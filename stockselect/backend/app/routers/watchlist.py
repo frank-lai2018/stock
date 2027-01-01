@@ -12,8 +12,9 @@ from datetime import date
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from .. import db, target_track
-from ..growth import fundamental_trends
+from .. import db
+from ..services.growth import fundamental_trends
+from ..strategies import target_track
 from .patterns import screen_price_action
 from .screen import _attach_last_pattern, _attach_recent_eps, breakout_ranking
 

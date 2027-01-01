@@ -1,4 +1,4 @@
-from contextlib import redirect_stdout
+from contextlib import contextmanager,redirect_stdout
 from datetime import date,datetime
 import importlib.util
 import io
@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from app import pipeline_health
+from app.services import pipeline_health
 
 ROOT=Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
@@ -138,6 +138,17 @@ class NightlyOperationsTest(unittest.TestCase):
 
     def test_temporary_market_closure_does_not_report_a_missing_daily_run(self):
         self.assertEqual(pipeline_health.expected_day(datetime(2026,10,24,15),date(2026,10,22)),date(2026,10,22))
+
+    def test_moved_module_keeps_its_name_in_the_run_record(self):
+        """首頁的更新明細和過去的紀錄都叫 app.paper_account，模組換資料夾後不能變成另一個名稱。"""
+        names=[]
+        @contextmanager
+        def track(name):
+            names.append(name)
+            yield {}
+        with patch.object(nightly,"track",track),redirect_stdout(io.StringIO()):
+            code=nightly.run_cmd([sys.executable,"-m","app.services.decision.paper_account","--help"],cwd=nightly.BACKTEST_DIR)
+        self.assertEqual((names,code),(["app.paper_account"],0))
 
     def test_research_command_uses_the_requested_database(self):
         command=nightly.build_cmd("walkforward",date(2026,10,25),"test-dsn",{})

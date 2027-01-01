@@ -1,6 +1,6 @@
 <script setup>
 // 型態＋裸 K 決策頁最下方的欄位與規則說明。
-// 內容照 backend/app/price_action.py（裸 K 評分、狀態、決策）和 routers/patterns.py（篩選）寫；
+// 內容照 backend/app/strategies/price_action.py（裸 K 評分、狀態、決策）和 routers/patterns.py（篩選）寫；
 // 那兩支的門檻或配分改了，這裡要跟著改。字級沿用各頁「欄位說明」的 24px。
 // watchlist：自選股的「裸K決策」檢視用，預設收起，並換掉只適用決策頁的說明（篩選、排序、最後一欄）。
 import { computed, ref } from 'vue'

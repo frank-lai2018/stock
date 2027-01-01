@@ -5,7 +5,9 @@ from xml.etree.ElementTree import ParseError
 
 from fastapi import APIRouter, HTTPException
 
-from .. import deep_pullback, lin_stream_replay, lin_streams, research_results, rules_version
+from .. import rules_version
+from ..services.decision import research_results
+from ..services.lin import deep_pullback, lin_stream_replay, lin_streams
 
 router = APIRouter(prefix="/api/lin-streams", tags=["強哥直播研究"])
 

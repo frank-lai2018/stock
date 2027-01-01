@@ -7,8 +7,11 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from psycopg2 import errors
-from app import db, decision_calibration, decision_center as dc, decision_snapshots, pipeline_monitor, strategy_policy, walk_forward
+from app import db
+from app.repositories import pipeline_monitor
 from app.routers import decision
+from app.services.decision import decision_calibration, decision_snapshots, walk_forward
+from app.strategies import decision_center as dc, strategy_policy
 
 
 def stock():
@@ -21,7 +24,7 @@ def stock():
 
 class DecisionReadOnlyTest(unittest.TestCase):
     def test_explicit_recalculation_skips_both_caches_and_warms_latest_result(self):
-        from app.scan_cache import ScanCache
+        from app.services.scan_cache import ScanCache
         generation={'snapshot':date(2026,10,30),'price':date(2026,10,30)}
         params={'min_amt':20000000,'recent':3}
         with patch.object(decision,'_scan_cache',ScanCache()),patch.object(db,'query',return_value=[generation]), \

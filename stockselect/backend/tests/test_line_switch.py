@@ -13,7 +13,10 @@ import notify_daily_decision as daily
 import notify_holdings as holdings
 import notify_lin_exits as exits
 import notify_lin_weekly as weekly
-from app import db, decision_digest, lin_exits, line_notify as ln
+from app import db
+from app.services import line_notify as ln
+from app.services.decision import decision_digest
+from app.services.lin import lin_exits
 from test_notify_holdings import lot
 from test_notify_lin_exits import checked, held
 from test_notify_lin_weekly import page

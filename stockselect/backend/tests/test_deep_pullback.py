@@ -2,7 +2,8 @@ from datetime import date, timedelta
 import unittest
 from unittest.mock import patch
 
-from app import deep_pullback as dp, decision_center as dc
+from app.services.lin import deep_pullback as dp
+from app.strategies import decision_center as dc
 import validate_deep_pullback as replay
 
 

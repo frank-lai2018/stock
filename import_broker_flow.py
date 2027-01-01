@@ -30,7 +30,8 @@ def main():
     parser.add_argument('--market', choices=['twse', 'tpex'])
     args = parser.parse_args()
 
-    from app import broker_flow, config, db
+    from app import config, db
+    from app.services import broker_flow
     if args.dsn:
         config.DATABASE_URL = db.DATABASE_URL = os.environ['DATABASE_URL'] = args.dsn
 

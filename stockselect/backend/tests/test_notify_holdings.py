@@ -7,7 +7,9 @@ from datetime import date, datetime
 from unittest.mock import patch
 
 import notify_holdings as nh
-from app import db, decision_digest as dg, lin_bojin
+from app import db
+from app.services.decision import decision_digest as dg
+from app.strategies import lin_bojin
 from test_decision_digest import response as breakout_response
 from test_lin_notifications import response as lin_response
 

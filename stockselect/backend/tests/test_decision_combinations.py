@@ -2,7 +2,8 @@ import unittest
 from copy import deepcopy
 from unittest.mock import Mock
 
-from app import decision_center, decision_combinations as combinations, decision_themes
+from app.services.decision import decision_combinations as combinations, decision_themes
+from app.strategies import decision_center
 
 
 EMPTY_HOLDINGS = {"items": [], "stock_ids": set(), "industry_counts": {}}

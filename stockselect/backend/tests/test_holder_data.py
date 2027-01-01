@@ -5,7 +5,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from app import holder_data as h, decision_combinations as c
+from app.services import holder_data as h
+from app.services.decision import decision_combinations as c
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import update_holderdist as ingest

@@ -1,7 +1,7 @@
 import unittest
 from datetime import date, timedelta
 
-from app import price_action
+from app.strategies import price_action
 
 
 def bar(i, o, h, l, c):

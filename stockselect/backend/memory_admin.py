@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT))
 import stock_paths
 
 DEFAULT = stock_paths.setting("DATABASE_URL")
-from app import db, memory_fetch, memory_quotes as quotes
+from app import db
+from app.services import memory_fetch, memory_quotes as quotes
 
 
 def ensure_env_settings(env_file=ROOT / ".env"):

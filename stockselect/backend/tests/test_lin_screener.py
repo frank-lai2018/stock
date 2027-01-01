@@ -13,7 +13,7 @@ except ModuleNotFoundError:
     api = None
 
 import test_research_lin_forward_q as tq
-from app import lin_screener as sc
+from app.services.lin import lin_screener as sc
 
 
 class ScreenerTests(unittest.TestCase):

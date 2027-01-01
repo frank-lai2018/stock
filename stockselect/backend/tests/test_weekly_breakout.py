@@ -1,7 +1,7 @@
 import unittest
 from datetime import date, timedelta
 
-from app import decision_center, weekly_breakout as wb
+from app.strategies import decision_center, weekly_breakout as wb
 
 MONDAY = date(2024, 1, 1)                    # 2024-01-01 是週一
 

@@ -6,8 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.params import Depends as DependsParam
 from pydantic import BaseModel, ConfigDict
 
-from .. import auth, db, decision_center, decision_combinations, decision_snapshots, decision_themes, entry_conditions, growth_quality, holder_data, lin_bojin, pipeline_health, research_results, strategy_policy
-from ..scan_cache import ScanCache
+from .. import auth, db
+from ..services import growth_quality, holder_data, pipeline_health
+from ..services.decision import decision_combinations, decision_snapshots, decision_themes, entry_conditions, research_results
+from ..services.scan_cache import ScanCache
+from ..strategies import decision_center, lin_bojin, strategy_policy
 
 
 router = APIRouter(prefix="/api", tags=["decision"])
@@ -22,7 +25,7 @@ def decision_research(lot_size: int = 1):
 
 @router.get("/screen/daily-decision/research/status")
 def decision_research_status():
-    from .. import research_jobs
+    from ..services.decision import research_jobs
     return research_jobs.status()
 
 
@@ -35,7 +38,7 @@ class ResearchRunRequest(BaseModel):
 
 @router.post("/screen/daily-decision/research/run", status_code=202)
 def run_decision_research(request: ResearchRunRequest | None = None):
-    from .. import research_jobs
+    from ..services.decision import research_jobs
     try:
         request = request or ResearchRunRequest()
         parameters = research_jobs.normalize_dates(request.start_date, request.end_date)
@@ -52,19 +55,19 @@ def run_decision_research(request: ResearchRunRequest | None = None):
 
 @router.get("/screen/daily-decision/growth-research")
 def growth_research():
-    from .. import growth_research
+    from ..services.decision import growth_research
     return growth_research.load_report()
 
 
 @router.get("/screen/daily-decision/factor-research")
 def factor_research():
-    from .. import factor_research
+    from ..services.decision import factor_research
     return factor_research.load_report()
 
 
 @router.get("/screen/daily-decision/walk-forward")
 def walk_forward_research():
-    from .. import walk_forward
+    from ..services.decision import walk_forward
     return walk_forward.load_report()
 
 _scan_cache = ScanCache(ttl=300, max_entries=20)
@@ -137,13 +140,13 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
             scan = growth_quality.attach_scan(scan)
         if "holder_concentration" in conditions:
             scan = holder_data.attach_scan(scan, datetime.now(timezone.utc))
-        from .. import free_chip_filters
+        from ..services import free_chip_filters
         scan = free_chip_filters.attach_scan(scan, conditions)
-        from .. import broker_flow
+        from ..services import broker_flow
         scan = broker_flow.attach_scan(scan)
-        from .. import main_cost
+        from ..services import main_cost
         scan = main_cost.attach_scan(scan)
-        from .. import wave_cost
+        from ..services import wave_cost
         scan = wave_cost.attach_scan(scan, conditions)
         scan = decision_combinations.filter_scan(scan, conditions, combine_logic, gate)
     except ValueError as exc:
@@ -196,7 +199,7 @@ def daily_decision(capital: float = 1_000_000, risk_per_trade_pct: float = 0.75,
                             "last_capture_at": saved["created_at"] if saved else None,
                             "capture_compatible": saved["compatible"] if saved else None}
     decision_snapshots.attach_account(response, account_kind)
-    from ..strategy_lab import restrictions
+    from ..services.decision.strategy_lab import restrictions
     restrictions(response.get('items',[]),response.get('as_of'))
     # 顯示分類在記錄之後補上，避免影響策略掃描快取與歷史研究。
     decision_themes.attach_display_themes(response)

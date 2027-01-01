@@ -34,7 +34,10 @@ def main(argv=None):
         os.environ["DATABASE_URL"] = args.dsn
 
     # 設好 DATABASE_URL 後才載入 app.config。
-    from app import db, decision_center, decision_snapshots, entry_conditions, lin_bojin, pipeline_health, research_results, strategy_policy
+    from app import db
+    from app.services import pipeline_health
+    from app.services.decision import decision_snapshots, entry_conditions, research_results
+    from app.strategies import decision_center, lin_bojin, strategy_policy
 
     decision_center.ensure_tables()
     decision_snapshots.prepare()
@@ -95,7 +98,7 @@ def main(argv=None):
             name = f"{mode}/{gate}" if mode != "classic" else mode
             parts.append(f"{name}：入選 {response['summary']['selected']}、新增觀察 {recorded}")
     if args.line_snapshot or args.lin_line_snapshot:
-        from app import decision_digest
+        from app.services.decision import decision_digest
         for gate, path in (("breakout", args.line_snapshot), (lin_bojin.KEY, args.lin_line_snapshot)):
             if path:
                 response = decision_digest.build_response(scan, holdings, market, gate=gate)

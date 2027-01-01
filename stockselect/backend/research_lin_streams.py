@@ -5,8 +5,9 @@ from datetime import date, timedelta
 import json
 from pathlib import Path
 
-from app import db, lin_streams as streams
-from app.lin_stream_replay import descending_break, weekly_retest
+from app import db
+from app.services.lin import lin_streams as streams
+from app.services.lin.lin_stream_replay import descending_break, weekly_retest
 
 
 def scan(day):

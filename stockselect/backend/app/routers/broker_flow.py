@@ -6,7 +6,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from .. import auth, broker_flow, db
+from .. import auth, db
+from ..services import broker_flow
 
 router = APIRouter(prefix='/api/broker-flow', tags=['broker-flow'])
 

@@ -10,7 +10,8 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-from app import db, decision_center as dc, lin_bojin as lin, pullback_shadow as shadow, strategy_policy
+from app import db
+from app.strategies import decision_center as dc, lin_bojin as lin, pullback_shadow as shadow, strategy_policy
 
 # 事先固定的樣本；不依事後報酬或轉強結果挑股票。
 SAMPLE = ("1815", "2317", "2330", "2383", "2454", "3017", "3324", "3443", "4979", "6442", "6781", "7717")

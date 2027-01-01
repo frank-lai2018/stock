@@ -59,9 +59,10 @@ def main():
     args = parser.parse_args()
     if args.dsn:
         os.environ['DATABASE_URL'] = args.dsn
-    from app import db, main_cost
+    from app import db
+    from app.services import main_cost
     from fetch_broker_rankings import RankingPending
-    from app.notification_calendar import closed_reason
+    from app.services.notification_calendar import closed_reason
     latest = db.query('SELECT max(trade_date) AS d FROM price_daily')[0]['d']
     day = args.date or latest
     if day != latest:

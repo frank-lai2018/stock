@@ -443,7 +443,7 @@ def main(argv=None):
         print("已寫入", LATEST, flush=True)
         follow_up(getattr(args, "asof", None))
         if args.cmd == "daily":
-            from app import lin_prediction_daily
+            from app.services.lin import lin_prediction_daily
             lin_prediction_daily.daily(mrow["signal_day"])
     elif args.cmd == "evaluate":
         ev = evaluate()

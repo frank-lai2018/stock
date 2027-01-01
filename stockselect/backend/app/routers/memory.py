@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from psycopg2 import errors
 
-from .. import auth, db, memory_fetch, memory_quotes as quotes
+from .. import auth, db
+from ..services import memory_fetch, memory_quotes as quotes
 import stock_paths
 
 router = APIRouter(prefix="/api/memory", tags=["memory"])

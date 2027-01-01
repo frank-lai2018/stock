@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from app import lin_streams as ls, lin_stream_replay as replay
+from app.services.lin import lin_streams as ls, lin_stream_replay as replay
 
 
 def shows(*stock_lists):

@@ -2,7 +2,7 @@ import unittest
 import json
 from unittest.mock import patch
 
-from app import decision_center
+from app.strategies import decision_center
 
 
 EMPTY_HOLDINGS = {"items": [], "stock_ids": set(), "industry_counts": {}}

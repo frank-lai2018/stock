@@ -375,7 +375,7 @@ class TestClosedWeeks(unittest.TestCase):
 class TestNightlyOrder(unittest.TestCase):
     def test_official_records_are_finished_before_the_research_list(self):
         steps = []
-        with patch("app.lin_prediction_daily.daily", side_effect=lambda d: steps.append(("predictions", d))), \
+        with patch("app.services.lin.lin_prediction_daily.daily", side_effect=lambda d: steps.append(("predictions", d))), \
                 patch.object(fw, "refresh"), patch.object(fw, "scan", side_effect=lambda a: steps.append("scan") or ({"signal_day": "2026-12-24"}, None)), \
                 patch.object(fw, "evaluate", side_effect=lambda: steps.append("evaluate")), \
                 patch.object(fw, "write_latest", side_effect=lambda *a: steps.append("report")), \

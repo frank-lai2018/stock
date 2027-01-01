@@ -1,5 +1,5 @@
 <script setup>
-// 週線突破（實驗）：先看週線趨勢與突破，再用日線找進場點。規則在 backend/app/weekly_breakout.py。
+// 週線突破（實驗）：先看週線趨勢與突破，再用日線找進場點。規則在 backend/app/strategies/weekly_breakout.py。
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getWeeklyBreakout } from '../api'

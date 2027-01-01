@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from app import entry_conditions as ec
+from app.services.decision import entry_conditions as ec
 
 
 def pa(signal_date="2026-10-01", score=70, status="waiting"):

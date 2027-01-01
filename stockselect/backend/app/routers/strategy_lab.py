@@ -2,7 +2,8 @@ from datetime import date, datetime
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.params import Depends as DependsParam
 from pydantic import BaseModel, Field
-from .. import auth, strategy_lab as lab
+from .. import auth
+from ..services.decision import strategy_lab as lab
 
 router=APIRouter(prefix='/api/strategy-lab',tags=['strategy-lab'])
 
@@ -36,7 +37,7 @@ class Publication(BaseModel):
 def publication(body:Publication):
     from urllib.parse import urlparse
     host=urlparse(body.source).hostname or ''
-    from ..strategy_lab import TAIPEI
+    from ..services.decision.strategy_lab import TAIPEI
     if not any(host==d or host.endswith('.'+d) for d in ('twse.com.tw','tpex.org.tw')) or body.published_at.tzinfo is None:
         raise HTTPException(422,'需為官方來源及含時區的實際公告時間')
     if body.published_at>datetime.now(TAIPEI):

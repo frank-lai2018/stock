@@ -3,7 +3,9 @@ from unittest import TestCase
 from unittest.mock import patch
 
 import backtest_factors
-from app import decision_combinations as combo, filters, wave_cost as wc
+from app.repositories import filters
+from app.services import wave_cost as wc
+from app.services.decision import decision_combinations as combo
 
 
 def make_bar(idx, price, *, adj_factor=1.0, volume=100_000, amount=None,

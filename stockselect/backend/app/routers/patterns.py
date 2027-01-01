@@ -1,8 +1,10 @@
 """K 棒型態 API：型態目錄 + 型態選股。"""
 from fastapi import APIRouter, HTTPException
 
-from .. import db, decision_themes, patterns, price_action, swings
-from ..growth import fundamental_trends, passes
+from .. import db
+from ..services.decision import decision_themes
+from ..services.growth import fundamental_trends, passes
+from ..strategies import patterns, price_action, swings
 from .screen import _attach_recent_eps, _split_ids
 
 router = APIRouter(prefix="/api", tags=["patterns"])

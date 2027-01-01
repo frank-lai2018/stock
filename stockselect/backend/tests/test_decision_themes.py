@@ -2,7 +2,8 @@ import unittest
 from copy import deepcopy
 from unittest.mock import Mock, patch
 
-from app import decision_center, decision_themes
+from app.services.decision import decision_themes
+from app.strategies import decision_center
 
 
 def candidate(sid, rs=90):

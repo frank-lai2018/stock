@@ -13,13 +13,15 @@
 
 ## 2. 搬移檔案（第 1 次上線）
 
-- [ ] 2.1 新增 `app/paths.py`，13 個模組改從這裡取得資料夾位置（決策 5）。驗證：修改前後列出所有位置常數，完全相同
-- [ ] 2.2 依決策 2 的對照表搬移 65 個檔案，更新所有 import，以及 `nightly.py`、`app/research_jobs.py` 和測試裡用字串指定的模組路徑。驗證：git 把 65 個檔案都辨識為搬移，逐檔差異只有 import 和路徑；`python -m app.auth` 仍可執行
-- [ ] 2.3 更新 `research_results.py`、`growth_research.py`、`factor_research.py` 列出的檔案路徑，並把 `app/paths.py` 排除在規則指紋之外。驗證：規則指紋涵蓋的 20 個檔案和搬移前一一對應
-- [ ] 2.4 新增 `tests/test_layers.py` 和例外清單（決策 11），並讓 `tests/test_stock_paths.py` 也檢查新資料夾。驗證：測試通過；故意加入反向 import、不存在的 import 和多餘的例外時，各自都會失敗並說明原因
-- [ ] 2.5 更新 5 份文件和 5 個前端檔案註解裡的路徑，在 `stockselect/README.md` 說明分層和新程式該放哪裡。已封存的研究文件不改。驗證：文件提到的 `app/` 路徑都找得到檔案
-- [ ] 2.6 執行全部測試、`compare_api.py` 和 `nightly.py --plan`。驗證：測試沒有新增失敗，新舊兩版完全相同，排程計畫一致
-- [ ] 2.7 commit 後執行 `compare_rules.py` 完整比對並登記。驗證：結果完全相同，版本仍是 `09ca2a54`，`tests/test_rules_version.py` 通過
+- [x] 2.1 新增 `app/paths.py`，13 個模組改從這裡取得資料夾位置（決策 5）。驗證：修改前後列出所有位置常數，完全相同
+- [x] 2.2 依決策 2 的對照表搬移 65 個檔案，更新所有 import，以及 `nightly.py`、`app/research_jobs.py` 和測試裡用字串指定的模組路徑。驗證：git 把 65 個檔案都辨識為搬移，逐檔差異只有 import 和路徑；`python -m app.auth` 仍可執行
+- [x] 2.3 更新 `research_results.py`、`growth_research.py`、`factor_research.py` 列出的檔案路徑，並把 `app/paths.py` 排除在規則指紋之外。驗證：規則指紋涵蓋的 20 個檔案和搬移前一一對應
+- [x] 2.4 新增 `tests/test_layers.py` 和例外清單（決策 11），並讓 `tests/test_stock_paths.py` 也檢查新資料夾。驗證：測試通過；故意加入反向 import、不存在的 import 和多餘的例外時，各自都會失敗並說明原因
+- [x] 2.5 更新 5 份文件和 4 個前端檔案註解裡的路徑（`ThemeView.vue` 提到的 `routers/themes.py` 這次沒有搬），在 `stockselect/README.md` 說明分層和新程式該放哪裡。研究紀錄只更新 1 份文件裡可執行的指令，其他維持原樣。驗證：文件提到的 `app/` 路徑都找得到檔案
+- [x] 2.6 執行全部測試、`compare_api.py` 和 `nightly.py --plan`。驗證：測試沒有新增失敗，新舊兩版完全相同，排程計畫一致
+  - 結果：2,243 個測試沒有新增失敗，68 種日期和選項的排程計畫相同。`compare_api.py` 比較 9,300 項，只有夜間記錄印出的指令不同，從 `-m app.paper_account` 變成新路徑，是搬移必然的差異。第一次比對發現首頁更新明細的步驟名稱會跟著檔案位置改變，已改成沿用原名稱並加上測試。
+- [x] 2.7 commit 後執行 `compare_rules.py` 完整比對並登記。驗證：結果完全相同，版本仍是 `09ca2a54`，`tests/test_rules_version.py` 通過
+  - 結果：2027-01-01 以 `f615e00` 為舊版做完整比對，耗時 82 分鐘。277,905 筆歷史掃描、11,118 筆歷史成交、滾動驗證、兩份歷史回測和 30 組每日決策完全相同。比對在暫存的 git clone 執行，登記內容和搬移放在同一個 commit。
 - [ ] 2.8 確認 `decouple-rules-version` 的 6.3 已完成，再合併到正式環境。驗證：後端正常，規則版本、訊號日數、模擬帳戶起始日和 LINE 總開關都和合併前相同
 - [ ] 2.9 下一次夜間更新後檢查。驗證：排程全部成功，訊號日數增加，模擬帳戶起始日不變
 

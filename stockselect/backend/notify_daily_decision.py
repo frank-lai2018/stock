@@ -14,7 +14,7 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from app import line_notify
+from app.services import line_notify
 
 
 def append_agent_report(text, path, snapshot):
@@ -86,7 +86,8 @@ def main(argv=None):
             result = line_notify.send_once(test_key, text, auth=auth)
             print(result["message"])
             return 0
-        from app import decision_digest as digest, notification_calendar
+        from app.services import notification_calendar
+        from app.services.decision import decision_digest as digest
         profile = digest.profile_for(args.strategy)
         failures = [j for j in args.failed_jobs.split(",") if j]
         warnings = [j for j in args.warning_jobs.split(",") if j]
@@ -104,7 +105,9 @@ def main(argv=None):
                     raise line_notify.NotificationError("通知快照過期或版本／日期不符")
                 response = snapshot["response"]
             else:
-                from app import db, decision_center as dc, pipeline_health
+                from app import db
+                from app.services import pipeline_health
+                from app.strategies import decision_center as dc
                 latest = db.query("SELECT max(trade_date) AS d FROM price_daily")[0]["d"]
                 if not args.dry_run and latest != requested:
                     reason = notification_calendar.closed_reason(requested)

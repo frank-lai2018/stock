@@ -10,8 +10,9 @@ from unittest.mock import patch
 
 import capture_daily_decisions as capture
 import notify_daily_decision as cli
-from app import decision_center as dc, decision_digest as dg, entry_conditions, execution
-from app import lin_bojin as lin, line_notify as ln, weekly_resistance as wr
+from app.services import line_notify as ln
+from app.services.decision import decision_digest as dg, entry_conditions
+from app.strategies import decision_center as dc, execution, lin_bojin as lin, weekly_resistance as wr
 from test_lin_bojin import EMPTY
 from test_line_notify import AUTH
 
@@ -205,7 +206,7 @@ class WeeklyResistanceTest(TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "lin.json"
             with patch.object(dc, "scan_market", return_value=scanned), \
-                 patch("app.pipeline_health.decision_health", side_effect=lambda scan: scan), \
+                 patch("app.services.pipeline_health.decision_health", side_effect=lambda scan: scan), \
                  patch.object(dc, "settle_pending", return_value=0), \
                  patch.object(dc, "current_holdings", return_value=EMPTY), \
                  patch.object(dc, "market_regime", return_value={"above": True, "ma_days": 60}), \
@@ -213,7 +214,7 @@ class WeeklyResistanceTest(TestCase):
                  patch.object(dc, "record_candidates", return_value=0), \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
                 with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \
-                     patch("app.db.execute"), patch("app.decision_snapshots.save"):
+                     patch("app.db.execute"), patch("app.services.decision.decision_snapshots.save"):
                     capture.main(["--lin-line-snapshot", str(path)])
             snapshot = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(snapshot["response"]["lin_bojin_observation_count"], 1)

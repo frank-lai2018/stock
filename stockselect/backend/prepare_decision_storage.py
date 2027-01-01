@@ -6,7 +6,9 @@ from dotenv import dotenv_values
 from psycopg2 import sql
 from psycopg2.extensions import parse_dsn
 
-from app import db, decision_center, decision_snapshots
+from app import db
+from app.services.decision import decision_snapshots
+from app.strategies import decision_center
 
 
 def main():

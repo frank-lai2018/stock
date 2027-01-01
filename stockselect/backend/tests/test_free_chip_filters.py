@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from unittest import TestCase
-from app.free_chip_filters import evaluate, LABELS
-from app import decision_combinations
+from app.services.decision import decision_combinations
+from app.services.free_chip_filters import evaluate, LABELS
 
 
 class FreeChipFiltersTest(TestCase):

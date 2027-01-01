@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 import backtest_factors
-from app import factor_research as study
+from app.services.decision import factor_research as study
 
 
 class FactorResearchTest(unittest.TestCase):

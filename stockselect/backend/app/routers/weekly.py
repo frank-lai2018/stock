@@ -1,7 +1,9 @@
-"""週線突破（實驗）選股頁：先看週線趨勢與突破，再看日線進場點。規則在 app/weekly_breakout.py。"""
+"""週線突破（實驗）選股頁：先看週線趨勢與突破，再看日線進場點。規則在 app/strategies/weekly_breakout.py。"""
 from fastapi import APIRouter, HTTPException
 
-from .. import db, decision_themes, weekly_breakout
+from .. import db
+from ..services.decision import decision_themes
+from ..strategies import weekly_breakout
 from .screen import _split_ids
 
 router = APIRouter(prefix="/api", tags=["weekly"])

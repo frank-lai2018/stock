@@ -8,9 +8,9 @@ import os
 import re
 import numpy as np
 import pandas as pd
-from app import lin_stream_replay, lin_streams
-from app.decision_center import ROUND_TRIP_COST
-from app.execution import SLIPPAGE
+from app.services.lin import lin_stream_replay, lin_streams
+from app.strategies.decision_center import ROUND_TRIP_COST
+from app.strategies.execution import SLIPPAGE
 from research_lin_ai import TECH_INDUSTRIES
 
 ROOT = Path(__file__).resolve().parent

@@ -12,8 +12,8 @@ from unittest.mock import Mock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app import research_jobs as jobs, research_results
 from app.routers import decision
+from app.services.decision import research_jobs as jobs, research_results
 
 
 class ResearchJobsTest(unittest.TestCase):
@@ -142,7 +142,7 @@ class ResearchJobsTest(unittest.TestCase):
         self.assertEqual((self.local/'state.json').read_bytes(), before)
 
     def test_cli_and_web_share_a_cross_process_lock(self):
-        code = ('import sys\nfrom pathlib import Path\nfrom app.research_jobs import file_lock,ResearchBusy\n'
+        code = ('import sys\nfrom pathlib import Path\nfrom app.services.decision.research_jobs import file_lock,ResearchBusy\n'
                 'try:\n with file_lock(Path(sys.argv[1])): pass\nexcept ResearchBusy: sys.exit(3)\n')
         with jobs.research_lock(self.local):
             self.assertTrue(jobs.status(self.local)['external_running'])
@@ -160,7 +160,7 @@ class ResearchJobsTest(unittest.TestCase):
         worker_script = Path(self.folder.name)/'worker.py'
         worker_script.write_text(
             'import json,sys,time\nfrom pathlib import Path\n'
-            'from app import research_jobs as jobs,research_results\n'
+            'from app.services.decision import research_jobs as jobs,research_results\n'
             'def work(path):\n'
             ' jobs.report_progress("scan","small worker",1,1)\n'
             ' time.sleep(.2)\n'

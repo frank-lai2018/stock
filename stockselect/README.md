@@ -15,7 +15,7 @@
 
 選單「強哥直播研究」或 `/lin-streams`。頁面讀取本機資料，按「同步最新直播」才讀取頻道近期 RSS。同步不啟動 Agent、不發通知，也不改變強哥正式策略、大盤限制與持倉。內附 2026/11/27 至 12/17 的 13 場標題，只有已核對的片段列在「影片證據」。[12/20 研究續篇](backend/research/lin_20261220.md)記錄 12/15 東捷資訊的單場代碼、更正後標題模擬，以及 12/17 匿名週線的比對與歷史檢驗。
 
-- 「逐場標題」以同系列直播的股票標記為準。未收錄的日期不算撤標，RSS 只保留近期影片，間隔過久可能漏收。遇到未知股票名稱會略過該場並顯示警告。股票別名在 `backend/app/lin_streams.py` 的 ALIASES。
+- 「逐場標題」以同系列直播的股票標記為準。未收錄的日期不算撤標，RSS 只保留近期影片，間隔過久可能漏收。遇到未知股票名稱會略過該場並顯示警告。股票別名在 `backend/app/services/lin/lin_streams.py` 的 ALIASES。
 - 「標記區間」比較缺席一場及連續兩場。從樣本第一場就出現的股票無法確定起點，該段不納入績效。重現後符合新增標記可另起一段。以節目日之後且晚於 RSS 發布時間的首次開盤模擬，買進遇一價鎖停或缺價略過，賣出遇鎖跌停或缺價順延。兩邊各計 0.1% 滑價，另扣來回 0.6%。只計結束的區間，每筆同權，不套用組合配置。兩組分母可能不同，無法反推會員交易或證實本人勝率。
 - 「影片證據」讀取 `backend/research/lin_stream_events.json`，每則含場次 ID、片段秒數、股票、事件和核對說明。事後辨識的匿名圖要填 identified，另以 action 記回述操作日。兩者都不會提前觸發模擬。別名、編輯過的標題或後補資料可能影響歷史結果。
 - 首見前五交易日只檢驗兩種假設。週 W 取前 52 根已完成週 K，左右各兩週確認低點，兩低點相隔 4 至 26 週、價差不超過 10%，中間高點至少高出較高低點 15%。近四個完成週收盤突破後維持站穩，當日最低觸及頸線且收盤收回。下降線採最近 60 根日 K 的最後兩個已確認高點，相隔至少五根且逐次降低，當日收盤由下往上穿越延伸線。這些研究參數源於案例探索，須另用未參與設計的期間驗證。
@@ -121,12 +121,14 @@ stockselect/
 │     ├─ main.py                建立 FastAPI、掛 routers、CORS
 │     ├─ config.py              讀 .env（DATABASE_URL）
 │     ├─ db.py                  psycopg2 連線池 + 查詢輔助
+│     ├─ auth.py                登入與權限，也是建立帳號的指令
+│     ├─ paths.py               backend 和 .local 資料夾的位置
 │     ├─ schemas.py             Pydantic：ScreenRequest / StockRow / ...
-│     ├─ filters.py             篩選條件 → 參數化 SQL（白名單，防注入）
-│     └─ routers/
-│        ├─ screen.py           POST /api/screen、GET /api/strategies
-│        ├─ stock.py            GET /api/stock/{id}、/prices、/chips、/news
-│        └─ watchlist.py        GET/POST/DELETE /api/watchlist
+│     ├─ rules_version.py       規則版本對照（rules_versions.json）
+│     ├─ routers/               API：screen.py、stock.py、watchlist.py ...
+│     ├─ services/              流程；decision/ 是決策與研究，lin/ 是強哥相關
+│     ├─ repositories/          SQL；filters.py 把篩選條件轉成參數化 SQL（白名單，防注入）
+│     └─ strategies/            選股規則與交易模擬
 ├─ frontend/
 │  ├─ package.json              vue, vue-router, pinia, axios, element-plus, klinecharts, echarts
 │  ├─ vite.config.js            dev proxy /api → http://localhost:8000
@@ -149,6 +151,34 @@ stockselect/
 └─ sql/
    └─ mv_stock_snapshot.sql     選股特徵物化視圖（見 §6）
 ```
+
+### 後端分層
+
+`backend/app/` 分成四層，import 只能往下：
+
+```
+routers --> services --> repositories --> db.py --> PostgreSQL
+   |            |
+   |            +------> strategies
+   +-------> repositories
+```
+
+| 資料夾 | 相當於 Java 的 | 放什麼 |
+|---|---|---|
+| `routers/` | Controller | API 的參數、權限和回傳 |
+| `services/` | Service | 流程，以及整合多種資料的計算 |
+| `repositories/` | DAO | 讀寫資料庫和本機 SQLite，SQL 只放這裡 |
+| `strategies/` | 純計算的領域邏輯 | 選股規則和交易模擬，不連資料庫、不上網 |
+
+新程式放哪裡：
+
+- **新 API**：router 只收參數，流程寫在 service。只讀一份資料、不用計算時，router 可以直接呼叫 repository。
+- **新查詢**：寫在 `repositories/`，一句 SQL 一個函式。
+- **新選股規則**：寫在 `strategies/`。改到今日決策用的規則時，還要登記規則版本，見[策略實驗與驗證](策略實驗與驗證.md)。
+- **讀寫檔案**：資料夾位置從 `app/paths.py` 取得，不要用 `__file__` 推算。
+- **import 寫法**：`app/` 裡面用相對路徑，例如 `from ..services import growth`，因為 `nightly.py` 是從專案根目錄載入。外面的腳本用 `from app.services import growth`。
+
+`tests/test_layers.py` 會檢查 import 方向。還沒拆完的舊程式列在該檔的 `EXCEPTIONS`，只能減少，不能增加。
 
 ---
 
@@ -371,7 +401,7 @@ stockselect/ 後端讀 twstock + snapshot → 前端選股
 .\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -p "test_pullback_shadow.py" -v
 ```
 
-完整結果：`backend/research/pullback_shadow_validation_v1.json`；獨立模組：`backend/app/pullback_shadow.py`。報告價格會換算至各觀察日原始價座標，RS依當日全市場股票400日視窗、63/126/252根價格重算，季報只採資料庫記錄的 `available_date` 以前資料。仍有目前資料庫證券分類、歷史可得日估計與固定樣本限制，沒有樣本外有效性結論。
+完整結果：`backend/research/pullback_shadow_validation_v1.json`；獨立模組：`backend/app/strategies/pullback_shadow.py`。報告價格會換算至各觀察日原始價座標，RS依當日全市場股票400日視窗、63/126/252根價格重算，季報只採資料庫記錄的 `available_date` 以前資料。仍有目前資料庫證券分類、歷史可得日估計與固定樣本限制，沒有樣本外有效性結論。
 
 ### 強勢股深度回檔轉強 v1
 

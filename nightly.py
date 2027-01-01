@@ -93,8 +93,8 @@ import json
 import os
 import subprocess
 from collections import deque
-from stockselect.backend.app.notification_calendar import closed_reason
-from stockselect.backend.app.pipeline_monitor import recording, track
+from stockselect.backend.app.repositories.pipeline_monitor import recording, track
+from stockselect.backend.app.services.notification_calendar import closed_reason
 from stock_paths import HOLDERS_DIR
 import sys
 import tempfile
@@ -371,7 +371,8 @@ def plan_jobs(d, state, only, skip=()):
 def run_cmd(cmd, cwd=HERE):
     shown = ["[已隱藏連線字串]" if i and cmd[i - 1] == "--dsn" else value for i, value in enumerate(cmd)]
     print(f"    $ {' '.join(shown)}")
-    name = cmd[2] if cmd[1] == "-m" else os.path.splitext(os.path.basename(cmd[1]))[0]
+    # 執行紀錄的名稱：模組只取 app 和最後一段，換資料夾後仍和以前的紀錄同名
+    name = f"app.{cmd[2].rsplit('.', 1)[-1]}" if cmd[1] == "-m" else os.path.splitext(os.path.basename(cmd[1]))[0]
     if "--strategy" in cmd:
         name += "/" + cmd[cmd.index("--strategy") + 1]
     with track(name) as step:
@@ -618,7 +619,7 @@ def capture_and_notify(dsn, requested_date, results, notify=True, notices=()):
             if rc == 0:
                 print("\n----- continuous paper account -----")
                 try:
-                    paper_rc = run_cmd([sys.executable, "-m", "app.paper_account", "--dsn", dsn], cwd=BACKTEST_DIR)
+                    paper_rc = run_cmd([sys.executable, "-m", "app.services.decision.paper_account", "--dsn", dsn], cwd=BACKTEST_DIR)
                 except Exception:
                     paper_rc = 1
                 results.append(("paper_account", paper_rc == 0))

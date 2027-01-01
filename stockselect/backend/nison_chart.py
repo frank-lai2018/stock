@@ -1,6 +1,6 @@
 r"""nison_chart.py — 把 price_daily 的日線轉成磚形圖(Renko)／三線反轉(Three-Line Break)。
 
-轉換邏輯在 app/nison_charts.py（純函式）；這支只負責讀 DB、選參數、印結果。
+轉換邏輯在 app/strategies/nison_charts.py（純函式）；這支只負責讀 DB、選參數、印結果。
 一律使用**還原價** adj_close，除權息才不會被當成跳空。
 
 用法（在 stockselect/backend 下，需可讀 .env 的 DATABASE_URL）：
@@ -18,13 +18,14 @@ r"""nison_chart.py — 把 price_daily 的日線轉成磚形圖(Renko)／三線�
 import argparse
 import statistics
 
-from app import db, nison_charts as nc
+from app import db
+from app.strategies import nison_charts as nc
 
 BRICK_MODES = ("atr", "pct", "abs")
 
 
 def bars_of(sid, max_bars):
-    """由舊到新的還原價日線（欄位名對齊 app.patterns / backtest_patterns 的慣例）。"""
+    """由舊到新的還原價日線（欄位名對齊 app.strategies.patterns / backtest_patterns 的慣例）。"""
     return db.query(
         "SELECT trade_date, adj_open AS open, adj_high AS high, adj_low AS low,"
         "       adj_close AS close, volume "

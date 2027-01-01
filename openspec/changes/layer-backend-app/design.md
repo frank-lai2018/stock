@@ -46,6 +46,8 @@ routers --> services --> repositories --> db.py --> PostgreSQL
 
 只讀一份資料、不需要計算的 API，router 直接呼叫 repository，不另外寫一個只會轉呼叫的 service。
 
+`app/` 裡面一律用相對 import，例如 `from ..services import growth`。`nightly.py` 和 `ai_brook` 的 `s1.py` 從專案根目錄載入 `stockselect.backend.app`，寫成 `from app.…` 會找不到模組，夜間排程就無法啟動。
+
 考慮過依功能分資料夾，每個功能底下各有三層。但 `decision_center`、`swings` 等規則同時被很多功能使用，放在哪一個功能底下都不對，所以先依層分。
 
 ### 2. 檔案搬移對照表
@@ -150,11 +152,11 @@ service 不使用 FastAPI。需要回報 404、409 等錯誤時，丟出帶有�
 
 ### 11. 用自動測試維持分層
 
-新增 `tests/test_layers.py`，只分析原始碼，不連資料庫：
+新增 `tests/test_layers.py`，不連資料庫：
 
 - import 方向符合決策 1。除了 `db.py` 本身，只有 `repositories/` 能使用 `db`、`sqlite3` 和 `psycopg2`。
-- 整個專案裡每個 `app` 的 import 都找得到檔案和名稱，包括寫在函式裡的。找不到時列出新位置，方便其他工作區更新。
-- `nightly.py` 啟動時載入的模組不會帶入 `config` 或 `db`。
+- 整個專案裡每個 `app` 的 import 都找得到檔案和名稱，包括寫在函式裡的，以及 `patch("app.…")`、`-m app.…` 這類用字串指定的。找不到時列出新位置，方便其他工作區更新。
+- `nightly.py` 啟動時載入的模組不會帶入 `config` 或 `db`。這一項會實際啟動一次，其他兩項只分析原始碼。
 
 搬檔當下還沒拆完的地方列在例外清單。清單只能減少：例外已經不需要卻還留著時，測試也會失敗。四次上線完成後清單是空的。
 

@@ -3,7 +3,7 @@ from threading import Barrier, Event
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from app.scan_cache import ScanCache
+from app.services.scan_cache import ScanCache
 
 
 class ScanCacheTest(TestCase):
@@ -84,10 +84,10 @@ class ScanCacheTest(TestCase):
         compute = Mock(side_effect=[RuntimeError("scan failed"), {"items": []}, {"items": [1]}])
         with self.assertRaisesRegex(RuntimeError, "scan failed"):
             cache.get(compute, recent=3)
-        with patch("app.scan_cache.monotonic", return_value=20):
+        with patch("app.services.scan_cache.monotonic", return_value=20):
             self.assertEqual(cache.get(compute, recent=3), {"items": []})
-        with patch("app.scan_cache.monotonic", return_value=29):
+        with patch("app.services.scan_cache.monotonic", return_value=29):
             self.assertEqual(cache.get(compute, recent=3), {"items": []})
-        with patch("app.scan_cache.monotonic", return_value=30):
+        with patch("app.services.scan_cache.monotonic", return_value=30):
             self.assertEqual(cache.get(compute, recent=3), {"items": [1]})
         self.assertEqual(compute.call_count, 3)

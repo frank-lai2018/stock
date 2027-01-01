@@ -1,7 +1,9 @@
 """個股 API：快照 / K 線 / 籌碼 / 基本面。"""
 from fastapi import APIRouter, Depends, HTTPException
 
-from .. import auth, db, holder_data, main_cost, patterns, vpa, wave_cost
+from .. import auth, db
+from ..services import holder_data, main_cost, wave_cost
+from ..strategies import patterns, vpa
 
 router = APIRouter(prefix="/api/stock", tags=["stock"])
 

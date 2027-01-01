@@ -7,7 +7,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
-from app import growth_quality as g, growth_research, decision_center as dc, decision_combinations as combos, decision_themes, portfolio_sim
+from app.services import growth_quality as g
+from app.services.decision import growth_research, decision_combinations as combos, decision_themes
+from app.strategies import decision_center as dc, portfolio_sim
 from test_decision_combinations import candidate, weekly, scan, EMPTY_HOLDINGS
 from test_execution import START, bar
 

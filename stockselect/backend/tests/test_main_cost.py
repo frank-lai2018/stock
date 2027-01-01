@@ -7,7 +7,8 @@ from unittest import TestCase, skipUnless
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 
-from app import main_cost as m, decision_combinations as combo
+from app.services import main_cost as m
+from app.services.decision import decision_combinations as combo
 import update_main_cost as job
 
 

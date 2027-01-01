@@ -18,5 +18,21 @@
       "base": "fe0449603576fd1170364890a5f8fb75688c927e",
       "date": "2027-01-01"
     }
+  },
+  "72b739c19f4645d292a3edd1924e8e826e53a72e044dc5caf1d0b57d04e08dab": {
+    "version": "09ca2a545dae3ae25971a211d3557c3b947f23cba5fa8543151b0e100ed02538",
+    "note": "搬移檔案到 strategies、services、repositories，規則未變",
+    "verified": {
+      "base": "f615e00ec36115520c789f965ccc93ebc76e2291",
+      "date": "2027-01-01"
+    }
+  },
+  "2b0fbc68ccf2bd8a685bb7abf9543085cd0a38dea95d8db4e4c6e715417f705f": {
+    "version": "6c0db1c3b1e7643e29d1e97247b1360a2cb790033af9ef875914e49007164893",
+    "note": "搬移檔案到 strategies、services、repositories，規則未變",
+    "verified": {
+      "base": "f615e00ec36115520c789f965ccc93ebc76e2291",
+      "date": "2027-01-01"
+    }
   }
 }
