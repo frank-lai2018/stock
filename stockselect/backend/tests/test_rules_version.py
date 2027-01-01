@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 import capture_daily_decisions
 from app import db, rules_version
-from app.routers import lin_streams
 from app.services.decision import decision_snapshots, factor_research, growth_research, research_results, walk_forward
 from app.services.lin import deep_pullback
 from app.strategies import decision_center
@@ -117,15 +116,14 @@ class VersionedReportTest(TableTestCase):
 
     def test_deep_pullback_backtest_is_attached_only_for_the_same_version(self):
         self.write({NEW: {"version": OLD, "note": "搬移檔案"}})
-        (self.folder / "research").mkdir()
-        report = self.folder / "research" / "deep_pullback_v1.json"
-        with patch.object(lin_streams, "__file__", str(self.folder / "app" / "routers" / "lin_streams.py")), \
+        report = self.folder / "deep_pullback_v1.json"
+        with patch.object(deep_pullback, "REPORT", report), \
                 patch.object(deep_pullback, "scan_latest", side_effect=dict), \
                 patch.object(research_results, "fingerprint", return_value=OLD):
             for fingerprint, attached in ((OLD, True), (NEW, True), (OTHER, False)):
                 with self.subTest(fingerprint=fingerprint):
                     report.write_text(json.dumps({"version": deep_pullback.VERSION, "fingerprint": fingerprint}), encoding="utf-8")
-                    self.assertEqual("backtest" in lin_streams.deep_pullback_watch(), attached)
+                    self.assertEqual("backtest" in deep_pullback.watchlist(), attached)
 
     def test_broken_table_is_not_reported_as_a_missing_report(self):
         report = self.folder / "report.json"

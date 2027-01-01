@@ -1,13 +1,17 @@
 """強勢股深度回檔轉強 v1。純研究訊號，不註冊到決策中心。"""
 from collections import defaultdict
 from itertools import groupby
+import json
 from math import isfinite
 
-from ... import db
+from ... import db, rules_version
+from ...paths import BACKEND_DIR
 from ...strategies import decision_center
+from ..decision import research_results
 from .lin_stream_replay import descending_break
 
 VERSION = "deep-pullback-v1"
+REPORT = BACKEND_DIR / "research" / "deep_pullback_v1.json"     # validate_deep_pullback.py 產生
 LOOKBACK = 150
 MIN_BARS = 61
 
@@ -125,3 +129,13 @@ def scan_latest():
     result["items"].sort(key=lambda x: (-x["rs"], -x["amt20"]))
     return result
 
+
+def watchlist():
+    """最新掃描；回測報告和現在的規則是同一個版本時一併附上。"""
+    response = scan_latest()
+    if REPORT.is_file():
+        report = json.loads(REPORT.read_text(encoding="utf-8"))
+        if (report.get("version") == VERSION
+                and rules_version.resolve(report.get("fingerprint")) == research_results.fingerprint()):
+            response["backtest"] = report
+    return response

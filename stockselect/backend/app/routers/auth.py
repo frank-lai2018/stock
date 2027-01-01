@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
 from .. import auth, config
+from ..repositories import users
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -47,12 +48,12 @@ class AdminSettingsRequest(BaseModel):
 @router.get("/me")
 def me(user: dict | None = Depends(auth.optional_auth)):
     """回傳目前登入狀態（永遠回 200，供前端啟動時靜默初始化）。"""
-    has_users = auth.has_any_users()
+    has_users = users.has_any_users()
     return {
         "authenticated": user is not None,
         "user": user,
         "has_users": has_users,
-        "allow_register": (not has_users) or auth.is_registration_allowed(),
+        "allow_register": (not has_users) or users.is_registration_allowed(),
     }
 
 
@@ -126,7 +127,7 @@ def change_password(
 def admin_list_users(_admin: dict = Depends(auth.require_admin)):
     return {
         "users": auth.list_users(),
-        "allow_register": auth.is_registration_allowed(),
+        "allow_register": users.is_registration_allowed(),
     }
 
 

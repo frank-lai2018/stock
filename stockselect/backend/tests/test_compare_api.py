@@ -108,6 +108,39 @@ class CleanTest(unittest.TestCase):
 
 
 class IsolationTest(unittest.TestCase):
+    def isolated(self, program, inside, *arguments):
+        """在隔離環境執行一段程式，回傳執行結果，以及每個程序被擋下的對象。"""
+        (inside / "sitecustomize.py").write_text(f"{inspect.getsource(compare_api.isolate)}\n\nisolate({str(inside)!r})\n", "utf-8")
+        (inside / "program.py").write_text(program, "utf-8")
+        done = subprocess.run([sys.executable, inside / "program.py", *arguments], capture_output=True, text=True, encoding="utf-8",
+                              env={**os.environ, "PYTHONPATH": str(inside), "PYTHONUTF8": "1"})
+        return done, [path.read_text("utf-8").splitlines() for path in inside.glob("blocked-*.txt")]
+
+    def test_attempts_at_the_same_moment_are_all_recorded(self):
+        """update_market_activity.py 同時下載好幾項，漏記一項就會出現假的差異。"""
+        program = """
+import socket, threading
+start = threading.Barrier(4)
+
+
+def connect(thread):
+    for i in range(50):
+        start.wait()
+        try:
+            socket.getaddrinfo(f"{thread}-{i}.example", 80)
+        except ConnectionRefusedError:
+            pass
+
+
+threads = [threading.Thread(target=connect, args=(thread,)) for thread in range(4)]
+for thread in threads:
+    thread.start()
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            done, [blocked] = self.isolated(program, Path(folder))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(sorted(blocked), sorted(f"{thread}-{i}.example" for thread in range(4) for i in range(50)))
+
     def test_only_localhost_and_own_folder(self):
         program = """
 import os, shutil, socket, sqlite3, subprocess, sys, urllib.request
@@ -151,14 +184,12 @@ print("compare_api 已封鎖".encode() in child.stderr)
             (outside / "keep.txt").write_text("keep", "utf-8")
             with closing(sqlite3.connect(outside / "keep.sqlite3")) as kept, kept:
                 kept.execute("CREATE TABLE kept (id)")
-            (inside / "sitecustomize.py").write_text(f"{inspect.getsource(compare_api.isolate)}\n\nisolate({str(inside)!r})\n", "utf-8")
-            (inside / "program.py").write_text(program, "utf-8")
             before = {path.name: path.read_bytes() for path in outside.iterdir()}
-            done = subprocess.run([sys.executable, inside / "program.py", inside, outside], capture_output=True, text=True, encoding="utf-8",
-                                  env={**os.environ, "PYTHONPATH": str(inside), "PYTHONUTF8": "1"})
+            done, blocked = self.isolated(program, inside, inside, outside)
             self.assertEqual(done.stdout.splitlines(), [str(["可以"] * 5), str(["封鎖"] * 12), "True"], done.stderr)
             self.assertEqual({path.name: path.read_bytes() for path in outside.iterdir()}, before)
-            self.assertIn("192.0.2.1\nexample.com\n", (inside / "blocked.txt").read_text("utf-8"))
+            self.assertEqual(sorted(len(targets) for targets in blocked), [1, 12])        # 子程序 1 項，主程式 12 項
+            self.assertIn(["192.0.2.1", "example.com"], [targets[:2] for targets in blocked])
 
 
 # 迷你版的專案：只有幾個 API 和一支排程程式，用來測試整個流程。

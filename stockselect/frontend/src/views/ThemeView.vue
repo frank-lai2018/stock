@@ -50,7 +50,7 @@ const lots = (v) => {
   return (norm >= 0 ? '+' : '') + norm.toLocaleString('en-US') + ' 張'
 }
 
-// 主動 ETF 近 5 個持股日在這個族群的淨買（實際買賣金額；後端 routers/themes.py 的 _aetf_by_theme）
+// 主動 ETF 近 5 個持股日在這個族群的淨買（實際買賣金額；後端 services/themes.py 的 _aetf_by_theme）
 const aetfTip = (r) => (r.aetf_net == null ? '主動 ETF 近 5 個持股日沒有買賣' :
   `實際買賣 ${syi(r.aetf_net)}（主動調整 ${syi(r.aetf_active)}，扣掉申購贖回的等比例增減）｜` +
   `淨買 ${r.aetf_n_buy} 檔、淨賣 ${r.aetf_n_sell} 檔｜占成分股成交額 ${pctx(r.aetf_ratio, 2)}`)

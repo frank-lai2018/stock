@@ -15,7 +15,7 @@
 **Goals:**
 
 - 看資料夾就知道程式負責什麼，並由自動測試維持。
-- 每次上線都能獨立運作，也能獨立退版。
+- 每組 commit 都能獨立運作，出問題時能找出是哪一組造成的。
 - 用同一份資料證明新舊兩版的回應、寫入結果和選股結果相同。
 
 **Non-Goals:**
@@ -63,7 +63,7 @@ routers --> services --> repositories --> db.py --> PostgreSQL
 | `services/`（15 個） | `broker_flow` `broker_tags` `brooks` `free_chip_filters` `growth` `growth_quality` `holder_data` `line_notify` `main_cost` `memory_fetch` `memory_quotes` `notification_calendar` `pipeline_health` `scan_cache` `wave_cost` |
 | `repositories/`（3 個） | `filters` `main_cost_store` `pipeline_monitor` |
 
-`auth.py` 留在根目錄，作用類似 Spring Security，所有 router 都會用到，建立帳號的指令 `python -m app.auth` 也不變。它的 SQL 之後移到 `repositories/users.py`。
+`auth.py` 留在根目錄，作用類似 Spring Security，所有 router 都會用到，建立帳號的指令 `python -m app.auth` 也不變。它的 SQL 移到 `repositories/users.py`。
 
 ### 3. 先一次搬完檔案，再分批拆內容
 
@@ -85,11 +85,14 @@ routers --> services --> repositories --> db.py --> PostgreSQL
 
 例如 `routers/watchlist.py` → `services/watchlist.py` → `repositories/watchlist.py`。router 只留下參數、格式檢查、權限和一次呼叫。
 
+例外是今日決策頁：`services/decision/` 是資料夾，所以流程放在 `services/decision/decision_page.py`。它只供網頁使用，不和決策 8 的 `daily_decision.py` 放在一起，否則改畫面也會被當成規則變更。
+
 查詢很少或關係密切的模組共用一個 repository：
 
 | repository | 收錄的查詢來源 |
 |---|---|
 | `screen` | `screen`、`patterns`、`weekly`、`decision` 四個 router |
+| `stock` | `stock` router，以及各功能共用的股票名稱、快照、K 線和最新行情日 |
 | `themes` | `themes` router、`decision_themes` |
 | `memory_quotes` | `memory` router、`memory_quotes`、`memory_fetch` |
 | `users` | `auth` |
@@ -105,7 +108,7 @@ routers --> services --> repositories --> db.py --> PostgreSQL
 
 ### 7. SQL 原文照搬，交易範圍不變
 
-- SQL 從哪裡搬就照原樣放，一句查詢對應一個函式。
+- SQL 從哪裡搬就照原樣放，一句查詢對應一個函式。完全相同的查詢合併成一個函式，只是相似的不合併。
 - `db.execute` 每次呼叫各自 commit，搬移後不合併也不拆開。三處跨多句 SQL 的交易（註冊帳號、主力成本、記憶體報價）整段放進同一個 repository 函式。
 - 一律寫成 `db.query(...)`，測試和 `compare_rules.py` 才能替換。
 
@@ -158,36 +161,43 @@ service 不使用 FastAPI。需要回報 404、409 等錯誤時，丟出帶有�
 - 整個專案裡每個 `app` 的 import 都找得到檔案和名稱，包括寫在函式裡的，以及 `patch("app.…")`、`-m app.…` 這類用字串指定的。找不到時列出新位置，方便其他工作區更新。
 - `nightly.py` 啟動時載入的模組不會帶入 `config` 或 `db`。這一項會實際啟動一次，其他兩項只分析原始碼。
 
-搬檔當下還沒拆完的地方列在例外清單。清單只能減少：例外已經不需要卻還留著時，測試也會失敗。四次上線完成後清單是空的。
+搬檔當下還沒拆完的地方列在例外清單。清單只能減少：例外已經不需要卻還留著時，測試也會失敗。四組都完成後清單是空的。
 
 ## Risks / Trade-offs
 
-- [`nightly.py` 載入失敗，整晚的更新都不會執行] → 每次上線前用新版執行 `nightly.py --plan`，並在白天合併，留時間在 21:20 前修正或退版。
+- [`nightly.py` 載入失敗，整晚的更新都不會執行] → 上線前用新版執行 `nightly.py --plan`，並在白天合併，留時間在 21:20 前修正或退版。
 - [資料檔換了位置，LINE 總開關和防重紀錄失效] → 搬檔前後比較所有位置常數，必須完全相同（決策 5）。
 - [寫在函式裡的 import 要執行到才會出錯] → 用原始碼檢查全部 import（決策 11）。
 - [有些操作無法實際比對] → 5 個要連外部網站的操作只能確認失敗時的反應相同；啟動 Agent 和背景研究的 2 個操作不執行。這 7 個操作的程式照原樣搬，由現有測試把關。
 - [比對只用近三年的資料] → 新舊兩版條件相同，仍能比出差異；規則計算另外由 `compare_rules.py` 用完整的回測期間比對。
-- [其他工作區同時修改 `app/`] → 搬檔完成後儘快上線。合併時 git 能辨識搬移過的檔案；新程式若還用舊路徑，`test_layers.py` 會指出新位置。
+- [其他工作區同時修改 `app/`] → 函式會換檔案，兩邊都改就很難合併，所以上線前其他工作區先不改 `app/`，每組 commit 前也檢查 master 有沒有新的修改。新程式若還用舊路徑，`test_layers.py` 會指出新位置。
+- [一次上線的改動多，出問題時不容易看出原因] → 每組都先和前一組比對過，上線前再和正式環境比對一次。上線後有問題就整批退回，再用各組的 commit 找原因。
 - [營收品質和因子研究的報告另外計算指紋，搬檔後會過期] → 這兩份報告目前就已經過期，所以畫面不變。如果上線前重跑過，`compare_api.py` 會顯示差異，屆時再決定登記或重跑。
 - [檔案變多] → `app/` 從 92 個增加到約 125 個，但每個檔案只負責一件事。
 
 ## Migration Plan
 
-| 上線 | 內容 | 規則完整比對 |
+全部在同一個工作分支進行，每組完成後 commit 一次：
+
+| 組別 | 內容 | 規則完整比對 |
 |---|---|---|
-| 第 1 次 | 比對工具、搬檔、自動檢查 | 需要 |
-| 第 2 次 | router 的 SQL 和計算移到 repository 與 service | 不需要，規則檔案沒有改 |
-| 第 3 次 | service 的 SQL 移到 repository | 不需要 |
-| 第 4 次 | 拆開 `decision_center` | 需要 |
+| 第 1、2 組 | 比對工具、搬檔、自動檢查 | 需要 |
+| 第 3 組 | router 的 SQL 和計算移到 repository 與 service | 不需要，規則檔案沒有改 |
+| 第 4 組 | service 的 SQL 移到 repository | 不需要 |
+| 第 5 組 | 拆開 `decision_center` | 需要 |
 
-第 1 次上線前，先完成 `decouple-rules-version` 的 6.3：確認 2027-01-04 夜間更新後紀錄正常累積。兩個變更分開確認，出問題時才知道是哪一個造成的。
+每組 commit 前，以前一組的 commit 為舊版執行 `compare_api.py`；需要時再執行 `compare_rules.py` 並登記。
 
-每次上線的步驟：
+原本打算分四次上線，每次等一晚的夜間更新確認。2027-01-01 和使用者討論後改成一次上線：每組已經有完整比對，分次上線只是多等幾晚。
 
-1. 把最新的 master 合併進來，重跑測試和 `compare_api.py`，以正式環境目前的 commit 為舊版。需要時再執行 `compare_rules.py` 並登記。
+上線前，先完成 `decouple-rules-version` 的 6.3：確認 2027-01-04 夜間更新後紀錄正常累積。兩個變更分開確認，出問題時才知道是哪一個造成的。
+
+上線步驟：
+
+1. 把最新的 master 合併進來，重跑測試和 `compare_api.py`，以正式環境目前的 commit 為舊版。規則檔案在合併後有變動時，再執行 `compare_rules.py` 並登記。
 2. 取得使用者同意。
 3. 確認沒有正在執行的排程和背景研究，在白天合併。
 4. 確認後端已載入新程式，規則版本、訊號日數和模擬帳戶起始日不變。
-5. 下一次夜間更新成功後，才進行下一次上線。
+5. 下一次夜間更新後，確認排程全部成功。
 
-每一批改動各自 commit，退版時還原對應的 commit 即可。資料庫和本機資料檔的格式沒有改過，舊程式的指紋也已登記，紀錄會照常延續。
+退版時還原這次合併即可。資料庫和本機資料檔的格式沒有改過，舊程式的指紋也已登記，紀錄會照常延續。

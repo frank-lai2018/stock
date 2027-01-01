@@ -24,17 +24,14 @@ import time
 
 from fastapi import Depends, HTTPException, Request, Response
 
-from . import config, db
+from . import config
+from .repositories import users
 
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 _SCRYPT_N = 16384
 _SCRYPT_R = 8
 _SCRYPT_P = 1
 _SCRYPT_DKLEN = 32
-_REGISTER_ADVISORY_LOCK = 7391824
-
-_ensured = False
-_ensure_lock = Lock()
 
 
 class AuthError(Exception):
@@ -155,96 +152,9 @@ def validate_password(password: str) -> str:
     return password
 
 
-def ensure_tables() -> None:
-    global _ensured
-    if _ensured:
-        return
-    with _ensure_lock:
-        if _ensured:
-            return
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS app_user ("
-            " id            SERIAL PRIMARY KEY,"
-            " username      VARCHAR(64)  NOT NULL,"
-            " display_name  VARCHAR(80),"
-            " password_hash TEXT         NOT NULL,"
-            " role          VARCHAR(16)  NOT NULL DEFAULT 'user',"
-            " is_active     BOOLEAN      NOT NULL DEFAULT TRUE,"
-            " created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),"
-            " last_login_at TIMESTAMPTZ)"
-        )
-        db.execute(
-            "CREATE UNIQUE INDEX IF NOT EXISTS uq_app_user_username_lower "
-            "ON app_user (lower(username))"
-        )
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS app_session ("
-            " token_hash VARCHAR(64) PRIMARY KEY,"
-            " user_id    INTEGER     NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,"
-            " expires_at TIMESTAMPTZ NOT NULL,"
-            " created_at TIMESTAMPTZ NOT NULL DEFAULT now(),"
-            " user_agent VARCHAR(200),"
-            " ip_addr    VARCHAR(64))"
-        )
-        db.execute("CREATE INDEX IF NOT EXISTS idx_app_session_user ON app_session(user_id)")
-        db.execute("CREATE INDEX IF NOT EXISTS idx_app_session_expires ON app_session(expires_at)")
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS app_setting ("
-            " key        VARCHAR(64) PRIMARY KEY,"
-            " value      TEXT        NOT NULL,"
-            " updated_at TIMESTAMPTZ NOT NULL DEFAULT now())"
-        )
-        ensure_trade_log_user_column()
-        _ensured = True
-
-
-def ensure_trade_log_user_column() -> None:
-    """若 trade_log 已存在，補齊 user_id 外鍵與索引（冪等操作）。"""
-    exists = db.query("SELECT to_regclass('public.trade_log') AS t")[0]["t"]
-    if not exists:
-        return
-    db.execute("ALTER TABLE trade_log ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES app_user(id)")
-    db.execute("CREATE INDEX IF NOT EXISTS idx_trade_log_user_stock ON trade_log(user_id, stock_id)")
-
-
-def has_any_users() -> bool:
-    """純唯讀檢查是否已建立任何帳號（GET /api/auth/me 不寫 DB）。"""
-    exists = db.query("SELECT to_regclass('public.app_user') AS t")[0]["t"]
-    if not exists:
-        return False
-    row = db.query("SELECT EXISTS (SELECT 1 FROM app_user) AS has_users")[0]
-    return bool(row["has_users"])
-
-
-def is_registration_allowed() -> bool:
-    """純唯讀讀取公開註冊開關（資料庫設定優先於 .env 預設值）。"""
-    exists = db.query("SELECT to_regclass('public.app_setting') AS t")[0]["t"]
-    if exists:
-        rows = db.query("SELECT value FROM app_setting WHERE key = 'allow_register'")
-        if rows:
-            return str(rows[0]["value"]).strip().lower() in ("1", "true", "yes")
-    return bool(config.AUTH_ALLOW_REGISTER)
-
-
-def _allow_register_on_cursor(cur) -> bool:
-    cur.execute("SELECT to_regclass('public.app_setting') AS t")
-    row = cur.fetchone()
-    if row and row.get("t"):
-        cur.execute("SELECT value FROM app_setting WHERE key = 'allow_register'")
-        srow = cur.fetchone()
-        if srow is not None:
-            return str(srow["value"]).strip().lower() in ("1", "true", "yes")
-    return bool(config.AUTH_ALLOW_REGISTER)
-
-
 def set_registration_allowed(enabled: bool) -> bool:
-    ensure_tables()
-    val = "true" if enabled else "false"
-    db.execute(
-        "INSERT INTO app_setting (key, value, updated_at) VALUES ('allow_register', %(v)s, now()) "
-        "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()",
-        {"v": val},
-    )
+    users.ensure_tables()
+    users.save_registration_allowed("true" if enabled else "false")
     return bool(enabled)
 
 
@@ -274,48 +184,24 @@ def register_user(
     當資料庫內尚無任何使用者時，第一位使用者自動設為 admin，並自動將既有
     trade_log 中 user_id IS NULL 的歷史紀錄歸戶到該帳號。
     """
-    ensure_tables()
+    users.ensure_tables()
     clean_user = normalize_username(username)
     validate_password(password)
     clean_name = (display_name or "").strip()[:80] or clean_user
     pw_hash = hash_password(password)
 
-    with db._wcursor() as cur:
-        cur.execute("SELECT pg_advisory_xact_lock(%s)", (_REGISTER_ADVISORY_LOCK,))
-        cur.execute("SELECT count(*) AS n FROM app_user")
-        existing_count = int(cur.fetchone()["n"])
-        is_first = existing_count == 0
-
-        if not is_first and not bypass_allow_check and not _allow_register_on_cursor(cur):
-            raise AuthError(403, "目前未開放新帳號註冊，請聯絡管理員")
-
-        cur.execute("SELECT 1 FROM app_user WHERE lower(username) = lower(%(u)s)", {"u": clean_user})
-        if cur.fetchone():
-            raise AuthError(409, "此帳號已被使用，請更換其他帳號名稱")
-
-        role = "admin" if (is_first or force_admin) else "user"
-        cur.execute(
-            "INSERT INTO app_user (username, display_name, password_hash, role) "
-            "VALUES (%(u)s, %(dn)s, %(ph)s, %(role)s) "
-            "RETURNING id, username, display_name, role",
-            {"u": clean_user, "dn": clean_name, "ph": pw_hash, "role": role},
-        )
-        user_row = dict(cur.fetchone())
-
-        claimed_trades = 0
-        if is_first:
-            cur.execute("SELECT to_regclass('public.trade_log') AS t")
-            if cur.fetchone()["t"]:
-                cur.execute("ALTER TABLE trade_log ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES app_user(id)")
-                cur.execute("CREATE INDEX IF NOT EXISTS idx_trade_log_user_stock ON trade_log(user_id, stock_id)")
-                cur.execute("UPDATE trade_log SET user_id = %(uid)s WHERE user_id IS NULL", {"uid": user_row["id"]})
-                claimed_trades = cur.rowcount
-
+    try:
+        user_row, claimed_trades = users.register(
+            clean_user, clean_name, pw_hash, force_admin=force_admin, check_allowed=not bypass_allow_check)
+    except users.RegistrationClosed:
+        raise AuthError(403, "目前未開放新帳號註冊，請聯絡管理員") from None
+    except users.UsernameTaken:
+        raise AuthError(409, "此帳號已被使用，請更換其他帳號名稱") from None
     return _serialize_user(user_row), claimed_trades
 
 
 def authenticate_user(username: str, password: str, client_ip: str = "unknown") -> dict:
-    ensure_tables()
+    users.ensure_tables()
     clean_user = (username or "").strip()
     user_key = clean_user.lower()
     rate_limiter.check(client_ip, user_key)
@@ -324,11 +210,7 @@ def authenticate_user(username: str, password: str, client_ip: str = "unknown") 
         rate_limiter.record_failure(client_ip, user_key)
         raise AuthError(401, "帳號或密碼錯誤")
 
-    rows = db.query(
-        "SELECT id, username, display_name, password_hash, role, is_active "
-        "FROM app_user WHERE lower(username) = lower(%(u)s)",
-        {"u": clean_user},
-    )
+    rows = users.find_by_username(clean_user)
     if not rows:
         # 避免透過回應時間反推帳號是否存在
         verify_password(password, hash_password("dummy-timing-guard"))
@@ -343,7 +225,7 @@ def authenticate_user(username: str, password: str, client_ip: str = "unknown") 
         raise AuthError(401, "帳號或密碼錯誤")
 
     rate_limiter.record_success(client_ip, user_key)
-    db.execute("UPDATE app_user SET last_login_at = now() WHERE id = %(id)s", {"id": row["id"]})
+    users.record_login(row["id"])
     return _serialize_user(row)
 
 
@@ -354,41 +236,20 @@ def create_session(
     user_agent: str | None = None,
     ip_addr: str | None = None,
 ) -> tuple[str, datetime]:
-    ensure_tables()
+    users.ensure_tables()
     raw_token = secrets.token_urlsafe(32)
-    token_hash = hash_token(raw_token)
     days = config.AUTH_REMEMBER_DAYS if remember else config.AUTH_SESSION_DAYS
     expires_at = datetime.now(timezone.utc) + timedelta(days=days)
-    db.execute(
-        "INSERT INTO app_session (token_hash, user_id, expires_at, user_agent, ip_addr) "
-        "VALUES (%(th)s, %(uid)s, %(exp)s, %(ua)s, %(ip)s)",
-        {
-            "th": token_hash,
-            "uid": int(user_id),
-            "exp": expires_at,
-            "ua": (user_agent or "")[:200] or None,
-            "ip": (ip_addr or "")[:64] or None,
-        },
-    )
-    # 順手清理已過期 session，避免表無限成長
-    db.execute("DELETE FROM app_session WHERE expires_at < now()")
+    users.add_session(hash_token(raw_token), int(user_id), expires_at,
+                      (user_agent or "")[:200] or None, (ip_addr or "")[:64] or None)
+    users.delete_expired_sessions()     # 順手清理，避免表無限成長
     return raw_token, expires_at
 
 
 def get_session_user(raw_token: str | None) -> dict | None:
     if not raw_token:
         return None
-    exists = db.query("SELECT to_regclass('public.app_session') AS t")[0]["t"]
-    if not exists:
-        return None
-    th = hash_token(raw_token)
-    rows = db.query(
-        "SELECT u.id, u.username, u.display_name, u.role, s.expires_at "
-        "FROM app_session s "
-        "JOIN app_user u ON u.id = s.user_id "
-        "WHERE s.token_hash = %(th)s AND s.expires_at > now() AND u.is_active = TRUE",
-        {"th": th},
-    )
+    rows = users.session_user(hash_token(raw_token))
     if not rows:
         return None
     row = rows[0]
@@ -398,26 +259,22 @@ def get_session_user(raw_token: str | None) -> dict | None:
 def revoke_session(raw_token: str | None) -> None:
     if not raw_token:
         return
-    ensure_tables()
-    db.execute("DELETE FROM app_session WHERE token_hash = %(th)s", {"th": hash_token(raw_token)})
+    users.ensure_tables()
+    users.delete_session(hash_token(raw_token))
 
 
 def change_password(user_id: int, current_password: str, new_password: str, current_token: str | None = None) -> None:
-    ensure_tables()
+    users.ensure_tables()
     validate_password(new_password)
-    rows = db.query("SELECT password_hash FROM app_user WHERE id = %(id)s", {"id": int(user_id)})
+    rows = users.find_password_hash(int(user_id))
     if not rows or not verify_password(current_password, rows[0]["password_hash"]):
         raise AuthError(400, "目前密碼不正確")
-    new_hash = hash_password(new_password)
-    db.execute("UPDATE app_user SET password_hash = %(ph)s WHERE id = %(id)s", {"ph": new_hash, "id": int(user_id)})
+    users.set_password(int(user_id), hash_password(new_password))
     # 撤銷其他裝置的舊 session，保留目前連線
     if current_token:
-        db.execute(
-            "DELETE FROM app_session WHERE user_id = %(uid)s AND token_hash <> %(th)s",
-            {"uid": int(user_id), "th": hash_token(current_token)},
-        )
+        users.delete_other_sessions(int(user_id), hash_token(current_token))
     else:
-        db.execute("DELETE FROM app_session WHERE user_id = %(uid)s", {"uid": int(user_id)})
+        users.delete_sessions(int(user_id))
 
 
 def set_session_cookie(response: Response, raw_token: str, expires_at: datetime) -> None:
@@ -474,11 +331,7 @@ def _fmt_ts(val) -> str | None:
 
 
 def list_users() -> list[dict]:
-    ensure_tables()
-    rows = db.query(
-        "SELECT id, username, display_name, role, is_active, created_at, last_login_at "
-        "FROM app_user ORDER BY id ASC"
-    )
+    users.ensure_tables()
     return [
         {
             "id": int(r["id"]),
@@ -489,40 +342,32 @@ def list_users() -> list[dict]:
             "created_at": _fmt_ts(r.get("created_at")),
             "last_login_at": _fmt_ts(r.get("last_login_at")),
         }
-        for r in rows
+        for r in users.all_users()
     ]
 
 
 def admin_reset_password(target_user_id: int, new_password: str) -> dict:
-    ensure_tables()
+    users.ensure_tables()
     validate_password(new_password)
-    rows = db.query("SELECT id, username FROM app_user WHERE id = %(id)s", {"id": int(target_user_id)})
+    rows = users.find(int(target_user_id))
     if not rows:
         raise AuthError(404, "找不到指定帳號")
     row = rows[0]
-    db.execute(
-        "UPDATE app_user SET password_hash = %(ph)s WHERE id = %(id)s",
-        {"ph": hash_password(new_password), "id": int(target_user_id)},
-    )
-    db.execute("DELETE FROM app_session WHERE user_id = %(uid)s", {"uid": int(target_user_id)})
+    users.set_password(int(target_user_id), hash_password(new_password))
+    users.delete_sessions(int(target_user_id))
     rate_limiter.clear_user(row["username"].lower())
     return {"id": int(row["id"]), "username": row["username"]}
 
 
 def admin_set_active(target_user_id: int, is_active: bool, *, acting_admin_id: int) -> dict:
-    ensure_tables()
+    users.ensure_tables()
     if int(target_user_id) == int(acting_admin_id) and not is_active:
         raise AuthError(400, "不可停用目前登入的管理員帳號")
-    rows = db.execute(
-        "UPDATE app_user SET is_active = %(act)s WHERE id = %(id)s "
-        "RETURNING id, username, display_name, role, is_active",
-        {"act": bool(is_active), "id": int(target_user_id)},
-        returning=True,
-    )
+    rows = users.set_active(int(target_user_id), bool(is_active))
     if not rows:
         raise AuthError(404, "找不到指定帳號")
     if not is_active:
-        db.execute("DELETE FROM app_session WHERE user_id = %(uid)s", {"uid": int(target_user_id)})
+        users.delete_sessions(int(target_user_id))
     r = rows[0]
     return {
         "id": int(r["id"]),
@@ -564,19 +409,18 @@ def _cli() -> None:
         if claimed:
             print(f"已自動將既有的 {claimed} 筆交易紀錄歸戶到此帳號。")
     elif args.cmd == "reset-password":
-        ensure_tables()
+        users.ensure_tables()
         validate_password(args.password)
-        rows = db.query("SELECT id, username FROM app_user WHERE lower(username) = lower(%(u)s)", {"u": args.username.strip()})
+        rows = users.find_by_username(args.username.strip())
         if not rows:
             raise SystemExit(f"找不到帳號：{args.username}")
         uid = rows[0]["id"]
-        db.execute("UPDATE app_user SET password_hash = %(ph)s WHERE id = %(id)s", {"ph": hash_password(args.password), "id": uid})
-        db.execute("DELETE FROM app_session WHERE user_id = %(uid)s", {"uid": uid})
+        users.set_password(uid, hash_password(args.password))
+        users.delete_sessions(uid)
         print(f"已重設 {rows[0]['username']} 的密碼並清除舊登入工作階段。")
     elif args.cmd == "list-users":
-        ensure_tables()
-        rows = db.query("SELECT id, username, display_name, role, is_active, created_at, last_login_at FROM app_user ORDER BY id")
-        for r in rows:
+        users.ensure_tables()
+        for r in users.all_users():
             print(f"#{r['id']} {r['username']} ({r['display_name']}) role={r['role']} active={r['is_active']} last_login={r['last_login_at']}")
 
 

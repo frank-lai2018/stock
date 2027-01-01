@@ -4,7 +4,7 @@
 
 - 特徵計算：[`sql/mv_stock_snapshot.sql`](sql/mv_stock_snapshot.sql)（每檔一列的特徵快照，每晚刷新）
 - 條件白名單：[`backend/app/repositories/filters.py`](backend/app/repositories/filters.py)
-- 預設策略：[`backend/app/routers/screen.py`](backend/app/routers/screen.py)
+- 預設策略：[`backend/app/services/screen.py`](backend/app/services/screen.py)
 - VPA 逐根訊號：[`backend/app/strategies/vpa.py`](backend/app/strategies/vpa.py)（個股頁「價量診斷」）
 
 > 所有價格計算一律用 **還原價（adj_close）**，交易日以 `row_number()` 位移（rn=1 為最新交易日）。

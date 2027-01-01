@@ -20,7 +20,10 @@ import sqlite3
 
 from .. import config, db
 from ..paths import LOCAL_DIR
+from ..repositories import broker_flow as repository
+from ..repositories import stock as stocks
 from . import broker_tags
+from .errors import ServiceError
 
 ROOT = LOCAL_DIR / 'broker_flow'
 LABELS = {
@@ -552,6 +555,65 @@ def import_auto(raw_bytes: bytes, filename: str = '', *, explicit_stock: str | N
     return save(text, sid, day_str, market, price_vol, directory=directory, persist_pg=persist_pg)
 
 
+def import_csv(text, sid, day, market):
+    """手動匯入一檔：先用股票主檔和當日行情核對市場別與成交量。"""
+    rows = repository.daily_volume(sid, day)
+    if not rows:
+        raise ServiceError(422, '找不到該股票／日期行情，無法核對檔案')
+    if _resolve_market(rows[0]['market']) != market:
+        raise ServiceError(422, '指定市場與股票主檔不符')
+    try:
+        return save(text, sid, str(day), market, rows[0]['volume'])
+    except ValueError as exc:
+        raise ServiceError(422, str(exc)) from exc
+
+
+def import_files(files, trade_date):
+    """一次匯入多檔，逐檔自動辨識；其中一檔失敗不影響其他檔。"""
+    results = []
+    imported = reused = waiting = failed = 0
+    explicit_day = str(trade_date) if trade_date else None
+    for item in files:
+        try:
+            data = import_auto(
+                item.content.encode('utf-8'),
+                item.filename,
+                explicit_date=explicit_day,
+            )
+            is_reused = bool(data.get('reused'))
+            if is_reused:
+                reused += 1
+            else:
+                imported += 1
+            results.append({
+                'file': item.filename,
+                'status': 'reused' if is_reused else 'imported',
+                'stock_id': data['stock_id'],
+                'trade_date': data['trade_date'],
+                'signal': data['signal'],
+                'branch_count': data['branch_count'],
+                'top15_net_lots': round(data['top15_net_shares'] / 1000, 2),
+                'branch_diff': data['branch_diff'],
+                'daytrade_buy_pct': data.get('daytrade_buy_pct', 0.0),
+                'gov_bank_net_lots': round((data.get('gov_bank_net_shares') or 0) / 1000, 2),
+                'message': '已有相同檔案（已同步）' if is_reused else '已匯入 DB',
+            })
+        except WaitingForPriceError as exc:
+            waiting += 1
+            results.append({'file': item.filename, 'status': 'waiting_price', 'message': str(exc)})
+        except Exception as exc:
+            failed += 1
+            results.append({'file': item.filename, 'status': 'failed', 'message': str(exc)})
+    return {
+        'total': len(files),
+        'imported': imported,
+        'reused': reused,
+        'waiting_price': waiting,
+        'failed': failed,
+        'results': results,
+    }
+
+
 def get_inbox_dir(inbox_dir=None) -> Path:
     return Path(inbox_dir or config.BROKER_INBOX_DIR)
 
@@ -682,6 +744,33 @@ def recent_summaries(limit=100):
                 p.setdefault('source', 'official_csv')
                 merged.setdefault((sid, day, p['source']), p)
     return sorted(merged.values(), key=lambda r: (r.get('trade_date', ''), r.get('observed_at', '')), reverse=True)[:limit]
+
+
+def status():
+    day = stocks.latest_price_date()
+    items = recent_summaries(100)
+    inbox = list_pending_inbox()
+    day_s = str(day)
+    official_today = sum(r.get('trade_date') == day_s and r.get('source', 'official_csv') == 'official_csv' for r in items)
+    top15_today = sum(r.get('trade_date') == day_s and r.get('source') == 'nstock_top15' for r in items)
+    return {
+        'as_of': day,
+        'current_count': official_today,
+        'top15_count': top15_today,
+        'inbox': inbox,
+        'items': items,
+    }
+
+
+def refresh_rankings(sids, limit, force):
+    """抓取當日 Top15 分點排行並寫入 PostgreSQL；沒有指定股票時，抓決策候選股和自選股。"""
+    import fetch_broker_rankings as rankings
+
+    day = stocks.latest_price_date()
+    sids = sids or repository.ranking_candidates(day, limit)
+    if not sids:
+        raise ServiceError(422, '找不到當日決策候選股或自選股，請先完成盤後決策掃描')
+    return rankings.fetch_and_persist(sids, save_db=True, skip_existing=not force, sleep_sec=1.2)
 
 
 def latest(ids, as_of, directory=ROOT):

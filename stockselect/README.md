@@ -172,7 +172,9 @@ routers --> services --> repositories --> db.py --> PostgreSQL
 
 新程式放哪裡：
 
-- **新 API**：router 只收參數，流程寫在 service。只讀一份資料、不用計算時，router 可以直接呼叫 repository。
+- **檔名**：同一個功能在三層用同樣的檔名，例如 `routers/watchlist.py`、`services/watchlist.py`、`repositories/watchlist.py`。
+- **新 API**：router 只收參數，流程寫在 service。只讀一份資料、不用計算時，router 可以直接呼叫 repository。參數和回傳內容的說明寫在 router，會顯示在 `/docs`。
+- **回報錯誤**：service 丟出 `ServiceError(404, "查無此股")`，`main.py` 會轉成對應的狀態碼和 `{"detail": "查無此股"}`。
 - **新查詢**：寫在 `repositories/`，一句 SQL 一個函式。
 - **新選股規則**：寫在 `strategies/`。改到今日決策用的規則時，還要登記規則版本，見[策略實驗與驗證](策略實驗與驗證.md)。
 - **讀寫檔案**：資料夾位置從 `app/paths.py` 取得，不要用 `__file__` 推算。

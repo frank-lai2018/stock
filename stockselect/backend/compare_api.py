@@ -166,10 +166,11 @@ def copy_database(source, target, workers=3):
 def isolate(root):
     """兩版的每個 Python 程式啟動時先執行（原文寫進 sitecustomize.py）：只能連到本機，也只能改動 root 裡的檔案。
 
-    被擋下的對象寫進 blocked.txt，可以比對兩版原本要連到哪裡、要寫到哪裡。
+    被擋下的對象寫進 blocked-*.txt，可以比對兩版原本要連到哪裡、要寫到哪裡。
     """
     import os
     import sys
+    from threading import Lock
     top = os.path.normcase(os.path.abspath(root))
     writing = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
     changes = {"os.mkdir": 1, "os.rmdir": 1, "os.remove": 1, "os.truncate": 1, "os.rename": 2, "os.link": 2, "os.symlink": 2}
@@ -184,8 +185,11 @@ def isolate(root):
         path = os.path.normcase(os.path.abspath(path))
         return path.startswith((top + os.sep, "\\\\.\\")) or path in (top, os.devnull)      # \\.\ 開頭是 nul 之類的裝置
 
+    turn = Lock()
+
     def block(error, target):
-        with open(os.path.join(root, "blocked.txt"), "a", encoding="utf-8") as log:
+        # 每個程序寫自己的檔案，同一個程序的執行緒輪流寫，否則同時寫入會蓋掉對方的紀錄
+        with turn, open(os.path.join(root, f"blocked-{os.getpid()}.txt"), "a", encoding="utf-8") as log:
             log.write(f"{target}\n")
         raise error(f"compare_api 已封鎖：{target}")
 
@@ -472,6 +476,8 @@ def capture(day, *arguments):
 SCRIPTS = f"""
 0 站 -m app.auth create-user {ADMIN} {PASSWORD} --name 測試管理者 --admin
 0 站 -m app.auth create-user {USER} {PASSWORD}
+0 站 -m app.auth reset-password {USER} {PASSWORD}
+0 站 -m app.auth list-users
 0 根 stockselect/backend/memory_admin.py init
 0 後 compare_api.py capture {{day}} --line-snapshot {{output}}/breakout.json --lin-line-snapshot {{output}}/lin_bojin.json --date {{day}}
 0 根 nightly.py --only renko --date {{day}}
@@ -767,8 +773,8 @@ def record_files(sides, before):
             # 大檔案通常一字不差，不必逐行處理；SQLite 可能還有 -wal 檔，一律讀內容
             same = pair[0].suffix != ".sqlite3" and all(path.exists() for path in pair) and filecmp.cmp(*pair, shallow=False)
             side.record(f"檔案 {side.clean(name)}", "（兩版一字不差）" if same else content(pair[0]))
-        blocked = side.folder / "blocked.txt"
-        side.record("封鎖 連到外部或寫到資料夾外", sorted(set(blocked.read_text("utf-8").splitlines())) if blocked.exists() else [])
+        blocked = {line for path in side.folder.glob("blocked-*.txt") for line in path.read_text("utf-8").splitlines()}
+        side.record("封鎖 連到外部或寫到資料夾外", sorted(blocked))
 
 
 # ───────────────────────── 整個流程 ─────────────────────────
@@ -785,7 +791,8 @@ def check_isolation(side):
         output = side.run("-c", probe, side.folder.parent / "outside.txt", python=python)[1]
         if output.split() != ["True", "True"]:
             raise Stop(f"{side.name}的隔離沒有生效，停止比對：{output}")
-    (side.folder / "blocked.txt").unlink()
+    for path in side.folder.glob("blocked-*.txt"):
+        path.unlink()
 
 
 def about(side, *versions):

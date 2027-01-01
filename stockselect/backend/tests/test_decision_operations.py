@@ -6,11 +6,12 @@ from pathlib import Path
 import unittest
 from unittest.mock import MagicMock, patch
 
+from fastapi.testclient import TestClient
 from psycopg2 import errors
-from app import db
+from app import auth, db
+from app.main import app
 from app.repositories import pipeline_monitor
-from app.routers import decision
-from app.services.decision import decision_calibration, decision_snapshots, walk_forward
+from app.services.decision import decision_calibration, decision_page, decision_snapshots, walk_forward
 from app.strategies import decision_center as dc, strategy_policy
 
 
@@ -27,12 +28,12 @@ class DecisionReadOnlyTest(unittest.TestCase):
         from app.services.scan_cache import ScanCache
         generation={'snapshot':date(2026,10,30),'price':date(2026,10,30)}
         params={'min_amt':20000000,'recent':3}
-        with patch.object(decision,'_scan_cache',ScanCache()),patch.object(db,'query',return_value=[generation]), \
+        with patch.object(decision_page,'_scan_cache',ScanCache()),patch.object(db,'query',return_value=[generation]), \
              patch.object(decision_snapshots,'reuse_scan',return_value={'source':'nightly'}) as saved, \
              patch.object(dc,'scan_market',return_value={'source':'fresh'}) as scan:
-            self.assertEqual(decision._cached_scan(**params)['source'],'nightly')
-            self.assertEqual(decision._cached_scan(force=True,**params)['source'],'fresh')
-            self.assertEqual(decision._cached_scan(**params)['source'],'fresh')
+            self.assertEqual(decision_page._cached_scan(**params)['source'],'nightly')
+            self.assertEqual(decision_page._cached_scan(force=True,**params)['source'],'fresh')
+            self.assertEqual(decision_page._cached_scan(**params)['source'],'fresh')
             saved.assert_called_once()
             scan.assert_called_once_with(**params)
 
@@ -63,21 +64,26 @@ class DecisionReadOnlyTest(unittest.TestCase):
         held={"items":[{"stock_id":"TEST"}], "stock_ids":{"TEST"}, "industry_counts":{"測試業":1}, "risk_amount":8000}
         coverage = [{"market": market, "trade_date": date(2026,10,day), "n": otc_count if market == "上櫃" and day == 22 else 100}
                     for market in ("上市", "上櫃") for day in (19,20,21,22)]
-        with patch.object(decision,"_cached_scan",return_value=source), \
-             patch.object(decision.pipeline_health,"expected_day",return_value=expected), \
+        app.dependency_overrides[auth.optional_auth] = lambda: {"id":1, "username":"frank", "role":"admin"}
+        self.addCleanup(app.dependency_overrides.clear)
+        with patch.object(decision_page,"_cached_scan",return_value=source), \
+             patch.object(decision_page.pipeline_health,"expected_day",return_value=expected), \
+             patch.object(decision_page.main_cost,"attach_scan",side_effect=lambda scan:scan), \
+             patch.object(decision_page.wave_cost,"attach_scan",side_effect=lambda scan,conditions:scan), \
              patch.object(db,"query",return_value=coverage), \
              patch.object(dc,"calibration_rows",return_value=[]), \
              patch.object(dc,"current_holdings",return_value=held) as holdings, \
              patch.object(dc,"market_regime",return_value={"above":True}), \
              patch.object(decision_snapshots,"latest",return_value=None), \
-             patch.object(decision.decision_themes,"attach_display_themes"), \
-             patch.object(decision.entry_conditions,"attach"), \
+             patch.object(decision_page.decision_themes,"attach_display_themes"), \
+             patch.object(decision_page.entry_conditions,"attach"), \
              patch.object(db,"execute",side_effect=AssertionError("GET不應寫DB")), \
              patch.object(db,"execute_many",side_effect=AssertionError("GET不應批次寫入")), \
              patch.object(dc,"settle_pending",side_effect=AssertionError("GET不應結算")):
-            response=decision.daily_decision(account_kind=kind, mode=mode, gate=gate, capital=50_000,
-                                              available_capital=0, lot_size=1000)
-            return response,holdings.call_count
+            response=TestClient(app).get("/api/screen/daily-decision", params=dict(
+                account_kind=kind, mode=mode, gate=gate, capital=50_000, available_capital=0, lot_size=1000))
+            self.assertEqual(response.status_code,200,response.text)
+            return response.json(),holdings.call_count
 
     def test_get_is_read_only_and_model_does_not_read_personal_holdings(self):
         model,calls=self.run_query("model")

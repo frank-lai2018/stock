@@ -6,12 +6,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app import auth
-from app.routers import memory
-from app.services import memory_fetch, memory_quotes as quotes
+from app import auth, db
+from app.main import app
+from app.repositories import memory_quotes as repository
+from app.services import memory, memory_fetch, memory_quotes as quotes
 import memory_admin
 
 
@@ -204,11 +204,10 @@ class MemoryQuotesTest(unittest.TestCase):
             self.assertEqual(len(list((root / "done").glob("*good.csv"))), 1)
 
     def test_writes_need_admin_and_default_to_preview(self):
-        app = FastAPI()
-        app.include_router(memory.router)
+        self.addCleanup(app.dependency_overrides.clear)
         client = TestClient(app)
         with patch.object(quotes, "save", return_value={"new": 1}) as save, \
-             patch.object(memory, "storage_ready", return_value=True), \
+             patch.object(repository, "storage_ready", return_value=True), \
              patch.object(memory_fetch, "sync_online", return_value={"new": 3, "skipped": 1}) as sync:
             for user, code in [(None, 401), ({"role": "user"}, 403)]:
                 app.dependency_overrides[auth.optional_auth] = lambda: user
@@ -226,7 +225,7 @@ class MemoryQuotesTest(unittest.TestCase):
             self.assertEqual(client.post("/api/memory/import", json={"content": "bad"}).status_code, 422)
 
     def test_missing_tables_give_setup_message(self):
-        with patch.object(quotes.db, "query", side_effect=[[{"t": None}], [dict.fromkeys(["stock","prices","inst","revenue"])]]):
+        with patch.object(db, "query", side_effect=[[{"t": None}], [dict.fromkeys(["stock","prices","inst","revenue"])]]):
             board = memory.dashboard()
         self.assertIn("init", board["setup"])
         self.assertFalse(board["history"])

@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from .config import CORS_ORIGINS
 from .routers import lin_streams, lin_screener
 from .routers import broker_flow, brooks, memory
 from .routers import active_etf, agent, auth, decision, drawings, drill, line, market, patterns, portfolio, screen, stock, themes, watchlist, weekly, strategy_lab
+from .services.errors import ServiceError
 
 app = FastAPI(title="stockselect API", description="台股選股系統後端（讀 twstock）", version="0.1.0")
 
@@ -38,6 +40,11 @@ app.include_router(stock.router)
 app.include_router(themes.router)
 app.include_router(watchlist.router)
 app.include_router(weekly.router)
+
+
+@app.exception_handler(ServiceError)
+def service_error(request, error):
+    return JSONResponse({"detail": error.detail}, error.status)
 
 
 @app.get("/api/health")

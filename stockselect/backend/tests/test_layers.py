@@ -25,11 +25,7 @@ ALLOWED = {
 }
 # 還沒拆完的地方，{被使用的程式: 仍在使用它的程式}。只能減少：拆好一個就刪掉一個，全部完成時是空的。
 EXCEPTIONS = {
-    "db": """auth
-        routers/active_etf routers/broker_flow routers/decision routers/drawings routers/drill routers/market
-        routers/memory routers/patterns routers/portfolio routers/screen routers/stock routers/themes
-        routers/watchlist routers/weekly
-        services/broker_flow services/free_chip_filters services/growth services/growth_quality services/holder_data
+    "db": """services/broker_flow services/free_chip_filters services/growth services/growth_quality services/holder_data
         services/main_cost services/memory_fetch services/memory_quotes services/pipeline_health services/wave_cost
         services/decision/decision_calibration services/decision/decision_digest services/decision/decision_snapshots
         services/decision/decision_themes services/decision/entry_conditions services/decision/holding_risk
@@ -39,11 +35,7 @@ EXCEPTIONS = {
         strategies/decision_center""",
     "sqlite3": """services/broker_flow services/line_notify services/decision/strategy_lab
         services/lin/lin_predictions services/lin/lin_streams""",
-    "psycopg2": "routers/memory services/memory_quotes services/decision/decision_snapshots",
-    "routers/screen": "routers/patterns routers/watchlist routers/weekly",
-    "routers/patterns": "routers/watchlist",
-    "routers/stock": "routers/portfolio",
-    "rules_version": "routers/lin_streams",
+    "psycopg2": "services/memory_quotes services/decision/decision_snapshots",
     "services/decision/decision_calibration": "strategies/decision_center",
     "services/decision/holding_risk": "strategies/decision_center",
 }

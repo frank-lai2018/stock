@@ -61,7 +61,7 @@ class BrokerFlowTest(TestCase):
             finally:app.dependency_overrides.clear()
         app.dependency_overrides[auth.require_admin]=lambda:{'role':'admin'}
         try:
-            with patch('app.routers.broker_flow.db.query',return_value=[{'volume':400,'market':'上市'}]), TestClient(app) as client:
+            with patch('app.repositories.broker_flow.db.query',return_value=[{'volume':400,'market':'上市'}]), TestClient(app) as client:
                 self.assertEqual(client.post('/api/broker-flow/import',json=body).status_code,422)
         finally:app.dependency_overrides.clear()
 
