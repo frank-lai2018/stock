@@ -10,9 +10,9 @@
 
 ## 2. 第 129 輪：波峰群聚與影線／實體選價比較
 
-- [ ] 2.1 撰寫並預先提交 `research/lin_round129/design.md`，定義跨波峰共同壓力區及影線高點與實體上緣的一致性選價規則，以 git 提交紀錄確認設計先於計算
-- [ ] 2.2 實作 `research_lin_round129.py` 與獨立核對 `research_lin_round129_audit.py`，在校正後樣本與底部壓力主群比較新選價法與第 128 輪基準，確認核對差異為 0
-- [ ] 2.3 新增 `tests/test_research_lin_round129.py` 並產出第 129 輪報告與總整理更新，確認單元測試全數通過
+- [x] 2.1 撰寫並預先提交 `research/lin_round129/design.md`，定義跨波峰共同壓力區及影線高點與實體上緣的一致性選價規則，以 git 提交紀錄確認設計先於計算
+- [x] 2.2 實作 `research_lin_round129.py` 與獨立核對 `research_lin_round129_audit.py`，在校正後樣本與底部壓力主群比較新選價法與第 128 輪基準，確認核對差異為 0
+- [x] 2.3 新增 `tests/test_research_lin_round129.py` 並產出第 129 輪報告與總整理更新，確認單元測試全數通過
 
 ## 3. 第 130 輪：底部形態區段與結構辨識
 
