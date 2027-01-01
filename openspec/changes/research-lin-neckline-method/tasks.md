@@ -22,9 +22,9 @@
 
 ## 4. 第 131 輪：上升／下降趨勢線與頸線交會
 
-- [ ] 4.1 撰寫並預先提交 `research/lin_round131/design.md`，定義裸 K 上升趨勢線、下降趨勢線畫法及其與水平頸線交會的選線約束，以 git 提交紀錄確認設計先於計算
-- [ ] 4.2 實作 `research_lin_round131.py` 與獨立核對 `research_lin_round131_audit.py`，評估加入趨勢線結構後的命中與誤差變化並確認核對差異為 0
-- [ ] 4.3 新增 `tests/test_research_lin_round131.py` 並產出第 131 輪報告與總整理更新，確認單元測試全數通過
+- [x] 4.1 撰寫並預先提交 `research/lin_round131/design.md`，定義裸 K 上升趨勢線、下降趨勢線畫法及其與水平頸線交會的選線約束，以 git 提交紀錄確認設計先於計算
+- [x] 4.2 實作 `research_lin_round131.py` 與獨立核對 `research_lin_round131_audit.py`，評估加入趨勢線結構後的命中與誤差變化並確認核對差異為 0
+- [x] 4.3 新增 `tests/test_research_lin_round131.py` 並產出第 131 輪報告與總整理更新，確認單元測試全數通過
 
 ## 5. 第 132 輪：月 K、週 K、日 K 多週期頸線整合
 
