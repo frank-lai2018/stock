@@ -6,6 +6,7 @@ import sys as _sys; from pathlib import Path as _Path; [_sys.path.insert(0, _p) 
 import csv
 import json
 import sqlite3
+import subprocess
 import sys
 
 import research_lin_round128 as r128
@@ -14,7 +15,8 @@ import research_lin_round134 as r134
 
 OUT = r128.OUT.parent/'lin_round135'
 CACHE = r128.CACHE/'lin_round135'
-LEDGER = _Path('C:/Users/apple/Desktop/work_suggest/stock_screener_starter/stockselect/backend/.local/lin_predictions.sqlite3')
+LEDGER = _Path(subprocess.run(['git','rev-parse','--path-format=absolute','--git-common-dir'],cwd=OUT,capture_output=True,text=True,encoding='utf-8',check=True).stdout.strip()).parent/'stockselect/backend/.local/lin_predictions.sqlite3'    # 主 checkout 的帳本
+METHODS = ('consensus','source','high','live_major')
 ENDS = ('2026-12-30','2026-12-31')
 
 
@@ -85,6 +87,24 @@ def seal():
     days,snaps = ledger()
     write('lists.csv',[dict(day=d,recorded=x['recorded'],genuine=x['genuine'],list=k,rank=i,stock=s)
                        for d,x in sorted(snaps.items()) for k,g in x['ranks'].items() for i,s in enumerate(g,1)])
+
+
+def score():
+    """先算完全部預測，再讀標價。"""
+    raw,cases = load(),r128.read(OUT/'cases.csv')
+    got = []
+    for v in cases:
+        screen = [v[k] for k in ('screen_open','screen_high','screen_low','screen_close')]
+        got.append((v,predict(raw,v['stock'],v['chart'],v['upto'],False,screen,v['intraday']=='1'),
+                    predict(raw,v['stock'],v['chart'],v['upto'],False)))
+    rows = []
+    for v,pred,end in got:
+        level = float(v['level'])
+        row = {k:v[k] for k in ('case','stock','name','chart','upto','purpose','counted','level')}
+        for m in METHODS:
+            row |= {m:pred[m],m+'_err':r128.error(pred[m],level),m+'_hit':int(r128.hit(pred[m],level)),m+'_close':end[m]}
+        rows.append(row)
+    write('lines.csv',rows)
 
 
 if __name__=='__main__':
