@@ -1,4 +1,4 @@
-"""What 133 rounds have shown so far, on one page: which of his rules work, how to use them, what was tried in vain, and where the lists are in the system.
+"""What 134 rounds have shown so far, on one page: which of his rules work, how to use them, what was tried in vain, and where the lists are in the system.
 The page quotes the saved results of rounds 60 to 62; only the finished trades are counted here. No database writes, and nothing official changes.
 
     python -X utf8 research_lin_overview.py trades     # finished trades with today's numbers, about half a minute
@@ -209,7 +209,7 @@ def page(to=REPORT):
     assert {k: tuple(map(int, v)) for k, v in zip(g122.index, g122.to_numpy())} == {("both", "E2"): (1, 4), ("both", "Q"): (1, 4), ("five", "E2"): (5, 6), ("five", "Q"): (6, 6), ("half", "E2"): (6, 6), ("half", "Q"): (5, 6)}
     start = """# 強哥選股邏輯總整理｜條件有用，照他喊的買沒有用
 
-2026 年 12 月 25 日，2027 年 1 月 1 日更新 · 133 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
+2026 年 12 月 25 日，2027 年 1 月 2 日更新 · 134 輪研究、296 場直播 · 回測 2012 到 2026 年，已扣成本 · 不是投資建議
 
 **強哥教的選股條件有用，照他喊的股票買沒有用。這套規則比隨便買好很多，但還不能說贏 0050。**
 
@@ -274,7 +274,7 @@ def page(to=REPORT):
     ["不買本益比高的突破股", f"本益比不高的沒有比較會漲；放進帳戶每年少賺 {num(-m124['Q'], 0)} 到 {num(-m124['E2'], 0)} 點，他自己買的也多半不便宜", rounds(124)],
     ["同產業最多持有 2 或 3 檔", f"2017–26 年最大回檔減輕 {num(m125.shallower['Q'])} 到 {num(m125.shallower['E2'])} 個百分點。調到相同回檔後，研究基準和正式策略分別只有 {num(m125.better['Q'])}%、{num(m125.better['E2'], 0)}% 的設定勝出，維持不限產業", rounds(125)],
     ["外資台指期淨空單創一年新高就停買或清倉", f"2017–26 年停買並清倉，研究基準年化少 {num(-m126.cagr['alarm', 'Q'], 2)} 個百分點，正式策略少 {num(-m126.cagr['alarm', 'E2'], 2)} 個百分點。只停買也少賺，維持季線規則", rounds(126)],
-    ["能否只看 K 棒重畫強哥的頸線", "63 張舊圖中，底部壓力 35 張由最近前高中 8 張增至跨峰混合中 9 張，只多 2409，誤差中位數從 4.09% 升至 4.21%。整段底部法中 1 張，趨勢線交會優先中 6 張。日週月共識仍中 9 張，誤差中位數 4.04%。底部組公開後只有 3 張新突破，其中 2 張重現標價", rounds(127, 128, 129, 130, 131, 132, 133) + " · [遮價練習](lin_round128/practice.html) · [書單](lin_neck_reading_20270101.md)"]])}
+    ["能否只看 K 棒重畫強哥的頸線", "35 張底部壓力圖中，最近前高中 8 張，跨峰混合及日週月共識各中 9 張。選最突出且未失效的波峰只中 5 張，期限規則排掉 8 張圖的全部合適前高。公開後只有 3 張出現新突破，其中 2 張重現標價", rounds(127, 128, 129, 130, 131, 132, 133, 134) + " · [遮價練習](lin_round128/practice.html) · [書單](lin_neck_reading_20270101.md)"]])}
 
 ## 四、想提早找到他會買的股票
 
