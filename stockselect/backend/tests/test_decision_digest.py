@@ -9,7 +9,8 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import notify_daily_decision as cli
-from app import decision_digest as dg, notification_calendar as nc
+from app.services import notification_calendar as nc
+from app.services.decision import decision_digest as dg
 from test_decision_center import candidate, EMPTY_HOLDINGS
 from test_line_notify import Response, AUTH
 
@@ -154,7 +155,7 @@ class DigestAndCliTest(unittest.TestCase):
     def test_upstream_failure_alert_does_not_need_db(self):
         with patch.object(cli.line_notify, "credentials", return_value=AUTH), \
              patch.object(cli.line_notify, "send_once", return_value={"message": "accepted"}) as send, \
-             patch.object(dg.db, "query", side_effect=AssertionError("no DB")), \
+             patch("app.db.query", side_effect=AssertionError("no DB")), \
              contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(cli.main(["--failed-jobs", "daily,refresh"]), 0)
         self.assertIn("daily、refresh", send.call_args.args[1])
@@ -246,7 +247,7 @@ class NightlyNotificationTest(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()):
             self.nightly.capture_and_notify("test-dsn", date(2026, 10, 8), results)
         capture, paper, notify, lin_notify = [c.args[0] for c in run.call_args_list]
-        self.assertIn("app.paper_account", paper)
+        self.assertIn("app.services.decision.paper_account", paper)
         self.assertEqual(capture[capture.index("--line-snapshot") + 1], notify[notify.index("--snapshot") + 1])
         self.assertEqual(capture[capture.index("--lin-line-snapshot") + 1], lin_notify[lin_notify.index("--snapshot") + 1])
         self.assertIn("lin_bojin", lin_notify)
@@ -279,7 +280,7 @@ class NightlyNotificationTest(unittest.TestCase):
             self.nightly.capture_and_notify("test-dsn", date(2026, 10, 8), results, notify=False)
         capture, paper = [c.args[0] for c in run.call_args_list]
         self.assertNotIn("--line-snapshot", capture)
-        self.assertIn("app.paper_account", paper)
+        self.assertIn("app.services.decision.paper_account", paper)
 
     def test_paper_failure_keeps_the_captured_notification(self):
         results = [("daily", True), ("refresh", True)]

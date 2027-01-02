@@ -1,15 +1,13 @@
 from datetime import date, datetime
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.params import Depends as DependsParam
 from pydantic import BaseModel, Field
-from .. import auth, strategy_lab as lab
+from .. import auth
+from ..services.decision import strategy_lab as lab
 
 router=APIRouter(prefix='/api/strategy-lab',tags=['strategy-lab'])
 
 @router.get('')
 def overview(user: dict | None = Depends(auth.optional_auth)):
-    if isinstance(user, DependsParam):
-        return lab.overview()
     if user is None:
         return lab.overview(include_private=False)
     return lab.overview(
@@ -36,7 +34,7 @@ class Publication(BaseModel):
 def publication(body:Publication):
     from urllib.parse import urlparse
     host=urlparse(body.source).hostname or ''
-    from ..strategy_lab import TAIPEI
+    from ..services.decision.strategy_lab import TAIPEI
     if not any(host==d or host.endswith('.'+d) for d in ('twse.com.tw','tpex.org.tw')) or body.published_at.tzinfo is None:
         raise HTTPException(422,'需為官方來源及含時區的實際公告時間')
     if body.published_at>datetime.now(TAIPEI):
@@ -58,8 +56,7 @@ def journal(body:Journal, user: dict = Depends(auth.require_auth)):
     try:
         if body.stop_date and (body.planned_stop is None or body.stop_date>datetime.now(lab.TAIPEI).date()):
             raise ValueError("停損基準日需有對應停損價，且不可晚於今天")
-        uid = user["id"] if isinstance(user, dict) else None
-        return lab.save_journal(body.trade_id,body.model_dump(mode='json'),user_id=uid)
+        return lab.save_journal(body.trade_id,body.model_dump(mode='json'),user_id=user["id"])
     except ValueError as exc:
         raise HTTPException(422,str(exc)) from None
 

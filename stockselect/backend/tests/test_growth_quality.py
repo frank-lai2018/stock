@@ -7,7 +7,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
-from app import growth_quality as g, growth_research, decision_center as dc, decision_combinations as combos, decision_themes, portfolio_sim
+from app.services import growth_quality as g
+from app.services.decision import growth_research, decision_combinations as combos, decision_themes
+from app.strategies import decision_center as dc, portfolio_sim
 from test_decision_combinations import candidate, weekly, scan, EMPTY_HOLDINGS
 from test_execution import START, bar
 
@@ -104,7 +106,7 @@ class GrowthQualityTest(unittest.TestCase):
     def test_batch_query_bounds_dates_and_months_and_keeps_source_unchanged(self):
         source = scan(candidate("A", [weekly()]))
         original = deepcopy(source)
-        with patch.object(g.db, "query", return_value=history()) as query:
+        with patch("app.db.query", return_value=history()) as query:
             out = g.attach_scan(source)
         self.assertEqual(query.call_count, 1)
         sql, params = query.call_args.args

@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2027-01-01
+goal: 把 stockselect/backend/app/ 分成 controller、service、DAO 三層，網址、回傳內容、排程和累積紀錄都不變
+skip_specs: true

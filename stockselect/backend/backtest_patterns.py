@@ -22,7 +22,8 @@ from datetime import datetime
 
 from psycopg2.extras import Json
 
-from app import db, swings
+from app import db
+from app.strategies import swings
 
 WIN = 150            # 與實盤掃描相同的視窗長度
 WARMUP = 60          # 前 60 根不夠形成型態，跳過

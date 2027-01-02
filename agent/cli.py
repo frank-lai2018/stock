@@ -21,16 +21,17 @@ def backend_modules():
     # 固定 .env 位置，從根目錄或排程啟動都使用同一份設定，不輸出內容。
     from dotenv import load_dotenv
     load_dotenv(BACKEND / ".env")
-    from app import decision_digest, line_notify
+    from app.services import line_notify
+    from app.services.decision import decision_digest
     return decision_digest, line_notify
 
 
 def read_snapshot(path, requested, digest, *, historical=False):
     if path:
         return json.loads(path.read_text(encoding="utf-8"))
-    from app import decision_center as dc
-    scan = dc.scan_market(min_amt=20_000_000, recent=3, eps_min=0, include_lin_bojin=True)
-    response = digest.build_response(scan, dc.current_holdings(), dc.market_regime(scan.get("as_of")), gate="lin_bojin")
+    from app.services.decision import daily_decision as daily
+    scan = daily.scan_market(min_amt=20_000_000, recent=3, eps_min=0, include_lin_bojin=True)
+    response = digest.build_response(scan, daily.current_holdings(), daily.market_regime(scan.get("as_of")), gate="lin_bojin")
     return digest.make_snapshot(response, scan.get("as_of") if historical else requested)
 
 
@@ -118,7 +119,7 @@ def main(argv=None):
             print("Agent：歷史／未來排程日略過正式研究。")
             return 0
         if not args.dry_run and snapshot["response"].get("as_of") != str(requested):
-            from app.notification_calendar import closed_reason
+            from app.services.notification_calendar import closed_reason
             reason = closed_reason(requested)
             if reason:
                 print(f"Agent：{reason}，略過正式研究。")

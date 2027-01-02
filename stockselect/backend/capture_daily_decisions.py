@@ -34,10 +34,14 @@ def main(argv=None):
         os.environ["DATABASE_URL"] = args.dsn
 
     # 設好 DATABASE_URL 後才載入 app.config。
-    from app import db, decision_center, decision_snapshots, entry_conditions, lin_bojin, pipeline_health, research_results, strategy_policy
+    from app import db
+    from app.repositories import decision_records, decision_rules
+    from app.services import pipeline_health
+    from app.services.decision import daily_decision, decision_snapshots, entry_conditions, research_results
+    from app.strategies import decision_center, lin_bojin, strategy_policy
 
-    decision_center.ensure_tables()
-    decision_snapshots.prepare()
+    decision_rules.ensure_tables()
+    decision_records.prepare()
     fingerprint = research_results.fingerprint()
     capture_version = fingerprint + "/" + strategy_policy.VERSION + "/" + str(args.min_amt)
     latest = db.query("SELECT max(as_of_date) AS d FROM mv_stock_snapshot")[0]["d"]
@@ -48,7 +52,7 @@ def main(argv=None):
         "SELECT scan FROM decision_scan_snapshot WHERE observed_date=%(d)s AND fingerprint=%(f)s AND min_amt=%(a)s",
         {"d": latest, "f": fingerprint, "a": args.min_amt})
     started = perf_counter()
-    scan = cached[0]["scan"] if cached else decision_center.scan_market(min_amt=args.min_amt, include_lin_bojin=True)
+    scan = cached[0]["scan"] if cached else daily_decision.scan_market(min_amt=args.min_amt, include_lin_bojin=True)
     scan = pipeline_health.decision_health(scan)
     if not scan.get("as_of") or scan.get("data_health", {}).get("healthy") is not True:
         raise RuntimeError(scan.get("data_health", {}).get("reason") or "行情或快照尚未就緒，不保存每日決策")
@@ -60,16 +64,16 @@ def main(argv=None):
                     "s": json.dumps(scan, ensure_ascii=False, default=str)})
     print(f"決策掃描：{perf_counter()-started:.2f}秒（{'沿用同交易日快照' if cached else '重新計算'}）")
     started = perf_counter()
-    settled = decision_center.settle_pending(scan.get("as_of"), force=args.force)
+    settled = daily_decision.settle_pending(scan.get("as_of"), force=args.force)
     print(f"訊號結算：{perf_counter()-started:.2f}秒，完成{settled}筆；同交易日已處理者略過")
-    holdings = decision_center.current_holdings()
-    market = decision_center.market_regime(scan.get("as_of"))
+    holdings = daily_decision.current_holdings()
+    market = daily_decision.market_regime(scan.get("as_of"))
     saved = {(r["mode"], r["gate"], r["account_kind"]): r["response"] for r in db.query(
         "SELECT mode,gate,account_kind,response FROM decision_capture WHERE observed_date=%(d)s AND capture_version=%(c)s",
         {"d": scan["as_of"], "c": capture_version})}
     parts = []
     for mode in decision_center.MODES:
-        rows = decision_center.calibration_rows(mode, as_of=scan["as_of"])
+        rows = daily_decision.calibration_rows(mode, as_of=scan["as_of"])
         # 動能模式每個篩選條件都記一次入選結果；訊號列只有第一次會新增，其餘只補 gate_selection。
         for gate in (decision_center.GATES if mode != "classic" else [decision_center.DEFAULT_GATE]):
             response = saved.get((mode, gate, "model"))
@@ -82,24 +86,24 @@ def main(argv=None):
                 lin_bojin.attach(response, scan)
                 decision_snapshots.attach_account(response, "model")
                 eligible = response["account_context"]["forward_eligible"] and args.min_amt == 20_000_000
-                recorded = decision_center.record_candidates(
+                recorded = daily_decision.record_candidates(
                     scan, response, mode, gate, calibration_fingerprint=fingerprint if eligible else None)
-                decision_snapshots.save(response, "model", capture_version)
+                decision_records.save(response, "model", capture_version)
             if (mode, gate, "personal") not in saved:
                 personal = decision_center.build_decision_response(
                     scan, rows, holdings, limit=500, mode=mode, market=market, gate=gate, enforce_policy=True)
                 entry_conditions.attach(personal)
                 lin_bojin.attach(personal, scan)
                 decision_snapshots.attach_account(personal, "personal")
-                decision_snapshots.save(personal, "personal", capture_version)
+                decision_records.save(personal, "personal", capture_version)
             name = f"{mode}/{gate}" if mode != "classic" else mode
             parts.append(f"{name}：入選 {response['summary']['selected']}、新增觀察 {recorded}")
     if args.line_snapshot or args.lin_line_snapshot:
-        from app import decision_digest
+        from app.services.decision import decision_digest
         for gate, path in (("breakout", args.line_snapshot), (lin_bojin.KEY, args.lin_line_snapshot)):
             if path:
                 response = decision_digest.build_response(scan, holdings, market, gate=gate)
-                decision_snapshots.save(response, "notification", capture_version)
+                decision_records.save(response, "notification", capture_version)
                 snapshot = decision_digest.make_snapshot(response, args.date)
                 path.write_text(json.dumps(snapshot, ensure_ascii=False, default=str), encoding="utf-8")
     above = market.get("above")

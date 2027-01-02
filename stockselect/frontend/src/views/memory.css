@@ -1,0 +1,64 @@
+.memory { max-width:1520px; min-height:380px; margin:auto; color:#172949; font:14px/1.4 "Segoe UI","Microsoft JhengHei",sans-serif; font-variant-numeric:tabular-nums }
+header, .title, .heading, .actions, .switch { display:flex; align-items:center; gap:12px }
+header, .heading { flex-wrap:wrap; justify-content:space-between; margin-bottom:15px }
+header { padding:3px 1px }
+.chip { background:#e6efff; color:#265bdc; border-radius:12px; width:46px; height:46px; display:grid; place-items:center }
+h1,h2 { margin:0 0 3px; letter-spacing:.02em }
+h1 { font-size:23px }
+h2 { font-size:17px }
+small,.muted,.foot { font-size:12px; color:#61728a }
+small { display:block }
+.actions { --el-color-primary:#265bdc; gap:0 }
+.actions button { border-radius:8px }
+.columns { display:grid; gap:16px; grid-template-columns:minmax(650px,1.34fr) minmax(400px,1fr) }
+article { background:white; margin:0 0 16px; border-radius:14px; min-width:0; padding:18px 20px; border:1px solid #e2e8f2; box-shadow:0 3px 9px #18355d05 }
+#memory-chart { display:flex; flex-direction:column; padding-bottom:15px }
+#memory-chart .heading { padding-bottom:13px; border-bottom:1px solid #e7edf4 }
+.source { margin-top:auto; border-top:12px solid white; padding:11px 14px; background:#f5f8fd; border-radius:8px; font-size:13px; overflow-wrap:anywhere }
+.source small { margin-top:3px }
+.switch { border:1px solid #d8e1ee; border-radius:8px; gap:0; overflow:hidden }
+button:not(.el-button),select { font:inherit; cursor:pointer; color:inherit }
+button:not(.el-button) { background:none; border:0; padding:0 }
+.switch button { padding:6px 14px; font-size:13px; color:#566781 }
+.switch button[aria-pressed=true] { background:#e9f0ff; color:#1e53c7; font-weight:bold }
+.stock-select { border:1px solid #d8e1ee; border-radius:7px; background:white; padding:6px 8px }
+.scroll { overflow-x:auto; margin-inline:-20px }
+table { width:100%; border-spacing:0; white-space:nowrap; font-size:13px; text-align:right }
+thead { background:#f4f7fb; color:#576984; font-size:12px }
+th,td { padding:9px 8px; border-bottom:1px solid #edf1f6 }
+th:first-child,td:first-child { text-align:left; padding-left:20px }
+th:last-child,td:last-child { padding-right:20px }
+.quotes td { height:38px; padding-block:6px }
+.quotes tr { cursor:pointer }
+.quotes th { cursor:default }
+.quotes td:last-child { font-size:12px }
+.quotes .product { font-weight:700; font-size:14px; display:block }
+.quotes select { display:block; max-width:121px; border:0; color:#61728a; background:transparent; font-size:12px; margin-left:-3px }
+tr:hover td { background:#f7f9fc }
+tr.picked td { background:#eff5ff }
+.picked td:first-child { box-shadow:inset 3px 0 #265bdc }
+.picked .product, a, .stocks .compare { color:#2157cb }
+a { font-weight:bold; text-decoration:none }
+a:hover,.compare:hover,.product:hover { text-decoration:underline }
+.foot { margin:12px 0 0; line-height:1.7 }
+.history { text-align:left }
+.history td:nth-last-child(-n+2) { max-width:380px; min-width:160px; white-space:normal; overflow-wrap:anywhere }
+.tag { color:#265bdc; margin-left:4px; font-size:11px; font-weight:bold }
+.rise { color:#c32d40 }
+.fall { color:#008364 }
+.old { color:#a45a0b }
+.el-alert { margin-bottom:12px }
+@media (max-width:1160px) {
+  .columns { display:block }
+}
+@media (max-width:680px) {
+  article { padding:14px; border-radius:10px }
+  .scroll { margin-inline:-14px }
+  .scroll td:first-child,.scroll th:first-child { position:sticky; left:0; padding-left:12px; background:white; border-right:1px solid #edf1f6 }
+  .scroll tr.picked td:first-child { background:#eff5ff }
+  .quotes td:nth-child(6),.quotes th:nth-child(6) { display:none }
+  .quotes td:nth-child(2) small { display:block }
+  h1 { font-size:20px }
+  .chip { width:38px; height:38px }
+}
+@media (min-width:681px) { .quotes td:nth-child(2) small { display:none } }

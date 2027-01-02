@@ -1,6 +1,6 @@
 <script setup>
 // 週線突破頁最下方的欄位與規則說明。
-// 內容照 backend/app/weekly_breakout.py（週線趨勢、壓力線、日線進場）和 decision_center.py 的週線突破篩選條件寫；
+// 內容照 backend/app/strategies/weekly_breakout.py（週線趨勢、壓力線、日線進場）和 decision_center.py 的週線突破篩選條件寫；
 // 那幾支的門檻改了，這裡要跟著改。字級沿用各頁「欄位說明」的 24px。
 import { ref } from 'vue'
 

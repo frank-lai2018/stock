@@ -9,8 +9,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pandas as pd
 
-from app import auth, lin_prediction_daily as job, lin_predictions as p, lin_new_watchlist as nw
+from app import auth
 from app.routers.lin_screener import router
+from app.services.lin import lin_prediction_daily as job, lin_predictions as p, lin_new_watchlist as nw
 
 DAYS = ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31",
         "2027-01-04", "2027-01-05", "2027-01-06"]
@@ -27,7 +28,7 @@ class Predictions(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        for obj in (patch.object(p, "DB", Path(temp.name) / "test.db"),
+        for obj in (patch("app.repositories.lin.PREDICTIONS", Path(temp.name) / "test.db"),
                     patch.object(p, "history", return_value=[(DAYS[0], "8234")]),
                     patch.object(p, "titled", side_effect=lambda day: {"2454"} | ({"1234"} if day >= DAYS[2] else set())),
                     patch.object(p, "datetime")):

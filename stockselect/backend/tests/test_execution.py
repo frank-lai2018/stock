@@ -1,7 +1,7 @@
 import unittest
 from datetime import date, timedelta
 
-from app import execution
+from app.strategies import execution
 
 
 START = date(2026, 1, 1)

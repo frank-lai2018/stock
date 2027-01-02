@@ -5,8 +5,8 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from app import decision_center as dc, decision_combinations, decision_digest as dg, entry_conditions
-from app import lin_bojin as lin, pullback_shadow as shadow, strategy_policy
+from app.services.decision import decision_combinations, decision_digest as dg, entry_conditions
+from app.strategies import decision_center as dc, lin_bojin as lin, pullback_shadow as shadow, strategy_policy
 from test_lin_bojin import base
 
 

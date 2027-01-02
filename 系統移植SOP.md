@@ -1,5 +1,7 @@
 # 選股系統移植 SOP（舊電腦 → 新電腦）
 
+若另一台已可使用 StockSelect，只要加裝記憶體報價，請直接看[記憶體報價移機 SOP](記憶體報價移機SOP.md)。不需要還原整個 twstock。
+
 把整套 twstock 選股系統搬到新電腦，包括程式、資料庫、CSV 資料、夜間排程、LINE 通知和備份。資料庫的安裝與還原細節另見 [PostgreSQL安裝手冊.md](PostgreSQL安裝手冊.md)，本文件只標出在哪一步做。
 
 整理日期：2026-12-16；2026-12-23 更新：路徑改由 `.env` 設定，新電腦不需要 H 碟和 E 碟。舊電腦的路徑與版本是 12-16 實際查到的。全部做完大約要半天，主要時間花在安裝軟體、還原資料庫和解壓 CSV。
@@ -230,6 +232,8 @@ tar -xf "D:\stock_backup\<日期>\data.zip" -C D:\stock_data
    |---|---|
    | `STOCK_DATA_DIR` | 資料根目錄，例如 `D:\stock_data` |
    | `STOCK_BACKUP_DIR` | 備份根目錄，例如 `D:\stock_backup` |
+   | `MEMORY_INBOX_DIR` | 記憶體報價 CSV 收件夾，例如 `D:\stock_data\MemoryInbox`；留空則自動用 `STOCK_DATA_DIR\MemoryInbox` |
+   | `MEMORY_AUTO_FETCH` | 記憶體免費報價自動抓取模式：`all`（官方免費 API＋公開網頁快照，本機研究預設）、`api`、`web` 或 `off` |
    | `STOCK_PYTHON` | 第 3.3 節裝好的 `python.exe` 完整路徑；`where python` 第一行就是它的話可以留空 |
    | `DATABASE_URL` | postgres 帳號的連線字串。密碼抄舊電腦 `run_nightly.bat` 裡的那組 |
 

@@ -22,7 +22,7 @@ import sys
 import time
 from bisect import bisect_right
 from datetime import date, timedelta
-from app.research_jobs import report_progress
+from app.services.decision.research_jobs import report_progress
 
 HORIZON = 20
 COST = 0.006
@@ -46,7 +46,9 @@ def _nn(x):
 def load_all(sig_start, complete_horizon=True):
     import numpy as np
     import pandas as pd
-    from app import db, decision_center
+    from app import db
+    from app.repositories import decision_rules
+    from app.strategies import decision_center
 
     t0 = time.time()
     load_start = sig_start - timedelta(days=560)                 # 12 個月動能＋200 日均線的暖機
@@ -143,7 +145,7 @@ def load_all(sig_start, complete_horizon=True):
     labels = forward60.where(scan).rank(axis=1, pct=True)
     return dict(meta=meta, px=px, dates=dates, sig_idx=sig_idx, feats=feats, bench=bench, market=market,
                 close_panel=A, open_panel=O, winner_rank=labels, forward60=forward60,
-                fq=fq, rev=rev, per=per, backtests=decision_center._pattern_backtests())
+                fq=fq, rev=rev, per=per, backtests=decision_rules.pattern_backtests())
 
 
 # ───────────────────────── 工作程序：逐檔逐日跑系統的策略函式 ─────────────────────────
@@ -179,7 +181,7 @@ def per_pct_at(series, t):
 
 
 def run_chunk(payload):
-    from app import consolidation, decision_center, swings, weekly_breakout
+    from app.strategies import consolidation, decision_center, swings, weekly_breakout
     G = payload
     dates, feats, meta = G["dates"], G["feats"], G["meta"]
     sig_set = {dates[i] for i in G["sig_idx"]}
@@ -247,12 +249,12 @@ def nw_t(x, lag=HORIZON):
 
 def variants():
     """要比較的規則組合：原始規則＋動能模式的每個篩選條件。"""
-    from app import decision_center
+    from app.strategies import decision_center
     return [("classic", None)] + [(mode, gate) for mode in ("momentum", "trend_hold") for gate in decision_center.GATES]
 
 
 def variant_name(mode, gate):
-    from app import decision_center
+    from app.strategies import decision_center
     return "原始規則（成交修正）" if mode == "classic" else f"{'趨勢持有60日' if mode == 'trend_hold' else '動能20日'}・{decision_center.GATES.get(gate, gate)}"
 
 
@@ -288,7 +290,7 @@ def evaluate(D, by_date, combos):
     """同一成交引擎的事件研究；與連續組合績效分開呈現。"""
     import numpy as np
     import pandas as pd
-    from app import decision_center, execution
+    from app.strategies import decision_center, execution
     bars = price_bars(D["px"])
     empty = {"items": [], "stock_ids": set(), "industry_counts": {}}
     picks, bench_cache = [], {}
@@ -381,11 +383,11 @@ def main():
     if args.max_folds < 0:
         raise SystemExit("--max-folds 不可為負數")
     if args.walk_forward or args.walk_forward_only:
-        from app.walk_forward import folds
+        from app.services.decision.walk_forward import folds
         folds([], args.train_days, args.test_days, args.embargo_days)
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 
-    from app import research_results
+    from app.services.decision import research_results
     initial_fingerprint = research_results.fingerprint()
     report_progress("loading", "正在載入歷史股價、財報與指數，計算選股特徵…")
     D = load_all(date.fromisoformat(args.start), complete_horizon=not args.walk_forward_only)
@@ -398,7 +400,7 @@ def main():
     by_date = scan_candidates(D, max(1, args.workers))
     combos = variants()
     if args.walk_forward or args.walk_forward_only:
-        from app import walk_forward, research_results
+        from app.services.decision import walk_forward, research_results
         result = walk_forward.build([d for d in D["dates"] if min(by_date)<=d<=max(by_date)], by_date,
             price_bars(D["px"]), D["market"], combos, train_days=args.train_days, test_days=args.test_days,
             embargo_days=args.embargo_days, capital=args.capital, lot_size=args.lot_size,
@@ -411,7 +413,7 @@ def main():
     report_progress("evaluate", "正在逐日模擬訊號成交與出場…")
     P = evaluate(D, by_date, combos)
     report(P, D, by_date, combos)
-    from app import research_results
+    from app.services.decision import research_results
     result = research_results.build_report(D, by_date, combos, P, args.capital, args.lot_size)
     if research_results.fingerprint() != initial_fingerprint:
         raise SystemExit("執行期間策略程式已變更，未保存報告，請重跑。")
@@ -424,7 +426,7 @@ def main():
 
 
 if __name__ == "__main__":
-    from app.research_jobs import research_lock, ResearchBusy
+    from app.services.decision.research_jobs import research_lock, ResearchBusy
     try:
         with research_lock():
             main()

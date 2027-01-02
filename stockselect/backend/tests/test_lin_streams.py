@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from app import lin_streams as ls, lin_stream_replay as replay
+from app.services.lin import lin_streams as ls, lin_stream_replay as replay
 
 
 def shows(*stock_lists):
@@ -44,7 +44,7 @@ class ArchiveTests(TestCase):
     def test_idempotent_and_immutable(self):
         item = ls.seed()[0].model_copy(update={"day": date(2020, 1, 1),
             "published": datetime(2020, 1, 1, tzinfo=ls.TZ)})
-        with TemporaryDirectory() as folder, patch.object(ls, "ARCHIVE", Path(folder)/"temp.db"), \
+        with TemporaryDirectory() as folder, patch("app.repositories.lin.STREAMS", Path(folder)/"temp.db"), \
                 patch.object(ls, "seed", return_value=[]):
             self.assertEqual(ls.save([item])["added"], 1)
             self.assertEqual(ls.save([item])["added"], 0)

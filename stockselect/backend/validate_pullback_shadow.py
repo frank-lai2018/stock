@@ -10,7 +10,9 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-from app import db, decision_center as dc, lin_bojin as lin, pullback_shadow as shadow, strategy_policy
+from app import db
+from app.services.decision import daily_decision
+from app.strategies import decision_center as dc, lin_bojin as lin, pullback_shadow as shadow, strategy_policy
 
 # 事先固定的樣本；不依事後報酬或轉強結果挑股票。
 SAMPLE = ("1815", "2317", "2330", "2383", "2454", "3017", "3324", "3443", "4979", "6442", "6781", "7717")
@@ -129,7 +131,7 @@ def run(start, end, ids=SAMPLE, export_fixtures=False):
             with patch.object(shadow, "observation", return_value=None):
                 old = lin.analyze(prefix, current_rs, market_calendar=calendar)
             original_changed += int(old is not None and core(old) != core(new))
-            market = dc.market_regime(d)
+            market = daily_decision.market_regime(d)
             if new:
                 day_visible = [r for r in funds[sid] if r["available_date"] is not None and r["available_date"] <= d]
                 day_eps = day_visible[-1]["eps"] if day_visible else None

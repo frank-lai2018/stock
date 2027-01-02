@@ -44,6 +44,8 @@ INDEX_DIR = os.path.join(DATA_DIR, "Index")
 HOLDERS_DIR = os.path.join(DATA_DIR, "Holders")
 CORP_ACTIONS_DIR = os.path.join(DATA_DIR, "CorpActions")
 ETF_HOLD_DIR = os.path.join(DATA_DIR, "ETF_HOLD")
+MEMORY_INBOX_DIR = folder("MEMORY_INBOX_DIR", os.path.join(DATA_DIR, "MemoryInbox"))
+MEMORY_AUTO_FETCH = (setting("MEMORY_AUTO_FETCH", "all") or "all").strip().lower()
 
 BACKUP_DIR = folder("STOCK_BACKUP_DIR")                      # 沒有預設值，備份時才要求設定
 PG_BIN_DIR = folder("STOCK_PG_BIN")                          # 這兩個留空＝從 PATH 找
@@ -54,10 +56,12 @@ RCLONE_REMOTE = setting("STOCK_RCLONE_REMOTE")
 def main():
     print(f"設定檔：{ENV_FILE}" + ("" if os.path.exists(ENV_FILE) else "（沒有這個檔，以下是環境變數或預設值）"))
     for name, value in (("STOCK_DATA_DIR", DATA_DIR), ("STOCK_BACKUP_DIR", BACKUP_DIR),
+                        ("MEMORY_INBOX_DIR", MEMORY_INBOX_DIR),
                         ("STOCK_PYTHON", setting("STOCK_PYTHON")), ("STOCK_PG_BIN", PG_BIN_DIR),
                         ("STOCK_RCLONE_BIN", RCLONE_BIN_DIR)):
         found = value and (os.path.exists(value) or shutil.which(value))
         print(f"  [{'OK' if found else '不存在' if value else '沒設定'}] {name} = {value}")
+    print(f"  [OK] MEMORY_AUTO_FETCH = {MEMORY_AUTO_FETCH}")
 
 
 if __name__ == "__main__":

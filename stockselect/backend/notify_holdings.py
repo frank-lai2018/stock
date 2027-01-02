@@ -12,7 +12,7 @@ import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
-from app import line_notify, notification_calendar
+from app.services import line_notify, notification_calendar
 
 TAIPEI = timezone(timedelta(hours=8))
 
@@ -39,7 +39,8 @@ def main(argv=None):
         if not args.dry_run and day != today:
             print("歷史或未來日期，略過 LINE 推播。")
             return 0
-        from app import db, decision_digest as digest       # 連線字串設定好以後才能載入
+        from app import db       # 連線字串設定好以後才能載入
+        from app.services.decision import decision_digest as digest
         if db.query("SELECT max(trade_date) AS d FROM price_daily WHERE trade_date<=%(d)s", {"d": day})[0]["d"] != day:
             closed = notification_calendar.closed_reason(day)
             print(f"{closed}，今天不發持股診斷。" if closed else "行情還沒有更新到今天，不發持股診斷；資料補上以後，當天可以再執行一次。")

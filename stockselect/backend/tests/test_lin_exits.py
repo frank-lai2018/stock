@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 import research_lin_forward as fw
-from app import lin_exits as x
+from app.services.lin import lin_exits as x
 
 D = [date(2026, 12, 1) + timedelta(k) for k in range(60)]       # 測試用的交易日，不管週末
 
@@ -193,7 +193,7 @@ class ReportTest(unittest.TestCase):
             if "FROM stock " in sql:
                 return [dict(stock_id=s, name="甲" + s, security_type="etf" if s.startswith("00") else "stock") for s in params["ids"] if s != "9999"]
             return [dict(b, stock_id=s) for s in params["ids"] for b in prices.get(s, []) if params["since"] <= b["trade_date"] <= params["as_of"]]
-        with patch.object(x.db, "query", side_effect=query), patch.object(x, "weak_days", return_value=weak), patch.object(x, "published", return_value=lists or {}):
+        with patch("app.db.query", side_effect=query), patch.object(x, "weak_days", return_value=weak), patch.object(x, "published", return_value=lists or {}):
             return x.report(**q), asked
 
     def test_order_names_lists_and_funds(self):

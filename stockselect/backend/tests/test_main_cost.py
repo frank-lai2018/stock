@@ -7,7 +7,9 @@ from unittest import TestCase, skipUnless
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 
-from app import main_cost as m, decision_combinations as combo
+from app import db
+from app.services import main_cost as m
+from app.services.decision import decision_combinations as combo
 import update_main_cost as job
 
 
@@ -78,11 +80,11 @@ class MainCostTest(TestCase):
 class StoreTest(TestCase):
     def test_keep_latest_and_tracking(self):
         import psycopg2
-        conn = psycopg2.connect(m.db.DATABASE_URL)
+        conn = psycopg2.connect(db.DATABASE_URL)
         self.addCleanup(conn.close)
-        with patch.object(m.db, '_connection', side_effect=lambda: nullcontext(conn)):
-            m.db.execute('SET search_path=pg_temp')
-            m.db.execute(m.store.SCHEMA.replace('CREATE TABLE', 'CREATE TEMP TABLE'))
+        with patch.object(db, '_connection', side_effect=lambda: nullcontext(conn)):
+            db.execute('SET search_path=pg_temp')
+            db.execute(m.store.SCHEMA.replace('CREATE TABLE', 'CREATE TEMP TABLE'))
             m.store.ensure()
             for name, qty in [('cmoney', 2000), ('official_csv', 1599), ('nstock_top15', 1000)]:
                 m.store.save_observations('2330', [(DAYS[0], name, qty, 100)])
@@ -135,10 +137,10 @@ class TwoSourceTest(TestCase):
 
         save('2330', [(DAYS[i], 'nstock_top15', 5000, 100) for i in saved])
         chart = {str(d): [100., 2] for d in DAYS[:cmoney + 1]}
-        with (patch.object(m.db, 'query', return_value=[]), patch.object(m, 'urlopen', MagicMock()) as page,
+        with (patch.object(db, 'query', return_value=[]), patch.object(m, 'urlopen', MagicMock()) as page,
               patch.object(m, 'parse_chart', return_value=chart),
               patch.object(m, 'latest_net', return_value=7, side_effect=error) as latest,
-              patch.object(m, 'price_bars', side_effect=bars),
+              patch.object(m.store, 'price_bars', side_effect=bars),
               patch.object(m.store, 'save_observations', side_effect=save),
               patch.object(m.store, 'sync_brokers'),
               patch.object(m.store, 'observations', side_effect=observations),
@@ -217,7 +219,7 @@ class NightlyJobTest(TestCase):
         def query(sql, params=None):
             return [{'d': DAYS[25]}] if 'max(trade_date)' in sql else [{'stock_id': sid} for sid in ids]
         out = io.StringIO()
-        with (patch('sys.argv', ['update_main_cost.py', '--date', str(DAYS[25]), *args]), patch.object(m.db, 'query', side_effect=query),
+        with (patch('sys.argv', ['update_main_cost.py', '--date', str(DAYS[25]), *args]), patch.object(db, 'query', side_effect=query),
               patch.object(m.store, 'ensure'), patch.object(job, 'targets', return_value=ids),
               patch.object(m, 'read', return_value=cache or {}),
               patch.object(m, 'update', side_effect=update), patch.object(job.time, 'sleep'), redirect_stdout(out)):

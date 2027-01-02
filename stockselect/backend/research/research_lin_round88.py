@@ -1,7 +1,7 @@
 """LINE chart card study. Never send messages or modify the application."""
 import sys as _sys; from pathlib import Path as _Path; [_sys.path.insert(0, _p) for _p in (str(_Path(__file__).resolve().parents[1]), str(_Path(__file__).resolve().parent)) if _p not in _sys.path]
 from research_lin_checkpoint import CACHE, snapshot, export, publish, pd, np
-from app import execution, lin_bojin
+from app.strategies import execution, lin_bojin
 
 END = "2026-12-24"
 PARAMS = dict(stop_pct=.08,exit_ma=50,horizon=60,cost_pct=.006,slippage=.001)

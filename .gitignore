@@ -35,3 +35,6 @@ stockselect/backend/.local/
 
 # Agent 本機研究、追蹤歷史及 API 使用統計（不含憑證，不進版控）
 agent/.local/
+
+# 本機 Google OAuth 憑證金鑰（不進版控）
+client_secret_*.json

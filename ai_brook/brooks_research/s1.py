@@ -42,7 +42,7 @@ def closed(day):
     root=str(Path(__file__).resolve().parents[2])
     if root not in sys.path:sys.path.append(root)
     try:
-        from stockselect.backend.app.notification_calendar import closed_reason
+        from stockselect.backend.app.services.notification_calendar import closed_reason
         return closed_reason(day.date()) is not None
     except Exception:return False
 def months_end(day):

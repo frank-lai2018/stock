@@ -1,0 +1,46 @@
+{
+  "2b0f5084cc9fc7b8f1a5dd64bf82b458c6a8b227a7363db02083bfeae8731a5a": {
+    "version": "6c0db1c3b1e7643e29d1e97247b1360a2cb790033af9ef875914e49007164893",
+    "note": "滾動驗證：加入對照表前的程式，與 6c0db1c3 只差換行格式"
+  },
+  "04704de6f03607fc7d2560f131dd66ffa6ea51c8df7309517562773343c6c626": {
+    "version": "09ca2a545dae3ae25971a211d3557c3b947f23cba5fa8543151b0e100ed02538",
+    "note": "加入版本對照表，規則未變",
+    "verified": {
+      "base": "fe0449603576fd1170364890a5f8fb75688c927e",
+      "date": "2027-01-01"
+    }
+  },
+  "b525519ce0f5bfd793af655aa7b11cf8b78b73ba28647f12d63836bac6febe0c": {
+    "version": "6c0db1c3b1e7643e29d1e97247b1360a2cb790033af9ef875914e49007164893",
+    "note": "加入版本對照表，規則未變",
+    "verified": {
+      "base": "fe0449603576fd1170364890a5f8fb75688c927e",
+      "date": "2027-01-01"
+    }
+  },
+  "72b739c19f4645d292a3edd1924e8e826e53a72e044dc5caf1d0b57d04e08dab": {
+    "version": "09ca2a545dae3ae25971a211d3557c3b947f23cba5fa8543151b0e100ed02538",
+    "note": "搬移檔案到 strategies、services、repositories，規則未變",
+    "verified": {
+      "base": "f615e00ec36115520c789f965ccc93ebc76e2291",
+      "date": "2027-01-01"
+    }
+  },
+  "2b0fbc68ccf2bd8a685bb7abf9543085cd0a38dea95d8db4e4c6e715417f705f": {
+    "version": "6c0db1c3b1e7643e29d1e97247b1360a2cb790033af9ef875914e49007164893",
+    "note": "搬移檔案到 strategies、services、repositories，規則未變",
+    "verified": {
+      "base": "f615e00ec36115520c789f965ccc93ebc76e2291",
+      "date": "2027-01-01"
+    }
+  },
+  "c99092c61c89d86b4cdf3b6f6f7c1f405077ac2e87080ebd8ab88eff5b0677bb": {
+    "version": "09ca2a545dae3ae25971a211d3557c3b947f23cba5fa8543151b0e100ed02538",
+    "note": "每日流程和決策歷史從 decision_center 拆出，規則用的 SQL 集中到 decision_rules，規則未變",
+    "verified": {
+      "base": "f615e00ec36115520c789f965ccc93ebc76e2291",
+      "date": "2027-01-02"
+    }
+  }
+}

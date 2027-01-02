@@ -1,11 +1,9 @@
-import json
 from datetime import date
-from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
 from fastapi import APIRouter, HTTPException
 
-from .. import deep_pullback, lin_stream_replay, lin_streams, research_results
+from ..services.lin import deep_pullback, lin_stream_replay, lin_streams
 
 router = APIRouter(prefix="/api/lin-streams", tags=["強哥直播研究"])
 
@@ -17,14 +15,7 @@ def overview(since: date | None = None):
 
 @router.get("/deep-pullback")
 def deep_pullback_watch():
-    response = deep_pullback.scan_latest()
-    path = Path(__file__).resolve().parents[2] / "research" / "deep_pullback_v1.json"
-    if path.is_file():
-        report = json.loads(path.read_text(encoding="utf-8"))
-        if (report.get("version") == deep_pullback.VERSION
-                and report.get("fingerprint") == research_results.fingerprint()):
-            response["backtest"] = report
-    return response
+    return deep_pullback.watchlist()
 
 
 @router.post("/sync")

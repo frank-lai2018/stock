@@ -2,7 +2,8 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from .. import auth, lin_exits, lin_forward_board, lin_predictions, lin_screener
+from .. import auth
+from ..services.lin import lin_exits, lin_forward_board, lin_predictions, lin_screener
 
 router = APIRouter(prefix="/api/lin-screener", tags=["強哥雙策略選股"])
 
@@ -25,7 +26,7 @@ def forward_tracking():
 
 @router.get("/quota")
 def quota(asof: date):
-    from ..lin_prediction_daily import watch
+    from ..services.lin.lin_prediction_daily import watch
     try:
         return watch(asof.isoformat())
     except ValueError as error:

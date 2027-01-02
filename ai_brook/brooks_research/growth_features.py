@@ -4,7 +4,7 @@ from signals import *
 repo=Path(os.environ.get('STOCK_ROOT') or Path(__file__).resolve().parents[2])
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(repo/'stockselect/backend'))
-from app import wave_cost,main_cost
+from app.services import wave_cost, main_cost
 def build_costs(d):
     net=np.full((len(codes),len(dates),3),np.nan)
     di=pd.Index(dates)

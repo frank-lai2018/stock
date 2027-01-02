@@ -1,6 +1,6 @@
 r"""支撐轉強、W 底測右底（兩份個案文件的規則）全市場回測，附文件要求的對照組與參數穩健性。
 
-每個訊號日只用當日以前的資料，偵測直接呼叫 app.support_reclaim／app.w_bottom（每天選股用同一份程式）。
+每個訊號日只用當日以前的資料，偵測直接呼叫 app.strategies.support_reclaim／app.strategies.w_bottom（每天選股用同一份程式）。
 成交用 execution.simulate：盤中突破版＝隔日最高價到觸發價才買（開盤已高於觸發價用開盤價）；
 收盤確認版＝確認日隔日開盤買。每邊 0.1% 滑價、0.6% 來回成本；停損盤中觸及即出（買進當天又碰到停損算停損），
 收盤「跌破」10 日線隔日開盤出（進場時在線下的要先站上才算），最長 20 個交易日。
@@ -44,7 +44,7 @@ COLUMNS = ["variant", "stock_id", "signal_date", "observed_date", "status", "rea
 
 def variants():
     """要比較的規則。kind＝偵測方式；entry＝成交方式；trade＝觸發價／停損的算法（s1：停損＝當日低點、s2：低點下一檔）。"""
-    from app import support_reclaim as sr, w_bottom as wb
+    from app.strategies import support_reclaim as sr, w_bottom as wb
     S1, S2 = sr.PARAMS, wb.PARAMS
     out = []
 
@@ -135,8 +135,8 @@ def _bars(ids, since):
 
 def _bar_plan(s, t, family):
     """對照組沒有型態：觸發價＝當日最高價上一檔，停損＝當日低點（S2 類再下一檔）。"""
-    from app import support_reclaim as sr
-    from app.execution import tick_down, tick_up, to_tick
+    from app.strategies import support_reclaim as sr
+    from app.strategies.execution import tick_down, tick_up, to_tick
     f = sr.raw_factor(s, t)
     high, low = to_tick(s["high"][t] / f), to_tick(s["low"][t] / f)
     return {"trigger": tick_up(high), "stop": low if family == "S1" else tick_down(low), "factor": f}
@@ -191,7 +191,7 @@ def _trade(v, s, t, plan, bars, calendar, cal_pos, sr, wb, execution):
 
 
 def run_chunk(task):
-    from app import execution, support_reclaim as sr, w_bottom as wb
+    from app.strategies import execution, support_reclaim as sr, w_bottom as wb
     from backtest_decision_center import rev_at
     V = variants()
     s1_kinds = [v for v in V if v["kind"] == "s1"]
@@ -287,7 +287,7 @@ def event_stats(g, n_signals, unconfirmed=0):
 
 def portfolio(trades, calendar, panels, industry, start, end):
     """決策中心的部位規則：單筆風險 0.75%、總風險 4%、最多 10 檔、同產業 2 檔、單檔 25%。"""
-    from app import research_results
+    from app.services.decision import research_results
     trades = trades.sort_values(["entry_date", "amt20"], ascending=[True, False])
     by_entry = {d: g for d, g in trades.groupby("entry_date")}
     prices = {}                                  # 只展開有交易的股票：{股票: ({日: 開}, {日: 收})}
@@ -365,7 +365,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     import numpy as np
     import pandas as pd
-    from app import db, support_reclaim as sr, w_bottom as wb
+    from app import db
+    from app.strategies import support_reclaim as sr, w_bottom as wb
 
     t0 = time.time()
     sig_start = date.fromisoformat(args.start)
@@ -449,7 +450,7 @@ def main():
     bench0050 = [r for r in db.query("SELECT trade_date,adj_open,adj_close FROM price_daily WHERE stock_id='0050' "
                                      "AND trade_date>=%(d)s ORDER BY trade_date", {"d": first_entry})]
     rows, report = [], []
-    from app import research_results
+    from app.services.decision import research_results
     for v in V:
         g = R[R["variant"] == v["key"]]
         unconfirmed = int((g["status"] == "unconfirmed").sum())

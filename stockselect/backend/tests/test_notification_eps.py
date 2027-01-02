@@ -9,7 +9,9 @@ from unittest.mock import patch
 
 import capture_daily_decisions as capture
 import notify_daily_decision as cli
-from app import decision_center as dc, decision_digest as dg, lin_bojin as lin, line_notify as ln
+from app.services import line_notify as ln
+from app.services.decision import daily_decision, decision_digest as dg
+from app.strategies import lin_bojin as lin
 from test_decision_center import candidate, EMPTY_HOLDINGS
 from test_lin_bojin import base, scan
 from test_line_notify import AUTH
@@ -127,16 +129,16 @@ class NotificationEpsTest(unittest.TestCase):
         source = scanned(items)
         with tempfile.TemporaryDirectory() as tmp:
             paths = [Path(tmp) / name for name in ("original.json", "lin.json")]
-            with patch.object(dc, "scan_market", return_value=source), \
-                 patch("app.pipeline_health.decision_health", side_effect=lambda scan: scan), \
-                 patch.object(dc, "settle_pending", return_value=0), \
-                 patch.object(dc, "current_holdings", return_value=EMPTY_HOLDINGS), \
-                 patch.object(dc, "market_regime", return_value={"above": True, "ma_days": 60}), \
-                 patch.object(dc, "calibration_rows", return_value=[]), \
-                 patch.object(dc, "record_candidates", return_value=0) as record, \
+            with patch.object(daily_decision, "scan_market", return_value=source), \
+                 patch("app.services.pipeline_health.decision_health", side_effect=lambda scan: scan), \
+                 patch.object(daily_decision, "settle_pending", return_value=0), \
+                 patch.object(daily_decision, "current_holdings", return_value=EMPTY_HOLDINGS), \
+                 patch.object(daily_decision, "market_regime", return_value={"above": True, "ma_days": 60}), \
+                 patch.object(daily_decision, "calibration_rows", return_value=[]), \
+                 patch.object(daily_decision, "record_candidates", return_value=0) as record, \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
                 with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \
-                     patch("app.db.execute"), patch("app.decision_snapshots.save"):
+                     patch("app.db.execute"), patch("app.repositories.decision_records.save"):
                     capture.main(["--line-snapshot", str(paths[0]), "--lin-line-snapshot", str(paths[1])])
             self.assertTrue(record.called)
             self.assertTrue(all(len(call.args[0]["items"]) == 2 for call in record.call_args_list))

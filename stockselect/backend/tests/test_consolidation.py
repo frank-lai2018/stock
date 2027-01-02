@@ -1,6 +1,6 @@
 import unittest
 
-from app.consolidation import analyze
+from app.strategies.consolidation import analyze
 from test_execution import bar
 
 

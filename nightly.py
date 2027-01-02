@@ -75,6 +75,8 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   brooks     lin_forward 之後跑 ai_brook/brooks_research/monthly.py（Brooks 月選，約 10 秒）：更新大盤狀態、S1 名單與
                已存名單的結果，寫 stockselect/backend/.local/brooks/latest.json（/brooks 網頁讀這份）。每月最後一個
                交易日把名單存進 ai_brook/brooks_research/goal80/forward/，存過不再更改；當晚漏跑，下次會補存上個月底。
+               另外每晚存一份「每日短線」名單到 .local/brooks/short/ 並追蹤結果（nk_daily.py）；隔天開盤後才補跑的不存，
+               當天沒有名單時本工作標成失敗，月選部分照常更新。
                daily 失敗就略過。不發 LINE；手動補跑：python nightly.py --only brooks
 
 防重複：quarterly / dividend 是 FinMind 逐檔的重工作，用狀態檔 nightly_state.json 記錄
@@ -91,8 +93,8 @@ import json
 import os
 import subprocess
 from collections import deque
-from stockselect.backend.app.notification_calendar import closed_reason
-from stockselect.backend.app.pipeline_monitor import recording, track
+from stockselect.backend.app.repositories.pipeline_monitor import recording, track
+from stockselect.backend.app.services.notification_calendar import closed_reason
 from stock_paths import HOLDERS_DIR
 import sys
 import tempfile
@@ -147,7 +149,7 @@ def save_state(state):
 # FINMIND_MAX_PER_HOUR=550）就得睡到視窗釋放 → 平常上班日晚上跑不完，一律排週日。
 #   capreduction / dividend 各 1 資料集 ≈ 2,300 次 ≈ 4~5hr（兩者同日跑則共用額度，會接著排隊）
 # （季報原本 3 資料集 ≈ 6,900 次 ≈ 23hr，已改走 TWSE/櫃買 opendata，見 update_fundamentals_opendata.py）
-JOBS = ["backfill", "daily", "chips", "broker_inbox", "market_activity", "main_cost", "broker_rankings",
+JOBS = ["backfill", "daily", "chips", "broker_inbox", "memory", "market_activity", "main_cost", "broker_rankings",
         "holderdist", "revenue", "quarterly", "dividend",
         "capreduction", "etfnav", "etfhold", "etfbacktest", "tpexchain", "theme", "usprice", "ustheme",
         "renko", "wave_cost", "backtest", "walkforward", "lin_forward", "brooks"]   # --only / --skip 可指定的工作名
@@ -213,6 +215,7 @@ def plan_jobs(d, state, only, skip=()):
     jobs.append(("daily", "每晚固定（休市日自動跳過；應開市卻沒資料會重試，仍沒有則失敗）", run, {}))
     jobs.append(("chips", f"核對近 {BACKFILL_DAYS} 天法人／融資／外資持股，沒抓完整的日期重抓（非必要工作）", only in (None, "chips"), {}))
     jobs.append(("broker_inbox", "掃描官方分點 CSV 收件夾自動入庫並歸檔（無檔案時立即跳過）", only in (None, "broker_inbox"), {}))
+    jobs.append(("memory", "記憶體免費報價自動抓取（依 MEMORY_AUTO_FETCH）＋收件夾 CSV 入庫歸檔", only in (None, "memory"), {}))
     jobs.append(("market_activity", "官方借券／當沖，更新最近三交易日（含修訂）", only in (None, "market_activity"), {}))
 
     # holderdist：集保股權分散（TDCC 週資料；便宜且 idempotent，每晚檢查自動抓最新週）
@@ -354,7 +357,7 @@ def plan_jobs(d, state, only, skip=()):
     jobs.append(("walkforward", "週日滾動驗證（重工作；成功後本週略過）", run, {"label": wl}))
     jobs.append(("broker_rankings", "決策與通知後更新候選與自選股當日 Top15 分點（隔日沖／官股檢查）", only in (None, "broker_rankings"), {}))
     jobs.append(("lin_forward", "決策與通知後更新強哥雙策略快取、前瞻登錄與對帳（daily 失敗則略過）", only in (None, "lin_forward"), {}))
-    jobs.append(("brooks", "更新 Brooks 月選；每月最後一個交易日存名單（daily 失敗則略過）", only in (None, "brooks"), {}))
+    jobs.append(("brooks", "更新 Brooks 月選並存每日短線名單；每月最後一個交易日存月選名單（daily 失敗則略過）", only in (None, "brooks"), {}))
     jobs.append(("main_cost", "決策與通知後更新候選、自選及追蹤股的主力成本（約 15 分鐘，排最後）", only in (None, "main_cost"), {}))
 
     if skip:            # --skip 最後統一蓋掉，語意單純：不管排程怎麼判，指定的就是不跑
@@ -368,7 +371,8 @@ def plan_jobs(d, state, only, skip=()):
 def run_cmd(cmd, cwd=HERE):
     shown = ["[已隱藏連線字串]" if i and cmd[i - 1] == "--dsn" else value for i, value in enumerate(cmd)]
     print(f"    $ {' '.join(shown)}")
-    name = cmd[2] if cmd[1] == "-m" else os.path.splitext(os.path.basename(cmd[1]))[0]
+    # 執行紀錄的名稱：模組只取 app 和最後一段，換資料夾後仍和以前的紀錄同名
+    name = f"app.{cmd[2].rsplit('.', 1)[-1]}" if cmd[1] == "-m" else os.path.splitext(os.path.basename(cmd[1]))[0]
     if "--strategy" in cmd:
         name += "/" + cmd[cmd.index("--strategy") + 1]
     with track(name) as step:
@@ -518,6 +522,8 @@ def build_cmd(job, d, dsn, extra):
         return [sys.executable, os.path.join(HERE, "fetch_broker_rankings.py"), "--candidates", "--save-db", "--dsn", dsn]
     if job == "broker_inbox":
         return [sys.executable, os.path.join(HERE, "import_broker_flow.py"), "--scan-inbox", "--dsn", dsn]
+    if job == "memory":
+        return [sys.executable, os.path.join(BACKTEST_DIR, "memory_admin.py"), "scan", "--dsn", dsn]
     if job == "lin_forward":
         return [sys.executable, LIN_FORWARD, "daily", "--dsn", dsn]   # cwd=BACKTEST_DIR：快取路徑相對於後端
     if job == "brooks":
@@ -613,7 +619,7 @@ def capture_and_notify(dsn, requested_date, results, notify=True, notices=()):
             if rc == 0:
                 print("\n----- continuous paper account -----")
                 try:
-                    paper_rc = run_cmd([sys.executable, "-m", "app.paper_account", "--dsn", dsn], cwd=BACKTEST_DIR)
+                    paper_rc = run_cmd([sys.executable, "-m", "app.services.decision.paper_account", "--dsn", dsn], cwd=BACKTEST_DIR)
                 except Exception:
                     paper_rc = 1
                 results.append(("paper_account", paper_rc == 0))
@@ -672,7 +678,7 @@ def main():
     skip = {s.strip() for s in args.skip.split(",") if s.strip()}
     if skip - set(JOBS):
         raise SystemExit(f"--skip 有無效工作名：{sorted(skip - set(JOBS))}；可選：{JOBS}")
-    if args.only in (*POST_NOTIFY, "broker_inbox", "chips"):
+    if args.only in (*POST_NOTIFY, "broker_inbox", "memory", "chips"):
         args.skip_refresh = True
     notify = not (args.only or args.skip_refresh or args.skip_line or skip & {"daily", "quarterly", "revenue"})
 
@@ -807,7 +813,7 @@ def main():
         if any(job == "brooks" for job, _ in to_run):
             print("\n----- brooks -----")
             if not lin_forward_ready(results):
-                print("    daily 失敗，略過 Brooks 月選：不用不完整的行情存名單（下次執行會補存月底）")
+                print("    daily 失敗，略過 Brooks 月選：不用不完整的行情存名單（下次執行會補存月底；每日短線要在隔天開盤前補跑才會存）")
             else:
                 try:
                     rc = run_cmd(build_cmd("brooks", d, args.dsn, {}), cwd=HERE)

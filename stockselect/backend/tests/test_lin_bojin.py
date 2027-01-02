@@ -3,7 +3,8 @@ from datetime import date, timedelta
 from unittest import TestCase
 from unittest.mock import patch
 
-from app import decision_center as dc, decision_combinations as combos, entry_conditions, execution, lin_bojin as lin
+from app.services.decision import decision_combinations as combos, entry_conditions
+from app.strategies import decision_center as dc, execution, lin_bojin as lin
 
 
 def base(gap=False):

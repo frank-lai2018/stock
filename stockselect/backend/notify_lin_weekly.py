@@ -11,8 +11,8 @@ import argparse
 import sys
 from datetime import date, datetime
 
-from app import lin_screener as screen
-from app import line_notify, notification_calendar
+from app.services import line_notify, notification_calendar
+from app.services.lin import lin_screener as screen
 
 STARS = {True: "★", False: ""}
 

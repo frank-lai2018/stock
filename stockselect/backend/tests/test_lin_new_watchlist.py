@@ -7,8 +7,8 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from app import lin_new_watchlist as nw
-from app import lin_screener as sc
+from app.services.lin import lin_new_watchlist as nw
+from app.services.lin import lin_screener as sc
 
 
 def _make_bars_fixture(folder: Path, dates: pd.DatetimeIndex) -> None:

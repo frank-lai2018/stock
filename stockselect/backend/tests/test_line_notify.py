@@ -7,7 +7,7 @@ from threading import Event
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
-from app import line_notify as ln
+from app.services import line_notify as ln
 
 AUTH = ("fake-token-for-unit-tests", "U" + "a" * 32)
 

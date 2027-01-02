@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 from fastapi import HTTPException
 
-from app import brooks
 from app.routers import brooks as api
+from app.services import brooks
 
 ROOT = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location("brooks_monthly_under_test", ROOT / "ai_brook" / "brooks_research" / "monthly.py")

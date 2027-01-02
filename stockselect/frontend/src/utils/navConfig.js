@@ -8,6 +8,7 @@ export const DIRECT_NAV_LINKS = [
 export function buildNavGroups({ hasLinStreams = false } = {}) {
   const marketItems = [
     { path: '/themes', icon: '🔥', label: '族群熱度', desc: '市場題材與產業鏈排行、20 日輪動熱力圖' },
+    { path: '/memory', icon: '💾', label: '記憶體報價', desc: '現貨與合約走勢、台股疊圖、月營收與法人買賣超' },
     { path: '/us-themes', icon: '🌎', label: '美台題材', desc: '美股昨晚強勢籃子、20 日強弱四象限' },
     { path: '/active-etf', icon: '🏦', label: '主動 ETF', desc: '主動式 ETF 每日進出、共識排行與超額表現' },
   ]
@@ -41,7 +42,7 @@ export function buildNavGroups({ hasLinStreams = false } = {}) {
           items: [
             { path: '/screener', icon: '🎛️', label: '多因子選股器', desc: '動能、財報、估值、籌碼與磚形圖自訂篩選' },
             { path: '/lin-screener', icon: '🔎', label: '強哥雙策略', desc: '週線突破雙策略、研究基準、週間預熱、熟股／新股觀察、前瞻對帳與持股出場檢查' },
-            { path: '/brooks', icon: '🧺', label: 'Brooks 月選', desc: '每月一籃平穩強勢股，大盤狀態與名單追蹤' },
+            { path: '/brooks', icon: '🧺', label: 'Brooks 月選', desc: '每月一籃平穩強勢股，另有每日短線名單與實際紀錄' },
             { path: '/growth', icon: '📈', label: '財報成長', desc: '月營收與季度 EPS 成長動能排行' },
             { path: '/patterns', icon: '🕯️', label: '型態選股', desc: '單日與多日陰陽線 K 棒型態掃描' },
           ],

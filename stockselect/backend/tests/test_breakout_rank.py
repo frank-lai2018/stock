@@ -1,6 +1,6 @@
 import unittest
 
-from app.breakout_rank import score_breakout
+from app.strategies.breakout_rank import score_breakout
 
 
 class BreakoutRankTest(unittest.TestCase):

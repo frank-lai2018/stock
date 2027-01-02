@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 
-from .. import brooks
+from ..services import brooks
 
 router = APIRouter(prefix="/api/brooks", tags=["Brooks 月選"])
 

@@ -7,11 +7,15 @@
 
 ---
 
+## 記憶體報價
+
+「市場與題材 → 記憶體報價」或 `/memory`。八類現貨與合約各自保存，台股連動使用既有收盤價、月營收與法人資料。管理員可在「報價管理」一鍵自動抓取免費報價、手動登錄或匯入 CSV；夜間工作 `memory` 依根目錄 `.env` 的 `MEMORY_AUTO_FETCH`（`all`／`api`／`web`／`off`）自動抓取線上免費報價並掃描 `MEMORY_INBOX_DIR`。首次啟用、跨機移轉及設定詳見[記憶體報價移機 SOP](../記憶體報價移機SOP.md)。
+
 ## 強哥直播研究
 
 選單「強哥直播研究」或 `/lin-streams`。頁面讀取本機資料，按「同步最新直播」才讀取頻道近期 RSS。同步不啟動 Agent、不發通知，也不改變強哥正式策略、大盤限制與持倉。內附 2026/11/27 至 12/17 的 13 場標題，只有已核對的片段列在「影片證據」。[12/20 研究續篇](backend/research/lin_20261220.md)記錄 12/15 東捷資訊的單場代碼、更正後標題模擬，以及 12/17 匿名週線的比對與歷史檢驗。
 
-- 「逐場標題」以同系列直播的股票標記為準。未收錄的日期不算撤標，RSS 只保留近期影片，間隔過久可能漏收。遇到未知股票名稱會略過該場並顯示警告。股票別名在 `backend/app/lin_streams.py` 的 ALIASES。
+- 「逐場標題」以同系列直播的股票標記為準。未收錄的日期不算撤標，RSS 只保留近期影片，間隔過久可能漏收。遇到未知股票名稱會略過該場並顯示警告。股票別名在 `backend/app/services/lin/lin_streams.py` 的 ALIASES。
 - 「標記區間」比較缺席一場及連續兩場。從樣本第一場就出現的股票無法確定起點，該段不納入績效。重現後符合新增標記可另起一段。以節目日之後且晚於 RSS 發布時間的首次開盤模擬，買進遇一價鎖停或缺價略過，賣出遇鎖跌停或缺價順延。兩邊各計 0.1% 滑價，另扣來回 0.6%。只計結束的區間，每筆同權，不套用組合配置。兩組分母可能不同，無法反推會員交易或證實本人勝率。
 - 「影片證據」讀取 `backend/research/lin_stream_events.json`，每則含場次 ID、片段秒數、股票、事件和核對說明。事後辨識的匿名圖要填 identified，另以 action 記回述操作日。兩者都不會提前觸發模擬。別名、編輯過的標題或後補資料可能影響歷史結果。
 - 首見前五交易日只檢驗兩種假設。週 W 取前 52 根已完成週 K，左右各兩週確認低點，兩低點相隔 4 至 26 週、價差不超過 10%，中間高點至少高出較高低點 15%。近四個完成週收盤突破後維持站穩，當日最低觸及頸線且收盤收回。下降線採最近 60 根日 K 的最後兩個已確認高點，相隔至少五根且逐次降低，當日收盤由下往上穿越延伸線。這些研究參數源於案例探索，須另用未參與設計的期間驗證。
@@ -36,14 +40,15 @@
 
 ### Brooks 月選
 
-「選股與型態 → Brooks 月選」（`/brooks`）顯示 Al Brooks 研究的主力策略 S1 現在能不能買、最早何時可以買、名單前 20 檔，以及 C1、E1、G1 的狀態。輸入總資金可以算出每檔股數，並下載 CSV。頁面不需登入，只讀每晚算好的檔案。
+「選股與型態 → Brooks 月選」（`/brooks`）顯示 Al Brooks 研究的主力策略 S1 現在能不能買、最早何時可以買、名單前 20 檔，以及 C1、E1、G1 的狀態。輸入總資金可以算出每檔股數，並下載 CSV。「每日短線」分頁列出三項短線選股當天的名單與實際紀錄，屬於短線參考，不是正式策略。頁面不需登入，只讀每晚算好的檔案。
 
 - **每晚**　`nightly.py` 的 `brooks` 工作執行 `ai_brook/brooks_research/monthly.py`，寫 `backend/.local/brooks/latest.json`，API 為 `GET /api/brooks`。當晚 `daily` 失敗就略過。
 - **每月**　最後一個交易日把名單存進 `ai_brook/brooks_research/goal80/forward/*.csv`，第一份是 2026-12-31。存過就不再更改；當晚沒跑，下一次執行會補存上個月底。不能買的月份也會存，標示為「只對照」。這些 CSV 有進版控，記得提交。
+- **每天**　「每日短線」每晚存一份名單到 `backend/.local/brooks/short/日期.json`，第一份是 2026-12-28，做法在 `ai_brook/brooks_research/nk_daily.py`。存過不再更改，隔天開盤後才補跑的日子不存。大盤不允許的日子也存，標示為「只對照」。這些檔案只在執行更新的那台電腦，沒有進版控，也不在 `backup_db.py` 的備份範圍。當天法人資料沒到齊就沒有名單，`brooks` 工作會標成失敗，月選部分照常更新。
 - **結果**　每份名單當成一籃，隔天開盤買，用 S1 的規則追蹤，列出整籃、前 10 檔與同期加權指數。
 - **手動**　`python nightly.py --only brooks`，或在 `ai_brook/brooks_research` 執行 `python monthly.py --no-save`。
 
-規則、成績與限制見 [I_Brooks_有效策略.md](../ai_brook/I_Brooks_有效策略.md)。測試為 `python -X utf8 -m unittest tests.test_brooks`。
+規則、成績與限制見 [I_Brooks_有效策略.md](../ai_brook/I_Brooks_有效策略.md)。測試為 `python -X utf8 -m unittest tests.test_brooks tests.test_brooks_short`。
 
 ## 1. 目標
 
@@ -116,12 +121,14 @@ stockselect/
 │     ├─ main.py                建立 FastAPI、掛 routers、CORS
 │     ├─ config.py              讀 .env（DATABASE_URL）
 │     ├─ db.py                  psycopg2 連線池 + 查詢輔助
+│     ├─ auth.py                登入與權限，也是建立帳號的指令
+│     ├─ paths.py               backend 和 .local 資料夾的位置
 │     ├─ schemas.py             Pydantic：ScreenRequest / StockRow / ...
-│     ├─ filters.py             篩選條件 → 參數化 SQL（白名單，防注入）
-│     └─ routers/
-│        ├─ screen.py           POST /api/screen、GET /api/strategies
-│        ├─ stock.py            GET /api/stock/{id}、/prices、/chips、/news
-│        └─ watchlist.py        GET/POST/DELETE /api/watchlist
+│     ├─ rules_version.py       規則版本對照（rules_versions.json）
+│     ├─ routers/               API：screen.py、stock.py、watchlist.py ...
+│     ├─ services/              流程；decision/ 是決策與研究，lin/ 是強哥相關
+│     ├─ repositories/          SQL；filters.py 把篩選條件轉成參數化 SQL（白名單，防注入）
+│     └─ strategies/            選股規則與交易模擬
 ├─ frontend/
 │  ├─ package.json              vue, vue-router, pinia, axios, element-plus, klinecharts, echarts
 │  ├─ vite.config.js            dev proxy /api → http://localhost:8000
@@ -144,6 +151,36 @@ stockselect/
 └─ sql/
    └─ mv_stock_snapshot.sql     選股特徵物化視圖（見 §6）
 ```
+
+### 後端分層
+
+`backend/app/` 分成四層，import 只能往下：
+
+```
+routers --> services --> repositories --> db.py --> PostgreSQL
+   |            |
+   |            +------> strategies
+   +-------> repositories
+```
+
+| 資料夾 | 相當於 Java 的 | 放什麼 |
+|---|---|---|
+| `routers/` | Controller | API 的參數、權限和回傳 |
+| `services/` | Service | 流程，以及整合多種資料的計算 |
+| `repositories/` | DAO | 讀寫資料庫和本機 SQLite，SQL 只放這裡 |
+| `strategies/` | 純計算的領域邏輯 | 選股規則和交易模擬，不連資料庫、不上網 |
+
+新程式放哪裡：
+
+- **檔名**：同一個功能在三層用同樣的檔名，例如 `routers/watchlist.py`、`services/watchlist.py`、`repositories/watchlist.py`。
+- **新 API**：router 只收參數，流程寫在 service。只讀一份資料、不用計算時，router 可以直接呼叫 repository。參數和回傳內容的說明寫在 router，會顯示在 `/docs`。
+- **回報錯誤**：service 丟出 `ServiceError(404, "查無此股")`，`main.py` 會轉成對應的狀態碼和 `{"detail": "查無此股"}`。
+- **新查詢**：寫在 `repositories/`，一句 SQL 一個函式。
+- **新選股規則**：寫在 `strategies/`。改到今日決策用的規則、每日流程（`services/decision/daily_decision.py`）或它的 SQL（`repositories/decision_rules.py`）時，還要登記規則版本，見[策略實驗與驗證](策略實驗與驗證.md)。
+- **讀寫檔案**：資料夾位置從 `app/paths.py` 取得，不要用 `__file__` 推算。
+- **import 寫法**：`app/` 裡面用相對路徑，例如 `from ..services import growth`，因為 `nightly.py` 是從專案根目錄載入。外面的腳本用 `from app.services import growth`。
+
+`tests/test_layers.py` 會檢查 import 方向，寫錯時會列出檔案、行號和可以使用的資料夾。
 
 ---
 
@@ -186,6 +223,25 @@ stockselect/
 ```
 
 **安全**：`filters` 走**白名單**（`filters.py` 只允許已知欄位/運算子），一律**參數化查詢**。DB 帳號建議另開 App 專用角色：市場資料表只給 SELECT，僅對交易帳、自選股、畫線及 `decision_signal_log` 等 App 表給寫入權限。
+
+### 整理後端時，和舊版比對
+
+`compare_api.py` 用同一份資料執行新舊兩版，逐欄比較 API 回應、每晚排程的輸出、資料庫和本機檔案。只整理程式、不改功能時，結果應該完全相同。
+
+先 commit 改動，再到 `stockselect/backend` 執行。`--base` 填正式環境目前的 commit，`python` 用執行每晚排程的那一個，不是 `.venv`：
+
+```powershell
+python compare_api.py --base <commit>
+```
+
+- 兩版都在暫存資料夾執行，用的是臨時的 PostgreSQL 和本機資料的複本。執行期間不能連到外部，也不能寫入其他資料夾。正式資料庫只會讀取，結束後暫存資料全部刪除。
+- 有差異時會列出位置和新舊值。明顯變慢的 API 也會列出，但不算差異。
+- 執行時間、登入權杖這類每次必然不同的內容不比較，其他欄位全部比較。
+- 需要連到外部的功能（抓報價、同步直播、發 LINE）只比得到離線時的結果。執行 Agent 和研究回測的 API 只送出格式錯誤的請求，不會真的執行。
+- 執行一次約 9 分鐘，暫存檔約需 6 GB。避開 21:20 的夜間更新。
+- 新增或移除 API 時，要同時更新 `compare_api_requests.txt`。漏掉任何一個，`tests/test_compare_api.py` 就會失敗，工具也會停止。
+
+改到列入規則版本的檔案時，還要用 `compare_rules.py` 比對歷史回測，見[策略實驗與驗證](策略實驗與驗證.md)。
 
 ---
 
@@ -347,7 +403,7 @@ stockselect/ 後端讀 twstock + snapshot → 前端選股
 .\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -p "test_pullback_shadow.py" -v
 ```
 
-完整結果：`backend/research/pullback_shadow_validation_v1.json`；獨立模組：`backend/app/pullback_shadow.py`。報告價格會換算至各觀察日原始價座標，RS依當日全市場股票400日視窗、63/126/252根價格重算，季報只採資料庫記錄的 `available_date` 以前資料。仍有目前資料庫證券分類、歷史可得日估計與固定樣本限制，沒有樣本外有效性結論。
+完整結果：`backend/research/pullback_shadow_validation_v1.json`；獨立模組：`backend/app/strategies/pullback_shadow.py`。報告價格會換算至各觀察日原始價座標，RS依當日全市場股票400日視窗、63/126/252根價格重算，季報只採資料庫記錄的 `available_date` 以前資料。仍有目前資料庫證券分類、歷史可得日估計與固定樣本限制，沒有樣本外有效性結論。
 
 ### 強勢股深度回檔轉強 v1
 

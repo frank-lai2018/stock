@@ -7,11 +7,11 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from app import lin_familiar_watchlist as fam
-from app import lin_forward_board as fb
-from app import lin_new_watchlist as nw
-from app import lin_screener as sc
-from app import lin_weekly_warmup as ww
+from app.services.lin import lin_familiar_watchlist as fam
+from app.services.lin import lin_forward_board as fb
+from app.services.lin import lin_new_watchlist as nw
+from app.services.lin import lin_screener as sc
+from app.services.lin import lin_weekly_warmup as ww
 from test_lin_new_watchlist import _make_bars_fixture
 
 

@@ -78,14 +78,14 @@ class StockPathsTest(unittest.TestCase):
         """新程式要用 stock_paths 的常數；只有 stock_paths.py 可以保留預設磁碟。"""
         drive = re.compile(r"[A-Za-z]:[\\/]")
         found = []
-        for base in (ROOT, ROOT / "us_stock", ROOT / "agent", ROOT / "stockselect/backend",
-                     ROOT / "stockselect/backend/app", ROOT / "stockselect/backend/app/routers"):
-            for path in base.glob("*.py"):
-                source = path.read_text(encoding="utf-8-sig")
-                if path.name == "stock_paths.py" or not drive.search(source):
-                    continue
-                found += [f"{path.relative_to(ROOT)}:{node.lineno} {node.value}" for node in ast.walk(ast.parse(source))
-                          if isinstance(node, ast.Constant) and isinstance(node.value, str) and drive.match(node.value)]
+        backend = ROOT / "stockselect/backend"
+        paths = [path for base in (ROOT, ROOT / "us_stock", ROOT / "agent", backend) for path in base.glob("*.py")]
+        for path in paths + list((backend / "app").rglob("*.py")):
+            source = path.read_text(encoding="utf-8-sig")
+            if path.name == "stock_paths.py" or not drive.search(source):
+                continue
+            found += [f"{path.relative_to(ROOT)}:{node.lineno} {node.value}" for node in ast.walk(ast.parse(source))
+                      if isinstance(node, ast.Constant) and isinstance(node.value, str) and drive.match(node.value)]
         self.assertEqual(found, [])
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from app import lin_screener as screen
+from app.services.lin import lin_screener as screen
 
 
 def main():

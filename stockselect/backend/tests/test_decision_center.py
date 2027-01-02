@@ -2,7 +2,10 @@ import unittest
 import json
 from unittest.mock import patch
 
-from app import decision_center
+from app import db
+from app.repositories import decision_rules
+from app.services.decision import daily_decision
+from app.strategies import decision_center
 
 
 EMPTY_HOLDINGS = {"items": [], "stock_ids": set(), "industry_counts": {}}
@@ -97,10 +100,10 @@ class DecisionCenterTest(unittest.TestCase):
                 "items": [candidate("2330", "半導體", 88)]}
         response = decision_center.build_decision_response(
             scan, [], EMPTY_HOLDINGS, capital=1_000_000, max_new_positions=1, mode="classic")
-        with patch.object(decision_center, "ensure_tables"), \
-             patch.object(decision_center.db, "query", side_effect=[[{"n": 0}], [{"n": 1}]]), \
-             patch.object(decision_center.db, "execute_many") as execute_many:
-            recorded = decision_center.record_candidates(scan, response, "classic", calibration_fingerprint="test-rules")
+        with patch.object(decision_rules, "ensure_tables"), \
+             patch.object(db, "query", side_effect=[[{"n": 0}], [{"n": 1}]]), \
+             patch.object(db, "execute_many") as execute_many:
+            recorded = daily_decision.record_candidates(scan, response, "classic", calibration_fingerprint="test-rules")
         self.assertEqual(recorded, 1)
         values = execute_many.call_args.args[1]
         self.assertEqual(len(values), 1)
@@ -198,10 +201,10 @@ class MomentumGateTest(unittest.TestCase):
         response = decision_center.build_decision_response(
             scan, [], EMPTY_HOLDINGS, capital=1_000_000, mode="momentum", gate=gate,
             market={"above": True}, limit=limit)
-        with patch.object(decision_center, "ensure_tables"), \
-             patch.object(decision_center.db, "query", side_effect=[[{"n": 0}], [{"n": 4}]]), \
-             patch.object(decision_center.db, "execute_many") as execute_many:
-            decision_center.record_candidates(scan, response, "momentum", gate)
+        with patch.object(decision_rules, "ensure_tables"), \
+             patch.object(db, "query", side_effect=[[{"n": 0}], [{"n": 4}]]), \
+             patch.object(db, "execute_many") as execute_many:
+            daily_decision.record_candidates(scan, response, "momentum", gate)
         return {(v[1], v[0]): v for v in execute_many.call_args.args[1]}
 
     def test_record_primary_gate_fills_main_columns(self):
@@ -290,10 +293,10 @@ class BuyStopGateTest(unittest.TestCase):
         scan = self.scan(buy_stop_candidate("6672"))
         response = decision_center.build_decision_response(
             scan, [], EMPTY_HOLDINGS, mode="momentum", gate="reclaim", market={"above": True})
-        with patch.object(decision_center, "ensure_tables"), \
-             patch.object(decision_center.db, "query", side_effect=[[{"n": 0}], [{"n": 1}]]), \
-             patch.object(decision_center.db, "execute_many") as execute_many:
-            decision_center.record_candidates(scan, response, "momentum", "reclaim")
+        with patch.object(decision_rules, "ensure_tables"), \
+             patch.object(db, "query", side_effect=[[{"n": 0}], [{"n": 1}]]), \
+             patch.object(db, "execute_many") as execute_many:
+            daily_decision.record_candidates(scan, response, "momentum", "reclaim")
         row = execute_many.call_args.args[1][0]
         self.assertEqual((row[0], row[8], row[9]), ("reclaim", 310, 310 * 0.92))
         self.assertTrue(json.loads(row[21])["reclaim"]["selected"])

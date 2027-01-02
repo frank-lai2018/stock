@@ -13,7 +13,11 @@ import notify_daily_decision as daily
 import notify_holdings as holdings
 import notify_lin_exits as exits
 import notify_lin_weekly as weekly
-from app import db, decision_digest, lin_exits, line_notify as ln
+from app import db
+from app.repositories import line_log
+from app.services import line_notify as ln
+from app.services.decision import decision_digest
+from app.services.lin import lin_exits
 from test_notify_holdings import lot
 from test_notify_lin_exits import checked, held
 from test_notify_lin_weekly import page
@@ -37,7 +41,7 @@ class SwitchTest(unittest.TestCase):
         self.folder = Path(folder.name)
         self.state = self.folder / "inside" / "state.sqlite3"
         self.asked, self.pushed = [], []
-        for change in (patch.object(ln, "STATE", self.state), patch.object(ln, "credentials", return_value=AUTH), patch.object(ln, "_http", side_effect=self.line),
+        for change in (patch.object(line_log, "STATE", self.state), patch.object(ln, "credentials", return_value=AUTH), patch.object(ln, "_http", side_effect=self.line),
                        patch.object(weekly, "datetime", Clock), patch.object(exits, "datetime", Clock), patch.object(holdings, "datetime", Clock),
                        patch.object(weekly.screen, "report", return_value=page()),
                        patch.object(exits, "MEMORY", self.folder / "lin_exits.json"),

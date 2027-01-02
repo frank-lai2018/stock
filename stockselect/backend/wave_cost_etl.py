@@ -15,7 +15,9 @@ from datetime import date, datetime, timedelta
 import os
 import time
 
-from app import db, wave_cost as wc
+from app import db
+from app.repositories import wave_cost as repository
+from app.services import wave_cost as wc
 
 MIN_BARS = 20
 LOOKBACK_CALENDAR_DAYS = 520
@@ -116,7 +118,7 @@ def main():
     print(f"=== wave_cost_etl｜基準日 {last_td}（暖身起日 {start_d}）{'｜DRY-RUN' if args.dry_run else ''} ===", flush=True)
 
     if not args.dry_run:
-        wc.ensure_table()
+        repository.ensure_table()
 
     if args.codes:
         target_codes = [c.strip() for c in args.codes.split(",") if c.strip()]

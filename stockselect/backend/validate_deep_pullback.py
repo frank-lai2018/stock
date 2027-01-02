@@ -9,8 +9,10 @@ from multiprocessing import Pool
 from pathlib import Path
 from statistics import mean
 
-from app import db, decision_center as dc, decision_digest, deep_pullback as dp
-from app import lin_bojin as lin, portfolio_sim, research_results
+from app import db
+from app.services.decision import decision_digest, research_results
+from app.services.lin import deep_pullback as dp
+from app.strategies import decision_center as dc, lin_bojin as lin, portfolio_sim
 from validate_pullback_shadow import historical_rs
 
 CAPITAL = 1_000_000

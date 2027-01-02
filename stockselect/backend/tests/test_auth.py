@@ -5,9 +5,12 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
-from app import auth, config, db, decision_center as dc, strategy_lab as lab
-from app.routers import decision, portfolio, strategy_lab as lab_router
+from app import auth, config, db
+from app.main import app
+from app.repositories import portfolio, users
+from app.services.decision import daily_decision, decision_page, strategy_lab as lab
 
 
 class FakeCursor:
@@ -51,6 +54,12 @@ class FakeCursor:
 class AuthAndIsolationTest(unittest.TestCase):
     def setUp(self):
         auth.rate_limiter.reset()
+        self.addCleanup(app.dependency_overrides.clear)
+
+    def request(self, user, method, path, **params):
+        """以某個使用者的身分送出 API 請求；user 是 None 表示沒有登入。"""
+        app.dependency_overrides[auth.optional_auth] = lambda: user
+        return TestClient(app).request(method, path, params=params)
 
     def test_scrypt_password_hashing_and_verification(self):
         h1 = auth.hash_password("MyStrongPass123!")
@@ -94,7 +103,7 @@ class AuthAndIsolationTest(unittest.TestCase):
         def fake_wcursor():
             yield cur
 
-        with patch.object(auth, "ensure_tables"), patch.object(db, "_wcursor", fake_wcursor):
+        with patch.object(users, "ensure_tables"), patch.object(db, "_wcursor", fake_wcursor):
             user, claimed = auth.register_user("frank", "Password123!", "Frank")
 
         self.assertEqual(user["role"], "admin")
@@ -109,7 +118,7 @@ class AuthAndIsolationTest(unittest.TestCase):
         def fake_wcursor():
             yield cur
 
-        with patch.object(auth, "ensure_tables"), patch.object(db, "_wcursor", fake_wcursor), \
+        with patch.object(users, "ensure_tables"), patch.object(db, "_wcursor", fake_wcursor), \
              patch.object(config, "AUTH_ALLOW_REGISTER", True):
             user, claimed = auth.register_user("alice", "Password123!")
 
@@ -124,7 +133,7 @@ class AuthAndIsolationTest(unittest.TestCase):
         def fake_wcursor():
             yield cur
 
-        with patch.object(auth, "ensure_tables"), patch.object(db, "_wcursor", fake_wcursor), \
+        with patch.object(users, "ensure_tables"), patch.object(db, "_wcursor", fake_wcursor), \
              patch.object(config, "AUTH_ALLOW_REGISTER", False):
             with self.assertRaises(auth.AuthError) as ctx:
                 auth.register_user("bob", "Password123!")
@@ -142,35 +151,41 @@ class AuthAndIsolationTest(unittest.TestCase):
         user_a = {"id": 1, "username": "alice", "role": "admin"}
         user_b = {"id": 2, "username": "bob", "role": "user"}
 
-        with patch.object(portfolio, "_ensure"), patch.object(db, "query", return_value=[]) as q:
-            res = portfolio.portfolio(user=user_b)
+        with patch.object(portfolio, "ensure_tables"), patch.object(db, "query", return_value=[]) as q:
+            res = self.request(user_b, "GET", "/api/portfolio").json()
             self.assertEqual(res["items"], [])
             sql, params = q.call_args.args
             self.assertIn("WHERE user_id = %(uid)s", sql)
             self.assertEqual(params, {"uid": 2})
 
-        with patch.object(portfolio, "_ensure"), patch.object(db, "query", return_value=[]) as q:
-            res = portfolio.trades_review(user=user_a)
+        with patch.object(portfolio, "ensure_tables"), patch.object(db, "query", return_value=[]) as q:
+            res = self.request(user_a, "GET", "/api/trades/review").json()
             self.assertEqual(res["count"], 0)
             sql, params = q.call_args.args
             self.assertIn("WHERE user_id = %(uid)s", sql)
             self.assertEqual(params, {"uid": 1})
 
-        with patch.object(portfolio, "_ensure"), patch.object(db, "query", return_value=[]) as q:
-            portfolio.list_trades(year=2026, stock_id="2330", user=user_b)
+        with patch.object(portfolio, "ensure_tables"), patch.object(db, "query", return_value=[]) as q:
+            self.request(user_b, "GET", "/api/trades", year=2026, stock_id="2330")
             sql, params = q.call_args.args
             self.assertIn("t.user_id = %(uid)s", sql)
             self.assertEqual(params["uid"], 2)
             self.assertEqual(params["sid"], "2330")
 
         # IDOR 防護：User B 刪除不屬於自己的交易必須回 404
-        with patch.object(portfolio, "_ensure"), patch.object(db, "execute", return_value=0) as ex:
-            with self.assertRaises(HTTPException) as ctx:
-                portfolio.delete_trade(999, user=user_b)
-            self.assertEqual(ctx.exception.status_code, 404)
+        with patch.object(portfolio, "ensure_tables"), patch.object(db, "execute", return_value=0) as ex:
+            self.assertEqual(self.request(user_b, "DELETE", "/api/trades/999").status_code, 404)
             sql, params = ex.call_args.args
             self.assertIn("AND user_id=%(uid)s", sql)
             self.assertEqual(params, {"id": 999, "uid": 2})
+
+        # 沒有登入時，所有交易帳 API 都不能使用
+        with patch.object(db, "query") as q, patch.object(db, "execute") as ex:
+            for method, path in (("GET", "/api/portfolio"), ("GET", "/api/trades/review"), ("GET", "/api/trades"),
+                                 ("DELETE", "/api/trades/999")):
+                self.assertEqual(self.request(None, method, path).status_code, 401, path)
+            q.assert_not_called()
+            ex.assert_not_called()
 
     def test_daily_decision_hides_holdings_for_guest_and_isolates_logged_in_user(self):
         source = {"as_of": "2026-10-22", "items": [], "scanned": 0, "data_health": {"healthy": True}}
@@ -180,43 +195,36 @@ class AuthAndIsolationTest(unittest.TestCase):
             for d in (19, 20, 21, 22)
         ]
 
-        with patch.object(decision, "_cached_scan", return_value=source), \
-             patch.object(decision.pipeline_health, "expected_day", return_value=date(2026, 10, 22)), \
+        with patch.object(decision_page, "_cached_scan", return_value=source), \
+             patch.object(decision_page.pipeline_health, "expected_day", return_value=date(2026, 10, 22)), \
              patch.object(db, "query", return_value=coverage), \
-             patch.object(dc, "calibration_rows", return_value=[]), \
-             patch.object(dc, "current_holdings", return_value={"items": [], "stock_ids": set(), "industry_counts": {}}) as h, \
-             patch.object(dc, "market_regime", return_value={"above": True}), \
-             patch.object(decision.decision_snapshots, "latest", return_value=None), \
-             patch.object(decision.decision_themes, "attach_display_themes"), \
-             patch.object(decision.entry_conditions, "attach"):
+             patch.object(daily_decision, "calibration_rows", return_value=[]), \
+             patch.object(daily_decision, "current_holdings", return_value={"items": [], "stock_ids": set(), "industry_counts": {}}) as h, \
+             patch.object(daily_decision, "market_regime", return_value={"above": True}), \
+             patch.object(decision_page.decision_snapshots, "latest", return_value=None), \
+             patch.object(decision_page.decision_themes, "attach_display_themes"), \
+             patch.object(decision_page.entry_conditions, "attach"):
             # 未登入 HTTP 請求（user=None）：不可讀個人交易帳
-            guest_res = decision.daily_decision(account_kind="personal", user=None)
+            guest_res = self.request(None, "GET", "/api/screen/daily-decision", account_kind="personal").json()
             self.assertEqual(h.call_count, 0)
             self.assertTrue(guest_res["holdings_auth_required"])
 
             # 已登入使用者：只讀該使用者自己的持股
-            authed_res = decision.daily_decision(
-                account_kind="personal",
-                user={"id": 42, "username": "bob", "role": "user"},
-            )
+            authed_res = self.request({"id": 42, "username": "bob", "role": "user"},
+                                      "GET", "/api/screen/daily-decision", account_kind="personal").json()
             self.assertEqual(h.call_count, 1)
             self.assertEqual(h.call_args.kwargs, {"user_id": 42, "include_legacy_journals": False})
             self.assertFalse(authed_res["holdings_auth_required"])
 
     def test_decision_snapshot_blocks_personal_snapshot_for_guest_and_non_admin(self):
-        with patch.object(decision.decision_snapshots, "latest") as latest:
-            self.assertEqual(
-                decision.decision_snapshot(account_kind="personal", user=None),
-                {"status": "auth_required", "snapshot": None},
-            )
-            self.assertEqual(
-                decision.decision_snapshot(account_kind="personal", user={"id": 2, "role": "user"}),
-                {"status": "unavailable", "snapshot": None},
-            )
+        with patch.object(decision_page.decision_snapshots, "latest") as latest:
+            for user, status in ((None, "auth_required"), ({"id": 2, "role": "user"}, "unavailable")):
+                response = self.request(user, "GET", "/api/screen/daily-decision/snapshot", account_kind="personal")
+                self.assertEqual(response.json(), {"status": status, "snapshot": None})
             latest.assert_not_called()
 
     def test_strategy_lab_hides_private_journals_for_guest_and_isolates_users(self):
-        with tempfile.TemporaryDirectory() as folder, patch.object(lab, "LOCAL", folder):
+        with tempfile.TemporaryDirectory() as folder, patch("app.repositories.strategy_lab.LOCAL", folder):
             # 模擬 User 1 與 User 2 各自建立履歷
             with patch("app.db.query", return_value=[{"id": 10, "stock_id": "2330", "action": "buy", "trade_date": date(2026, 11, 1), "shares": 1000, "price": 900}]):
                 lab.save_journal(10, {"strategy": "A", "version": "v1", "signal_date": "2026-11-01"}, user_id=1)
@@ -228,11 +236,11 @@ class AuthAndIsolationTest(unittest.TestCase):
             self.assertEqual([r["trade_id"] for r in j1], [10])
             self.assertEqual([r["trade_id"] for r in j2], [20])
 
-            # 未登入呼叫 router overview：回傳空 journals/attribution 並標記 private_locked
-            with patch("app.research_results.fingerprint", return_value="fp"), \
-                 patch("app.research_jobs.status", return_value={"status": "idle"}), \
-                 patch("app.walk_forward.load_report", return_value={"status": "unavailable"}):
-                guest_ov = lab_router.overview(user=None)
+            # 未登入查看策略研究室：回傳空 journals/attribution 並標記 private_locked
+            with patch("app.services.decision.research_results.fingerprint", return_value="fp"), \
+                 patch("app.services.decision.research_jobs.status", return_value={"status": "idle"}), \
+                 patch("app.services.decision.walk_forward.load_report", return_value={"status": "unavailable"}):
+                guest_ov = self.request(None, "GET", "/api/strategy-lab").json()
                 self.assertTrue(guest_ov["private_locked"])
                 self.assertEqual(guest_ov["journals"], [])
                 self.assertEqual(guest_ov["attribution"], [])
@@ -246,13 +254,13 @@ class AuthAndIsolationTest(unittest.TestCase):
         self.assertEqual(auth.require_admin(admin), admin)
 
         # 不可停用自己
-        with patch.object(auth, "ensure_tables"):
+        with patch.object(users, "ensure_tables"):
             with self.assertRaises(auth.AuthError) as ctx:
                 auth.admin_set_active(1, False, acting_admin_id=1)
             self.assertEqual(ctx.exception.status_code, 400)
 
         # 停用他人時必須清掉其所有 session
-        with patch.object(auth, "ensure_tables"), \
+        with patch.object(users, "ensure_tables"), \
              patch.object(db, "execute", side_effect=[
                  [{"id": 2, "username": "bob", "display_name": "Bob", "role": "user", "is_active": False}],
                  1,
@@ -268,7 +276,7 @@ class AuthAndIsolationTest(unittest.TestCase):
         with self.assertRaises(auth.AuthError):
             auth.rate_limiter.check("9.9.9.9", "bob")
 
-        with patch.object(auth, "ensure_tables"), \
+        with patch.object(users, "ensure_tables"), \
              patch.object(db, "query", return_value=[{"id": 2, "username": "bob"}]), \
              patch.object(db, "execute") as ex:
             res = auth.admin_reset_password(2, "NewTempPass123!")
@@ -281,7 +289,7 @@ class AuthAndIsolationTest(unittest.TestCase):
         # 資料庫 app_setting 優先於 .env 預設值
         with patch.object(config, "AUTH_ALLOW_REGISTER", True), \
              patch.object(db, "query", side_effect=[[{"t": "app_setting"}], [{"value": "false"}]]):
-            self.assertFalse(auth.is_registration_allowed())
+            self.assertFalse(users.is_registration_allowed())
 
 
 if __name__ == "__main__":

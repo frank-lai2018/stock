@@ -1,6 +1,6 @@
 <script setup>
 // 突破決策頁最下方的欄位與規則說明。
-// 內容照 backend/app/breakout_rank.py（五面向配分、硬條件、結論）、swings.py（型態偵測）和
+// 內容照 backend/app/strategies/breakout_rank.py（五面向配分、硬條件、結論）、swings.py（型態偵測）和
 // backtest_patterns.py（型態回測）寫；那幾支的門檻或配分改了，這裡要跟著改。字級沿用各頁「欄位說明」的 24px。
 // watchlist：自選股的「突破決策」檢視用，預設收起，並換掉只適用決策頁的說明（篩選、排序、最後一欄）。
 import { computed, ref } from 'vue'

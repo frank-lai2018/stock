@@ -5,7 +5,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from app import holder_data as h, decision_combinations as c
+from app.services import holder_data as h
+from app.services.decision import decision_combinations as c
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import update_holderdist as ingest
@@ -89,7 +90,7 @@ class HolderDataTest(unittest.TestCase):
         rows[2]["quality_ok"] = False
         self.assertFalse(h.concentration(rows, "2026-10-08")["passed"])
 
-    @patch.object(h.db, "query")
+    @patch("app.db.query")
     def test_query_bounds_grades_and_known_versions_and_uses_single_price_join(self, query):
         query.return_value = [raw()]
         known = datetime(2026, 10, 9, tzinfo=timezone.utc)
