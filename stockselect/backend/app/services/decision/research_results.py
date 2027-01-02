@@ -6,15 +6,16 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
-from ... import db, rules_version
+from ... import rules_version
 from ...paths import BACKEND_DIR
+from ...repositories import decision_rules as repository
 from ...strategies import decision_center, portfolio_sim
 
 ROOT = BACKEND_DIR
 RESULT_PATH = ROOT / "research" / "decision_backtest_v3.json"
 # 版本涵蓋進入點及其遞迴 import 的本地模組（含函式內 import），新增相依檔案時自動納入。
 ENTRY_POINTS = ("backtest_decision_center.py", "app/strategies/decision_center.py",
-                "app/services/decision/research_results.py")
+                "app/services/decision/daily_decision.py", "app/services/decision/research_results.py")
 # 連線、設定、資料夾位置、背景工作與版本查表不影響規則或績效；滾動驗證另有自己的版本。
 EXCLUDED = frozenset({"app/config.py", "app/db.py", "app/paths.py", "app/rules_version.py",
                       "app/services/decision/holding_risk.py", "app/services/decision/research_jobs.py",
@@ -152,9 +153,7 @@ def build_report(D, by_date, combos, picks, capital, lot_size):
         print(f"組合 {name}：交易 {len(trades)}、總報酬 {outcome['total_return']:.2%}、"
               f"最大回撤 {outcome['max_drawdown']:.2%}、平均曝險 {outcome['mean_exposure']:.1%}", flush=True)
         report_progress("portfolio", f"已完成 {number}/{len(combos)} 個策略組合", number, len(combos))
-    benchmark_rows = db.query(
-        "SELECT trade_date,adj_open AS open,adj_close AS close FROM price_daily "
-        "WHERE stock_id='0050' AND trade_date>=%(start)s ORDER BY trade_date", {"start": min(by_date)})
+    benchmark_rows = repository.benchmark(min(by_date))
     benchmark = []
     if benchmark_rows:
         # 0050 與策略同在第一個訊號日之後進場；買賣費用及 ETF 稅與股票不同。

@@ -1,4 +1,7 @@
-"""每日決策的保存和查詢（decision_capture、decision_scan_snapshot），以及通知、風險和模擬帳戶用的行情。"""
+"""每日決策的保存和查詢（decision_capture、decision_scan_snapshot），決策歷史，以及通知、風險和模擬帳戶用的行情。
+
+選股規則用的查詢在 decision_rules.py，那個檔案列入規則版本，這個不列入。
+"""
 import json
 
 from dotenv import dotenv_values
@@ -99,6 +102,112 @@ def eligible_count(limits):
         if limits[key] is not None:
             cond.append(f"{key}>=%({key})s")
     return db.query("SELECT count(*)::int AS n FROM mv_stock_snapshot WHERE "+" AND ".join(cond),limits)[0]["n"]
+
+
+# ---- 決策歷史（decision_signal_log） ----
+def _signal_filter(version, gate, only, hidden, stock_id, strategy, outcome, date_from, date_to, selected_only):
+    """（WHERE 內容, 參數, 入選欄位的寫法）。條件是 None 表示不限制。
+
+    only 只看一個策略，hidden 是不顯示的策略。
+    gate 是 None 時入選結果在主要欄位，否則在 gate_selection 裡那個篩選條件底下。
+    """
+    cond = ["d.model_version=%(version)s"]
+    params = {"version": version}
+    if only is not None:
+        cond.append("d.strategy=%(own)s")
+        params["own"] = only
+    if hidden is not None:
+        cond.append("NOT (d.strategy = ANY(%(experiments)s))")
+        params["experiments"] = hidden
+    if gate is None:
+        sel = {"is_selected": "d.is_selected", "selection_reason": "d.selection_reason",
+               "suggested_shares": "d.suggested_shares", "position_value": "d.position_value"}
+    else:
+        g = "d.gate_selection->%(gate)s"
+        sel = {"is_selected": f"({g}->>'selected')::boolean", "selection_reason": f"({g}->>'reason')",
+               "suggested_shares": f"({g}->>'shares')::numeric", "position_value": f"({g}->>'value')::numeric"}
+        params["gate"] = gate
+    if stock_id is not None:
+        cond.append("d.stock_id=%(stock_id)s")
+        params["stock_id"] = stock_id
+    if strategy is not None:
+        cond.append("d.strategy=%(strategy)s")
+        params["strategy"] = strategy
+    if outcome is not None:
+        cond.append("d.outcome_status=%(outcome)s")
+        params["outcome"] = outcome
+    if date_from is not None:
+        cond.append("d.observed_date >= %(date_from)s::date")
+        params["date_from"] = date_from
+    if date_to is not None:
+        cond.append("d.observed_date <= %(date_to)s::date")
+        params["date_to"] = date_to
+    if selected_only:
+        cond.append(f"{sel['is_selected']} IS TRUE")
+    return " AND ".join(cond), params, sel
+
+
+def signal_summary(**filters):
+    """各種結果的筆數、入選筆數和平均 R 值；條件見 _signal_filter。"""
+    where, params, sel = _signal_filter(**filters)
+    return db.query(
+        "SELECT count(*)::int AS total,"
+        " count(*) FILTER (WHERE outcome_status='pending')::int AS pending,"
+        " count(*) FILTER (WHERE outcome_status='win')::int AS win,"
+        " count(*) FILTER (WHERE outcome_status='loss')::int AS loss,"
+        " count(*) FILTER (WHERE outcome_status='timeout')::int AS timeout,"
+        " count(*) FILTER (WHERE outcome_status='trend')::int AS trend,"
+        " count(*) FILTER (WHERE outcome_status='skipped')::int AS skipped,"
+        f" count(*) FILTER (WHERE {sel['is_selected']} IS TRUE)::int AS selected,"
+        " avg(outcome_r) FILTER (WHERE outcome_status<>'pending') AS avg_r "
+        f"FROM decision_signal_log d WHERE {where}", params)[0]
+
+
+def signals(limit, **filters):
+    """符合條件的訊號，由新到舊，同一天入選的在前；條件見 _signal_filter。"""
+    where, params, sel = _signal_filter(**filters)
+    return db.query(
+        "SELECT d.strategy,d.stock_id,d.observed_date,d.model_version,d.decision_status,"
+        "d.score,d.score_bucket,d.pattern,d.entry,d.stop,d.target,d.horizon,d.cost_pct,"
+        "d.outcome_status,d.outcome_date,d.outcome_r,d.outcome_days,d.candidate_state,"
+        "d.decision_score,d.consensus_count,d.lead_strategy,"
+        + ",".join(f"{expr} AS {name}" for name, expr in sel.items()) +
+        ",d.snapshot,d.execution_result,d.gate_selection,d.created_at "
+        f"FROM decision_signal_log d WHERE {where} "
+        f"ORDER BY d.observed_date DESC,{sel['is_selected']} DESC NULLS LAST,d.decision_score DESC NULLS LAST,"
+        "d.score DESC,d.stock_id,d.strategy LIMIT %(limit)s", {**params, "limit": limit})
+
+
+def signal_days(version):
+    """最近 120 個訊號日各有幾筆訊號、幾檔股票，由新到舊。"""
+    return db.query(
+        "SELECT observed_date,count(*)::int AS signals,count(DISTINCT stock_id)::int AS stocks "
+        "FROM decision_signal_log WHERE model_version=%(version)s "
+        "GROUP BY observed_date ORDER BY observed_date DESC LIMIT 120",
+        {"version": version})
+
+
+def latest_closes(stock_ids):
+    """{股票: 最新一天的收盤}"""
+    return {r["stock_id"]: r for r in db.query(
+        "SELECT DISTINCT ON (stock_id) stock_id,trade_date,close "
+        "FROM price_daily WHERE stock_id=ANY(%(ids)s) "
+        "ORDER BY stock_id,trade_date DESC", {"ids": stock_ids})}
+
+
+def profiles(stock_ids):
+    """{股票: 選股快照的名稱和產業}"""
+    return {r["stock_id"]: r for r in db.query(
+        "SELECT stock_id,name,industry FROM mv_stock_snapshot "
+        "WHERE stock_id=ANY(%(ids)s)", {"ids": stock_ids})}
+
+
+def closes_after(stock_ids, day):
+    """day 之後（不含當天）的還原收盤，由舊到新。"""
+    return db.query(
+        "SELECT stock_id,trade_date,adj_close AS close FROM price_daily "
+        "WHERE stock_id=ANY(%(ids)s) AND trade_date>%(since)s "
+        "ORDER BY stock_id,trade_date", {"ids": stock_ids, "since": day})
 
 
 # ---- 持股和行情 ----

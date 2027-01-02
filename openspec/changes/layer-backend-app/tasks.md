@@ -52,12 +52,18 @@
 
 ## 5. 拆開 `decision_center`
 
-- [ ] 5.1 `compare_rules.py` 改成依函式名稱找模組（決策 8）。驗證：`tests/test_compare_rules.py` 新增函式換檔案的情況並通過；同一個 commit 跟自己做快速比對，結果相同
-- [ ] 5.2 規則用到的 SQL 移到 `repositories/decision_rules.py`，包含 `decision_calibration` 和 `research_results`。驗證：相關測試通過，快速比對相同
-- [ ] 5.3 每日流程移到 `services/decision/daily_decision.py`，決策歷史移到 `services/decision/decision_history.py`，並更新所有呼叫的地方。驗證：`strategies/` 完全沒有資料庫查詢，相關測試通過，快速比對相同
-- [ ] 5.4 更新規則指紋的進入點。驗證：除了決策歷史，原本列入規則版本的函式都還在列入的檔案裡
-- [ ] 5.5 更新 `stockselect/策略實驗與驗證.md`、`stockselect/README.md` 和 `系統功能與排程流程.md`，並做整合驗證。驗證：例外清單是空的，全部測試沒有新增失敗，`compare_api.py` 全部相同，包含保存每日決策的寫入結果
-- [ ] 5.6 commit 後執行 `compare_rules.py` 完整比對並登記。驗證：結果完全相同，版本仍是 `09ca2a54`
+- [x] 5.1 `compare_rules.py` 改成依函式名稱找模組（決策 8）。驗證：`tests/test_compare_rules.py` 新增函式換檔案的情況並通過；同一個 commit 跟自己做快速比對，結果相同
+  - 結果：新工具比對正式環境的舊資料夾結構和拆檔後的新結構，都找得到函式；同名函式出現兩次時會停止並列出檔案。
+- [x] 5.2 規則用到的 SQL 移到 `repositories/decision_rules.py`，包含 `decision_calibration` 和 `research_results`。驗證：相關測試通過，快速比對相同
+- [x] 5.3 每日流程移到 `services/decision/daily_decision.py`，決策歷史移到 `services/decision/decision_history.py`，並更新所有呼叫的地方。驗證：`strategies/` 完全沒有資料庫查詢，相關測試通過，快速比對相同
+  - 結果：另外用假的資料庫把拆檔前後的函式各執行 3,831 種情況，包含資料表還沒建立、大盤資料不足這類臨時資料庫碰不到的情況。送出的 SQL、參數、寫入內容和回傳值都相同；只有參數不是數字時，新版會多讀一次最新日期才回報同樣的錯誤，API 會先擋掉這種參數。
+- [x] 5.4 更新規則指紋的進入點。驗證：除了決策歷史，原本列入規則版本的函式都還在列入的檔案裡
+  - 結果：逐一比對舊版 20 個規則檔案裡的函式、類別和常數，除了決策歷史，都還在現在列入的 22 個檔案裡。
+- [x] 5.5 更新 `stockselect/策略實驗與驗證.md`、`stockselect/README.md` 和 `系統功能與排程流程.md`，並做整合驗證。驗證：例外清單是空的，全部測試沒有新增失敗，`compare_api.py` 全部相同，包含保存每日決策的寫入結果
+  - 結果：2,248 個測試沒有新增失敗。`compare_api.py` 以第 4 組為舊版比較 9,301 項，全部相同，包含每日決策、訊號和結算的寫入結果；兩版實際送出的 SQL 也相同。
+  - 另外補了兩項 `compare_api.py` 沒跑到的比較，都以正式環境的版本為舊版：從空的資料庫和空的 `.local` 開始建立，資料表和本機檔案的結構相同；LINE 日報和 Agent 沒有快照、自己重新掃描時，預覽內容相同（只有 Agent 的來源雜湊不同，它包含建立時間，每次都不一樣）。
+- [x] 5.6 commit 後執行 `compare_rules.py` 完整比對並登記。驗證：結果完全相同，版本仍是 `09ca2a54`
+  - 結果：2027-01-02 以 `f615e00` 為舊版做完整比對，耗時 75 分鐘。277,905 筆歷史掃描、11,118 筆歷史成交、滾動驗證、兩份歷史回測和 30 組每日決策完全相同，版本仍是 `09ca2a54`。比對在暫存的 git clone 執行，登記內容和拆檔放在同一個 commit。
 
 ## 6. 上線
 

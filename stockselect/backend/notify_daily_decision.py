@@ -107,17 +107,17 @@ def main(argv=None):
             else:
                 from app import db
                 from app.services import pipeline_health
-                from app.strategies import decision_center as dc
+                from app.services.decision import daily_decision as daily
                 latest = db.query("SELECT max(trade_date) AS d FROM price_daily")[0]["d"]
                 if not args.dry_run and latest != requested:
                     reason = notification_calendar.closed_reason(requested)
                     if reason:
                         print(f"{reason}，略過正常 LINE 日報。")
                         return 0
-                scan = dc.scan_market(min_amt=20_000_000, recent=3, include_lin_bojin=args.strategy == "lin_bojin")
+                scan = daily.scan_market(min_amt=20_000_000, recent=3, include_lin_bojin=args.strategy == "lin_bojin")
                 if not args.dry_run:
                     scan = pipeline_health.decision_health(scan)
-                response = digest.build_response(scan, dc.current_holdings(), dc.market_regime(scan.get("as_of")), gate=args.strategy)
+                response = digest.build_response(scan, daily.current_holdings(), daily.market_regime(scan.get("as_of")), gate=args.strategy)
                 snapshot = digest.make_snapshot(response, requested)
             settings = response.get("settings", {})
             if (response.get("mode") != "trend_hold" or response.get("gate") != args.strategy

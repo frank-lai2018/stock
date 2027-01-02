@@ -7,15 +7,14 @@ from psycopg2 import sql
 from psycopg2.extensions import parse_dsn
 
 from app import db
-from app.repositories import decision_records
-from app.strategies import decision_center
+from app.repositories import decision_records, decision_rules
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reader-role", default="", help="另外授予新表SELECT的API角色；預設讀backend/.env")
     args = parser.parse_args()
-    decision_center.ensure_tables()
+    decision_rules.ensure_tables()
     decision_records.prepare()
     role = args.reader_role
     if not role:

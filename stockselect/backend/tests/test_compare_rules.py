@@ -150,6 +150,15 @@ class CompareRulesTest(unittest.TestCase):
                             f"{APP}/walk_forward.py": "# 滾動驗證\n" + FILES[f"{APP}/walk_forward.py"],
                             "stock_paths.py": ""})
 
+    def split_strategy(self, daily=None):
+        """把每日流程拆到另一個檔案，不改規則。"""
+        rules = FILES[f"{APP}/decision_center.py"]
+        start, end = rules.index("def scan_market("), rules.index("def build_decision_response(")
+        return self.commit({
+            f"{APP}/decision_center.py": rules[:start] + rules[end:],
+            f"{APP}/services/daily_decision.py": "from app import db, research_results\nfrom app.decision_center import STOP\n\n\n"
+                                                 + (daily or rules[start:end])})
+
     def change_stop(self):
         return self.commit({f"{APP}/decision_center.py": FILES[f"{APP}/decision_center.py"].replace("STOP = 8", "STOP = 7")})
 
@@ -191,6 +200,28 @@ class CompareRulesTest(unittest.TestCase):
         code, output = self.compare("--register", "--note", "再登記一次")
         self.assertIn("不需要登記", output)
         self.assertEqual((code, self.registered()), (0, entries))
+
+    def test_functions_moved_to_another_file_are_still_compared(self):
+        self.split_strategy()
+        code, output = self.compare("--register", "--note", "拆開檔案")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(set(entry["note"] for entry in self.registered().values()), {"拆開檔案"})
+        rules = FILES[f"{APP}/decision_center.py"]
+        daily = rules[rules.index("def scan_market("):rules.index("def build_decision_response(")]
+        for old, new, kind in (("100 - STOP", "101 - STOP", "當日選股"), ('{"above": True}', '{"above": False}', "大盤狀態"),
+                               ('"fingerprint": ', '"n": 1, "fingerprint": ', "分數校準")):
+            with self.subTest(kind):
+                self.assertEqual(daily.count(old), 1, old)
+                self.split_strategy(daily.replace(old, new))
+                code, output = self.compare("--quick")
+                self.assertEqual(code, 1, output)
+                self.assertRegex(output, f"{kind}：比較 [0-9,]+ 項，[0-9,]+ 項不同")
+
+    def test_a_function_defined_twice_stops(self):
+        self.commit({f"{APP}/services/other.py": "def market_regime(as_of):\n    return {}\n"})
+        code, output = self.compare("--quick")
+        self.assertEqual(code, 2, output)
+        self.assertIn("找不到唯一的 函式 market_regime", output)
 
     def test_every_stage_is_compared(self):
         # 每個階段各改一處，只影響自己的結果。

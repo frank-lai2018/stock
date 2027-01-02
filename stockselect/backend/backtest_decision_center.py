@@ -47,6 +47,7 @@ def load_all(sig_start, complete_horizon=True):
     import numpy as np
     import pandas as pd
     from app import db
+    from app.repositories import decision_rules
     from app.strategies import decision_center
 
     t0 = time.time()
@@ -144,7 +145,7 @@ def load_all(sig_start, complete_horizon=True):
     labels = forward60.where(scan).rank(axis=1, pct=True)
     return dict(meta=meta, px=px, dates=dates, sig_idx=sig_idx, feats=feats, bench=bench, market=market,
                 close_panel=A, open_panel=O, winner_rank=labels, forward60=forward60,
-                fq=fq, rev=rev, per=per, backtests=decision_center._pattern_backtests())
+                fq=fq, rev=rev, per=per, backtests=decision_rules.pattern_backtests())
 
 
 # ───────────────────────── 工作程序：逐檔逐日跑系統的策略函式 ─────────────────────────

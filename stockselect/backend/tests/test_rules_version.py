@@ -6,10 +6,9 @@ from unittest.mock import patch
 
 import capture_daily_decisions
 from app import db, rules_version
-from app.repositories import decision_records
+from app.repositories import decision_records, decision_rules
 from app.services.decision import factor_research, growth_research, research_results, walk_forward
 from app.services.lin import deep_pullback
-from app.strategies import decision_center
 
 OLD, NEW, OTHER = "a" * 64, "b" * 64, "c" * 64
 
@@ -138,7 +137,7 @@ class VersionedReportTest(TableTestCase):
 
     def test_nightly_capture_stops_before_writing_when_table_is_broken(self):
         self.write("{")
-        with patch.object(decision_center, "ensure_tables"), patch.object(decision_records, "prepare"), \
+        with patch.object(decision_rules, "ensure_tables"), patch.object(decision_records, "prepare"), \
                 patch.object(db, "query") as query, patch.object(db, "execute") as execute, \
                 self.assertRaisesRegex(RuntimeError, "規則版本對照表"):
             capture_daily_decisions.main([])

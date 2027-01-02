@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 
 from .. import auth
-from ..services.decision import decision_page, research_results
+from ..services.decision import decision_history, decision_page, research_results
 from ..strategies import decision_center
 
 
@@ -121,7 +121,7 @@ def daily_decision_history(stock_id: str | None = None, strategy: str | None = N
                            gate: str = decision_center.DEFAULT_GATE, legacy: bool = False):
     """依觀察日回看原始決策，並追蹤達標、停損、到期或目前 R；mode 決定讀哪一套規則的紀錄，
     gate 決定「當時入選」依哪個篩選條件（只對動能模式有效）。"""
-    return decision_center.decision_history(
+    return decision_history.history(
         stock_id=stock_id, strategy=strategy, outcome_status=outcome_status,
         date_from=date_from, date_to=date_to, selected_only=selected_only,
         limit=max(1, min(int(limit), 1000)), mode=mode, gate=gate, legacy=legacy)

@@ -3,7 +3,7 @@
 可執行的型態突破不必再等，寫出隔日開盤買與停損、出場。
 
 只做說明，不影響選股、入選與回測（所以不在研究指紋裡）。規則照 price_action.evaluate_signal／_decision、
-decision_center.scan_market 的 lookback／expiry、weekly_breakout.analyze，以及 decision_center.execution_spec
+daily_decision.scan_market 的 lookback／expiry、weekly_breakout.analyze，以及 decision_center.execution_spec
 的隔日盤中買進、build_decision_response 的停損與出場；那幾支的門檻改了，這裡要跟著改。
 """
 from datetime import timedelta

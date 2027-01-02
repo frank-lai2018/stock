@@ -8,6 +8,7 @@
 結束代碼：0＝完全相同、1＝有差異、2＝無法比對。
 """
 import argparse
+import ast
 import hashlib
 import importlib
 import json
@@ -36,30 +37,45 @@ MISSING = "（沒有）"
 
 
 # ───────────────────────── 在暫存資料夾裡執行其中一份程式 ─────────────────────────
-def module(name):
-    """依檔名找模組，策略檔案搬進 app/ 的子資料夾後，同一份工具仍能執行新舊兩邊。"""
-    found = [path for path in (HERE / "app").rglob(f"{name}.py") if "routers" not in path.parts]
+def only(wanted, accept):
+    """載入 app/ 底下唯一符合的檔案。"""
+    found = [path for path in sorted((HERE / "app").rglob("*.py")) if "routers" not in path.parts and accept(path)]
     if len(found) != 1:
-        raise SystemExit(f"找不到唯一的 {name}.py：{[str(path) for path in found]}")
+        raise SystemExit(f"找不到唯一的 {wanted}：{[str(path) for path in found]}")
     loaded = importlib.import_module(".".join(found[0].relative_to(HERE).with_suffix("").parts))
     if not Path(loaded.__file__).resolve().is_relative_to(HERE):
         raise SystemExit(f"載入了其他資料夾的程式：{loaded.__file__}")
     return loaded
 
 
+def module(name):
+    """依檔名找模組，策略檔案搬進 app/ 的子資料夾後，同一份工具仍能執行新舊兩邊。"""
+    return only(f"{name}.py", lambda path: path.stem == name)
+
+
+def function(name):
+    """依名稱找函式，拆檔後函式換到別的檔案也找得到。"""
+    def defines(path):
+        source = path.read_text(encoding="utf-8")
+        return f"def {name}(" in source and any(
+            isinstance(node, ast.FunctionDef) and node.name == name for node in ast.parse(source).body)
+    return getattr(only(f"函式 {name}", defines), name)
+
+
 def daily_results():
     """和 capture_daily_decisions.py 每晚的計算相同，只是不保存，也不檢查行情是否過期（過期就不配置部位，會比不到）。"""
     center, policy = module("decision_center"), module("strategy_policy")
     entry_conditions, lin_bojin = module("entry_conditions"), module("lin_bojin")
-    scan = center.scan_market(min_amt=20_000_000, include_lin_bojin=True)
+    scan = function("scan_market")(min_amt=20_000_000, include_lin_bojin=True)
     yield "當日選股", {**scan, "items": [item["stock_id"] for item in scan["items"]]}
     for item in scan["items"]:
         yield f"當日選股 {item['stock_id']}", item
-    market = center.market_regime(scan["as_of"])
+    market = function("market_regime")(scan["as_of"])
     yield "大盤狀態", market
-    accounts = {"模型": (policy.empty_holdings(), policy.model_settings()), "個人": (center.current_holdings(), {})}
+    accounts = {"模型": (policy.empty_holdings(), policy.model_settings()), "個人": (function("current_holdings")(), {})}
+    calibration_rows = function("calibration_rows")
     for mode in center.MODES:
-        calibration = center.calibration_rows(mode, as_of=scan["as_of"])
+        calibration = calibration_rows(mode, as_of=scan["as_of"])
         yield f"分數校準 {mode}", calibration
         for gate in center.GATES if mode != "classic" else [center.DEFAULT_GATE]:
             for account, (holdings, settings) in accounts.items():

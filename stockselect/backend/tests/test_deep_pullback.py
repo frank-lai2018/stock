@@ -2,6 +2,7 @@ from datetime import date, timedelta
 import unittest
 from unittest.mock import patch
 
+from app.services.decision import daily_decision
 from app.services.lin import deep_pullback as dp
 from app.strategies import decision_center as dc
 import validate_deep_pullback as replay
@@ -75,7 +76,7 @@ class DeepPullbackTests(unittest.TestCase):
 
     def test_stale_snapshot_stops_scan(self):
         with patch("app.db.query", side_effect=[[{"d": date(2026, 1, 6)}], [{"d": date(2026, 1, 5)}]]), \
-             patch.object(dc, "market_regime", return_value={"above": True}):
+             patch.object(daily_decision, "market_regime", return_value={"above": True}):
             result = dp.scan_latest()
         self.assertIn("warning", result)
         self.assertEqual(result["items"], [])

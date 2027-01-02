@@ -10,8 +10,7 @@ from fastapi.testclient import TestClient
 from app import auth, config, db
 from app.main import app
 from app.repositories import portfolio, users
-from app.services.decision import decision_page, strategy_lab as lab
-from app.strategies import decision_center as dc
+from app.services.decision import daily_decision, decision_page, strategy_lab as lab
 
 
 class FakeCursor:
@@ -199,9 +198,9 @@ class AuthAndIsolationTest(unittest.TestCase):
         with patch.object(decision_page, "_cached_scan", return_value=source), \
              patch.object(decision_page.pipeline_health, "expected_day", return_value=date(2026, 10, 22)), \
              patch.object(db, "query", return_value=coverage), \
-             patch.object(dc, "calibration_rows", return_value=[]), \
-             patch.object(dc, "current_holdings", return_value={"items": [], "stock_ids": set(), "industry_counts": {}}) as h, \
-             patch.object(dc, "market_regime", return_value={"above": True}), \
+             patch.object(daily_decision, "calibration_rows", return_value=[]), \
+             patch.object(daily_decision, "current_holdings", return_value={"items": [], "stock_ids": set(), "industry_counts": {}}) as h, \
+             patch.object(daily_decision, "market_regime", return_value={"above": True}), \
              patch.object(decision_page.decision_snapshots, "latest", return_value=None), \
              patch.object(decision_page.decision_themes, "attach_display_themes"), \
              patch.object(decision_page.entry_conditions, "attach"):

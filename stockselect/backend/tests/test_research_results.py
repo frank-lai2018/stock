@@ -31,10 +31,15 @@ class ResearchTest(unittest.TestCase):
         covered = set(research.sources())
         for path in ('backtest_decision_center.py', 'app/strategies/lin_bojin.py', 'app/strategies/weekly_resistance.py',
                      'app/strategies/support_recovery.py', 'app/strategies/pullback_shadow.py',
-                     'app/strategies/patterns.py', 'app/strategies/strategy_policy.py'):
+                     'app/strategies/patterns.py', 'app/strategies/strategy_policy.py',
+                     'app/services/decision/daily_decision.py', 'app/services/decision/decision_calibration.py',
+                     'app/repositories/decision_rules.py'):
             self.assertIn(path, covered)
         self.assertFalse(covered & research.EXCLUDED)
-        self.assertNotIn('app/rules_version.py', covered)
+        # 只供網頁顯示的流程和查詢不列入，改畫面才不會變成新的規則版本。
+        for path in ('app/rules_version.py', 'app/services/decision/decision_page.py',
+                     'app/services/decision/decision_history.py', 'app/repositories/decision_records.py'):
+            self.assertNotIn(path, covered)
 
     def test_registered_code_keeps_its_version_until_edited(self):
         files = {'app/a.py': b'x = 1\n'}

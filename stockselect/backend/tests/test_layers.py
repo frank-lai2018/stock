@@ -23,12 +23,8 @@ ALLOWED = {
     "auth": {"repositories", "config"},
     "db": {"config", "psycopg2"},
 }
-# 還沒拆完的地方，{被使用的程式: 仍在使用它的程式}。只能減少：拆好一個就刪掉一個，全部完成時是空的。
-EXCEPTIONS = {
-    "db": "services/decision/decision_calibration services/decision/research_results strategies/decision_center",
-    "services/decision/decision_calibration": "strategies/decision_center",
-    "services/decision/holding_risk": "strategies/decision_center",
-}
+# 還沒拆完的地方，{被使用的程式: 仍在使用它的程式}。只能減少，目前已經全部拆完。
+EXCEPTIONS = {}
 
 
 def read(root):

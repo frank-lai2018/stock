@@ -10,8 +10,8 @@ from unittest.mock import patch
 import capture_daily_decisions as capture
 import notify_daily_decision as cli
 from app.services import line_notify as ln, notification_calendar as nc
-from app.services.decision import decision_digest as dg
-from app.strategies import decision_center as dc, lin_bojin as lin
+from app.services.decision import daily_decision, decision_digest as dg
+from app.strategies import lin_bojin as lin
 from test_lin_bojin import base, scan, EMPTY
 from test_line_notify import AUTH, Transport
 
@@ -137,13 +137,13 @@ class LinNotificationsTest(unittest.TestCase):
         scanned["items"][0]["eps"] = 0.01
         with tempfile.TemporaryDirectory() as tmp:
             original, lin_path = Path(tmp) / "original.json", Path(tmp) / "lin.json"
-            with patch.object(dc, "scan_market", return_value=scanned) as scanner, \
+            with patch.object(daily_decision, "scan_market", return_value=scanned) as scanner, \
                  patch("app.services.pipeline_health.decision_health", side_effect=lambda scan: scan), \
-                 patch.object(dc, "settle_pending", return_value=0), \
-                 patch.object(dc, "current_holdings", return_value=EMPTY), \
-                 patch.object(dc, "market_regime", return_value={"above": True, "ma_days": 60}), \
-                 patch.object(dc, "calibration_rows", return_value=[]), \
-                 patch.object(dc, "record_candidates", return_value=0), \
+                 patch.object(daily_decision, "settle_pending", return_value=0), \
+                 patch.object(daily_decision, "current_holdings", return_value=EMPTY), \
+                 patch.object(daily_decision, "market_regime", return_value={"above": True, "ma_days": 60}), \
+                 patch.object(daily_decision, "calibration_rows", return_value=[]), \
+                 patch.object(daily_decision, "record_candidates", return_value=0), \
                  patch.object(dg, "load_holding_checks", side_effect=AssertionError("日報不看持股")), \
                  patch.object(dg, "enrich_selected"), contextlib.redirect_stdout(io.StringIO()):
                 with patch("app.db.query", side_effect=lambda sql, *a, **kw: [{"d": dg.today()}] if "max(" in sql else []), \

@@ -3,7 +3,7 @@ from collections import defaultdict
 from random import Random
 from statistics import quantiles
 
-from ... import db
+from ...repositories import decision_rules as repository
 from . import research_results
 
 
@@ -28,20 +28,8 @@ def positive_interval(days, block_size):
 
 def rows(version, horizon, as_of):
     fingerprint = research_results.fingerprint()
-    daily = db.query(
-        "SELECT strategy,score_bucket,observed_date,count(*) AS n,array_agg(stock_id) AS stocks,"
-        " count(target) AS with_target,count(*) FILTER (WHERE target IS NOT NULL AND outcome_status='win') AS hits,"
-        " count(*) FILTER (WHERE outcome_r>0) AS positive_n,sum(outcome_r) AS sum_r "
-        "FROM decision_signal_log WHERE model_version=%(version)s "
-        "AND execution_spec->>'calibration_fingerprint'=%(fingerprint)s "
-        "AND outcome_status IN ('win','loss','timeout','trend') AND outcome_r IS NOT NULL "
-        "AND outcome_date<=COALESCE(%(as_of)s::date,CURRENT_DATE) "
-        "AND observed_date<=(SELECT trade_date FROM market_index WHERE index_id='TWSE' "
-        "AND trade_date<=COALESCE(%(as_of)s::date,CURRENT_DATE) ORDER BY trade_date DESC OFFSET %(horizon)s LIMIT 1) "
-        "GROUP BY strategy,score_bucket,observed_date ORDER BY strategy,score_bucket,observed_date",
-        {"version": version, "fingerprint": fingerprint, "as_of": as_of, "horizon": horizon})
     groups = defaultdict(list)
-    for day in daily:
+    for day in repository.calibration_days(version, fingerprint, as_of, horizon):
         groups[day["strategy"], day["score_bucket"]].append(day)
 
     result = []

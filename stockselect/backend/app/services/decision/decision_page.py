@@ -1,6 +1,7 @@
 """今日決策頁的流程：取得全市場掃描、套用篩選和加強條件、配置部位，再補上顯示用的資料。
 
-API 的參數和回傳內容見 routers/decision.py。選股和部位規則都在 strategies/，這裡只負責串接，不列入規則版本。
+API 的參數和回傳內容見 routers/decision.py。掃描、大盤和持股在 daily_decision.py，選股和部位規則在 strategies/；
+這裡只負責串接，不列入規則版本。
 """
 from datetime import datetime, timezone
 
@@ -9,8 +10,8 @@ from ...strategies import decision_center, lin_bojin, strategy_policy
 from .. import broker_flow, free_chip_filters, growth_quality, holder_data, main_cost, pipeline_health, wave_cost
 from ..errors import ServiceError
 from ..scan_cache import ScanCache
-from . import (decision_combinations, decision_snapshots, decision_themes, entry_conditions, research_results,
-               strategy_lab)
+from . import (daily_decision as daily, decision_combinations, decision_snapshots, decision_themes, entry_conditions,
+               research_results, strategy_lab)
 
 _scan_cache = ScanCache(ttl=300, max_entries=20)
 
@@ -22,7 +23,7 @@ def _cached_scan(force=False, **kwargs):
         saved = None if force else decision_snapshots.reuse_scan(params, generation)
         if saved is not None:
             return saved
-        scan = decision_center.scan_market(**params)
+        scan = daily.scan_market(**params)
         if generation[0] != generation[1]:
             scan["data_health"] = {**scan.get("data_health", {}), "healthy": False,
                                    "reason": "選股快照尚未刷新到最新行情，暫停新倉"}
@@ -68,7 +69,7 @@ def daily_decision(*, user, account_kind, mode, gate, theme_codes, combine, comb
         scan = decision_combinations.filter_scan(scan, conditions, combine_logic, gate)
     except ValueError as exc:
         raise ServiceError(422, str(exc)) from exc
-    calibrations = decision_center.calibration_rows(mode, as_of=scan.get("as_of"))
+    calibrations = daily.calibration_rows(mode, as_of=scan.get("as_of"))
     holdings_auth_required = False
     if account_kind == "model":
         holdings = strategy_policy.empty_holdings()
@@ -76,7 +77,7 @@ def daily_decision(*, user, account_kind, mode, gate, theme_codes, combine, comb
         holdings = strategy_policy.empty_holdings()
         holdings_auth_required = True
     else:
-        holdings = decision_center.current_holdings(
+        holdings = daily.current_holdings(
             user_id=user["id"],
             include_legacy_journals=(user.get("role") == "admin"),
         )
@@ -86,7 +87,7 @@ def daily_decision(*, user, account_kind, mode, gate, theme_codes, combine, comb
         risk_per_trade_pct, max_new_positions = fixed["risk_per_trade_pct"], fixed["max_new_positions"]
         max_industry_positions, max_position_pct = fixed["max_industry_positions"], fixed["max_position_pct"]
         max_total_positions, max_total_risk_pct = fixed["max_total_positions"], fixed["max_total_risk_pct"]
-    market = decision_center.market_regime(scan.get("as_of"))
+    market = daily.market_regime(scan.get("as_of"))
     response = decision_center.build_decision_response(
         scan, calibrations, holdings, mode=mode, market=market, gate=gate,
         capital=max(1, float(capital)),

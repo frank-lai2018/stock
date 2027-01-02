@@ -176,11 +176,11 @@ routers --> services --> repositories --> db.py --> PostgreSQL
 - **新 API**：router 只收參數，流程寫在 service。只讀一份資料、不用計算時，router 可以直接呼叫 repository。參數和回傳內容的說明寫在 router，會顯示在 `/docs`。
 - **回報錯誤**：service 丟出 `ServiceError(404, "查無此股")`，`main.py` 會轉成對應的狀態碼和 `{"detail": "查無此股"}`。
 - **新查詢**：寫在 `repositories/`，一句 SQL 一個函式。
-- **新選股規則**：寫在 `strategies/`。改到今日決策用的規則時，還要登記規則版本，見[策略實驗與驗證](策略實驗與驗證.md)。
+- **新選股規則**：寫在 `strategies/`。改到今日決策用的規則、每日流程（`services/decision/daily_decision.py`）或它的 SQL（`repositories/decision_rules.py`）時，還要登記規則版本，見[策略實驗與驗證](策略實驗與驗證.md)。
 - **讀寫檔案**：資料夾位置從 `app/paths.py` 取得，不要用 `__file__` 推算。
 - **import 寫法**：`app/` 裡面用相對路徑，例如 `from ..services import growth`，因為 `nightly.py` 是從專案根目錄載入。外面的腳本用 `from app.services import growth`。
 
-`tests/test_layers.py` 會檢查 import 方向。還沒拆完的舊程式列在該檔的 `EXCEPTIONS`，只能減少，不能增加。
+`tests/test_layers.py` 會檢查 import 方向，寫錯時會列出檔案、行號和可以使用的資料夾。
 
 ---
 
@@ -241,7 +241,7 @@ python compare_api.py --base <commit>
 - 執行一次約 9 分鐘，暫存檔約需 6 GB。避開 21:20 的夜間更新。
 - 新增或移除 API 時，要同時更新 `compare_api_requests.txt`。漏掉任何一個，`tests/test_compare_api.py` 就會失敗，工具也會停止。
 
-改到策略檔案時，還要用 `compare_rules.py` 比對歷史回測，見[策略實驗與驗證](策略實驗與驗證.md)。
+改到列入規則版本的檔案時，還要用 `compare_rules.py` 比對歷史回測，見[策略實驗與驗證](策略實驗與驗證.md)。
 
 ---
 

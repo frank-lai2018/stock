@@ -29,9 +29,9 @@ def backend_modules():
 def read_snapshot(path, requested, digest, *, historical=False):
     if path:
         return json.loads(path.read_text(encoding="utf-8"))
-    from app.strategies import decision_center as dc
-    scan = dc.scan_market(min_amt=20_000_000, recent=3, eps_min=0, include_lin_bojin=True)
-    response = digest.build_response(scan, dc.current_holdings(), dc.market_regime(scan.get("as_of")), gate="lin_bojin")
+    from app.services.decision import daily_decision as daily
+    scan = daily.scan_market(min_amt=20_000_000, recent=3, eps_min=0, include_lin_bojin=True)
+    response = digest.build_response(scan, daily.current_holdings(), daily.market_regime(scan.get("as_of")), gate="lin_bojin")
     return digest.make_snapshot(response, scan.get("as_of") if historical else requested)
 
 

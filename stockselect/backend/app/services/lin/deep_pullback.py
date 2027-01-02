@@ -7,8 +7,7 @@ from math import isfinite
 from ... import rules_version
 from ...paths import BACKEND_DIR
 from ...repositories import lin as repository, stock as stocks
-from ...strategies import decision_center
-from ..decision import research_results
+from ..decision import daily_decision, research_results
 from .lin_stream_replay import descending_break
 
 VERSION = "deep-pullback-v1"
@@ -90,7 +89,7 @@ def scan_latest():
     result = dict(version=VERSION, as_of=latest, market=None, items=[], scanned=0)
     if not latest:
         return dict(result, warning="無可用行情")
-    result["market"] = decision_center.market_regime(latest)
+    result["market"] = daily_decision.market_regime(latest)
     if stocks.latest_snapshot_date() != latest:
         return dict(result, warning="RS 快照與最新行情日期不一致，暫停掃描")
     rows = repository.strong_stocks(latest)

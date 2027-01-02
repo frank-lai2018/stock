@@ -34,5 +34,13 @@
       "base": "f615e00ec36115520c789f965ccc93ebc76e2291",
       "date": "2027-01-01"
     }
+  },
+  "c99092c61c89d86b4cdf3b6f6f7c1f405077ac2e87080ebd8ab88eff5b0677bb": {
+    "version": "09ca2a545dae3ae25971a211d3557c3b947f23cba5fa8543151b0e100ed02538",
+    "note": "每日流程和決策歷史從 decision_center 拆出，規則用的 SQL 集中到 decision_rules，規則未變",
+    "verified": {
+      "base": "f615e00ec36115520c789f965ccc93ebc76e2291",
+      "date": "2027-01-02"
+    }
   }
 }
