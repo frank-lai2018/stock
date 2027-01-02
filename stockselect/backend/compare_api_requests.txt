@@ -266,6 +266,9 @@ GET /api/lin-screener?asof={earlier}
 GET /api/lin-screener?asof={thursday}
 GET /api/lin-screener?asof=2000-01-01 422
 GET /api/lin-screener/forward
+GET /api/lin-screener/reports/overview.html
+GET /api/lin-screener/reports/lin_round88_20261227.html
+GET /api/lin-screener/reports/lin_missing.html 404
 GET /api/lin-screener/quota?asof={day}
 GET /api/lin-screener/quota?asof=2026-12-01 422
 GET /api/lin-screener/predictions

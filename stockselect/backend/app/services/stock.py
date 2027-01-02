@@ -82,10 +82,10 @@ def levels(stock_id, bars=120, tf="D"):
         res.sort(key=lambda c: (-c["n"], c["price"] - close))          # 多測試優先、其次最近
         out.append({"type": "resistance", "label": "壓力", "price": res[0]["price"], "touches": res[0]["n"]})
     if sup:
-        neck = sorted(sup, key=lambda c: (-c["n"], close - c["price"]))[0]   # 頸線＝測試最多次
-        out.append({"type": "neckline", "label": "頸線", "price": neck["price"], "touches": neck["n"]})
+        neck = sorted(sup, key=lambda c: (-c["n"], close - c["price"]))[0]   # 測試最多次的支撐；和強哥畫的頸線不同（第 136 輪 28 次只對 2 次）
+        out.append({"type": "neckline", "label": "多次測試的支撐", "price": neck["price"], "touches": neck["n"]})
         near = sorted(sup, key=lambda c: close - c["price"])[0]              # 近期支撐＝離現價最近
-        if abs(near["price"] - neck["price"]) > 0.02 * neck["price"]:        # 與頸線不同價才另畫
+        if abs(near["price"] - neck["price"]) > 0.02 * neck["price"]:        # 與上一條不同價才另畫
             out.append({"type": "support", "label": "近期支撐", "price": near["price"], "touches": near["n"]})
     return out
 

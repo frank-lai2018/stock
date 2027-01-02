@@ -56,7 +56,7 @@ onMounted(() => load())
 <template>
   <main class="lin-screen" v-loading="busy">
     <header><div><h1>強哥雙策略選股</h1><p>第十一輪收斂規則 · AI 硬體週線突破與右側底部觀察，另列研究基準、週間突破預熱、熟股／新股觀察與前瞻對帳看板</p></div>
-      <router-link to="/lin-streams">查看直播研究</router-link>
+      <span><router-link to="/lin-overview">研究總整理</router-link>　<router-link to="/lin-streams">查看直播研究</router-link></span>
     </header>
     <div class="toolbar">
       <label>訊號日 <input v-model="asof" type="date" :disabled="busy" :max="data?.data_last_day" /></label>

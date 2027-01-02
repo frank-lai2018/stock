@@ -38,6 +38,8 @@
 
 「選股與型態 → 強哥雙策略」（`/lin-screener`）提供第十一輪收斂規則的 AI 硬體週線突破（含雙破季線空頭清倉＋15% 移動停利）與右側底部觀察，另列觀察中的研究基準（所有電子股，附先買順序與型態符合幾項），支援歷史日期、最近週四、符合／跳過原因、個股連結與 CSV 匯出。每週四晚上會用 LINE 發正式策略與研究基準兩套名單，並標明大盤能不能買。登入後同頁列出手上每一檔股票的賣出價；碰到賣出條件的當天晚上，LINE 會提醒隔天開盤賣。API 為 `/api/lin-screener`，CLI 為 `backend/lin_screen.py`。資料更新及操作詳見[使用說明](backend/LIN_SCREEN.md)。
 
+「選股與型態 → 強哥研究總整理」（`/lin-overview`）顯示 `backend/research/` 裡最新的 `lin_overview_*.html`，點輪次可看各輪報告。唯讀端點是 `GET /api/lin-screener/reports/overview.html` 與 `/api/lin-screener/reports/{檔名}`，只開放 `lin_` 開頭的報告與 CSV 明細。
+
 ### Brooks 月選
 
 「選股與型態 → Brooks 月選」（`/brooks`）顯示 Al Brooks 研究的主力策略 S1 現在能不能買、最早何時可以買、名單前 20 檔，以及 C1、E1、G1 的狀態。輸入總資金可以算出每檔股數，並下載 CSV。「每日短線」分頁列出三項短線選股當天的名單與實際紀錄，屬於短線參考，不是正式策略。頁面不需登入，只讀每晚算好的檔案。

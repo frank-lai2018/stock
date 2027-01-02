@@ -18,7 +18,7 @@ let chart = null
 let resizeObserver = null
 let dataList = []            // 目前圖上的資料
 let priceLineId = null       // 點擊後的固定收盤水平線
-let levelIds = []            // 壓力/頸線 粗線
+let levelIds = []            // 壓力/支撐 粗線
 let levelDrawRun = 0         // 非同步繪製版本；切換週期/關閉開關後讓舊請求失效
 let tradeIds = []            // 我的買賣點標記
 let tradeDrawRun = 0         // 非同步繪製版本；關閉/換股後讓舊請求失效
@@ -30,7 +30,7 @@ let pendingId = null         // 正在畫、還沒點完點的那一條
 const drawDb = {}            // overlay id -> Promise<DB id>（存檔用；剛畫完可能還在寫入）
 const subPanes = {}          // name -> paneId（副圖）
 
-const levels = ref([])       // 壓力/頸線/支撐（供圖例）
+const levels = ref([])       // 壓力/支撐（供圖例）
 const LVCOLORS = { resistance: '#FF7A00', neckline: '#2E7DEE', support: '#8E44AD' }
 const UP = '#EA4C4C'         // 漲：紅（台股慣例）
 const DOWN = '#3F9E5A'       // 跌：綠
@@ -155,14 +155,14 @@ function snapPoint(overlay, i) {
 function snapAll(overlay) { (overlay.points || []).forEach((p, i) => snapPoint(overlay, i)) }
 
 const BARS = { D: 5000, W: 1500, M: 500 }   // 抓「全部」歷史（後端上限 5000）
-const LVBARS = { D: 130, W: 104, M: 60 }    // 壓力/頸線的回看根數（日~半年、週~2年、月~5年）
+const LVBARS = { D: 130, W: 104, M: 60 }    // 壓力/支撐的回看根數（日~半年、週~2年、月~5年）
 // B：區間快捷（以「交易日數」定義，依週期換算成 K 棒數）
 const PRESET_DAYS = { '1M': 22, '3M': 66, '6M': 132, '1Y': 252, ALL: null }
 const PER_DIV = { D: 1, W: 5, M: 21 }
 
 function safeRemove(id) { try { chart.removeOverlay(id) } catch (e) { /* ignore */ } }
 
-// 自訂 overlay：整條橫線 + 中文標籤（壓力/頸線/支撐）。只註冊一次。
+// 自訂 overlay：整條橫線 + 中文標籤（壓力/多次測試的支撐/近期支撐）。只註冊一次。
 let levelOverlayReady = false
 function ensureLevelOverlay() {
   if (levelOverlayReady) return
@@ -238,7 +238,7 @@ function setSub(name, on, calcParams) {
   try { chart.resize() } catch (e) { /* ignore */ }
 }
 
-// ---------- D：壓力/頸線/支撐 ----------
+// ---------- D：壓力/支撐 ----------
 function clearLevelOverlays() {
   if (!chart) return
   try { chart.removeOverlay({ groupId: LEVEL_OVERLAY_GROUP }) } catch (e) { /* ignore */ }
@@ -767,9 +767,10 @@ onBeforeUnmount(() => {
         <span>官方 PG 波段成本（{{ adj ? '還原價' : '原始價' }}）</span>
       </el-tooltip>
     </div>
-    <!-- 壓力/頸線/支撐 圖例 -->
+    <!-- 壓力/支撐 圖例；和強哥畫的頸線不同（第 136 輪） -->
     <div v-if="showLevels && levels.length" style="margin: 2px 0 4px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px">
       <span v-for="x in levels" :key="x.type" :style="{ color: LVCOLORS[x.type] }">▬ {{ x.label }} {{ x.price }}</span>
+      <span style="color: #909399">程式自動找的價位，不是強哥畫的頸線</span>
     </div>
 
     <!-- 圖：高度自適應視窗 -->

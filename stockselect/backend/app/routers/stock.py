@@ -52,7 +52,7 @@ def inst(stock_id: str, tf: str = "D", bars: int = 60):
 
 @router.get("/{stock_id}/levels")
 def levels(stock_id: str, bars: int = 120, tf: str = "D"):
-    """自動偵測近期壓力(現價上方)與頸線/支撐(現價下方)：轉折高低點群集，回傳價位。
+    """自動偵測近期壓力(現價上方)與支撐(現價下方)：轉折高低點群集，回傳價位。
     tf=D/W/M：依當時週期先聚合再抓轉折，使壓力/支撐符合所看的日/週/月 K 線。"""
     return service.levels(stock_id, bars, tf)
 

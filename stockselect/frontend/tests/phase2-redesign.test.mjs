@@ -110,14 +110,15 @@ test('summarizeWatchlistControls counts active filters and hidden column toggles
 test('navConfig builds accurate group counts, descriptions, and active group matching', () => {
   assert.equal(DIRECT_NAV_LINKS.length, 2)
   const groupsNoLin = buildNavGroups({ hasLinStreams: false })
-  assert.deepEqual(groupsNoLin.map((g) => countGroupItems(g)), [4, 13, 4])
+  assert.deepEqual(groupsNoLin.map((g) => countGroupItems(g)), [4, 14, 4])
 
   const groupsWithLin = buildNavGroups({ hasLinStreams: true })
-  assert.deepEqual(groupsWithLin.map((g) => countGroupItems(g)), [5, 13, 4])
+  assert.deepEqual(groupsWithLin.map((g) => countGroupItems(g)), [5, 14, 4])
   assert.equal(findActiveGroupKey(groupsWithLin, '/memory'), 'market')
   assert.equal(findActiveGroupKey(groupsWithLin, '/themes'), 'market')
   assert.equal(findActiveGroupKey(groupsWithLin, '/screener'), 'screen')
   assert.equal(findActiveGroupKey(groupsWithLin, '/lin-screener'), 'screen')
+  assert.equal(findActiveGroupKey(groupsWithLin, '/lin-overview'), 'screen')
   assert.equal(findActiveGroupKey(groupsWithLin, '/brooks'), 'screen')
   assert.equal(findActiveGroupKey(groupsWithLin, '/portfolio'), 'trade')
   assert.equal(findActiveGroupKey(groupsWithLin, '/'), null)

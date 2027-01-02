@@ -9,6 +9,7 @@ import { getDailyDecision } from '../api'
 import { useAuthStore } from '../stores/auth'
 import DecisionThemeFilter from '../components/DecisionThemeFilter.vue'
 import { themeName } from '../utils/decisionThemes'
+import { LIN_RECORD, LIN_RECORD_NOTE } from '../utils/linRecord'
 import { buildActiveFilterChips, formatAccountBrief, summarizeMarketPill } from '../utils/dailyDecisionSummary'
 import DecisionHistoryPanel from '../components/DecisionHistoryPanel.vue'
 import DecisionResearchPanel from '../components/DecisionResearchPanel.vue'
@@ -399,7 +400,7 @@ const positiveInterval = (row) => row.positive_ci_low == null ? '訊號日不足
   : `${pct(row.positive_ci_low)}～${pct(row.positive_ci_high)}`
 
 function historicalText(row) {
-  if (linConfig.value) return '強哥圖卡研究版：績效尚待驗證'
+  if (linConfig.value) return `強哥圖卡研究版：${LIN_RECORD}`
   if (row.combination_checks || row.growth_quality) return '此實驗尚無校準樣本'
   const h = row.historical_reference
   if (!h) return '決策校準累積中'
@@ -1037,6 +1038,9 @@ onMounted(load)
           >
             當日先等待，僅下一交易日收紅並收過訊號高點才標示隔日轉強；訊號高低點固定，最多追蹤 3 個交易日。轉強仍屬提前觀察，不配置部位。
           </el-alert>
+          <el-alert v-if="linConfig" type="warning" :closable="false" show-icon :title="LIN_RECORD" style="margin-bottom: 12px">
+            {{ LIN_RECORD_NOTE }}<router-link to="/lin-overview">看研究總整理</router-link>
+          </el-alert>
           <LinBojinGuide v-if="linConfig && showLinGuide" :config="linConfig" />
 
           <!-- 4. 決策主表格（直接出現在第一屏！） -->
@@ -1436,7 +1440,7 @@ onMounted(load)
           <div v-if="visitedResearch.has('strategy')" v-show="researchSub === 'strategy'" class="tab-panel">
             <WalkForwardPanel />
             <el-alert v-if="combinationFilter || growthConfig || linConfig" type="info" :closable="false">
-              以下是另行產生的歷史研究，需確認是否包含目前的規則版本；強哥圖卡研究版與額外族群、籌碼交集尚未完成驗證。
+              以下是另行產生的歷史研究，需確認是否包含目前的規則版本；額外族群、籌碼交集尚未完成驗證。<template v-if="linConfig">強哥圖卡研究版{{ LIN_RECORD }}。{{ LIN_RECORD_NOTE }}</template>
             </el-alert>
             <DecisionResearchPanel :key="form.lot_size" :lot-size="form.lot_size" />
           </div>

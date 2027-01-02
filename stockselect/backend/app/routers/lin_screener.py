@@ -1,11 +1,14 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse
 
 from .. import auth
-from ..services.lin import lin_exits, lin_forward_board, lin_predictions, lin_screener
+from ..services.lin import lin_exits, lin_forward_board, lin_predictions, lin_reports, lin_screener
 
 router = APIRouter(prefix="/api/lin-screener", tags=["強哥雙策略選股"])
+# 報告裡的程式碼和網站隔開，讀不到登入狀態。
+ISOLATED = {"Content-Security-Policy": "sandbox allow-scripts allow-popups allow-downloads"}
 
 
 @router.get("")
@@ -22,6 +25,25 @@ def overview(asof: date | None = None):
 def forward_tracking():
     """正式策略 E2、右側底部 E1 與研究基準 Q 的每晚前瞻登錄與對帳看板。"""
     return lin_forward_board.report()
+
+
+@router.get("/reports/overview.html")
+def research_overview():
+    """強哥研究總整理：每週怎麼做、兩套名單、測過沒用的清單。"""
+    try:
+        return HTMLResponse(lin_reports.overview(), headers=ISOLATED)
+    except FileNotFoundError as error:
+        raise HTTPException(404, "找不到研究總整理") from error
+
+
+@router.get("/reports/{name:path}")
+def research_report(name: str):
+    """總整理連到的各輪報告與明細。"""
+    try:
+        path = lin_reports.find(name)
+    except FileNotFoundError as error:
+        raise HTTPException(404, "找不到這份報告") from error
+    return FileResponse(path) if path.suffix == ".csv" else HTMLResponse(lin_reports.page(path), headers=ISOLATED)
 
 
 @router.get("/quota")

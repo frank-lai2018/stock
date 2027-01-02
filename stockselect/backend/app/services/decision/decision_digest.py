@@ -218,6 +218,10 @@ def render_digest(snapshot, warning_jobs=()):
     return fit_text("\n".join(lines))
 
 
+# 第 88 輪：2017/1～2026/9 每週四的訊號，扣掉成本的單筆平均；數字由 tests/test_lin_reports.py 對回 CSV。
+LIN_RECORD = "⚠️ 歷史模擬沒有贏0050：平均每筆+3.15%，同一天改買0050抱60天+6.03%（2017～2026年，1,567筆）。"
+
+
 def render_lin_digest(snapshot, warning_jobs=()):
     response = snapshot["response"]
     ready = [x for x in response.get("items", []) if x.get("state") == "ready"]
@@ -225,7 +229,7 @@ def render_lin_digest(snapshot, warning_jobs=()):
     observations = lin_bojin.observation_items(response)
     above = (response.get("market") or {}).get("above")
     regime = "站上60日線，允許新倉" if above is True else "低於或等於60日線，暫停新倉" if above is False else "資料不足，暫停新倉"
-    lines = ["📊 強哥選股條件｜趨勢持有60日", "依圖卡整理的研究版，非本人官方公式；績效尚待驗證。",
+    lines = ["📊 強哥選股條件｜趨勢持有60日", "依圖卡整理的研究版，非本人官方公式。", LIN_RECORD,
              f"行情日期：{response.get('as_of') or '—'}", "✅ 決策資料完成", f"大盤：{regime}",
              "設定：RS排序、全部族群、均額2千萬+、最新單季EPS>0；未加籌碼或營收交集", "",
              f"【通過買點條件：{len(ready)}檔｜資金配置入選：{len(selected)}檔】"]
