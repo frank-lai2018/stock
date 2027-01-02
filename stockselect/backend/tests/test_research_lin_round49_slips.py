@@ -1,3 +1,4 @@
+import research  # noqa: F401
 from pathlib import Path
 import json
 import tempfile

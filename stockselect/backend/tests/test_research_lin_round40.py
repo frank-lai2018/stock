@@ -1,4 +1,5 @@
 """Round 40: orders use only what was known at the signal close, and the comparisons do what the design says."""
+import research  # noqa: F401
 import unittest
 from types import SimpleNamespace
 from unittest import mock

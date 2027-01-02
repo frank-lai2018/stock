@@ -1,4 +1,5 @@
 """Deterministic checks on rounds 111-120 outputs, point-in-time signals, and observation costs."""
+import research  # noqa: F401
 import csv
 from pathlib import Path
 import re

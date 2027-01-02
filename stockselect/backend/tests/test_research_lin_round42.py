@@ -1,4 +1,5 @@
 """Round 42: every account buys only from its own list, sells by the rule fixed in the design, and is judged by the written gates."""
+import research  # noqa: F401
 import tempfile
 import unittest
 from pathlib import Path

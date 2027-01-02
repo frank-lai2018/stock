@@ -19,9 +19,9 @@
 在 `stockselect/backend` 可執行下列命令。補登檔案格式參照 `research/lin_streams.json`，發布時間要含時區。依影片 ID 去重，保留首次收錄版本，後續差異列在 changed。同步資料存於 `.local/lin_streams.sqlite3`。橫向驗證獨立使用單季 EPS 正值、至少 60 根日 K、20 日均成交額至少兩千萬元的股票，不覆寫既有 CSV。
 
 ```powershell
-.\.venv\Scripts\python.exe research_lin_streams.py sync
-.\.venv\Scripts\python.exe research_lin_streams.py import research/lin_streams.json
-.\.venv\Scripts\python.exe research_lin_streams.py scan 2026-12-02 2026-12-07 2026-12-08 --output .local/stream-study.csv
+.\.venv\Scripts\python.exe research/research_lin_streams.py sync
+.\.venv\Scripts\python.exe research/research_lin_streams.py import research/lin_streams.json
+.\.venv\Scripts\python.exe research/research_lin_streams.py scan 2026-12-02 2026-12-07 2026-12-08 --output .local/stream-study.csv
 ```
 
 ### 強哥三條件離線回測

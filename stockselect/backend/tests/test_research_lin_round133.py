@@ -1,4 +1,5 @@
 """公開日、嚴格穿越、回測失敗順序與資料截尾。"""
+import research  # noqa: F401
 import random
 import unittest
 

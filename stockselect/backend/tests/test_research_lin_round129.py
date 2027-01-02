@@ -1,4 +1,5 @@
 """跨波峰群聚、時點與獨立核對的回歸測試。"""
+import research  # noqa: F401
 import inspect
 import random
 import unittest

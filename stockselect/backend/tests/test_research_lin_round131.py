@@ -1,4 +1,5 @@
 """趨勢線交會、退回與獨立核對。"""
+import research  # noqa: F401
 import random
 import unittest
 

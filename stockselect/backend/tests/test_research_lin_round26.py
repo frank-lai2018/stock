@@ -1,3 +1,4 @@
+import research  # noqa: F401
 from contextlib import redirect_stdout
 import io
 from pathlib import Path

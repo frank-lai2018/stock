@@ -1,4 +1,5 @@
-﻿import unittest
+﻿import research  # noqa: F401
+import unittest
 import pandas as pd
 
 from research_lin_barek import spindles, weekly, OUT, TECH_INDUSTRIES

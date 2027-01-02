@@ -1,4 +1,5 @@
 """Deterministic checks on exported rows and point-in-time decisions."""
+import research  # noqa: F401
 import csv
 from pathlib import Path
 import unittest

@@ -1,4 +1,5 @@
 """盲測前舊圖對照。從原始標價與封存逐圖表獨立檢查，不使用新樣本。"""
+import research  # noqa: F401
 from collections import Counter
 from decimal import Decimal
 import csv

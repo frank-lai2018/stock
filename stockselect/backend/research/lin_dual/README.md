@@ -59,4 +59,4 @@
 
 雙軌檢查後接續[新股研究](../lin_new/README.md)。程式在 backend，背景控制器與運算程序共用一個邏輯核心、低優先權。CPU 控制以[最新執行方式](../lin_new/methods.md)為準。狀態記在 `.local/lin_dual/status.json`，歷程在 `.local/lin_dual/history.log`。本機關機後不會自動重啟。
 
-從 backend 執行 `python lin_dual_loop.py --stop` 可停止。需要恢復時用 `pythonw lin_dual_loop.py`。本機依賴 psutil 7.2.2 裝在 `.local/lin_dual/packages`；其餘沿用既有研究環境。
+從 backend 執行 `python research/lin_dual_loop.py --stop` 可停止。需要恢復時用 `pythonw research/lin_dual_loop.py`。本機依賴 psutil 7.2.2 裝在 `.local/lin_dual/packages`；其餘沿用既有研究環境。

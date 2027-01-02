@@ -1,4 +1,5 @@
 """第 130 輪底部辨識測試。"""
+import research  # noqa: F401
 import unittest
 import random
 

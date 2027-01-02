@@ -1,4 +1,5 @@
 """多週期截止日與共識測試。"""
+import research  # noqa: F401
 import unittest
 
 import research_lin_round132 as m

@@ -1,4 +1,5 @@
 """Round 41: pools and picks use only what was known after the close, and the comparison does what the design says."""
+import research  # noqa: F401
 import unittest
 from types import SimpleNamespace
 import numpy as np

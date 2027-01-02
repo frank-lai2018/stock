@@ -1,4 +1,5 @@
 """定位器的邊界、資料隔離、暫停恢復及已封存摘要。"""
+import research  # noqa: F401
 import csv
 import json
 import tempfile

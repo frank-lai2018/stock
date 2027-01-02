@@ -1,4 +1,5 @@
 """第 134 輪：波峰、期限、隔離、分母與核對紀錄。"""
+import research  # noqa: F401
 import inspect
 import random
 import unittest
