@@ -1,3 +1,4 @@
+import research  # noqa: F401
 import hashlib
 import re
 import unittest

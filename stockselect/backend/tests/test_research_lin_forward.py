@@ -1,3 +1,4 @@
+import research  # noqa: F401
 import unittest
 from datetime import datetime
 from pathlib import Path

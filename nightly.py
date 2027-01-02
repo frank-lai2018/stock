@@ -58,10 +58,10 @@ r"""nightly.py — 排程大腦：每晚無腦執行這一支，由它依「今�
   decision   refresh 成功後保存今日決策中心候選、結算到期觀察，累積分數校準資料。
   line       完整夜間更新完成後，分別推播型態突破、強哥圖卡研究版＋趨勢持有60日日報。
              必要工作失敗改發更新告警；歷史補跑、單一工作與休市不發正常日報。
-  lin_forward LINE 日報之後跑 stockselect/backend/research_lin_forward.py daily（強哥雙策略第十一輪，約 1 分鐘）：
+  lin_forward LINE 日報之後跑 stockselect/backend/research/research_lin_forward.py daily（強哥雙策略第十一輪，約 1 分鐘）：
                唯讀重建 .local/lin_forward 快取（/lin-screener 網頁讀這份）、登錄當日名單、對帳 15% 移動停利／
                雙破季線清倉，寫 research/lin_forward/。daily 失敗就略過（不用不完整行情登錄 append-only 紀錄）。
-               寫完後接著更新研究基準（research_lin_forward_q.py：電子九業 Q＋三層排序、三成後放寬停利）的
+               寫完後接著更新研究基準（research/research_lin_forward_q.py：電子九業 Q＋三層排序、三成後放寬停利）的
                q_*.csv 與 q_latest.md，最後封存熟股、新股與研究原排名到 .local/lin_predictions.sqlite3。
                若後續步驟失敗，雙引擎紀錄仍完整，本工作會標成失敗。
                手動補跑：python nightly.py --only lin_forward（不發 LINE）
@@ -123,7 +123,7 @@ RENKO = os.path.join(BACKTEST_DIR, "renko_etl.py")            # 磚形圖狀態�
 WAVE_COST = os.path.join(BACKTEST_DIR, "wave_cost_etl.py")    # 全市場波段成本線（投信/外資 FIFO + 突破 VWAP）
 DECISION_CAPTURE = os.path.join(BACKTEST_DIR, "capture_daily_decisions.py")
 LINE_NOTIFY = os.path.join(BACKTEST_DIR, "notify_daily_decision.py")
-LIN_FORWARD = os.path.join(BACKTEST_DIR, "research_lin_forward.py")   # 強哥雙策略快取＋前瞻登錄對帳
+LIN_FORWARD = os.path.join(BACKTEST_DIR, "research", "research_lin_forward.py")   # 強哥雙策略快取＋前瞻登錄對帳
 LIN_WEEKLY = os.path.join(BACKTEST_DIR, "notify_lin_weekly.py")       # 強哥週四名單 LINE（正式策略＋研究基準）
 LIN_EXITS = os.path.join(BACKTEST_DIR, "notify_lin_exits.py")         # 強哥規則逐檔賣出提醒 LINE（交易帳上的股票）
 HOLDINGS = os.path.join(BACKTEST_DIR, "notify_holdings.py")           # 持股診斷 LINE（自成一則，每晚最後發）

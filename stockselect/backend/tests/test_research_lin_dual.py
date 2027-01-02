@@ -1,3 +1,4 @@
+import research  # noqa: F401
 import csv
 from pathlib import Path
 import unittest

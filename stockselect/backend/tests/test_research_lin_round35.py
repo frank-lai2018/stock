@@ -1,3 +1,4 @@
+import research  # noqa: F401
 import unittest
 import numpy as np
 import pandas as pd

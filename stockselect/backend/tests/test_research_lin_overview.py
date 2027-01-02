@@ -1,3 +1,4 @@
+import research  # noqa: F401
 import csv
 import re
 import tempfile

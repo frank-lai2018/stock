@@ -1,4 +1,5 @@
-﻿import unittest
+﻿import research  # noqa: F401
+import unittest
 from types import SimpleNamespace
 
 import numpy as np

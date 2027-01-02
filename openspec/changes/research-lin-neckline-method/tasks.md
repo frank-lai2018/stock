@@ -10,33 +10,33 @@
 
 ## 2. 第 129 輪：波峰群聚與影線／實體選價比較
 
-- [ ] 2.1 撰寫並預先提交 `research/lin_round129/design.md`，定義跨波峰共同壓力區及影線高點與實體上緣的一致性選價規則，以 git 提交紀錄確認設計先於計算
-- [ ] 2.2 實作 `research_lin_round129.py` 與獨立核對 `research_lin_round129_audit.py`，在校正後樣本與底部壓力主群比較新選價法與第 128 輪基準，確認核對差異為 0
-- [ ] 2.3 新增 `tests/test_research_lin_round129.py` 並產出第 129 輪報告與總整理更新，確認單元測試全數通過
+- [x] 2.1 撰寫並預先提交 `research/lin_round129/design.md`，定義跨波峰共同壓力區及影線高點與實體上緣的一致性選價規則，以 git 提交紀錄確認設計先於計算
+- [x] 2.2 實作 `research_lin_round129.py` 與獨立核對 `research_lin_round129_audit.py`，在校正後樣本與底部壓力主群比較新選價法與第 128 輪基準，確認核對差異為 0
+- [x] 2.3 新增 `tests/test_research_lin_round129.py` 並產出第 129 輪報告與總整理更新，確認單元測試全數通過
 
 ## 3. 第 130 輪：底部形態區段與結構辨識
 
-- [ ] 3.1 撰寫並預先提交 `research/lin_round130/design.md`，定義 W 底、N 字底、圓弧／U 底及多重／不規則底的完整底部區間與次級轉折排除規則，以 git 提交紀錄確認設計先於計算
-- [ ] 3.2 實作 `research_lin_round130.py` 與獨立核對 `research_lin_round130_audit.py`，輸出各形態子群選線結果並確認核對差異為 0
-- [ ] 3.3 新增 `tests/test_research_lin_round130.py` 並產出第 130 輪報告與總整理更新，確認單元測試全數通過
+- [x] 3.1 撰寫並預先提交 `research/lin_round130/design.md`，定義 W 底、N 字底、圓弧／U 底及多重／不規則底的完整底部區間與次級轉折排除規則，以 git 提交紀錄確認設計先於計算
+- [x] 3.2 實作 `research_lin_round130.py` 與獨立核對 `research_lin_round130_audit.py`，輸出各形態子群選線結果並確認核對差異為 0
+- [x] 3.3 新增 `tests/test_research_lin_round130.py` 並產出第 130 輪報告與總整理更新，確認單元測試全數通過
 
 ## 4. 第 131 輪：上升／下降趨勢線與頸線交會
 
-- [ ] 4.1 撰寫並預先提交 `research/lin_round131/design.md`，定義裸 K 上升趨勢線、下降趨勢線畫法及其與水平頸線交會的選線約束，以 git 提交紀錄確認設計先於計算
-- [ ] 4.2 實作 `research_lin_round131.py` 與獨立核對 `research_lin_round131_audit.py`，評估加入趨勢線結構後的命中與誤差變化並確認核對差異為 0
-- [ ] 4.3 新增 `tests/test_research_lin_round131.py` 並產出第 131 輪報告與總整理更新，確認單元測試全數通過
+- [x] 4.1 撰寫並預先提交 `research/lin_round131/design.md`，定義裸 K 上升趨勢線、下降趨勢線畫法及其與水平頸線交會的選線約束，以 git 提交紀錄確認設計先於計算
+- [x] 4.2 實作 `research_lin_round131.py` 與獨立核對 `research_lin_round131_audit.py`，評估加入趨勢線結構後的命中與誤差變化並確認核對差異為 0
+- [x] 4.3 新增 `tests/test_research_lin_round131.py` 並產出第 131 輪報告與總整理更新，確認單元測試全數通過
 
 ## 5. 第 132 輪：月 K、週 K、日 K 多週期頸線整合
 
-- [ ] 5.1 撰寫並預先提交 `research/lin_round132/design.md`，定義截至可見截止日的月、週、日多週期 K 棒彙整與跨週期頸線對應規則，以 git 提交紀錄確認設計先於計算
-- [ ] 5.2 實作 `research_lin_round132.py` 與獨立核對 `research_lin_round132_audit.py`，比較單一週期與多週期整合的選線表現並確認核對差異為 0
-- [ ] 5.3 新增 `tests/test_research_lin_round132.py` 並產出第 132 輪報告與總整理更新，確認單元測試全數通過
+- [x] 5.1 撰寫並預先提交 `research/lin_round132/design.md`，定義截至可見截止日的月、週、日多週期 K 棒彙整與跨週期頸線對應規則，以 git 提交紀錄確認設計先於計算
+- [x] 5.2 實作 `research_lin_round132.py` 與獨立核對 `research_lin_round132_audit.py`，比較單一週期與多週期整合的選線表現並確認核對差異為 0
+- [x] 5.3 新增 `tests/test_research_lin_round132.py` 並產出第 132 輪報告與總整理更新，確認單元測試全數通過
 
 ## 6. 第 133 輪：頸線突破、假突破與回測確認
 
-- [ ] 6.1 撰寫並預先提交 `research/lin_round133/design.md`，固定前五輪無洩漏頸線定義並訂定突破、假突破失敗與回測守穩的事件判準，以 git 提交紀錄確認設計先於計算
-- [ ] 6.2 實作 `research_lin_round133.py` 與獨立核對 `research_lin_round133_audit.py`，分開統計突破、回測與失敗事件的後續表現並確認核對差異為 0
-- [ ] 6.3 新增 `tests/test_research_lin_round133.py`、產出第 133 輪報告與總整理更新，並執行第 127 至 133 輪全套單元測試確認零回歸錯誤
+- [x] 6.1 撰寫並預先提交 `research/lin_round133/design.md`，固定前五輪無洩漏頸線定義並訂定突破、假突破失敗與回測守穩的事件判準，以 git 提交紀錄確認設計先於計算
+- [x] 6.2 實作 `research_lin_round133.py` 與獨立核對 `research_lin_round133_audit.py`，分開統計突破、回測與失敗事件的後續表現並確認核對差異為 0
+- [x] 6.3 新增 `tests/test_research_lin_round133.py`、產出第 133 輪報告與總整理更新，並執行第 127 至 133 輪全套單元測試確認零回歸錯誤
 
 ## Workflow follow-up
 

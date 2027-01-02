@@ -1,3 +1,4 @@
+import research  # noqa: F401
 import functools
 import hashlib
 import re

@@ -1,4 +1,5 @@
-﻿import unittest
+﻿import research  # noqa: F401
+import unittest
 from fractions import Fraction
 import numpy as np
 import pandas as pd

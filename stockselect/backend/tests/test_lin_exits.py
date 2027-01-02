@@ -1,3 +1,4 @@
+import research  # noqa: F401
 import importlib.util
 import tempfile
 import unittest

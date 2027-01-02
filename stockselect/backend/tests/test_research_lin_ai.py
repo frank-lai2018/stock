@@ -1,3 +1,4 @@
+import research  # noqa: F401
 from importlib.util import find_spec
 from unittest import TestCase, skipUnless
 
